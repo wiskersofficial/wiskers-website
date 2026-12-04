@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trainer results: espresso machine</title>
+<style>
+  :root { color-scheme: light; --ink: #1c1c1a; --muted: #5d5d58; --bg: #f2f2ee; --card: #fff; --line: #e3e3de; --accent: #2f7d5b; --warn: #a3481a; --r: 14px; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark; --ink: #f1f1ec; --muted: #a8a8a1; --bg: #161615; --card: #20201e; --line: #34342f; --accent: #5fb88d; --warn: #e08a5b; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 32px 0 10px; font-weight: 600; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0 0; }
+  .tag { display: inline-block; font-size: 12px; padding: 3px 9px; border-radius: 999px; background: #f3e3c6; color: #5c4210; }
+  @media (prefers-color-scheme: dark) { .tag { background: #4a3a14; color: #f0d9a0; } }
+  [hidden] { display: none !important; }
+  button { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  .hi { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; }
+  .card small { display: block; color: var(--muted); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+  .card b { display: block; font-size: 22px; line-height: 1.2; margin: 6px 0 4px; }
+  .card span { color: var(--muted); font-size: 14px; }
+  .card.flag { border-color: var(--warn); }
+  .card.flag small { color: var(--warn); }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; }
+  tr:last-child td { border-bottom: 0; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .meter { height: 8px; border-radius: 4px; background: var(--line); min-width: 80px; }
+  .meter i { display: block; height: 100%; border-radius: 4px; background: var(--warn); }
+  .wrap { overflow-x: auto; }
+  .empty { padding: 28px; text-align: center; color: var(--muted); background: var(--card); border: 1px dashed var(--line); border-radius: var(--r); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Espresso machine: trainer results</h1>
+  <p class="sub" id="sub"></p>
+  <div class="bar"><span class="tag" id="tag" hidden>Example data, not real trainees</span><button id="toggle" type="button"></button><a href="index.html">Open the practice</a></div>
+
+  <div id="body"></div>
+</main>
+<script>
+const STEPS = [['dock', 'Lock the portafilter in'], ['cup', 'Put the cup under the head'], ['brew', 'Press the brew button'], ['steam', 'Steam the milk'], ['pour', 'Pour the milk']]
+const KEY = 'wiskers.coffee.runs', EX = new URLSearchParams(location.search).has('example') || localStorage.getItem('wiskers.coffee.example') === '1'
+const $ = (id) => document.getElementById(id)
+const median = (a) => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2 }
+const fmt = (ms) => (ms / 1000).toFixed(1) + 's'
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+
+// A labelled example team, so the page can be shown before anyone has practised. Generated, fixed seed.
+function example() {
+  let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647)
+  const labels = { 'no-pf': 'Brewed with no portafilter', 'no-cup': 'Brewed with no cup', 'other-group': 'Pressed the right-group button', 'steam-air': 'Steamed with no jug', 'cold-milk': 'Poured cold milk' }
+  const where = { 'no-pf': 'brew', 'no-cup': 'brew', 'other-group': 'brew', 'steam-air': 'steam', 'cold-milk': 'pour' }
+  const out = []
+  for (let i = 0; i < 12; i++) {
+    const stepMs = { dock: 2500 + r() * 6000, cup: 1500 + r() * 3000, brew: 3500 + r() * 4000, steam: 6500 + r() * 9000, pour: 8000 + r() * 5000 }
+    const mistakes = [], misses = []
+    for (const k of Object.keys(labels)) if (r() < (k === 'steam-air' ? 0.42 : k === 'other-group' ? 0.25 : 0.12)) mistakes.push({ why: k, label: labels[k], step: where[k] })
+    for (const st of ['dock', 'dock', 'steam', 'steam', 'steam']) if (r() < 0.3) misses.push({ part: 'x', step: st, dist: 0.2 })
+    const asks = r() < 0.4 ? 1 + Math.floor(r() * 2) : 0
+    const score = Math.max(0, 100 - mistakes.length * 10 - asks * 5)
+    out.push({ at: new Date(Date.now() - i * 3600e3 * 7).toISOString(), mode: 'scenario', score, mistakes, misses, asks, stepMs, ms: Object.values(stepMs).reduce((a, b) => a + b, 0) })
+  }
+  return out
+}
+function load() { try { return JSON.parse(localStorage.getItem(KEY) || '[]') } catch { return [] } }
+
+function render() {
+  const runs = EX ? example() : load()
+  $('tag').hidden = !EX
+  $('toggle').textContent = EX ? 'Show my runs on this device' : 'Show example team data'
+  $('toggle').onclick = () => { localStorage.setItem('wiskers.coffee.example', EX ? '0' : '1'); location.search = ''; location.reload() }
+  const scored = runs.filter((r) => r.mode === 'scenario')
+  const base = scored.length ? scored : runs
+  $('sub').textContent = EX ? 'A made-up team of 12, shown so you can see the page. Each ran the scored order once.' : `${runs.length} run${runs.length === 1 ? '' : 's'} saved on this device (${scored.length} scored).`
+  if (!base.length) { $('body').innerHTML = '<div class="empty">No runs yet. Make the drink in the <a href="index.html">practice</a>, then come back, or show the example team above.</div>'; return }
+
+  const per = STEPS.map(([id, name]) => {
+    const ms = base.map((r) => r.stepMs && r.stepMs[id]).filter((x) => x != null)
+    const mist = base.filter((r) => (r.mistakes || []).some((m) => m.step === id)).length
+    const miss = base.filter((r) => (r.misses || []).some((m) => m.step === id)).length
+    return { id, name, med: median(ms), mist, miss, hes: base.filter((r) => (r.mistakes || []).some((m) => m.step === id) || (r.misses || []).some((m) => m.step === id)).length }
+  })
+  const hard = [...per].sort((a, b) => b.hes - a.hes)[0], slow = [...per].sort((a, b) => b.med - a.med)[0]
+  const tally = {}; base.forEach((r) => (r.mistakes || []).forEach((m) => (tally[m.label] = (tally[m.label] || 0) + 1)))
+  const top = Object.entries(tally).sort((a, b) => b[1] - a[1])[0]
+  const ready = base.filter((r) => (r.score || 0) >= 90).length, avg = Math.round(base.reduce((a, r) => a + (r.score || 0), 0) / base.length)
+  const n = base.length
+  const cards = [
+    `<div class="card flag"><small>Where people struggle</small><b>${esc(hard.name)}</b><span>${hard.hes} of ${n} made a mistake or missed the spot here</span></div>`,
+    top ? `<div class="card flag"><small>Most common mistake</small><b>${esc(top[0])}</b><span>${top[1]} of ${n} runs</span></div>` : '<div class="card"><small>Most common mistake</small><b>None</b><span>Nobody made one</span></div>',
+    `<div class="card"><small>Slowest step</small><b>${esc(slow.name)}</b><span>median ${fmt(slow.med)}</span></div>`,
+    `<div class="card"><small>Ready for a shift</small><b>${ready} of ${n}</b><span>scored 90 or more; average ${avg} / 100</span></div>`,
+  ]
+  const maxH = Math.max(1, ...per.map((p) => p.hes))
+  const stepRows = per.map((p) => `<tr><td>${esc(p.name)}</td><td class="n">${fmt(p.med)}</td><td class="n">${p.mist}</td><td class="n">${p.miss}</td><td style="width:26%"><div class="meter"><i style="width:${(p.hes / maxH) * 100}%"></i></div></td></tr>`).join('')
+  const runRows = [...runs].reverse().map((r) => `<tr><td>${new Date(r.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</td><td>${r.mode === 'scenario' ? 'The order' : 'Guided'}</td><td class="n">${r.score == null ? '-' : r.score}</td><td class="n">${fmt(r.ms || 0)}</td><td class="n">${(r.mistakes || []).length}</td><td class="n">${r.asks || 0}</td><td>${esc((r.mistakes || []).map((m) => m.label).join('; ') || '-')}</td></tr>`).join('')
+  $('body').innerHTML = `<h2>The signals that matter</h2><div class="hi">${cards.join('')}</div>
+    <h2>Every step</h2><div class="wrap"><table><thead><tr><th>Step</th><th class="n">Median time</th><th class="n">Runs with a mistake</th><th class="n">Runs that missed the spot</th><th>Hesitation</th></tr></thead><tbody>${stepRows}</tbody></table></div>
+    <h2>Every run</h2><div class="wrap"><table><thead><tr><th>When</th><th>Mode</th><th class="n">Score</th><th class="n">Time</th><th class="n">Mistakes</th><th class="n">Coach asks</th><th>What went wrong</th></tr></thead><tbody>${runRows}</tbody></table></div>`
+}
+render()
+</script>
+</body>
+</html>
