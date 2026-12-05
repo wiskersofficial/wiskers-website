@@ -30,6 +30,7 @@ export default defineConfig({
         scroll: resolve(import.meta.dirname, 'scroll/index.html'),
         main: resolve(import.meta.dirname, 'index.html'),
         playground: resolve(import.meta.dirname, 'playground.html'),
+        memo: resolve(import.meta.dirname, 'practice/memo/index.html'),
         cat: resolve(import.meta.dirname, 'cat/index.html'),
         catPlayground: resolve(import.meta.dirname, 'cat/playground.html'),
       },
