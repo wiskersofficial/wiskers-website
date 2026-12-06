@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-slice="memo-wisker">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>A change to how we work: memo wisker</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="labels" aria-hidden="true"></div>
+
+<header id="top">
+  <div id="brand"><b>Northgate</b><span>an invented company</span></div>
+  <button id="viewSwitch" type="button" hidden>Sender's view</button>
+</header>
+
+<nav id="parts" aria-label="The memo, in parts" hidden></nav>
+
+<section id="stage" hidden>
+  <p id="caption"></p>
+  <div id="timeline">
+    <button id="play" type="button" aria-label="Play the timeline"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg></button>
+    <div id="track">
+      <input id="slider" type="range" min="0" max="2" step="0.001" value="0" aria-label="Memo timeline, week 1 to month 3">
+      <div id="stops"></div>
+    </div>
+  </div>
+  <div id="asksRow"><span>Ask</span><div id="asks"></div></div>
+  <button id="checkBtn" type="button">Check I got it</button>
+</section>
+
+<aside id="sheet" class="panel" role="dialog" aria-labelledby="sheetTitle" hidden>
+  <button id="sheetClose" type="button" aria-label="Close">&times;</button>
+  <p id="sheetKicker"></p>
+  <h2 id="sheetTitle"></h2>
+  <div id="sheetBody"></div>
+</aside>
+
+<aside id="board" class="panel" aria-labelledby="boardTitle" hidden>
+  <button id="boardClose" type="button" aria-label="Close the sender's view">&times;</button>
+  <p class="kicker">The sender's view</p>
+  <h2 id="boardTitle">What the person who sent it can see</h2>
+  <p class="fine">Built from your own taps on this page. The company-wide numbers are an invented illustration.</p>
+  <div id="lens" role="group" aria-label="Colour the company by"></div>
+  <div id="legend"></div>
+  <label id="mgrToggle"><input type="checkbox" id="mgrBox"> Read as a manager</label>
+  <div id="insights"></div>
+  <p class="fine" id="boardFoot">Nothing on this page was sent anywhere.</p>
+</aside>
+
+<div id="intro">
+  <div class="card">
+    <p class="kicker">A memo, as it could be</p>
+    <h1>A change to how we work</h1>
+    <p class="lede">Northgate, an invented company of 210 people, has announced a change. You are one of them. Read it in any order, and see what the person who sent it would learn.</p>
+    <p class="ask">Where do you sit?</p>
+    <div id="roles" role="group" aria-label="Where you sit"></div>
+    <label class="check"><input type="checkbox" id="introMgr"> I manage people</label>
+    <button id="go" type="button" disabled>Open the memo</button>
+    <p class="fine">Nothing you do here is sent anywhere.</p>
+  </div>
+</div>
+
+<div id="nogl" hidden><p>This page draws with WebGL, which this browser has turned off. The memo itself is still readable:</p><blockquote id="nogltext"></blockquote></div>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>
