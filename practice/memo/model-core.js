@@ -82,6 +82,20 @@ function buildPeople() {
   return people;
 }
 
+/* the thirty people the memo names, looked up by their place in their own team;
+ * everyone else falls back to a numbered colleague label */
+function namePeople(people, named) {
+  const seen = {};
+  for (const p of people) {
+    const index = seen[p.team] || 0;
+    seen[p.team] = index + 1;
+    const entry = named.find((e) => e.team === p.team && e.index === index);
+    p.name = entry ? entry.name : null;
+    p.title = entry ? entry.title : null;
+    p.label = p.name ? p.name : "Colleague " + String(p.id + 1).padStart(3, "0");
+  }
+}
+
 function illustrate(people) {
   const rand = rng(4242);
   for (const p of people) {
@@ -157,6 +171,7 @@ export function createModel(content) {
   const themeColour = Object.fromEntries(Object.entries(content.themes).map(([k, v]) => [k, hex(v.color)]));
 
   const people = buildPeople();
+  namePeople(people, content.people || []);
 
   function layout() {
     for (let stop = 0; stop < 3; stop++) {

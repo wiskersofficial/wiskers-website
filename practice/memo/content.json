@@ -99,5 +99,37 @@
     "customers": { "label": "Customers", "color": "#5ef0b0" },
     "work": { "label": "My work", "color": "#8c9bff" },
     "why": { "label": "The reason", "color": "#c7cfdd" }
-  }
+  },
+  "people": [
+    { "team": "sales", "index": 0, "name": "Amara Nwosu", "title": "Account executive" },
+    { "team": "sales", "index": 1, "name": "Jonas Becker", "title": "Sales team lead" },
+    { "team": "sales", "index": 2, "name": "Priya Raman", "title": "Sales team lead" },
+    { "team": "sales", "index": 3, "name": "Tom Whitaker", "title": "Sales team lead" },
+    { "team": "sales", "index": 10, "name": "Lucy Marsh", "title": "Account executive" },
+    { "team": "sales", "index": 20, "name": "Diego Alvarez", "title": "Sales development rep" },
+    { "team": "sales", "index": 49, "name": "Hannah Cole", "title": "New starter in Sales" },
+    { "team": "support", "index": 0, "name": "Callum Reid", "title": "Head of Support" },
+    { "team": "support", "index": 1, "name": "Fatima Qureshi", "title": "Support team lead" },
+    { "team": "support", "index": 2, "name": "Ben Ashworth", "title": "Support team lead" },
+    { "team": "support", "index": 10, "name": "Sofia Marin", "title": "Support specialist" },
+    { "team": "support", "index": 20, "name": "Kwame Mensah", "title": "Support specialist" },
+    { "team": "support", "index": 30, "name": "Ella Brandt", "title": "Support specialist" },
+    { "team": "success", "index": 0, "name": "Dana Okoye", "title": "Head of Customer Success" },
+    { "team": "success", "index": 1, "name": "Rhys Dalton", "title": "Success team lead" },
+    { "team": "success", "index": 8, "name": "Mei Tan", "title": "Customer success manager" },
+    { "team": "success", "index": 15, "name": "Oscar Lindqvist", "title": "Customer success manager" },
+    { "team": "platform", "index": 1, "name": "Ines Moreau", "title": "Engineering manager" },
+    { "team": "platform", "index": 2, "name": "Sam Okafor", "title": "Engineering manager" },
+    { "team": "platform", "index": 8, "name": "Yuki Tanaka", "title": "Platform engineer" },
+    { "team": "platform", "index": 14, "name": "Leo Fischer", "title": "Platform engineer" },
+    { "team": "platform", "index": 25, "name": "Zara Hussain", "title": "Site reliability engineer" },
+    { "team": "platform", "index": 38, "name": "Noah Bennett", "title": "Platform engineer" },
+    { "team": "reports", "index": 0, "name": "Ruth Adeyemi", "title": "Reporting engineer" },
+    { "team": "other", "index": 1, "name": "Grace Liu", "title": "Finance lead" },
+    { "team": "other", "index": 2, "name": "Henrik Dahl", "title": "People lead" },
+    { "team": "other", "index": 7, "name": "Marta Kowalski", "title": "Finance analyst" },
+    { "team": "other", "index": 15, "name": "Isaac Boateng", "title": "Recruiter" },
+    { "team": "other", "index": 30, "name": "Chloe Fraser", "title": "Office manager" },
+    { "team": "other", "index": 44, "name": "Aiden Cho", "title": "Payroll specialist" }
+  ]
 }

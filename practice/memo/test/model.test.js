@@ -117,3 +117,86 @@ test("20 people stand where they stood before the model took content", () => {
     }
   }
 });
+
+// the thirty people the memo page names, as recorded in content.json
+const NAMED = [
+  ["sales", 0, "Amara Nwosu", "Account executive"],
+  ["sales", 1, "Jonas Becker", "Sales team lead"],
+  ["sales", 2, "Priya Raman", "Sales team lead"],
+  ["sales", 3, "Tom Whitaker", "Sales team lead"],
+  ["sales", 10, "Lucy Marsh", "Account executive"],
+  ["sales", 20, "Diego Alvarez", "Sales development rep"],
+  ["sales", 49, "Hannah Cole", "New starter in Sales"],
+  ["support", 0, "Callum Reid", "Head of Support"],
+  ["support", 1, "Fatima Qureshi", "Support team lead"],
+  ["support", 2, "Ben Ashworth", "Support team lead"],
+  ["support", 10, "Sofia Marin", "Support specialist"],
+  ["support", 20, "Kwame Mensah", "Support specialist"],
+  ["support", 30, "Ella Brandt", "Support specialist"],
+  ["success", 0, "Dana Okoye", "Head of Customer Success"],
+  ["success", 1, "Rhys Dalton", "Success team lead"],
+  ["success", 8, "Mei Tan", "Customer success manager"],
+  ["success", 15, "Oscar Lindqvist", "Customer success manager"],
+  ["platform", 1, "Ines Moreau", "Engineering manager"],
+  ["platform", 2, "Sam Okafor", "Engineering manager"],
+  ["platform", 8, "Yuki Tanaka", "Platform engineer"],
+  ["platform", 14, "Leo Fischer", "Platform engineer"],
+  ["platform", 25, "Zara Hussain", "Site reliability engineer"],
+  ["platform", 38, "Noah Bennett", "Platform engineer"],
+  ["reports", 0, "Ruth Adeyemi", "Reporting engineer"],
+  ["other", 1, "Grace Liu", "Finance lead"],
+  ["other", 2, "Henrik Dahl", "People lead"],
+  ["other", 7, "Marta Kowalski", "Finance analyst"],
+  ["other", 15, "Isaac Boateng", "Recruiter"],
+  ["other", 30, "Chloe Fraser", "Office manager"],
+  ["other", 44, "Aiden Cho", "Payroll specialist"]
+];
+
+// T9
+test("thirty people have a name, and no two share one", () => {
+  const m = createModel(content);
+  const named = m.people.filter((p) => p.name !== null);
+  assert.equal(named.length, 30);
+  assert.equal(new Set(named.map((p) => p.name)).size, 30);
+});
+
+// T10
+test("each named person has the name and title for their team and place", () => {
+  const m = createModel(content);
+  for (const [team, index, name, title] of NAMED) {
+    const p = m.people.filter((q) => q.team === team)[index];
+    assert.ok(p, team + " " + index + " exists");
+    assert.equal(p.name, name, team + " " + index + " name");
+    assert.equal(p.title, title, team + " " + index + " title");
+  }
+});
+
+// T11
+test("the memo's own people are the head, the incoming lead and a new starter", () => {
+  const m = createModel(content);
+  assert.equal(m.people.find((p) => p.head).name, "Callum Reid");
+  assert.equal(m.people.find((p) => p.dana).name, "Dana Okoye");
+  const hannah = m.people.find((p) => p.name === "Hannah Cole");
+  assert.ok(hannah, "Hannah Cole exists");
+  assert.equal(hannah.onboarding, true);
+});
+
+// T12
+test("every person has a unique label, numbered when unnamed", () => {
+  const m = createModel(content);
+  for (const p of m.people) {
+    const numbered = "Colleague " + String(p.id + 1).padStart(3, "0");
+    assert.equal(p.label, p.name === null ? numbered : p.name, "person " + p.id);
+  }
+  assert.equal(new Set(m.people.map((p) => p.label)).size, m.people.length);
+});
+
+// T13
+test("a lead flag and a lead title always agree", () => {
+  const m = createModel(content);
+  const leadTitles = ["team lead", "Engineering manager", "Finance lead", "People lead"];
+  for (const p of m.people) {
+    if (p.name === null) continue;
+    assert.equal(p.lead, leadTitles.some((end) => p.title.endsWith(end)), p.name + " (" + p.title + ")");
+  }
+});
