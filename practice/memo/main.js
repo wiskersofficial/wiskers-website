@@ -168,7 +168,7 @@ function setLabelText(stop) {
 }
 
 function placeLabels(stop) {
-  const dim = S.focus ? 0.0 : 1;
+  const dim = S.focus && innerWidth < 900 ? 0.0 : 1;
   setLabelText(stop);
   for (const key of clusterKeys) {
     const c = centreOf(key);
@@ -191,6 +191,13 @@ function placeLabels(stop) {
 function fieldBox() {
   if (!started) return { x0: 8, x1: innerWidth - 8, y0: 8, y1: innerHeight - 8 };
   const r = $("sendField").getBoundingClientRect();
+  /* on a laptop the field runs under the glass bars above and below it: aim the camera at the free band */
+  if (innerWidth >= 900) {
+    const feed = document.getElementById("feed");
+    const top = Math.max($("board").getBoundingClientRect().bottom, feed ? feed.getBoundingClientRect().bottom : 0) + 34;
+    const low = $("fieldBar").getBoundingClientRect().top;
+    return { x0: r.left, x1: r.right - 28, y0: Math.min(top, r.bottom - 120), y1: Math.max(low, top + 120) };
+  }
   return { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom };
 }
 
@@ -199,14 +206,17 @@ function applyView(instant) {
   /* a collapsed pane has no box to give the camera; keep the last one */
   if (box.x1 - box.x0 < 1 || box.y1 - box.y0 < 1) return;
   const me = S.focus && S.you >= 0;
+  /* a laptop has room for the whole company: keep it all in frame and only dim everyone but you.
+   * a phone leans in on your group instead */
+  const lean = me && innerWidth < 900;
   const ex = extent();
-  const v = { ...box, zoom: me ? 1.2 : 1, ew: ex.w, eh: ex.h };
-  if (!me) {
+  const v = { ...box, zoom: lean ? 1.2 : 1, ew: ex.w, eh: ex.h };
+  if (!lean) {
     v.cx = 0;
     v.cy = ex.cy;
   }
   field.setView(v, instant);
-  field.follow(me ? S.you : null);
+  field.follow(lean ? S.you : null);
   field.dim(me ? 0.65 : 0);
 }
 
