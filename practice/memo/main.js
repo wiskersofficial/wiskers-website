@@ -3,6 +3,8 @@ import content from "./content.json";
 import { people, stats, themeColour, centreOf, clusterKeys, labelAlpha, clusterOf, extent, setPortrait } from "./model.js";
 import { createField } from "./field.js";
 import { signal } from "./signal.js";
+import { createStore } from "./store.js";
+import { mountReader } from "./reader.js";
 
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -12,6 +14,27 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const sec = (ms) => Math.max(1, Math.round(ms / 1000)) + " s";
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+
+/* the reader's state, held once and read by the reader pane */
+const store = createStore({ rightId: content.check.options.find((o) => o.correct).id });
+window.__memo = { get state() { return store.get(); } };
+
+/* every telemetry signal, plus the store event behind it */
+function emit(kind, id, value = null) {
+  signal(kind, id, value);
+  if (kind === "dive" && typeof id === "string" && id.startsWith("part-")) {
+    store.emit({ kind: "dive", id: id.slice("part-".length) });
+  } else if (kind === "dive" && typeof id === "string" && id.startsWith("answer-")) {
+    store.emit({ kind: "choice", id: "ask", value: id.slice("answer-".length) });
+  } else if (kind === "end" && id === "check") {
+    store.emit({ kind: "choice", id: "check", value: String(value).replace(/ (correct|wrong)$/, "") });
+  } else if (kind === "step" && id === "time") {
+    const i = content.stops.findIndex((s) => s.id === value);
+    if (i >= 0) store.emit({ kind: "tune", id: "timeline", value: i });
+  } else if (kind === "choice" && (id === "role" || id === "manager")) {
+    store.emit({ kind: "choice", id, value });
+  }
+}
 
 /* radius of each cluster's label offset, in world units */
 const RADIUS = { sales: 0.26, support: 0.23, success: 0.19, care: 0.31, platform: 0.25, reports: 0.09, other: 0.27 };
@@ -25,6 +48,8 @@ const S = {
   focus: false,
   open: null,
   openAt: 0,
+  block: null,
+  blockAt: 0,
   partMs: {},
   seen: new Set(),
   answers: [],
@@ -34,6 +59,7 @@ const S = {
 };
 
 let field = null;
+let reader = null;
 let tween = null;
 let playing = false;
 let started = false;
@@ -180,7 +206,7 @@ function rested() {
   const id = content.stops[i].id;
   if (id !== lastStop) {
     lastStop = id;
-    signal("step", "time", id);
+    emit("step", "time", id);
   }
 }
 
@@ -199,7 +225,7 @@ async function play() {
   if (playing) return stopPlay();
   playing = true;
   $("play").classList.add("on");
-  signal("beat", "play");
+  emit("beat", "play");
   if (S.t > 1.9) setT(0);
   if (S.t < 0.99) {
     if (!(await animateTo(1, (1 - S.t) * 3400 + 400)) || !playing) return stopPlay();
@@ -239,60 +265,16 @@ function closeSheet(quiet) {
   if (!S.open) return;
   const ms = performance.now() - S.openAt;
   S.partMs[S.open] = (S.partMs[S.open] || 0) + ms;
-  signal("look", S.open, Math.round(ms));
+  emit("look", S.open, Math.round(ms));
   S.open = null;
   $("sheet").hidden = true;
   S.focus = false;
-  document.querySelectorAll("#parts .chip").forEach((c) => c.classList.remove("on"));
   if (!quiet) applyView();
-}
-
-function openPart(id) {
-  stopPlay();
-  signal("dive", "part-" + id);
-  S.seen.add("part-" + id);
-  document.querySelectorAll("#parts .chip").forEach((c) => c.classList.toggle("on", c.dataset.id === id));
-  const chip = document.querySelector(`#parts .chip[data-id="${id}"]`);
-  if (chip) chip.classList.add("seen");
-  const part = content.parts.find((p) => p.id === id);
-  let html = "";
-  if (id === "me") {
-    const role = content.roles.find((r) => r.id === S.role);
-    html += `<p>${esc(part.byRole[S.role])}</p>`;
-    if (S.manager) html += `<p><b>${esc(part.manager.split(":")[0])}:</b>${esc(part.manager.slice(part.manager.indexOf(":") + 1))}</p>`;
-    html += `<p class="fine">You are the bright dot, reading as ${esc(role.label)}. The line shows who you report to at this point on the timeline.</p>`;
-    if (S.t < 0.9) animateTo(1, 1400);
-  } else if (id === "when") {
-    html += `<ul class="when">${part.list.map((r, i) => `<li data-stop="${i}"><b>${esc(r[0])}</b><span>${esc(r[1])}</span></li>`).join("")}</ul>`;
-  } else {
-    html += `<p>${esc(part.body)}</p>`;
-    if (id === "what" && S.t < 0.9) animateTo(1, 1400);
-    if (id === "next") {
-      html += `<p class="fine">Still wondering about something the memo did not cover? Optional. It stays on this page.</p><textarea id="wonder" placeholder="I still wonder..." maxlength="300">${esc(S.wonder)}</textarea>`;
-    }
-  }
-  openSheet(id, "The memo, part " + (content.parts.findIndex((p) => p.id === id) + 1) + " of " + content.parts.length, part.title, html);
-  const w = $("wonder");
-  if (w) {
-    w.addEventListener("input", () => {
-      S.wonder = w.value.trim();
-    });
-    w.addEventListener("change", () => signal("choice", "wonder", S.wonder.length + " chars"));
-  }
-  $("sheetBody").querySelectorAll(".when li").forEach((li) => li.addEventListener("click", () => goStop(+li.dataset.stop, 900)));
-}
-
-function openPlain() {
-  stopPlay();
-  signal("dive", "plain-email");
-  document.querySelectorAll("#parts .chip").forEach((c) => c.classList.toggle("on", c.dataset.id === "plain"));
-  const html = `<div class="email"><div class="hd">From: Leadership<br>To: Everyone<br>Subject: ${esc(content.title)}</div>${esc(content.memo)}</div><p class="fine" style="margin-top:10px">This is how it would arrive: one block, the same for everyone, and no way for the sender to know what you read.</p>`;
-  openSheet("plain", "As an email", content.title, html);
 }
 
 function openAnswer(a, chip) {
   stopPlay();
-  signal("dive", "answer-" + a.id, a.answered === false ? "unanswered" : "answered");
+  emit("dive", "answer-" + a.id, a.answered === false ? "unanswered" : "answered");
   S.answers.push({ id: a.id, q: a.q, theme: a.theme, answered: a.answered !== false });
   S.seen.add("answer-" + a.id);
   chip.classList.add("seen");
@@ -302,7 +284,7 @@ function openAnswer(a, chip) {
 
 function openCheck() {
   stopPlay();
-  signal("dive", "check");
+  emit("dive", "check");
   const c = content.check;
   const html =
     `<p>${esc(c.q)}</p>` +
@@ -319,7 +301,7 @@ function answerCheck(id, again) {
   const right = !!opt.correct;
   if (!again) {
     S.check = { id, right, label: opt.label, misread: opt.misread || null };
-    signal("end", "check", id + (right ? " correct" : " wrong"));
+    emit("end", "check", id + (right ? " correct" : " wrong"));
   }
   $("sheetBody").querySelectorAll(".opt").forEach((b) => {
     b.disabled = true;
@@ -388,7 +370,7 @@ function applyLens(lens, quiet) {
   $("legend").innerHTML = legend(lens);
   document.querySelectorAll("#lens .chip").forEach((c) => c.classList.toggle("on", c.dataset.id === lens));
   /* the sender's side now opens with the memo, so it colours the dots without the reader tuning anything */
-  if (!quiet) signal("tune", "lens", lens);
+  if (!quiet) emit("tune", "lens", lens);
 }
 
 function yourColour(lens) {
@@ -487,7 +469,7 @@ function openBoard() {
   if (!started) return;
   stopPlay();
   closeSheet(true);
-  signal("dive", "sender-view");
+  emit("dive", "sender-view");
   S.boardAt = performance.now();
   showBoard();
   $("insightsBox").open = true;
@@ -499,7 +481,7 @@ function openBoard() {
 /* the sender's side is always on screen now; closing it closes its details */
 function closeBoard(quiet) {
   if (!started || $("board").hidden) return;
-  signal("look", "sender-view", Math.round(performance.now() - S.boardAt));
+  emit("look", "sender-view", Math.round(performance.now() - S.boardAt));
   $("insightsBox").open = false;
   if (!quiet) applyView();
 }
@@ -534,24 +516,6 @@ function buildUI() {
     roles.append(b);
   });
 
-  const parts = $("parts");
-  content.parts.forEach((p) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "chip";
-    b.dataset.id = p.id;
-    b.textContent = p.label;
-    b.addEventListener("click", () => (S.open === p.id ? (closeSheet(), applyView()) : openPart(p.id)));
-    parts.append(b);
-  });
-  const plain = document.createElement("button");
-  plain.type = "button";
-  plain.className = "chip ghost";
-  plain.dataset.id = "plain";
-  plain.textContent = "As an email";
-  plain.addEventListener("click", () => (S.open === "plain" ? (closeSheet(), applyView()) : openPlain()));
-  parts.append(plain);
-
   const asks = $("asks");
   content.answers.forEach((a) => {
     const b = document.createElement("button");
@@ -584,17 +548,42 @@ function buildUI() {
   });
 }
 
+/* the paper reader takes over from the old part chips: one open block at a time */
+function mountPaper() {
+  if (reader) return;
+  reader = mountReader($("reader"), store, content, {
+    onOpen(id) {
+      stopPlay();
+      if (S.block && S.block !== id) {
+        const ms = performance.now() - S.blockAt;
+        S.partMs[S.block] = (S.partMs[S.block] || 0) + ms;
+        emit("look", "part-" + S.block, Math.round(ms));
+      }
+      emit("dive", "part-" + id);
+      S.seen.add("part-" + id);
+      S.block = id;
+      S.blockAt = performance.now();
+      if ((id === "me" || id === "what") && S.t < 0.9) animateTo(1, 1400);
+      S.focus = id === "me";
+      applyView();
+    },
+    onStop(i) {
+      goStop(i, 900);
+    }
+  });
+}
+
 function start() {
   S.manager = $("introMgr").checked;
-  signal("choice", "role", S.role);
-  signal("choice", "manager", S.manager);
+  emit("choice", "role", S.role);
+  emit("choice", "manager", S.manager);
   pickYou();
   started = true;
   S.boardAt = performance.now();
   $("intro").hidden = true;
-  $("parts").hidden = false;
   $("stage").hidden = false;
   showBoard();
+  mountPaper();
   S.focus = true;
   applyView();
   setTimeout(() => {
@@ -636,7 +625,22 @@ function wire() {
     pickYou();
     applyLens(S.lens);
     renderInsights();
-    signal("choice", "manager", S.manager);
+    emit("choice", "manager", S.manager);
+  });
+  /* the reader closes its open block when its head is clicked again: record the time spent */
+  $("reader").addEventListener("click", (e) => {
+    const head = e.target.closest(".block-head");
+    if (!head || head.getAttribute("aria-expanded") !== "false" || !S.block) return;
+    const ms = performance.now() - S.blockAt;
+    S.partMs[S.block] = (S.partMs[S.block] || 0) + ms;
+    emit("look", "part-" + S.block, Math.round(ms));
+    S.block = null;
+  });
+  $("reader").addEventListener("input", (e) => {
+    if (e.target.id === "wonder") S.wonder = e.target.value.trim();
+  });
+  $("reader").addEventListener("change", (e) => {
+    if (e.target.id === "wonder") emit("choice", "wonder", S.wonder.length + " chars");
   });
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
