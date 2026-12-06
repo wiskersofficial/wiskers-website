@@ -28,6 +28,9 @@ const INTRO = { holdMs: 1200, settleMs: 900 };
 
 /* the reader's state, held once and read by the reader pane */
 const store = createStore({ rightId: content.check.options.find((o) => o.correct).id });
+/* the page shows only what the current step needs: CSS reads body[data-step] */
+document.body.dataset.step = String(store.get().step);
+store.subscribe((s) => { document.body.dataset.step = String(s.step); });
 window.__memo = {
   get state() {
     return store.get();

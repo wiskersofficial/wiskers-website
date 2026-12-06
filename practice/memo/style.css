@@ -553,3 +553,10 @@ body:not(.started) #paneTabs { display: none; }
   .tile { padding: 8px 12px; }
   .tile-value { font-size: 22px; }
 }
+
+/* one thing at a time: the path bar drives the check, the asks show only at their step */
+#checkBtn { display: none; }
+body:not([data-step="3"]) #asksRow { display: none; }
+#reader::after { content: ""; display: block; height: 120px; }
+#sheet, #reveal { scroll-margin-bottom: 140px; }
+#reader { padding-bottom: 0 !important; }
