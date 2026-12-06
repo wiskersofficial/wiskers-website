@@ -25,3 +25,36 @@ export function samplePoints(alpha, w, h, n, rand) {
   }
   return points;
 }
+
+/* Nudges points apart so no two crowd each other, but never off a lit pixel, so
+ * letters keep their shape. Pure and deterministic: neighbours within `radius`
+ * pixels push each other, `iterations` times; a push into the dark is ignored. */
+export function spreadPoints(points, alpha, w, h, iterations, radius) {
+  const lit = (x, y) => {
+    const c = Math.floor(x);
+    const r = Math.floor(y);
+    return c >= 0 && c < w && r >= 0 && r < h && alpha[r * w + c] > 127;
+  };
+  let p = points.map(([x, y]) => [x * w, y * h]);
+  for (let it = 0; it < iterations; it += 1) {
+    p = p.map(([x, y], i) => {
+      let fx = 0;
+      let fy = 0;
+      for (let j = 0; j < p.length; j += 1) {
+        if (j === i) continue;
+        const dx = x - p[j][0];
+        const dy = y - p[j][1];
+        const d = Math.hypot(dx, dy);
+        if (d > 0 && d < radius) {
+          const k = (radius - d) / radius / d;
+          fx += dx * k;
+          fy += dy * k;
+        }
+      }
+      const nx = x + fx * radius * 0.5;
+      const ny = y + fy * radius * 0.5;
+      return lit(nx, ny) ? [nx, ny] : [x, y];
+    });
+  }
+  return p.map(([x, y]) => [x / w, y / h]);
+}

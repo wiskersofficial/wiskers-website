@@ -421,3 +421,6 @@ textarea:focus-visible { outline: 2px solid var(--teal); }
   .tile.tick { outline-color: var(--you); }
 }
 #viewSwitch { display: none; }
+
+/* before the memo opens only the canvas and the intro show, so the assembling word is seen */
+body:not(.started) #app { visibility: hidden; }

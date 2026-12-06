@@ -2,7 +2,7 @@ import "@fontsource/dm-serif-display/latin-400.css";
 import content from "./content.json";
 import { people, stats, themeColour, centreOf, clusterKeys, labelAlpha, clusterOf, extent, setPortrait, rng } from "./model.js";
 import { createField } from "./field.js";
-import { samplePoints } from "./sample.js";
+import { samplePoints, spreadPoints } from "./sample.js";
 import { signal } from "./signal.js";
 import { createStore } from "./store.js";
 import { mountReader } from "./reader.js";
@@ -17,7 +17,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const sec = (ms) => Math.max(1, Math.round(ms / 1000)) + " s";
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 
-/* the opening word: 120px serif on a 1200 x 240 canvas, spread over 1.8 world units.
+/* the opening word: 190px serif, outlined 7px so the strokes are thick enough to hold dots, on a 1200 x 240 canvas, spread over 1.8 world units.
  * INTRO is handed to the field as it is, so a press can cut the hold to nothing. */
 const MASK_W = 1200;
 const MASK_H = 240;
@@ -195,15 +195,18 @@ function wordPoints() {
   cv.height = MASK_H;
   const ctx = cv.getContext("2d");
   if (!ctx) return null;
-  ctx.font = "120px 'DM Serif Display'";
+  ctx.font = "190px 'DM Serif Display'";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#fff";
+  ctx.lineWidth = 7;
+  ctx.strokeStyle = "#fff";
+  ctx.strokeText(content.company.name.toUpperCase(), MASK_W / 2, MASK_H / 2);
   ctx.fillText(content.company.name.toUpperCase(), MASK_W / 2, MASK_H / 2);
   const px = ctx.getImageData(0, 0, MASK_W, MASK_H).data;
   const alpha = new Uint8Array(MASK_W * MASK_H);
   for (let i = 0; i < alpha.length; i += 1) alpha[i] = px[i * 4 + 3];
-  return samplePoints(alpha, MASK_W, MASK_H, people.length, rng(210)).map(([fx, fy]) => [
+  return spreadPoints(samplePoints(alpha, MASK_W, MASK_H, people.length, rng(210)), alpha, MASK_W, MASK_H, 16, 24).map(([fx, fy]) => [
     (fx - 0.5) * 1.8,
     (0.5 - fy) * 1.8 * (MASK_H / MASK_W) + 0.07
   ]);
@@ -231,7 +234,7 @@ async function playIntro() {
   $("intro").hidden = true;
   let points = null;
   try {
-    await document.fonts.load("120px 'DM Serif Display'");
+    await document.fonts.load("190px 'DM Serif Display'");
     points = wordPoints();
   } catch (err) {
     points = null;
@@ -679,6 +682,7 @@ function start() {
   emit("choice", "manager", S.manager);
   pickYou();
   started = true;
+  document.body.classList.add("started");
   S.boardAt = performance.now();
   $("intro").hidden = true;
   $("stage").hidden = false;

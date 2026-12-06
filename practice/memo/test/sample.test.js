@@ -85,3 +85,26 @@ test("the alpha array is left alone", () => {
   samplePoints(alpha, 2, 2, 2, mulberry32(3));
   assert.deepEqual(alpha, [255, 0, 255, 255]);
 });
+
+import { spreadPoints } from "../sample.js";
+
+test("spreadPoints pushes two close points apart", () => {
+  const alpha = new Array(20).fill(255);
+  const start = [[5.5 / 20, 0.5], [6.5 / 20, 0.5]];
+  const out = spreadPoints(start, alpha, 20, 1, 5, 6);
+  assert.ok((out[1][0] - out[0][0]) * 20 > 1);
+});
+
+test("spreadPoints never leaves a lit pixel, and keeps the count", () => {
+  const alpha = [255, 255, 255, 0, 0, 0, 255, 255, 255, 255];
+  const start = [[0.15, 0.5], [0.25, 0.5], [0.75, 0.5], [0.85, 0.5]];
+  const out = spreadPoints(start, alpha, 10, 1, 8, 4);
+  assert.equal(out.length, 4);
+  for (const [x] of out) assert.ok(alpha[Math.floor(x * 10)] > 127);
+});
+
+test("spreadPoints is deterministic and does not change its input", () => {
+  const alpha = new Array(20).fill(255);
+  const start = Object.freeze([Object.freeze([0.3, 0.5]), Object.freeze([0.35, 0.5])]);
+  assert.deepEqual(spreadPoints(start, alpha, 20, 1, 4, 6), spreadPoints(start, alpha, 20, 1, 4, 6));
+});

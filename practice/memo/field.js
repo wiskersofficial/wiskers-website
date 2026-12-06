@@ -229,7 +229,13 @@ export function createField(canvas, { people, calm, onFrame }) {
 
   function writeDots(time) {
     const s = baseScale() * state.cam.zoom;
-    const diameter = Math.max(2.4, Math.min(30, 0.036 * s * 0.8));
+    /* while the dots spell the word they are small, so the letters read; they grow back as they settle */
+    let wordScale = 1;
+    if (state.asm) {
+      const left = performance.now() - state.asm.start - (state.asm.opts.holdMs ?? 0);
+      wordScale = left <= 0 ? 0.5 : 0.5 + 0.5 * Math.min(1, left / (state.asm.opts.settleMs || 900));
+    }
+    const diameter = Math.max(2.4, Math.min(30, 0.036 * s * 0.8)) * wordScale;
     const wobble = calm || (state.asm && state.asm.holding) ? 0 : 0.004;
     let n = 0;
     people.forEach((p, i) => {
