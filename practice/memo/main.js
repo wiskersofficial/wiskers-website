@@ -5,6 +5,7 @@ import { createField } from "./field.js";
 import { signal } from "./signal.js";
 import { createStore } from "./store.js";
 import { mountReader } from "./reader.js";
+import { mountBoard } from "./board.js";
 
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -60,6 +61,7 @@ const S = {
 
 let field = null;
 let reader = null;
+let board = null;
 let tween = null;
 let playing = false;
 let started = false;
@@ -573,6 +575,14 @@ function mountPaper() {
   });
 }
 
+/* the four numbers at the top of the sender's pane follow the reader's own taps */
+function mountBoardPane() {
+  if (board) return;
+  $("board").querySelector(".kicker").textContent = content.board.kicker;
+  $("boardTitle").textContent = content.board.title;
+  board = mountBoard($("board"), store, () => ST, content);
+}
+
 function start() {
   S.manager = $("introMgr").checked;
   emit("choice", "role", S.role);
@@ -583,6 +593,7 @@ function start() {
   $("intro").hidden = true;
   $("stage").hidden = false;
   showBoard();
+  mountBoardPane();
   mountPaper();
   S.focus = true;
   applyView();

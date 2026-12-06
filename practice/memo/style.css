@@ -282,6 +282,17 @@ textarea:focus-visible { outline: 2px solid var(--teal); }
 #board .fine { color: var(--muted); }
 #boardClose { border: 0; background: none; font-size: 26px; line-height: 1; color: var(--muted); }
 
+/* the four tiles: the company number is invented, the rest are the reader's own work */
+#boardTiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 16px; }
+.tile { background: var(--night-2); border: 1px solid var(--night-line); border-radius: 14px; padding: 16px; outline: 2px solid transparent; }
+.tile-label { display: block; font-size: 12px; text-transform: uppercase; color: var(--muted); }
+.tile-value { display: block; margin: 4px 0 6px; font-family: var(--serif); font-size: 28px; line-height: 1.15; color: var(--night-ink); }
+.tile .tag { display: block; font-size: 12px; color: var(--night-ink); opacity: 0.7; }
+.tile[data-source="you"] .tag { color: var(--you); opacity: 1; }
+.tile.tick { animation: tick 600ms var(--ease); }
+@keyframes tick { from { outline-color: var(--you); } to { outline-color: transparent; } }
+.board-headline { margin: 0 0 12px; color: var(--soft); }
+
 #viewSwitch {
   flex: none;
   border: 1px solid var(--night-line);
@@ -392,10 +403,13 @@ textarea:focus-visible { outline: 2px solid var(--teal); }
   #brand b, #brand span { display: inline; }
   #brand span { margin-left: 12px; font-size: 12px; }
   #board { padding: 24px; }
+  #boardTiles { grid-template-columns: repeat(4, 1fr); }
   #stage { padding-left: 24px; padding-right: 24px; }
   button, .chip, summary { min-height: 32px; min-width: 32px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  /* no flash, but the tile still wears the outline for as long as the class is there */
+  .tile.tick { outline-color: var(--you); }
 }
