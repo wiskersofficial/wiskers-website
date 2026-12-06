@@ -1,8 +1,11 @@
 import { evaluate, teamColour } from "./model.js";
+import { omegaFor, springStep } from "./spring.js";
 
 /* The living picture: one dot per person, drawn straight to WebGL (no library).
  * The memo's timeline t (0 = week 1, 1 = week 4, 2 = month 3) decides where
- * every dot stands; the camera, colours and highlights ease towards targets. */
+ * every dot stands; the camera, colours and highlights ease towards targets.
+ * Before any of that the dots can spell the company name and glide into place,
+ * and the whole picture leans a little towards the pointer. */
 
 const DOT_VERT = `
 attribute vec2 a_p;
@@ -151,6 +154,10 @@ export function createField(canvas, { people, calm, onFrame }) {
     colours: null,
     dim: 0,
     dimTarget: 0,
+    tilt: { x: 0, y: 0 },
+    tiltNow: { x: 0, y: 0 },
+    asm: null,
+    pulses: new Map(),
     w: 1,
     h: 1,
     dpr: 1,
@@ -173,10 +180,10 @@ export function createField(canvas, { people, calm, onFrame }) {
   const anchorX = () => (state.cam.x0 + state.cam.x1) / 2;
   const anchorY = () => (state.cam.y0 + state.cam.y1) / 2;
 
-  /* world -> CSS pixels */
+  /* world -> CSS pixels; the pointer tilt moves the camera centre off its usual spot */
   function project(x, y) {
     const s = baseScale() * state.cam.zoom;
-    return [anchorX() + (x - state.cam.cx) * s, anchorY() - (y - state.cam.cy) * s];
+    return [anchorX() + (x - state.cam.cx - state.tiltNow.x) * s, anchorY() - (y - state.cam.cy - state.tiltNow.y) * s];
   }
 
   function arrange(dt) {
@@ -188,17 +195,49 @@ export function createField(canvas, { people, calm, onFrame }) {
     const k = calm ? 1 : 1 - Math.exp(-dt * 5);
     for (const key of Object.keys(state.cam)) state.cam[key] += (state.target[key] - state.cam[key]) * k;
     state.dim += (state.dimTarget - state.dim) * (calm ? 1 : 1 - Math.exp(-dt * 4));
+    /* the tilt eases in on the camera's clock; calm never tilts at all */
+    const tk = calm ? 0 : 1 - Math.exp(-dt * 5);
+    state.tiltNow.x += (state.tilt.x - state.tiltNow.x) * tk;
+    state.tiltNow.y += (state.tilt.y - state.tiltNow.y) * tk;
+  }
+
+  /* The opening: everyone starts on a point of the word and holds it, then each
+   * dot springs to wherever the timeline says it stands. Once all of them are
+   * within a thousandth of a world unit of home and barely moving, the ordinary
+   * evaluate() path takes over again. */
+  function stepAssembly(dt, now) {
+    const a = state.asm;
+    if (!a) return;
+    if (now - a.start < a.opts.holdMs) return;
+    a.holding = false;
+    const h = Math.min(0.05, dt);
+    const omega = omegaFor(a.opts.settleMs);
+    let settled = true;
+    for (let i = 0; i < people.length; i++) {
+      const s = a.spr[i];
+      const e = evaluate(people[i], state.t, calm);
+      const [x, vx] = springStep(s.x, s.vx, e.x, h, omega);
+      const [y, vy] = springStep(s.y, s.vy, e.y, h, omega);
+      s.x = x;
+      s.vx = vx;
+      s.y = y;
+      s.vy = vy;
+      if (Math.abs(x - e.x) > 0.002 || Math.abs(y - e.y) > 0.002 || Math.abs(vx) > 0.01 || Math.abs(vy) > 0.01) settled = false;
+    }
+    if (settled) state.asm = null;
   }
 
   function writeDots(time) {
     const s = baseScale() * state.cam.zoom;
     const diameter = Math.max(2.4, Math.min(30, 0.036 * s * 0.8));
-    const wobble = calm ? 0 : 0.004;
+    const wobble = calm || (state.asm && state.asm.holding) ? 0 : 0.004;
     let n = 0;
     people.forEach((p, i) => {
       const e = evaluate(p, state.t, calm);
-      const x = e.x + Math.sin(time * 1.3 + p.phase) * wobble;
-      const y = e.y + Math.cos(time * 1.1 + p.phase * 1.7) * wobble;
+      /* while assembling, the dot's place comes from the word or the spring */
+      const at = state.asm ? state.asm.spr[i] : null;
+      const x = (at ? at.x : e.x) + Math.sin(time * 1.3 + p.phase) * wobble;
+      const y = (at ? at.y : e.y) + Math.cos(time * 1.1 + p.phase * 1.7) * wobble;
       state.pos[i].x = x;
       state.pos[i].y = y;
       state.pos[i].a = e.a;
@@ -225,6 +264,16 @@ export function createField(canvas, { people, calm, onFrame }) {
       } else if (state.dim > 0.01) {
         alpha *= 1 - 0.62 * state.dim;
       }
+      const pu = state.pulses.get(i);
+      if (pu) {
+        const k = (time * 1000 - pu.at) / pu.ms;
+        if (k >= 1) state.pulses.delete(i);
+        else if (calm) alpha = 1;
+        else {
+          const out = 1 - Math.pow(1 - k, 3);
+          size *= 1.6 - 0.6 * out;
+        }
+      }
       const o = n * STRIDE;
       dotData[o] = px * state.dpr;
       dotData[o + 1] = py * state.dpr;
@@ -244,7 +293,7 @@ export function createField(canvas, { people, calm, onFrame }) {
     gl.useProgram(dustProg);
     gl.uniform2f(loc.dust.res, canvas.width, canvas.height);
     gl.uniform2f(loc.dust.anchor, anchorX() * state.dpr, anchorY() * state.dpr);
-    gl.uniform2f(loc.dust.centre, state.cam.cx, state.cam.cy);
+    gl.uniform2f(loc.dust.centre, state.cam.cx + state.tiltNow.x * 2, state.cam.cy + state.tiltNow.y * 2);
     gl.uniform1f(loc.dust.scale, baseScale() * state.cam.zoom * state.dpr);
     gl.uniform1f(loc.dust.time, calm ? 0 : time);
     gl.uniform1f(loc.dust.dpr, state.dpr);
@@ -313,6 +362,7 @@ export function createField(canvas, { people, calm, onFrame }) {
     last = now;
     const time = now / 1000;
     arrange(dt);
+    stepAssembly(dt, now);
     gl.clearColor(0.043, 0.059, 0.09, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);
@@ -358,6 +408,35 @@ export function createField(canvas, { people, calm, onFrame }) {
     },
     dim(v) {
       state.dimTarget = v;
+    },
+    /* the opening: person i starts on points[i], holds for holdMs, then springs
+     * to the timeline's place for them in about settleMs. The hold can be cut
+     * short by setting opts.holdMs to 0. */
+    assemble(points, opts = {}) {
+      const spr = people.map((p, i) => {
+        const pt = points[i];
+        const e = pt ? null : evaluate(p, state.t, calm);
+        return { x: pt ? pt[0] : e.x, y: pt ? pt[1] : e.y, vx: 0, vy: 0 };
+      });
+      state.asm = { start: performance.now(), opts, holding: true, spr };
+    },
+    get assembling() {
+      return state.asm != null;
+    },
+    /* the picture leans towards the pointer: the camera centre drifts up to 0.03
+     * world units, the dust twice as far, eased in like the camera itself */
+    setTilt(nx, ny) {
+      if (calm) return;
+      const c = (v) => (Number.isFinite(v) ? Math.max(-1, Math.min(1, v)) : 0);
+      state.tilt.x = c(nx) * 0.03;
+      state.tilt.y = c(ny) * 0.03;
+    },
+    /* one person's dot flashes up to 1.6x and eases back to normal, or in calm
+     * simply reads at full strength for a moment */
+    pulse(id, ms = 600) {
+      const i = Math.round(id);
+      if (!(i >= 0 && i < people.length)) return;
+      state.pulses.set(i, { at: performance.now(), ms: Number.isFinite(ms) && ms > 0 ? ms : 600 });
     },
     project,
     position: (id) => state.pos[id],

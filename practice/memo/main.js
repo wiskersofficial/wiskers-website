@@ -1,7 +1,8 @@
 import "@fontsource/dm-serif-display/latin-400.css";
 import content from "./content.json";
-import { people, stats, themeColour, centreOf, clusterKeys, labelAlpha, clusterOf, extent, setPortrait } from "./model.js";
+import { people, stats, themeColour, centreOf, clusterKeys, labelAlpha, clusterOf, extent, setPortrait, rng } from "./model.js";
 import { createField } from "./field.js";
+import { samplePoints } from "./sample.js";
 import { signal } from "./signal.js";
 import { createStore } from "./store.js";
 import { mountReader } from "./reader.js";
@@ -16,9 +17,15 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const sec = (ms) => Math.max(1, Math.round(ms / 1000)) + " s";
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 
+/* the opening word: 120px serif on a 1200 x 240 canvas, spread over 1.8 world units.
+ * INTRO is handed to the field as it is, so a press can cut the hold to nothing. */
+const MASK_W = 1200;
+const MASK_H = 240;
+const INTRO = { holdMs: 1200, settleMs: 900 };
+
 /* the reader's state, held once and read by the reader pane */
 const store = createStore({ rightId: content.check.options.find((o) => o.correct).id });
-window.__memo = { get state() { return store.get(); } };
+window.__memo = { get state() { return store.get(); }, intro: "idle" };
 
 /* every telemetry signal, plus the store event behind it */
 function emit(kind, id, value = null) {
@@ -66,15 +73,24 @@ let tween = null;
 let playing = false;
 let started = false;
 let lastStop = "";
+let introPlaying = false;
+let introStarted = false;
+let holding = false;
 
 /* ---------- field ---------- */
 
 function frame() {
   const [w] = field.size;
   if (!w) return;
+  /* the opening is over once the last dot has settled into its team */
+  if (introStarted && !field.assembling) {
+    introStarted = false;
+    introPlaying = false;
+    window.__memo.intro = "done";
+  }
   const stop = S.t < 0.5 ? 0 : S.t < 1.5 ? 1 : 2;
   syncManager(stop);
-  placeLabels(stop);
+  if (!introPlaying) placeLabels(stop);
   updateCaption(stop);
   $("slider").style.setProperty("--fill", (S.t / 2) * 100 + "%");
   document.querySelectorAll("#stops button").forEach((b, i) => b.classList.toggle("on", i === stop));
@@ -167,6 +183,80 @@ function applyView(instant) {
   field.setView(v, instant);
   field.follow(me ? S.you : null);
   field.dim(me ? 0.65 : 0);
+}
+
+/* ---------- the opening: the dots spell the company name ---------- */
+
+/* the word is drawn once into an offscreen canvas and sampled, so every dot has
+ * a letter of it to start from */
+function wordPoints() {
+  const cv = document.createElement("canvas");
+  cv.width = MASK_W;
+  cv.height = MASK_H;
+  const ctx = cv.getContext("2d");
+  if (!ctx) return null;
+  ctx.font = "120px 'DM Serif Display'";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#fff";
+  ctx.fillText(content.company.name.toUpperCase(), MASK_W / 2, MASK_H / 2);
+  const px = ctx.getImageData(0, 0, MASK_W, MASK_H).data;
+  const alpha = new Uint8Array(MASK_W * MASK_H);
+  for (let i = 0; i < alpha.length; i += 1) alpha[i] = px[i * 4 + 3];
+  return samplePoints(alpha, MASK_W, MASK_H, people.length, rng(210)).map(([fx, fy]) => [
+    (fx - 0.5) * 1.8,
+    (0.5 - fy) * 1.8 * (MASK_H / MASK_W) + 0.07
+  ]);
+}
+
+/* the card waits behind the word: it rises into place when the hold ends */
+function endHold() {
+  holding = false;
+  if ($("intro").hidden) $("intro").hidden = false;
+}
+
+function skipHold() {
+  if (!holding) return;
+  INTRO.holdMs = 0;
+  endHold();
+}
+
+async function playIntro() {
+  if (calm || matchMedia("(hover: none)").matches) {
+    window.__memo.intro = "skipped";
+    return;
+  }
+  window.__memo.intro = "playing";
+  introPlaying = true;
+  $("intro").hidden = true;
+  let points = null;
+  try {
+    await document.fonts.load("120px 'DM Serif Display'");
+    points = wordPoints();
+  } catch (err) {
+    points = null;
+  }
+  /* no mask, no word: the card simply appears as it always did */
+  if (!points) {
+    window.__memo.intro = "skipped";
+    introPlaying = false;
+    endHold();
+    return;
+  }
+  introStarted = true;
+  holding = INTRO.holdMs > 0;
+  field.assemble(points, INTRO);
+  setTimeout(endHold, INTRO.holdMs);
+}
+
+/* a dot flashes when the reader's own count of parts or answers moves */
+function watchParts() {
+  let prev = store.get();
+  store.subscribe((s) => {
+    const moved = s.opened.length !== prev.opened.length || s.asked.length !== prev.asked.length || s.check !== prev.check;
+    prev = s;
+    if (moved && S.you >= 0) field.pulse(S.you);
+  });
 }
 
 /* ---------- timeline ---------- */
@@ -666,6 +756,16 @@ function wire() {
   });
   /* the dots follow the sender's pane: it changes size at the 900 px breakpoint and in the browser UI */
   new ResizeObserver(() => applyView(true)).observe($("sendField"));
+  /* the picture leans a little towards the pointer, on a mouse and never in calm */
+  if (!calm && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    window.addEventListener("pointermove", (e) => {
+      field.setTilt((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
+    });
+    document.addEventListener("pointerleave", () => field.setTilt(0, 0), true);
+  }
+  /* a press or a key ends the word's hold at once */
+  window.addEventListener("keydown", skipHold);
+  window.addEventListener("pointerdown", skipHold);
 }
 
 setPortrait(innerWidth < innerHeight * 0.9);
@@ -679,4 +779,6 @@ if (!field) {
 } else {
   wire();
   applyView(true);
+  watchParts();
+  playIntro();
 }
