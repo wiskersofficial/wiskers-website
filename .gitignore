@@ -11,3 +11,4 @@ dist/
 /test-results/
 /playwright-report/
 /.wrangler/
+/practice/memo/e2e/shots/
