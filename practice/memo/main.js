@@ -8,6 +8,7 @@ import { createStore } from "./store.js";
 import { mountReader } from "./reader.js";
 import { mountBoard } from "./board.js";
 import { mountLayout } from "./layout.js";
+import { mountCrowd } from "./crowd.js";
 import { mountPath, revealModel } from "./path.js";
 import { buildReceipt, drawReceipt, downloadReceipt } from "./receipt.js";
 
@@ -98,6 +99,7 @@ let lastStop = "";
 let introPlaying = false;
 let introStarted = false;
 let holding = false;
+let crowd = null;
 
 /* ---------- field ---------- */
 
@@ -113,6 +115,7 @@ function frame() {
   const stop = S.t < 0.5 ? 0 : S.t < 1.5 ? 1 : 2;
   syncManager(stop);
   if (!introPlaying) placeLabels(stop);
+  if (crowd) crowd.track();
   updateCaption(stop);
   $("slider").style.setProperty("--fill", (S.t / 2) * 100 + "%");
   document.querySelectorAll("#stops button").forEach((b, i) => b.classList.toggle("on", i === stop));
@@ -812,6 +815,10 @@ function start() {
   mountBoardPane();
   mountPaper();
   mountPathPane();
+  crowd = mountCrowd({ field, people, content, surface: $("sendField"), getYou: () => S.you, calm });
+  crowd.onState(store.get());
+  store.subscribe((st) => crowd.onState(st));
+  crowd.run();
   S.focus = true;
   applyView();
   setTimeout(() => {

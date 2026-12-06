@@ -560,3 +560,64 @@ body:not([data-step="3"]) #asksRow { display: none; }
 #reader::after { content: ""; display: block; height: 120px; }
 #sheet, #reveal { scroll-margin-bottom: 140px; }
 #reader { padding-bottom: 0 !important; }
+
+/* ---------- the crowd made touchable: hover card, live feed, ripple ---------- */
+
+#sendField { position: relative; cursor: crosshair; }
+
+#crowdCard {
+  position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none;
+  width: 236px; padding: 12px 14px 10px; border-radius: 12px;
+  background: rgba(18, 25, 39, 0.94); border: 1px solid rgba(233, 237, 245, 0.16);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5); color: var(--night-ink);
+  display: grid; gap: 3px; backdrop-filter: blur(10px);
+}
+#crowdCard b { font-family: var(--serif); font-weight: 400; font-size: 19px; line-height: 1.15; }
+#crowdCard .job { font-size: 12px; color: #9aa4b5; }
+#crowdCard .st { margin-top: 6px; font-size: 13px; font-weight: 650; }
+#crowdCard .st.ok { color: #5ef0b0; }
+#crowdCard .st.bad { color: #ff7a7a; }
+#crowdCard .st.nil { color: #9aa4b5; }
+#crowdCard .tail { font-size: 12px; color: #c7cfdd; line-height: 1.4; }
+#crowdCard i { margin-top: 4px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #6b7587; font-style: normal; }
+
+#crowdRing {
+  position: fixed; left: 0; top: 0; z-index: 29; pointer-events: none;
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 2px solid #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.12), 0 0 18px rgba(255, 255, 255, 0.5);
+}
+
+#feed {
+  position: absolute; left: 16px; right: 16px; top: 12px; z-index: 5; pointer-events: none; display: grid; gap: 8px; justify-items: start;
+}
+#feed .ticker {
+  display: flex; align-items: center; gap: 10px; max-width: 100%; padding: 7px 12px; border-radius: 99px; font-size: 12.5px;
+  background: rgba(11, 15, 23, 0.86); border: 1px solid rgba(233, 237, 245, 0.1); color: #c7cfdd;
+}
+#feed .tag { flex: none; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 650; color: #8b95a7; }
+#feed .tick { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#feed .tick.in { animation: feedIn 0.45s var(--ease) both; }
+#feed .tick em { font-style: normal; color: #fff; font-weight: 650; }
+#feed .tick b { color: #e9edf5; font-weight: 600; }
+#feed b.ok { color: #5ef0b0 !important; }
+#feed b.bad { color: #ff7a7a !important; }
+#feed .dot { display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; }
+#feed .live { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #ff5d5d; animation: livePulse 1.6s infinite; }
+@keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(255, 93, 93, 0.6); } 70%, 100% { box-shadow: 0 0 0 8px rgba(255, 93, 93, 0); } }
+#feed .trail { display: flex; flex-wrap: wrap; gap: 6px; }
+#feed .chip-you {
+  padding: 5px 11px; border-radius: 99px; font-size: 12px; color: #ffe2cc; background: rgba(120, 58, 16, 0.9); border: 1px solid rgba(255, 150, 70, 0.65);
+  box-shadow: 0 0 18px rgba(200, 100, 30, 0.35); animation: feedIn 0.5s var(--ease) both;
+}
+#feed .chip-you b { color: #fff; font-weight: 650; }
+#feed .dot.you { background: var(--you); box-shadow: 0 0 10px var(--you); }
+@keyframes feedIn { from { opacity: 0; transform: translateY(-8px) scale(0.98); } }
+
+.ripple {
+  position: fixed; z-index: 28; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; pointer-events: none;
+  border: 2px solid var(--you); animation: ripple 1.3s var(--ease) forwards;
+}
+@keyframes ripple { from { transform: scale(0.6); opacity: 0.95; } to { transform: scale(11); opacity: 0; } }
+
+@media (max-width: 899px) { #crowdCard { width: 200px; } #feed .tag { display: none; } }
+@media (prefers-reduced-motion: reduce) { #feed .tick.in, #feed .chip-you, .ripple, #feed .live { animation: none; } .ripple { display: none; } }
