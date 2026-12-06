@@ -78,7 +78,7 @@ test("pane only takes its two names", () => {
 // T8
 test("lens only takes its three names", () => {
   const s = initialState();
-  assert.equal(reduce(s, { kind: "tune", id: "lens", value: "worries" }).lens, "worries");
+  assert.equal(reduce(s, { kind: "tune", id: "lens", value: "worry" }).lens, "worry");
   assert.equal(reduce(s, { kind: "tune", id: "lens", value: "x" }), s);
 });
 

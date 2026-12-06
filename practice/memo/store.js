@@ -4,7 +4,7 @@
  * browser, no bundled content, so Node can test it. ctx.rightId is the id of the
  * correct check option; it is the only thing reduce needs from outside. */
 
-const LENSES = ["understood", "worries", "managers"];
+const LENSES = ["understood", "worry", "managers"];
 const PANES = ["you", "sender"];
 
 export function initialState() {
