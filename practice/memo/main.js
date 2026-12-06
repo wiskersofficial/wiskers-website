@@ -7,6 +7,7 @@ import { signal } from "./signal.js";
 import { createStore } from "./store.js";
 import { mountReader } from "./reader.js";
 import { mountBoard } from "./board.js";
+import { mountLayout } from "./layout.js";
 
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -25,7 +26,19 @@ const INTRO = { holdMs: 1200, settleMs: 900 };
 
 /* the reader's state, held once and read by the reader pane */
 const store = createStore({ rightId: content.check.options.find((o) => o.correct).id });
-window.__memo = { get state() { return store.get(); }, intro: "idle" };
+window.__memo = {
+  get state() {
+    return store.get();
+  },
+  get badge() {
+    const b = document.querySelector("#paneTabs .badge-plus");
+    return b && !b.hidden ? b.textContent : "";
+  },
+  intro: "idle"
+};
+
+/* on a phone the two panes sit side by side: tabs at the top, a count on the sender */
+mountLayout($("app"), store, content);
 
 /* every telemetry signal, plus the store event behind it */
 function emit(kind, id, value = null) {

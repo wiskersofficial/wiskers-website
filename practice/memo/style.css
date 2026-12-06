@@ -398,6 +398,73 @@ textarea:focus-visible { outline: 2px solid var(--teal); }
 
 #nogl { position: fixed; inset: 0; z-index: 4; padding: 24px; background: var(--night); overflow: auto; color: var(--soft); }
 
+/* ---------- the phone's tabs ---------- */
+
+/* hidden everywhere until the phone width shows it, and until the memo opens */
+#paneTabs {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 3;
+  height: calc(52px + env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+  color-scheme: light;
+}
+#paneTabs [role="tab"] {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+#paneTabs [role="tab"][aria-selected="true"] { color: var(--ink); }
+.tab-ink {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 50%;
+  height: 3px;
+  background: var(--teal);
+  transform: translateX(0);
+  transition: transform 480ms var(--ease-pane);
+}
+.badge-plus {
+  display: inline-block;
+  margin-left: 8px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: var(--you);
+  color: #fff;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: center;
+}
+
+@media (max-width: 899.98px) {
+  #paneTabs { display: flex; }
+  /* the panes keep their own padding; this keeps their first line clear of the bar */
+  #reader, #sender { padding-top: calc(52px + env(safe-area-inset-top)); }
+}
 @media (min-width: 900px) {
   #app {
     grid-template-columns: minmax(420px, 5fr) 7fr;
@@ -424,3 +491,4 @@ textarea:focus-visible { outline: 2px solid var(--teal); }
 
 /* before the memo opens only the canvas and the intro show, so the assembling word is seen */
 body:not(.started) #app { visibility: hidden; }
+body:not(.started) #paneTabs { display: none; }
