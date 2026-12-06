@@ -1,7 +1,16 @@
+import "@fontsource/dm-serif-display/latin-400.css";
 import content from "./content.json";
-import { people, stats, themeColour, centreOf, clusterKeys, labelAlpha, clusterOf, extent, setPortrait } from "./model.js";
+import { people, stats, themeColour, centreOf, clusterKeys, labelAlpha, clusterOf, extent, setPortrait, rng } from "./model.js";
 import { createField } from "./field.js";
+import { samplePoints, spreadPoints } from "./sample.js";
 import { signal } from "./signal.js";
+import { createStore } from "./store.js";
+import { mountReader } from "./reader.js";
+import { mountBoard } from "./board.js";
+import { mountLayout } from "./layout.js";
+import { mountCrowd } from "./crowd.js";
+import { mountPath, revealModel } from "./path.js";
+import { buildReceipt, drawReceipt, downloadReceipt } from "./receipt.js";
 
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -11,6 +20,51 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const sec = (ms) => Math.max(1, Math.round(ms / 1000)) + " s";
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+
+/* the opening word: 190px serif, outlined 7px so the strokes are thick enough to hold dots, on a 1200 x 240 canvas, spread over 1.8 world units.
+ * INTRO is handed to the field as it is, so a press can cut the hold to nothing. */
+const MASK_W = 1200;
+const MASK_H = 240;
+const INTRO = { holdMs: 1200, settleMs: 900 };
+
+/* the reader's state, held once and read by the reader pane */
+const store = createStore({ rightId: content.check.options.find((o) => o.correct).id });
+/* the page shows only what the current step needs: CSS reads body[data-step] */
+document.body.dataset.step = String(store.get().step);
+store.subscribe((s) => { document.body.dataset.step = String(s.step); });
+window.__memo = {
+  get state() {
+    return store.get();
+  },
+  get step() {
+    return store.get().step;
+  },
+  get badge() {
+    const b = document.querySelector("#paneTabs .badge-plus");
+    return b && !b.hidden ? b.textContent : "";
+  },
+  intro: "idle"
+};
+
+/* on a phone the two panes sit side by side: tabs at the top, a count on the sender */
+mountLayout($("app"), store, content);
+
+/* every telemetry signal, plus the store event behind it */
+function emit(kind, id, value = null) {
+  signal(kind, id, value);
+  if (kind === "dive" && typeof id === "string" && id.startsWith("part-")) {
+    store.emit({ kind: "dive", id: id.slice("part-".length) });
+  } else if (kind === "dive" && typeof id === "string" && id.startsWith("answer-")) {
+    store.emit({ kind: "choice", id: "ask", value: id.slice("answer-".length) });
+  } else if (kind === "end" && id === "check") {
+    store.emit({ kind: "choice", id: "check", value: String(value).replace(/ (correct|wrong)$/, "") });
+  } else if (kind === "step" && id === "time") {
+    const i = content.stops.findIndex((s) => s.id === value);
+    if (i >= 0) store.emit({ kind: "tune", id: "timeline", value: i });
+  } else if (kind === "choice" && (id === "role" || id === "manager")) {
+    store.emit({ kind: "choice", id, value });
+  }
+}
 
 /* radius of each cluster's label offset, in world units */
 const RADIUS = { sales: 0.26, support: 0.23, success: 0.19, care: 0.31, platform: 0.25, reports: 0.09, other: 0.27 };
@@ -24,6 +78,8 @@ const S = {
   focus: false,
   open: null,
   openAt: 0,
+  block: null,
+  blockAt: 0,
   partMs: {},
   seen: new Set(),
   answers: [],
@@ -33,18 +89,33 @@ const S = {
 };
 
 let field = null;
+let reader = null;
+let board = null;
+let path = null;
 let tween = null;
 let playing = false;
+let started = false;
 let lastStop = "";
+let introPlaying = false;
+let introStarted = false;
+let holding = false;
+let crowd = null;
 
 /* ---------- field ---------- */
 
 function frame() {
   const [w] = field.size;
   if (!w) return;
+  /* the opening is over once the last dot has settled into its team */
+  if (introStarted && !field.assembling) {
+    introStarted = false;
+    introPlaying = false;
+    window.__memo.intro = "done";
+  }
   const stop = S.t < 0.5 ? 0 : S.t < 1.5 ? 1 : 2;
   syncManager(stop);
-  placeLabels(stop);
+  if (!introPlaying) placeLabels(stop);
+  if (crowd) crowd.track();
   updateCaption(stop);
   $("slider").style.setProperty("--fill", (S.t / 2) * 100 + "%");
   document.querySelectorAll("#stops button").forEach((b, i) => b.classList.toggle("on", i === stop));
@@ -97,7 +168,7 @@ function setLabelText(stop) {
 }
 
 function placeLabels(stop) {
-  const dim = S.focus ? 0.0 : 1;
+  const dim = S.focus && innerWidth < 900 ? 0.0 : 1;
   setLabelText(stop);
   for (const key of clusterKeys) {
     const c = centreOf(key);
@@ -116,32 +187,114 @@ function placeLabels(stop) {
   }
 }
 
-function applyView(instant) {
-  const W = innerWidth;
-  const H = innerHeight;
-  const wide = W >= 860;
-  const panel = !$("sheet").hidden || !$("board").hidden;
-  const top = $("parts").hidden ? 56 : $("parts").getBoundingClientRect().bottom + 6;
-  let x0 = 8;
-  let x1 = W - 8;
-  let y1;
-  if (wide) {
-    y1 = $("stage").hidden ? H - 16 : $("stage").getBoundingClientRect().top - 4;
-    if (panel) x1 = W - 448;
-  } else {
-    y1 = panel ? H * 0.5 - 4 : $("stage").hidden ? H - 16 : $("stage").getBoundingClientRect().top + 6;
+/* the dots live in the sender's pane after the memo opens: before that, the whole window */
+function fieldBox() {
+  if (!started) return { x0: 8, x1: innerWidth - 8, y0: 8, y1: innerHeight - 8 };
+  const r = $("sendField").getBoundingClientRect();
+  /* on a laptop the field runs under the glass bars above and below it: aim the camera at the free band */
+  if (innerWidth >= 900) {
+    const feed = document.getElementById("feed");
+    const top = Math.max($("board").getBoundingClientRect().bottom, feed ? feed.getBoundingClientRect().bottom : 0) + 34;
+    const low = $("fieldBar").getBoundingClientRect().top;
+    return { x0: r.left, x1: r.right - 28, y0: Math.min(top, r.bottom - 120), y1: Math.max(low, top + 120) };
   }
+  return { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom };
+}
+
+function applyView(instant) {
+  const box = fieldBox();
+  /* a collapsed pane has no box to give the camera; keep the last one */
+  if (box.x1 - box.x0 < 1 || box.y1 - box.y0 < 1) return;
   const me = S.focus && S.you >= 0;
+  /* a laptop has room for the whole company: keep it all in frame and only dim everyone but you.
+   * a phone leans in on your group instead */
+  const lean = me && innerWidth < 900;
   const ex = extent();
-  const v = { x0, x1, y0: top, y1, zoom: me ? 2.4 : 1, ew: ex.w, eh: ex.h };
-  if (!me) {
+  const v = { ...box, zoom: lean ? 1.2 : 1, ew: ex.w, eh: ex.h };
+  if (!lean) {
     v.cx = 0;
     v.cy = ex.cy;
   }
   field.setView(v, instant);
-  field.follow(me ? S.you : null);
+  field.follow(lean ? S.you : null);
   field.dim(me ? 0.65 : 0);
-  document.body.classList.toggle("has-panel", panel);
+}
+
+/* ---------- the opening: the dots spell the company name ---------- */
+
+/* the word is drawn once into an offscreen canvas and sampled, so every dot has
+ * a letter of it to start from */
+function wordPoints() {
+  const cv = document.createElement("canvas");
+  cv.width = MASK_W;
+  cv.height = MASK_H;
+  const ctx = cv.getContext("2d");
+  if (!ctx) return null;
+  ctx.font = "190px 'DM Serif Display'";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#fff";
+  ctx.lineWidth = 7;
+  ctx.strokeStyle = "#fff";
+  ctx.strokeText(content.company.name.toUpperCase(), MASK_W / 2, MASK_H / 2);
+  ctx.fillText(content.company.name.toUpperCase(), MASK_W / 2, MASK_H / 2);
+  const px = ctx.getImageData(0, 0, MASK_W, MASK_H).data;
+  const alpha = new Uint8Array(MASK_W * MASK_H);
+  for (let i = 0; i < alpha.length; i += 1) alpha[i] = px[i * 4 + 3];
+  return spreadPoints(samplePoints(alpha, MASK_W, MASK_H, people.length, rng(210)), alpha, MASK_W, MASK_H, 16, 24).map(([fx, fy]) => [
+    (fx - 0.5) * 1.8,
+    (0.5 - fy) * 1.8 * (MASK_H / MASK_W) + 0.07
+  ]);
+}
+
+/* the card waits behind the word: it rises into place when the hold ends */
+function endHold() {
+  holding = false;
+  if ($("intro").hidden) $("intro").hidden = false;
+}
+
+function skipHold() {
+  if (!holding) return;
+  INTRO.holdMs = 0;
+  endHold();
+}
+
+async function playIntro() {
+  if (calm || matchMedia("(hover: none)").matches) {
+    window.__memo.intro = "skipped";
+    return;
+  }
+  window.__memo.intro = "playing";
+  introPlaying = true;
+  $("intro").hidden = true;
+  let points = null;
+  try {
+    await document.fonts.load("190px 'DM Serif Display'");
+    points = wordPoints();
+  } catch (err) {
+    points = null;
+  }
+  /* no mask, no word: the card simply appears as it always did */
+  if (!points) {
+    window.__memo.intro = "skipped";
+    introPlaying = false;
+    endHold();
+    return;
+  }
+  introStarted = true;
+  holding = INTRO.holdMs > 0;
+  field.assemble(points, INTRO);
+  setTimeout(endHold, INTRO.holdMs);
+}
+
+/* a dot flashes when the reader's own count of parts or answers moves */
+function watchParts() {
+  let prev = store.get();
+  store.subscribe((s) => {
+    const moved = s.opened.length !== prev.opened.length || s.asked.length !== prev.asked.length || s.check !== prev.check;
+    prev = s;
+    if (moved && S.you >= 0) field.pulse(S.you);
+  });
 }
 
 /* ---------- timeline ---------- */
@@ -183,7 +336,7 @@ function rested() {
   const id = content.stops[i].id;
   if (id !== lastStop) {
     lastStop = id;
-    signal("step", "time", id);
+    emit("step", "time", id);
   }
 }
 
@@ -202,7 +355,7 @@ async function play() {
   if (playing) return stopPlay();
   playing = true;
   $("play").classList.add("on");
-  signal("beat", "play");
+  emit("beat", "play");
   if (S.t > 1.9) setT(0);
   if (S.t < 0.99) {
     if (!(await animateTo(1, (1 - S.t) * 3400 + 400)) || !playing) return stopPlay();
@@ -223,18 +376,17 @@ function updateCaption(stop) {
   }
 }
 
-/* ---------- panels ---------- */
+/* ---------- the sheet, a block in the reader ---------- */
 
 function openSheet(id, kicker, title, html) {
   closeSheet(true);
-  closeBoard(true);
   S.open = id;
   S.openAt = performance.now();
   $("sheetKicker").textContent = kicker;
   $("sheetTitle").textContent = title;
   $("sheetBody").innerHTML = html;
   $("sheet").hidden = false;
-  $("sheet").scrollTop = 0;
+  $("sheet").scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
   S.focus = id === "me";
   applyView();
 }
@@ -243,60 +395,16 @@ function closeSheet(quiet) {
   if (!S.open) return;
   const ms = performance.now() - S.openAt;
   S.partMs[S.open] = (S.partMs[S.open] || 0) + ms;
-  signal("look", S.open, Math.round(ms));
+  emit("look", S.open, Math.round(ms));
   S.open = null;
   $("sheet").hidden = true;
   S.focus = false;
-  document.querySelectorAll("#parts .chip").forEach((c) => c.classList.remove("on"));
   if (!quiet) applyView();
-}
-
-function openPart(id) {
-  stopPlay();
-  signal("dive", "part-" + id);
-  S.seen.add("part-" + id);
-  document.querySelectorAll("#parts .chip").forEach((c) => c.classList.toggle("on", c.dataset.id === id));
-  const chip = document.querySelector(`#parts .chip[data-id="${id}"]`);
-  if (chip) chip.classList.add("seen");
-  const part = content.parts.find((p) => p.id === id);
-  let html = "";
-  if (id === "me") {
-    const role = content.roles.find((r) => r.id === S.role);
-    html += `<p>${esc(part.byRole[S.role])}</p>`;
-    if (S.manager) html += `<p><b>${esc(part.manager.split(":")[0])}:</b>${esc(part.manager.slice(part.manager.indexOf(":") + 1))}</p>`;
-    html += `<p class="fine">You are the bright dot, reading as ${esc(role.label)}. The line shows who you report to at this point on the timeline.</p>`;
-    if (S.t < 0.9) animateTo(1, 1400);
-  } else if (id === "when") {
-    html += `<ul class="when">${part.list.map((r, i) => `<li data-stop="${i}"><b>${esc(r[0])}</b><span>${esc(r[1])}</span></li>`).join("")}</ul>`;
-  } else {
-    html += `<p>${esc(part.body)}</p>`;
-    if (id === "what" && S.t < 0.9) animateTo(1, 1400);
-    if (id === "next") {
-      html += `<p class="fine">Still wondering about something the memo did not cover? Optional. It stays on this page.</p><textarea id="wonder" placeholder="I still wonder..." maxlength="300">${esc(S.wonder)}</textarea>`;
-    }
-  }
-  openSheet(id, "The memo, part " + (content.parts.findIndex((p) => p.id === id) + 1) + " of " + content.parts.length, part.title, html);
-  const w = $("wonder");
-  if (w) {
-    w.addEventListener("input", () => {
-      S.wonder = w.value.trim();
-    });
-    w.addEventListener("change", () => signal("choice", "wonder", S.wonder.length + " chars"));
-  }
-  $("sheetBody").querySelectorAll(".when li").forEach((li) => li.addEventListener("click", () => goStop(+li.dataset.stop, 900)));
-}
-
-function openPlain() {
-  stopPlay();
-  signal("dive", "plain-email");
-  document.querySelectorAll("#parts .chip").forEach((c) => c.classList.toggle("on", c.dataset.id === "plain"));
-  const html = `<div class="email"><div class="hd">From: Leadership<br>To: Everyone<br>Subject: ${esc(content.title)}</div>${esc(content.memo)}</div><p class="fine" style="margin-top:10px">This is how it would arrive: one block, the same for everyone, and no way for the sender to know what you read.</p>`;
-  openSheet("plain", "As an email", content.title, html);
 }
 
 function openAnswer(a, chip) {
   stopPlay();
-  signal("dive", "answer-" + a.id, a.answered === false ? "unanswered" : "answered");
+  emit("dive", "answer-" + a.id, a.answered === false ? "unanswered" : "answered");
   S.answers.push({ id: a.id, q: a.q, theme: a.theme, answered: a.answered !== false });
   S.seen.add("answer-" + a.id);
   chip.classList.add("seen");
@@ -306,7 +414,7 @@ function openAnswer(a, chip) {
 
 function openCheck() {
   stopPlay();
-  signal("dive", "check");
+  emit("dive", "check");
   const c = content.check;
   const html =
     `<p>${esc(c.q)}</p>` +
@@ -323,7 +431,7 @@ function answerCheck(id, again) {
   const right = !!opt.correct;
   if (!again) {
     S.check = { id, right, label: opt.label, misread: opt.misread || null };
-    signal("end", "check", id + (right ? " correct" : " wrong"));
+    emit("end", "check", id + (right ? " correct" : " wrong"));
   }
   $("sheetBody").querySelectorAll(".opt").forEach((b) => {
     b.disabled = true;
@@ -374,7 +482,7 @@ function clusterStats(key) {
   return { n: m.length, wrong: pct(wrong.length, opened.length), top: top ? content.themes[top[0]].label : "", notReady: leads.filter((p) => !p.ill.ready).length, leads: leads.length };
 }
 
-function applyLens(lens) {
+function applyLens(lens, quiet) {
   S.lens = lens;
   const cols = lensColours(lens);
   if (S.you >= 0) {
@@ -391,7 +499,8 @@ function applyLens(lens) {
   labelText.success = null;
   $("legend").innerHTML = legend(lens);
   document.querySelectorAll("#lens .chip").forEach((c) => c.classList.toggle("on", c.dataset.id === lens));
-  signal("tune", "lens", lens);
+  /* the sender's side now opens with the memo, so it colours the dots without the reader tuning anything */
+  if (!quiet) emit("tune", "lens", lens);
 }
 
 function yourColour(lens) {
@@ -478,32 +587,128 @@ function renderInsights() {
     .join("");
 }
 
+function showBoard() {
+  $("board").hidden = false;
+  $("viewSwitch").hidden = false;
+  $("mgrBox").checked = S.manager;
+  applyLens(S.lens, true);
+  renderInsights();
+}
+
 function openBoard() {
+  if (!started) return;
   stopPlay();
   closeSheet(true);
-  signal("dive", "sender-view");
+  emit("dive", "sender-view");
   S.boardAt = performance.now();
-  $("board").hidden = false;
-  $("board").scrollTop = 0;
-  $("viewSwitch").textContent = "Reader's view";
-  $("viewSwitch").classList.add("on");
-  $("mgrBox").checked = S.manager;
-  applyLens(S.lens);
-  renderInsights();
+  showBoard();
+  $("insightsBox").open = true;
   S.focus = false;
   applyView();
   if (S.t < 0.99 || S.t > 1.01) animateTo(1, 900);
 }
 
+/* the sender's side is always on screen now; closing it closes its details */
 function closeBoard(quiet) {
-  if ($("board").hidden) return;
-  signal("look", "sender-view", Math.round(performance.now() - S.boardAt));
-  $("board").hidden = true;
-  $("viewSwitch").textContent = "Sender's view";
-  $("viewSwitch").classList.remove("on");
-  field.setColours(null);
-  labelText = {};
+  if (!started || $("board").hidden) return;
+  emit("look", "sender-view", Math.round(performance.now() - S.boardAt));
+  $("insightsBox").open = false;
   if (!quiet) applyView();
+}
+
+/* ---------- the guided path ---------- */
+
+/* five steps, each one moving the reader's own side of the page: the bar is a
+ * route through the memo, not a tour of it */
+function onStep(step) {
+  emit("step", "path", step);
+  if (step !== 5) hideReveal();
+  if (step === 1) {
+    S.focus = false;
+    applyView();
+    $("reader").scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+  } else if (step === 2) {
+    /* the manager line only shows while the reader's own dot is in focus */
+    S.focus = true;
+    applyView();
+    goStop(1, 1100);
+  } else if (step === 3) {
+    const row = $("asksRow");
+    row.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+    row.classList.add("attention");
+    setTimeout(() => row.classList.remove("attention"), 1200);
+  } else if (step === 4) {
+    openCheck();
+  } else if (step === 5) {
+    showReveal();
+  }
+}
+
+/* the sheet was on screen behind the reveal: put it back as it was on the way out */
+let sheetWasHidden = true;
+
+function hideReveal() {
+  if ($("reveal").hidden) return;
+  $("reveal").hidden = true;
+  $("sheet").hidden = sheetWasHidden;
+}
+
+function showReveal() {
+  stopPlay();
+  const el = $("reveal");
+  sheetWasHidden = $("sheet").hidden;
+  closeSheet(true);
+  $("sheet").hidden = true;
+  const model = revealModel(store.get(), content, ST);
+  el.textContent = "";
+  const head = document.createElement("h2");
+  head.textContent = content.path[4].label;
+  const got = document.createElement("p");
+  got.textContent = model.got;
+  el.append(head, got);
+  if (model.misread !== null) {
+    const misread = document.createElement("p");
+    misread.className = "misread";
+    misread.textContent = model.misread;
+    el.append(misread);
+  }
+  model.lines.forEach((text, i) => {
+    const p = document.createElement("p");
+    if (i > 0) p.className = "fine";
+    p.textContent = text;
+    el.append(p);
+  });
+  const canvas = document.createElement("canvas");
+  canvas.id = "receiptPreview";
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.id = "receiptBtn";
+  btn.className = "primary";
+  btn.textContent = content.ui.receiptButton;
+  btn.addEventListener("click", () => {
+    downloadReceipt(canvas, content.ui.receiptFile);
+    emit("beat", "receipt");
+  });
+  el.append(canvas, btn);
+  el.hidden = false;
+  el.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+  drawPreview(canvas);
+}
+
+/* the receipt keeps its own 1080 x 1350 and the stylesheet shrinks it, so every
+ * width the layout asks for is measured in the real serif face */
+async function drawPreview(canvas) {
+  try {
+    await document.fonts.load("56px 'DM Serif Display'");
+  } catch (err) {
+    /* the fallback face still lays the receipt out */
+  }
+  const scratch = document.createElement("canvas").getContext("2d");
+  const measure = (text, font) => {
+    scratch.font = font;
+    return scratch.measureText(text).width;
+  };
+  drawReceipt(canvas, buildReceipt(store.get(), content, ST, measure));
 }
 
 /* ---------- people ---------- */
@@ -520,6 +725,8 @@ function pickYou() {
 /* ---------- start ---------- */
 
 function buildUI() {
+  document.querySelector(".memo-title").textContent = content.title;
+
   const roles = $("roles");
   content.roles.forEach((r) => {
     const b = document.createElement("button");
@@ -533,24 +740,6 @@ function buildUI() {
     });
     roles.append(b);
   });
-
-  const parts = $("parts");
-  content.parts.forEach((p) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "chip";
-    b.dataset.id = p.id;
-    b.textContent = p.label;
-    b.addEventListener("click", () => (S.open === p.id ? (closeSheet(), applyView()) : openPart(p.id)));
-    parts.append(b);
-  });
-  const plain = document.createElement("button");
-  plain.type = "button";
-  plain.className = "chip ghost";
-  plain.dataset.id = "plain";
-  plain.textContent = "As an email";
-  plain.addEventListener("click", () => (S.open === "plain" ? (closeSheet(), applyView()) : openPlain()));
-  parts.append(plain);
 
   const asks = $("asks");
   content.answers.forEach((a) => {
@@ -584,15 +773,62 @@ function buildUI() {
   });
 }
 
+/* the paper reader takes over from the old part chips: one open block at a time */
+function mountPaper() {
+  if (reader) return;
+  reader = mountReader($("reader"), store, content, {
+    onOpen(id) {
+      stopPlay();
+      if (S.block && S.block !== id) {
+        const ms = performance.now() - S.blockAt;
+        S.partMs[S.block] = (S.partMs[S.block] || 0) + ms;
+        emit("look", "part-" + S.block, Math.round(ms));
+      }
+      emit("dive", "part-" + id);
+      S.seen.add("part-" + id);
+      S.block = id;
+      S.blockAt = performance.now();
+      if ((id === "me" || id === "what") && S.t < 0.9) animateTo(1, 1400);
+      S.focus = id === "me";
+      applyView();
+    },
+    onStop(i) {
+      goStop(i, 900);
+    }
+  });
+}
+
+/* the four numbers at the top of the sender's pane follow the reader's own taps */
+function mountBoardPane() {
+  if (board) return;
+  $("board").querySelector(".kicker").textContent = content.board.kicker;
+  $("boardTitle").textContent = content.board.title;
+  board = mountBoard($("board"), store, () => ST, content);
+}
+
+function mountPathPane() {
+  if (path) return;
+  path = mountPath($("reader"), store, content, { onStep });
+}
+
 function start() {
   S.manager = $("introMgr").checked;
-  signal("choice", "role", S.role);
-  signal("choice", "manager", S.manager);
+  emit("choice", "role", S.role);
+  emit("choice", "manager", S.manager);
   pickYou();
+  started = true;
+  document.body.classList.add("started");
+  S.boardAt = performance.now();
   $("intro").hidden = true;
-  $("parts").hidden = false;
   $("stage").hidden = false;
-  $("viewSwitch").hidden = false;
+  showBoard();
+  mountBoardPane();
+  mountPaper();
+  mountPathPane();
+  crowd = mountCrowd({ field, people, content, surface: $("sendField"), getYou: () => S.you, calm });
+  crowd.onState(store.get());
+  store.subscribe((st) => crowd.onState(st));
+  crowd.run();
   S.focus = true;
   applyView();
   setTimeout(() => {
@@ -601,10 +837,15 @@ function start() {
       applyView();
     }
   }, calm ? 600 : 1800);
+  /* the path starts as soon as the memo is open, and the bar brings the route */
+  store.emit({ kind: "step", id: "path", value: 1 });
+  emit("step", "path", 1);
 }
 
 function wire() {
   $("go").addEventListener("click", start);
+  /* on a phone the panes slide: keep the dots inside the sender pane while it moves */
+  $("app").addEventListener("scroll", () => started && applyView(true), { passive: true });
   $("sheetClose").addEventListener("click", () => {
     closeSheet();
     applyView();
@@ -613,7 +854,14 @@ function wire() {
     closeBoard();
     applyView();
   });
-  $("viewSwitch").addEventListener("click", () => ($("board").hidden ? openBoard() : (closeBoard(), applyView())));
+  $("viewSwitch").addEventListener("click", () => {
+    $("insightsBox").open = !$("insightsBox").open;
+  });
+  $("insightsBox").addEventListener("toggle", () => {
+    const on = $("insightsBox").open;
+    $("viewSwitch").classList.toggle("on", on);
+    $("viewSwitch").setAttribute("aria-expanded", String(on));
+  });
   $("checkBtn").addEventListener("click", () => (S.open === "check" ? (closeSheet(), applyView()) : openCheck()));
   $("play").addEventListener("click", play);
   $("slider").addEventListener("input", (e) => {
@@ -627,11 +875,26 @@ function wire() {
     pickYou();
     applyLens(S.lens);
     renderInsights();
-    signal("choice", "manager", S.manager);
+    emit("choice", "manager", S.manager);
+  });
+  /* the reader closes its open block when its head is clicked again: record the time spent */
+  $("reader").addEventListener("click", (e) => {
+    const head = e.target.closest(".block-head");
+    if (!head || head.getAttribute("aria-expanded") !== "false" || !S.block) return;
+    const ms = performance.now() - S.blockAt;
+    S.partMs[S.block] = (S.partMs[S.block] || 0) + ms;
+    emit("look", "part-" + S.block, Math.round(ms));
+    S.block = null;
+  });
+  $("reader").addEventListener("input", (e) => {
+    if (e.target.id === "wonder") S.wonder = e.target.value.trim();
+  });
+  $("reader").addEventListener("change", (e) => {
+    if (e.target.id === "wonder") emit("choice", "wonder", S.wonder.length + " chars");
   });
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      if (!$("board").hidden) closeBoard();
+      if ($("insightsBox").open) closeBoard();
       closeSheet();
       applyView();
     }
@@ -640,6 +903,18 @@ function wire() {
     if (setPortrait(innerWidth < innerHeight * 0.9) && S.you >= 0) pickYou();
     applyView(true);
   });
+  /* the dots follow the sender's pane: it changes size at the 900 px breakpoint and in the browser UI */
+  new ResizeObserver(() => applyView(true)).observe($("sendField"));
+  /* the picture leans a little towards the pointer, on a mouse and never in calm */
+  if (!calm && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    window.addEventListener("pointermove", (e) => {
+      field.setTilt((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
+    });
+    document.addEventListener("pointerleave", () => field.setTilt(0, 0), true);
+  }
+  /* a press or a key ends the word's hold at once */
+  window.addEventListener("keydown", skipHold);
+  window.addEventListener("pointerdown", skipHold);
 }
 
 setPortrait(innerWidth < innerHeight * 0.9);
@@ -653,4 +928,6 @@ if (!field) {
 } else {
   wire();
   applyView(true);
+  watchParts();
+  playIntro();
 }

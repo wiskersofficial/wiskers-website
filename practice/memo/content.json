@@ -1,27 +1,83 @@
 {
-  "company": { "name": "Northgate", "note": "An invented company, 210 people." },
+  "company": {
+    "name": "Northgate",
+    "note": "An invented company, 210 people."
+  },
   "title": "A change to how we work",
   "memo": "Customers told us they repeat themselves to three different teams before anything gets fixed. So from week 4, Support and Customer Success become one team, Customer Care, led by Dana Okoye (currently Customer Success). Onboarding moves from Sales into Care. The Head of Support role is replaced by Dana's; no other roles are removed. Support team leads become pod leads, with the same pay and one customer group each. The legacy Reports product is paused at month 3; its four engineers join the platform team. Everyone keeps their current manager until week 4. Questions to your manager first, then to People.",
   "stops": [
-    { "id": "week1", "label": "Week 1", "caption": "Week 1. Announced. Nothing has moved yet." },
-    { "id": "week4", "label": "Week 4", "caption": "Week 4. Support and Success merge into Customer Care. Onboarding moves over from Sales." },
-    { "id": "month3", "label": "Month 3", "caption": "Month 3. Reports is paused and its four engineers join Platform." }
+    {
+      "id": "week1",
+      "label": "Week 1",
+      "caption": "Week 1. Announced. Nothing has moved yet."
+    },
+    {
+      "id": "week4",
+      "label": "Week 4",
+      "caption": "Week 4. Support and Success merge into Customer Care. Onboarding moves over from Sales."
+    },
+    {
+      "id": "month3",
+      "label": "Month 3",
+      "caption": "Month 3. Reports is paused and its four engineers join Platform."
+    }
   ],
   "teams": {
-    "sales": { "label": "Sales", "color": "#ffb35c" },
-    "support": { "label": "Support", "color": "#5ad1ff" },
-    "success": { "label": "Customer Success", "color": "#5ef0b0" },
-    "platform": { "label": "Platform", "color": "#8c9bff" },
-    "reports": { "label": "Reports", "color": "#ff7ab6" },
-    "other": { "label": "Finance and People", "color": "#9aa4b5" },
-    "care": { "label": "Customer Care", "color": "#7fe8d8" }
+    "sales": {
+      "label": "Sales",
+      "color": "#ffb35c"
+    },
+    "support": {
+      "label": "Support",
+      "color": "#5ad1ff"
+    },
+    "success": {
+      "label": "Customer Success",
+      "color": "#5ef0b0"
+    },
+    "platform": {
+      "label": "Platform",
+      "color": "#8c9bff"
+    },
+    "reports": {
+      "label": "Reports",
+      "color": "#ff7ab6"
+    },
+    "other": {
+      "label": "Finance and People",
+      "color": "#9aa4b5"
+    },
+    "care": {
+      "label": "Customer Care",
+      "color": "#7fe8d8"
+    }
   },
   "roles": [
-    { "id": "support", "label": "Support", "team": "support" },
-    { "id": "success", "label": "Customer Success", "team": "success" },
-    { "id": "sales", "label": "Sales", "team": "sales" },
-    { "id": "engineering", "label": "Engineering", "team": "platform" },
-    { "id": "other", "label": "Finance or People", "team": "other" }
+    {
+      "id": "support",
+      "label": "Support",
+      "team": "support"
+    },
+    {
+      "id": "success",
+      "label": "Customer Success",
+      "team": "success"
+    },
+    {
+      "id": "sales",
+      "label": "Sales",
+      "team": "sales"
+    },
+    {
+      "id": "engineering",
+      "label": "Engineering",
+      "team": "platform"
+    },
+    {
+      "id": "other",
+      "label": "Finance or People",
+      "team": "other"
+    }
   ],
   "parts": [
     {
@@ -54,9 +110,18 @@
       "label": "When",
       "title": "When it happens",
       "list": [
-        ["Week 1", "Announced today. Nothing moves."],
-        ["Week 4", "New structure: Customer Care starts, onboarding moves over, pod leads in place."],
-        ["Month 3", "Reports is paused. Its four engineers join Platform."]
+        [
+          "Week 1",
+          "Announced today. Nothing moves."
+        ],
+        [
+          "Week 4",
+          "New structure: Customer Care starts, onboarding moves over, pod leads in place."
+        ],
+        [
+          "Month 3",
+          "Reports is paused. Its four engineers join Platform."
+        ]
       ]
     },
     {
@@ -67,37 +132,534 @@
     }
   ],
   "answers": [
-    { "id": "manager", "q": "Who is my manager on Monday?", "theme": "manager", "a": "The same person, until week 4. In week 4 Support team leads become pod leads, so for most Support people that is still the same person." },
-    { "id": "pay", "q": "Does my pay or title change?", "theme": "pay", "a": "Pay: no. Titles: only team leads, who become pod leads on the same pay." },
-    { "id": "projects", "q": "What happens to my projects?", "theme": "work", "a": "Active projects continue. Work on Reports stops at month 3, and Platform picks up anything that is still needed." },
-    { "id": "customers", "q": "What do I tell customers?", "theme": "customers", "a": "That one team now owns their whole journey from week 4. Until then, nothing changes about who to contact." },
-    { "id": "job", "q": "Is my job safe?", "theme": "security", "a": "One role, Head of Support, is replaced. No other roles are removed." },
-    { "id": "why", "q": "Why now?", "theme": "why", "a": "Customers told us the hand-offs between Support, Success and Sales onboarding are where it breaks." },
-    { "id": "reports", "q": "What about Reports?", "theme": "work", "a": "Paused at month 3, not shut down. Its four engineers join Platform." },
-    { "id": "ask", "q": "Who do I ask?", "theme": "manager", "a": "Your manager first, then People." },
-    { "id": "dana", "q": "Who is Dana?", "theme": "why", "a": "Dana Okoye leads Customer Success today and will lead Customer Care." },
-    { "id": "onboarding", "q": "Where does onboarding go?", "theme": "customers", "a": "From Sales to Customer Care in week 4. Eight people move." },
-    { "id": "pod", "q": "What is a pod?", "theme": "work", "a": "A small Care team that owns one customer group, led by a pod lead." },
-    { "id": "head", "q": "What happens to the Head of Support?", "theme": "security", "answered": false, "a": "The memo does not say beyond \"the role is replaced\"." },
-    { "id": "more", "q": "Will there be more changes?", "theme": "security", "answered": false, "a": "The memo does not say." }
+    {
+      "id": "manager",
+      "q": "Who is my manager on Monday?",
+      "theme": "manager",
+      "a": "The same person, until week 4. In week 4 Support team leads become pod leads, so for most Support people that is still the same person."
+    },
+    {
+      "id": "pay",
+      "q": "Does my pay or title change?",
+      "theme": "pay",
+      "a": "Pay: no. Titles: only team leads, who become pod leads on the same pay."
+    },
+    {
+      "id": "projects",
+      "q": "What happens to my projects?",
+      "theme": "work",
+      "a": "Active projects continue. Work on Reports stops at month 3, and Platform picks up anything that is still needed."
+    },
+    {
+      "id": "customers",
+      "q": "What do I tell customers?",
+      "theme": "customers",
+      "a": "That one team now owns their whole journey from week 4. Until then, nothing changes about who to contact."
+    },
+    {
+      "id": "job",
+      "q": "Is my job safe?",
+      "theme": "security",
+      "a": "One role, Head of Support, is replaced. No other roles are removed."
+    },
+    {
+      "id": "why",
+      "q": "Why now?",
+      "theme": "why",
+      "a": "Customers told us the hand-offs between Support, Success and Sales onboarding are where it breaks."
+    },
+    {
+      "id": "reports",
+      "q": "What about Reports?",
+      "theme": "work",
+      "a": "Paused at month 3, not shut down. Its four engineers join Platform."
+    },
+    {
+      "id": "ask",
+      "q": "Who do I ask?",
+      "theme": "manager",
+      "a": "Your manager first, then People."
+    },
+    {
+      "id": "dana",
+      "q": "Who is Dana?",
+      "theme": "why",
+      "a": "Dana Okoye leads Customer Success today and will lead Customer Care."
+    },
+    {
+      "id": "onboarding",
+      "q": "Where does onboarding go?",
+      "theme": "customers",
+      "a": "From Sales to Customer Care in week 4. Eight people move."
+    },
+    {
+      "id": "pod",
+      "q": "What is a pod?",
+      "theme": "work",
+      "a": "A small Care team that owns one customer group, led by a pod lead."
+    },
+    {
+      "id": "head",
+      "q": "What happens to the Head of Support?",
+      "theme": "security",
+      "answered": false,
+      "a": "The memo does not say beyond \"the role is replaced\"."
+    },
+    {
+      "id": "more",
+      "q": "Will there be more changes?",
+      "theme": "security",
+      "answered": false,
+      "a": "The memo does not say."
+    }
   ],
   "check": {
     "q": "It is week 5. A new customer emails asking for onboarding help. Who owns it?",
     "options": [
-      { "id": "sales", "label": "Sales, who closed the deal", "misread": "thinks onboarding still sits with Sales" },
-      { "id": "support", "label": "Support, they handle customer email", "misread": "thinks the old split still applies" },
-      { "id": "pod", "label": "The Customer Care onboarding pod", "correct": true },
-      { "id": "nobody", "label": "Nobody yet, it is still being worked out", "misread": "thinks it is unowned until things settle" }
+      {
+        "id": "sales",
+        "label": "Sales, who closed the deal",
+        "misread": "thinks onboarding still sits with Sales"
+      },
+      {
+        "id": "support",
+        "label": "Support, they handle customer email",
+        "misread": "thinks the old split still applies"
+      },
+      {
+        "id": "pod",
+        "label": "The Customer Care onboarding pod",
+        "correct": true
+      },
+      {
+        "id": "nobody",
+        "label": "Nobody yet, it is still being worked out",
+        "misread": "thinks it is unowned until things settle"
+      }
     ],
     "right": "The Customer Care onboarding pod. Onboarding moved from Sales into Care in week 4.",
     "wrong": "Onboarding moved from Sales into Customer Care in week 4, so it belongs to the Care onboarding pod."
   },
   "themes": {
-    "security": { "label": "Job security", "color": "#ff6b6b" },
-    "pay": { "label": "Pay and title", "color": "#ffb35c" },
-    "manager": { "label": "My manager", "color": "#5ad1ff" },
-    "customers": { "label": "Customers", "color": "#5ef0b0" },
-    "work": { "label": "My work", "color": "#8c9bff" },
-    "why": { "label": "The reason", "color": "#c7cfdd" }
+    "security": {
+      "label": "Job security",
+      "color": "#ff6b6b"
+    },
+    "pay": {
+      "label": "Pay and title",
+      "color": "#ffb35c"
+    },
+    "manager": {
+      "label": "My manager",
+      "color": "#5ad1ff"
+    },
+    "customers": {
+      "label": "Customers",
+      "color": "#5ef0b0"
+    },
+    "work": {
+      "label": "My work",
+      "color": "#8c9bff"
+    },
+    "why": {
+      "label": "The reason",
+      "color": "#c7cfdd"
+    }
+  },
+  "people": [
+    {
+      "team": "sales",
+      "index": 0,
+      "name": "Amara Nwosu",
+      "title": "Account executive"
+    },
+    {
+      "team": "sales",
+      "index": 1,
+      "name": "Jonas Becker",
+      "title": "Sales team lead"
+    },
+    {
+      "team": "sales",
+      "index": 2,
+      "name": "Priya Raman",
+      "title": "Sales team lead"
+    },
+    {
+      "team": "sales",
+      "index": 3,
+      "name": "Tom Whitaker",
+      "title": "Sales team lead"
+    },
+    {
+      "team": "sales",
+      "index": 10,
+      "name": "Lucy Marsh",
+      "title": "Account executive"
+    },
+    {
+      "team": "sales",
+      "index": 20,
+      "name": "Diego Alvarez",
+      "title": "Sales development rep"
+    },
+    {
+      "team": "sales",
+      "index": 49,
+      "name": "Hannah Cole",
+      "title": "New starter in Sales"
+    },
+    {
+      "team": "support",
+      "index": 0,
+      "name": "Callum Reid",
+      "title": "Head of Support"
+    },
+    {
+      "team": "support",
+      "index": 1,
+      "name": "Fatima Qureshi",
+      "title": "Support team lead"
+    },
+    {
+      "team": "support",
+      "index": 2,
+      "name": "Ben Ashworth",
+      "title": "Support team lead"
+    },
+    {
+      "team": "support",
+      "index": 10,
+      "name": "Sofia Marin",
+      "title": "Support specialist"
+    },
+    {
+      "team": "support",
+      "index": 20,
+      "name": "Kwame Mensah",
+      "title": "Support specialist"
+    },
+    {
+      "team": "support",
+      "index": 30,
+      "name": "Ella Brandt",
+      "title": "Support specialist"
+    },
+    {
+      "team": "success",
+      "index": 0,
+      "name": "Dana Okoye",
+      "title": "Head of Customer Success"
+    },
+    {
+      "team": "success",
+      "index": 1,
+      "name": "Rhys Dalton",
+      "title": "Success team lead"
+    },
+    {
+      "team": "success",
+      "index": 8,
+      "name": "Mei Tan",
+      "title": "Customer success manager"
+    },
+    {
+      "team": "success",
+      "index": 15,
+      "name": "Oscar Lindqvist",
+      "title": "Customer success manager"
+    },
+    {
+      "team": "platform",
+      "index": 1,
+      "name": "Ines Moreau",
+      "title": "Engineering manager"
+    },
+    {
+      "team": "platform",
+      "index": 2,
+      "name": "Sam Okafor",
+      "title": "Engineering manager"
+    },
+    {
+      "team": "platform",
+      "index": 8,
+      "name": "Yuki Tanaka",
+      "title": "Platform engineer"
+    },
+    {
+      "team": "platform",
+      "index": 14,
+      "name": "Leo Fischer",
+      "title": "Platform engineer"
+    },
+    {
+      "team": "platform",
+      "index": 25,
+      "name": "Zara Hussain",
+      "title": "Site reliability engineer"
+    },
+    {
+      "team": "platform",
+      "index": 38,
+      "name": "Noah Bennett",
+      "title": "Platform engineer"
+    },
+    {
+      "team": "reports",
+      "index": 0,
+      "name": "Ruth Adeyemi",
+      "title": "Reporting engineer"
+    },
+    {
+      "team": "other",
+      "index": 1,
+      "name": "Grace Liu",
+      "title": "Finance lead"
+    },
+    {
+      "team": "other",
+      "index": 2,
+      "name": "Henrik Dahl",
+      "title": "People lead"
+    },
+    {
+      "team": "other",
+      "index": 7,
+      "name": "Marta Kowalski",
+      "title": "Finance analyst"
+    },
+    {
+      "team": "other",
+      "index": 15,
+      "name": "Isaac Boateng",
+      "title": "Recruiter"
+    },
+    {
+      "team": "other",
+      "index": 30,
+      "name": "Chloe Fraser",
+      "title": "Office manager"
+    },
+    {
+      "team": "other",
+      "index": 44,
+      "name": "Aiden Cho",
+      "title": "Payroll specialist"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "why",
+      "label": "Why",
+      "title": "Why this, and why now",
+      "body": "Customers told us they repeat themselves to three different teams before anything gets fixed. One team that owns the whole customer journey means one conversation.",
+      "audience": [
+        "everyone"
+      ],
+      "manager": false
+    },
+    {
+      "id": "what",
+      "label": "What changes",
+      "title": "What changes",
+      "body": "From week 4, Support and Customer Success become one team, Customer Care, led by Dana Okoye. Onboarding moves from Sales into Care. The Head of Support role is replaced by Dana's. No other roles are removed. Reports is paused at month 3 and its four engineers join Platform.",
+      "audience": [
+        "everyone"
+      ],
+      "manager": false
+    },
+    {
+      "id": "me",
+      "label": "For me",
+      "title": "What it means for you",
+      "byRole": {
+        "support": "Your team joins Customer Care in week 4. Your title and pay stay the same. Your team lead becomes a pod lead, so for most of you that is the same person.",
+        "success": "You join Customer Care under Dana, who you already know. Your accounts stay with you. Onboarding work for new customers joins your team from Sales in week 4.",
+        "sales": "Eight people from onboarding move to Customer Care in week 4. If you sell, nothing else changes: same manager, same targets. After a deal closes, the hand-off goes to the Care onboarding pod, not to Sales.",
+        "engineering": "Platform does not change, except four colleagues joining from Reports at month 3. If you are on Reports, you join Platform at month 3 and keep your current manager until week 4.",
+        "other": "Your team does not change. People will handle questions about pay, titles and contracts for anyone affected. Finance updates cost centres in week 4."
+      },
+      "audience": [
+        "everyone"
+      ],
+      "manager": false
+    },
+    {
+      "id": "manager",
+      "label": "If you manage people",
+      "title": "If you manage people",
+      "body": "You manage people: keep your team's current reporting lines until week 4. Expect questions about job security (no other roles are removed) and about customers. Brief your team this week.",
+      "audience": [
+        "everyone"
+      ],
+      "manager": true
+    },
+    {
+      "id": "onboarding",
+      "label": "Onboarding",
+      "title": "Onboarding moves to Care",
+      "body": "In week 4, the eight people who run onboarding today move from Sales into Customer Care. A new customer then gets one onboarding pod, not a hand-off between Sales and Support.",
+      "audience": [
+        "sales",
+        "support",
+        "success"
+      ],
+      "manager": false
+    },
+    {
+      "id": "reports",
+      "label": "Reports",
+      "title": "Reports is paused",
+      "body": "Reports is paused at month 3, not shut down. Its four engineers join Platform and keep their current manager until week 4. Platform picks up anything that is still needed.",
+      "audience": [
+        "engineering"
+      ],
+      "manager": false
+    },
+    {
+      "id": "when",
+      "label": "When",
+      "title": "When it happens",
+      "list": [
+        [
+          "Week 1",
+          "Announced today. Nothing moves."
+        ],
+        [
+          "Week 4",
+          "New structure: Customer Care starts, onboarding moves over, pod leads in place."
+        ],
+        [
+          "Month 3",
+          "Reports is paused. Its four engineers join Platform."
+        ]
+      ],
+      "audience": [
+        "everyone"
+      ],
+      "manager": false
+    },
+    {
+      "id": "next",
+      "label": "Next",
+      "title": "What to do next",
+      "body": "Ask your manager first, then People. Managers: brief your team this week.",
+      "audience": [
+        "everyone"
+      ],
+      "manager": false
+    }
+  ],
+  "ui": {
+    "fold": "Not about you",
+    "foldHint": "The memo is complete. These parts are mostly about other teams.",
+    "emailOn": "As an email",
+    "emailOff": "As a memo",
+    "emailHint": "The same words, as most people get them.",
+    "paneYou": "You",
+    "paneSender": "Sender",
+    "next": "Next",
+    "back": "Back",
+    "askLabel": "Ask",
+    "checkLabel": "Check I got it",
+    "receiptButton": "Save your receipt",
+    "receiptFile": "northgate-memo-receipt.png",
+    "stepWord": "Step",
+    "of": "of"
+  },
+  "path": [
+    {
+      "id": "read",
+      "label": "Read",
+      "hint": "Start with the part that matters for you."
+    },
+    {
+      "id": "change",
+      "label": "See what changes",
+      "hint": "Play the timeline and follow your manager."
+    },
+    {
+      "id": "ask",
+      "label": "Ask",
+      "hint": "Pick the questions you would ask."
+    },
+    {
+      "id": "check",
+      "label": "Check",
+      "hint": "One question, to see if it landed."
+    },
+    {
+      "id": "reveal",
+      "label": "Reveal",
+      "hint": "What you got, and what the sender learned."
+    }
+  ],
+  "board": {
+    "kicker": "What the sender sees",
+    "title": "Northgate, from the sender's side",
+    "invented": "invented",
+    "fromYou": "from you",
+    "tiles": {
+      "opened": "Opened it",
+      "parts": "Parts you read",
+      "questions": "Open questions",
+      "read": "Read it right"
+    },
+    "readValues": {
+      "yes": "yes",
+      "no": "no",
+      "notYet": "not yet"
+    },
+    "headlines": [
+      "Waiting for you to open the memo.",
+      "The sender sees which parts you open.",
+      "The sender sees where you slow down.",
+      "The sender sees what you could not find in the memo.",
+      "The sender sees whether it landed.",
+      "This is what the sender learned about people like you."
+    ]
+  },
+  "receipt": {
+    "title": "What you took from the memo",
+    "sub": "Northgate, an invented company",
+    "sitLabel": "You sit in",
+    "checkLabel": "The week 5 question",
+    "right": "You read it right.",
+    "wrong": "You misread it.",
+    "rememberLabel": "Three things to remember",
+    "remember": {
+      "support": [
+        "Your team joins Customer Care in week 4.",
+        "Your title and pay stay the same.",
+        "Your team lead becomes a pod lead."
+      ],
+      "success": [
+        "You join Customer Care under Dana in week 4.",
+        "Your accounts stay with you.",
+        "Onboarding work joins your team from Sales."
+      ],
+      "sales": [
+        "Eight onboarding people move to Care in week 4.",
+        "If you sell, your manager and targets stay.",
+        "After a deal closes, hand off to the Care onboarding pod."
+      ],
+      "engineering": [
+        "Platform does not change.",
+        "Four colleagues join from Reports at month 3.",
+        "Your manager stays the same until week 4."
+      ],
+      "other": [
+        "Your team does not change.",
+        "People handle questions on pay, titles and contracts.",
+        "Finance updates cost centres in week 4."
+      ]
+    },
+    "openLabel": "Your open question",
+    "openNone": "None. The memo answered what you asked.",
+    "senderLabel": "What the sender saw about people like you",
+    "senderLine": "{opened} of {total} people in {team} opened the memo. {wrong} of them misread the week 5 question.",
+    "senderTag": "These numbers are invented.",
+    "foot": "Made on this page. Nothing was sent anywhere."
   }
 }
