@@ -134,7 +134,8 @@ export function mountReader(root, store, content, hooks = {}) {
   }
 
   function open(id) {
-    lit = lit === id ? null : id;
+    /* the block lit on arrival has not been read yet: the first click counts it, it does not close it */
+    lit = lit === id && everOpened.has(id) ? null : id;
     light();
     if (lit && !everOpened.has(lit)) {
       everOpened.add(lit);
@@ -170,10 +171,6 @@ export function mountReader(root, store, content, hooks = {}) {
     fold.open = foldWasOpen;
     light();
     syncEmail();
-    if (lit && !everOpened.has(lit)) {
-      everOpened.add(lit);
-      if (hooks.onOpen) hooks.onOpen(lit);
-    }
   }
 
   toggle.addEventListener("click", () => {

@@ -492,3 +492,9 @@ textarea:focus-visible { outline: 2px solid var(--teal); }
 /* before the memo opens only the canvas and the intro show, so the assembling word is seen */
 body:not(.started) #app { visibility: hidden; }
 body:not(.started) #paneTabs { display: none; }
+
+@media (max-width: 899.98px) {
+  #boardTiles { gap: 6px; margin-bottom: 8px; }
+  .tile { padding: 8px 12px; }
+  .tile-value { font-size: 22px; }
+}

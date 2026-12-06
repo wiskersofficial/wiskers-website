@@ -714,6 +714,8 @@ function start() {
 
 function wire() {
   $("go").addEventListener("click", start);
+  /* on a phone the panes slide: keep the dots inside the sender pane while it moves */
+  $("app").addEventListener("scroll", () => started && applyView(true), { passive: true });
   $("sheetClose").addEventListener("click", () => {
     closeSheet();
     applyView();
