@@ -259,6 +259,60 @@ textarea:focus-visible { outline: 2px solid var(--teal); }
   font-size: 15px;
 }
 
+/* ---------- the guided path ---------- */
+
+/* the bar stays against the bottom edge of the reader's pane while the memo
+ * scrolls under it; it is the last child, so it costs the page no padding */
+.path-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 24px -16px -24px;
+  padding: 12px 16px;
+  background: var(--paper);
+  border-top: 1px solid var(--rule);
+}
+.path-text { min-width: 0; }
+.path-bar .kicker { margin: 0 0 2px; }
+.path-label { margin: 0; font-family: var(--serif); font-size: 20px; line-height: 1.2; color: var(--ink); }
+.path-hint { margin: 0; font-size: 14px; line-height: 1.35; color: var(--ink-soft); }
+.path-acts { display: flex; gap: 8px; }
+.path-acts button { flex: none; border: 1px solid var(--rule); border-radius: 12px; padding: 0 16px; background: var(--paper-2); color: var(--ink); font-size: 14px; }
+.path-acts button:hover { border-color: var(--ink-soft); }
+.path-acts .primary { width: auto; margin: 0; padding: 0 20px; border: 0; background: var(--accent); color: #1a1405; font-weight: 650; }
+.path-acts button:disabled { opacity: 0.4; cursor: default; }
+
+/* the reveal: what was read right, what was misread, and the page you can keep */
+#reveal {
+  margin: 24px 0;
+  padding: 24px;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+}
+#reveal h2 { margin: 0 0 12px; color: var(--ink); }
+#reveal p { margin: 0 0 12px; }
+#reveal .fine { color: var(--ink-soft); }
+#reveal .misread { border-left: 3px solid var(--rule); padding-left: 12px; }
+#receiptPreview {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  margin: 16px 0;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+}
+
+/* step three points at the questions; the class is the only thing that shows it */
+#asksRow.attention { outline: 2px solid var(--teal); outline-offset: 6px; border-radius: var(--r); }
+
 /* ---------- the sender (night) ---------- */
 
 #sender {
@@ -479,6 +533,7 @@ textarea:focus-visible { outline: 2px solid var(--teal); }
   #boardTiles { grid-template-columns: repeat(4, 1fr); }
   #stage { padding-left: 24px; padding-right: 24px; }
   #fieldBar { padding-left: 24px; padding-right: 24px; }
+  .path-bar { margin-left: -48px; margin-right: -48px; margin-bottom: -32px; padding: 12px 48px; }
   button, .chip, summary { min-height: 32px; min-width: 32px; }
 }
 

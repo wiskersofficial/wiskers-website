@@ -8,6 +8,8 @@ import { createStore } from "./store.js";
 import { mountReader } from "./reader.js";
 import { mountBoard } from "./board.js";
 import { mountLayout } from "./layout.js";
+import { mountPath, revealModel } from "./path.js";
+import { buildReceipt, drawReceipt, downloadReceipt } from "./receipt.js";
 
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -29,6 +31,9 @@ const store = createStore({ rightId: content.check.options.find((o) => o.correct
 window.__memo = {
   get state() {
     return store.get();
+  },
+  get step() {
+    return store.get().step;
   },
   get badge() {
     const b = document.querySelector("#paneTabs .badge-plus");
@@ -82,6 +87,7 @@ const S = {
 let field = null;
 let reader = null;
 let board = null;
+let path = null;
 let tween = null;
 let playing = false;
 let started = false;
@@ -594,6 +600,101 @@ function closeBoard(quiet) {
   if (!quiet) applyView();
 }
 
+/* ---------- the guided path ---------- */
+
+/* five steps, each one moving the reader's own side of the page: the bar is a
+ * route through the memo, not a tour of it */
+function onStep(step) {
+  emit("step", "path", step);
+  if (step !== 5) hideReveal();
+  if (step === 1) {
+    S.focus = false;
+    applyView();
+    $("reader").scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+  } else if (step === 2) {
+    /* the manager line only shows while the reader's own dot is in focus */
+    S.focus = true;
+    applyView();
+    goStop(1, 1100);
+  } else if (step === 3) {
+    const row = $("asksRow");
+    row.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+    row.classList.add("attention");
+    setTimeout(() => row.classList.remove("attention"), 1200);
+  } else if (step === 4) {
+    openCheck();
+  } else if (step === 5) {
+    showReveal();
+  }
+}
+
+/* the sheet was on screen behind the reveal: put it back as it was on the way out */
+let sheetWasHidden = true;
+
+function hideReveal() {
+  if ($("reveal").hidden) return;
+  $("reveal").hidden = true;
+  $("sheet").hidden = sheetWasHidden;
+}
+
+function showReveal() {
+  stopPlay();
+  const el = $("reveal");
+  sheetWasHidden = $("sheet").hidden;
+  closeSheet(true);
+  $("sheet").hidden = true;
+  const model = revealModel(store.get(), content, ST);
+  el.textContent = "";
+  const head = document.createElement("h2");
+  head.textContent = content.path[4].label;
+  const got = document.createElement("p");
+  got.textContent = model.got;
+  el.append(head, got);
+  if (model.misread !== null) {
+    const misread = document.createElement("p");
+    misread.className = "misread";
+    misread.textContent = model.misread;
+    el.append(misread);
+  }
+  model.lines.forEach((text, i) => {
+    const p = document.createElement("p");
+    if (i > 0) p.className = "fine";
+    p.textContent = text;
+    el.append(p);
+  });
+  const canvas = document.createElement("canvas");
+  canvas.id = "receiptPreview";
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.id = "receiptBtn";
+  btn.className = "primary";
+  btn.textContent = content.ui.receiptButton;
+  btn.addEventListener("click", () => {
+    downloadReceipt(canvas, content.ui.receiptFile);
+    emit("beat", "receipt");
+  });
+  el.append(canvas, btn);
+  el.hidden = false;
+  el.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+  drawPreview(canvas);
+}
+
+/* the receipt keeps its own 1080 x 1350 and the stylesheet shrinks it, so every
+ * width the layout asks for is measured in the real serif face */
+async function drawPreview(canvas) {
+  try {
+    await document.fonts.load("56px 'DM Serif Display'");
+  } catch (err) {
+    /* the fallback face still lays the receipt out */
+  }
+  const scratch = document.createElement("canvas").getContext("2d");
+  const measure = (text, font) => {
+    scratch.font = font;
+    return scratch.measureText(text).width;
+  };
+  drawReceipt(canvas, buildReceipt(store.get(), content, ST, measure));
+}
+
 /* ---------- people ---------- */
 
 function pickYou() {
@@ -689,6 +790,11 @@ function mountBoardPane() {
   board = mountBoard($("board"), store, () => ST, content);
 }
 
+function mountPathPane() {
+  if (path) return;
+  path = mountPath($("reader"), store, content, { onStep });
+}
+
 function start() {
   S.manager = $("introMgr").checked;
   emit("choice", "role", S.role);
@@ -702,6 +808,7 @@ function start() {
   showBoard();
   mountBoardPane();
   mountPaper();
+  mountPathPane();
   S.focus = true;
   applyView();
   setTimeout(() => {
@@ -710,6 +817,9 @@ function start() {
       applyView();
     }
   }, calm ? 600 : 1800);
+  /* the path starts as soon as the memo is open, and the bar brings the route */
+  store.emit({ kind: "step", id: "path", value: 1 });
+  emit("step", "path", 1);
 }
 
 function wire() {
