@@ -4,52 +4,69 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
 <title>A change to how we work: memo wisker</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
 <div id="labels" aria-hidden="true"></div>
 
-<header id="top">
-  <div id="brand"><b>Northgate</b><span>an invented company</span></div>
-  <button id="viewSwitch" type="button" hidden>Sender's view</button>
-</header>
+<main id="app">
+  <section id="reader" class="pane paper">
+    <header id="top">
+      <div id="brand"><b>Northgate</b><span>an invented company</span></div>
+    </header>
 
-<nav id="parts" aria-label="The memo, in parts" hidden></nav>
+    <h1 class="memo-title"></h1>
 
-<section id="stage" hidden>
-  <p id="caption"></p>
-  <div id="timeline">
-    <button id="play" type="button" aria-label="Play the timeline"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg></button>
-    <div id="track">
-      <input id="slider" type="range" min="0" max="2" step="0.001" value="0" aria-label="Memo timeline, week 1 to month 3">
-      <div id="stops"></div>
-    </div>
-  </div>
-  <div id="asksRow"><span>Ask</span><div id="asks"></div></div>
-  <button id="checkBtn" type="button">Check I got it</button>
-</section>
+    <nav id="parts" aria-label="The memo, in parts" hidden></nav>
 
-<aside id="sheet" class="panel" role="dialog" aria-labelledby="sheetTitle" hidden>
-  <button id="sheetClose" type="button" aria-label="Close">&times;</button>
-  <p id="sheetKicker"></p>
-  <h2 id="sheetTitle"></h2>
-  <div id="sheetBody"></div>
-</aside>
+    <aside id="sheet" role="dialog" aria-labelledby="sheetTitle" hidden>
+      <button id="sheetClose" type="button" aria-label="Close">&times;</button>
+      <p id="sheetKicker"></p>
+      <h2 id="sheetTitle"></h2>
+      <div id="sheetBody"></div>
+    </aside>
 
-<aside id="board" class="panel" aria-labelledby="boardTitle" hidden>
-  <button id="boardClose" type="button" aria-label="Close the sender's view">&times;</button>
-  <p class="kicker">The sender's view</p>
-  <h2 id="boardTitle">What the person who sent it can see</h2>
-  <p class="fine">Built from your own taps on this page. The company-wide numbers are an invented illustration.</p>
-  <div id="lens" role="group" aria-label="Colour the company by"></div>
-  <div id="legend"></div>
-  <label id="mgrToggle"><input type="checkbox" id="mgrBox"> Read as a manager</label>
-  <div id="insights"></div>
-  <p class="fine" id="boardFoot">Nothing on this page was sent anywhere.</p>
-</aside>
+    <div id="asksRow"><span>Ask</span><div id="asks"></div></div>
+    <button id="checkBtn" type="button">Check I got it</button>
+  </section>
+
+  <section id="sender" class="pane night">
+    <header id="board" aria-labelledby="boardTitle" hidden>
+      <div class="board-head">
+        <p class="kicker">The sender's view</p>
+        <button id="viewSwitch" type="button" aria-expanded="false" hidden>Sender's view</button>
+        <button id="boardClose" type="button" aria-label="Close the sender's view" hidden>&times;</button>
+      </div>
+      <h2 id="boardTitle">What the person who sent it can see</h2>
+      <p class="fine">Built from your own taps on this page. The company-wide numbers are an invented illustration.</p>
+      <div id="lens" role="group" aria-label="Colour the company by"></div>
+      <div id="legend"></div>
+      <label id="mgrToggle"><input type="checkbox" id="mgrBox"> Read as a manager</label>
+      <details id="insightsBox">
+        <summary>Details for the sender</summary>
+        <div id="insights"></div>
+      </details>
+      <p class="fine" id="boardFoot">Nothing on this page was sent anywhere.</p>
+    </header>
+
+    <div id="sendField"></div>
+
+    <section id="stage" hidden>
+      <p id="caption"></p>
+      <div id="timeline">
+        <button id="play" type="button" aria-label="Play the timeline"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg></button>
+        <div id="track">
+          <input id="slider" type="range" min="0" max="2" step="0.001" value="0" aria-label="Memo timeline, week 1 to month 3">
+          <div id="stops"></div>
+        </div>
+      </div>
+    </section>
+  </section>
+</main>
 
 <div id="intro">
   <div class="card">

@@ -1,3 +1,4 @@
+import "@fontsource/dm-serif-display/latin-400.css";
 import content from "./content.json";
 import { people, stats, themeColour, centreOf, clusterKeys, labelAlpha, clusterOf, extent, setPortrait } from "./model.js";
 import { createField } from "./field.js";
@@ -35,6 +36,7 @@ const S = {
 let field = null;
 let tween = null;
 let playing = false;
+let started = false;
 let lastStop = "";
 
 /* ---------- field ---------- */
@@ -116,24 +118,20 @@ function placeLabels(stop) {
   }
 }
 
+/* the dots live in the sender's pane after the memo opens: before that, the whole window */
+function fieldBox() {
+  if (!started) return { x0: 8, x1: innerWidth - 8, y0: 8, y1: innerHeight - 8 };
+  const r = $("sendField").getBoundingClientRect();
+  return { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom };
+}
+
 function applyView(instant) {
-  const W = innerWidth;
-  const H = innerHeight;
-  const wide = W >= 860;
-  const panel = !$("sheet").hidden || !$("board").hidden;
-  const top = $("parts").hidden ? 56 : $("parts").getBoundingClientRect().bottom + 6;
-  let x0 = 8;
-  let x1 = W - 8;
-  let y1;
-  if (wide) {
-    y1 = $("stage").hidden ? H - 16 : $("stage").getBoundingClientRect().top - 4;
-    if (panel) x1 = W - 448;
-  } else {
-    y1 = panel ? H * 0.5 - 4 : $("stage").hidden ? H - 16 : $("stage").getBoundingClientRect().top + 6;
-  }
+  const box = fieldBox();
+  /* a collapsed pane has no box to give the camera; keep the last one */
+  if (box.x1 - box.x0 < 1 || box.y1 - box.y0 < 1) return;
   const me = S.focus && S.you >= 0;
   const ex = extent();
-  const v = { x0, x1, y0: top, y1, zoom: me ? 2.4 : 1, ew: ex.w, eh: ex.h };
+  const v = { ...box, zoom: me ? 2.4 : 1, ew: ex.w, eh: ex.h };
   if (!me) {
     v.cx = 0;
     v.cy = ex.cy;
@@ -141,7 +139,6 @@ function applyView(instant) {
   field.setView(v, instant);
   field.follow(me ? S.you : null);
   field.dim(me ? 0.65 : 0);
-  document.body.classList.toggle("has-panel", panel);
 }
 
 /* ---------- timeline ---------- */
@@ -223,18 +220,17 @@ function updateCaption(stop) {
   }
 }
 
-/* ---------- panels ---------- */
+/* ---------- the sheet, a block in the reader ---------- */
 
 function openSheet(id, kicker, title, html) {
   closeSheet(true);
-  closeBoard(true);
   S.open = id;
   S.openAt = performance.now();
   $("sheetKicker").textContent = kicker;
   $("sheetTitle").textContent = title;
   $("sheetBody").innerHTML = html;
   $("sheet").hidden = false;
-  $("sheet").scrollTop = 0;
+  $("sheet").scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
   S.focus = id === "me";
   applyView();
 }
@@ -374,7 +370,7 @@ function clusterStats(key) {
   return { n: m.length, wrong: pct(wrong.length, opened.length), top: top ? content.themes[top[0]].label : "", notReady: leads.filter((p) => !p.ill.ready).length, leads: leads.length };
 }
 
-function applyLens(lens) {
+function applyLens(lens, quiet) {
   S.lens = lens;
   const cols = lensColours(lens);
   if (S.you >= 0) {
@@ -391,7 +387,8 @@ function applyLens(lens) {
   labelText.success = null;
   $("legend").innerHTML = legend(lens);
   document.querySelectorAll("#lens .chip").forEach((c) => c.classList.toggle("on", c.dataset.id === lens));
-  signal("tune", "lens", lens);
+  /* the sender's side now opens with the memo, so it colours the dots without the reader tuning anything */
+  if (!quiet) signal("tune", "lens", lens);
 }
 
 function yourColour(lens) {
@@ -478,31 +475,32 @@ function renderInsights() {
     .join("");
 }
 
+function showBoard() {
+  $("board").hidden = false;
+  $("viewSwitch").hidden = false;
+  $("mgrBox").checked = S.manager;
+  applyLens(S.lens, true);
+  renderInsights();
+}
+
 function openBoard() {
+  if (!started) return;
   stopPlay();
   closeSheet(true);
   signal("dive", "sender-view");
   S.boardAt = performance.now();
-  $("board").hidden = false;
-  $("board").scrollTop = 0;
-  $("viewSwitch").textContent = "Reader's view";
-  $("viewSwitch").classList.add("on");
-  $("mgrBox").checked = S.manager;
-  applyLens(S.lens);
-  renderInsights();
+  showBoard();
+  $("insightsBox").open = true;
   S.focus = false;
   applyView();
   if (S.t < 0.99 || S.t > 1.01) animateTo(1, 900);
 }
 
+/* the sender's side is always on screen now; closing it closes its details */
 function closeBoard(quiet) {
-  if ($("board").hidden) return;
+  if (!started || $("board").hidden) return;
   signal("look", "sender-view", Math.round(performance.now() - S.boardAt));
-  $("board").hidden = true;
-  $("viewSwitch").textContent = "Sender's view";
-  $("viewSwitch").classList.remove("on");
-  field.setColours(null);
-  labelText = {};
+  $("insightsBox").open = false;
   if (!quiet) applyView();
 }
 
@@ -520,6 +518,8 @@ function pickYou() {
 /* ---------- start ---------- */
 
 function buildUI() {
+  document.querySelector(".memo-title").textContent = content.title;
+
   const roles = $("roles");
   content.roles.forEach((r) => {
     const b = document.createElement("button");
@@ -589,10 +589,12 @@ function start() {
   signal("choice", "role", S.role);
   signal("choice", "manager", S.manager);
   pickYou();
+  started = true;
+  S.boardAt = performance.now();
   $("intro").hidden = true;
   $("parts").hidden = false;
   $("stage").hidden = false;
-  $("viewSwitch").hidden = false;
+  showBoard();
   S.focus = true;
   applyView();
   setTimeout(() => {
@@ -613,7 +615,14 @@ function wire() {
     closeBoard();
     applyView();
   });
-  $("viewSwitch").addEventListener("click", () => ($("board").hidden ? openBoard() : (closeBoard(), applyView())));
+  $("viewSwitch").addEventListener("click", () => {
+    $("insightsBox").open = !$("insightsBox").open;
+  });
+  $("insightsBox").addEventListener("toggle", () => {
+    const on = $("insightsBox").open;
+    $("viewSwitch").classList.toggle("on", on);
+    $("viewSwitch").setAttribute("aria-expanded", String(on));
+  });
   $("checkBtn").addEventListener("click", () => (S.open === "check" ? (closeSheet(), applyView()) : openCheck()));
   $("play").addEventListener("click", play);
   $("slider").addEventListener("input", (e) => {
@@ -631,7 +640,7 @@ function wire() {
   });
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      if (!$("board").hidden) closeBoard();
+      if ($("insightsBox").open) closeBoard();
       closeSheet();
       applyView();
     }
@@ -640,6 +649,8 @@ function wire() {
     if (setPortrait(innerWidth < innerHeight * 0.9) && S.you >= 0) pickYou();
     applyView(true);
   });
+  /* the dots follow the sender's pane: it changes size at the 900 px breakpoint and in the browser UI */
+  new ResizeObserver(() => applyView(true)).observe($("sendField"));
 }
 
 setPortrait(innerWidth < innerHeight * 0.9);
