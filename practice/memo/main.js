@@ -159,7 +159,7 @@ function applyView(instant) {
   if (box.x1 - box.x0 < 1 || box.y1 - box.y0 < 1) return;
   const me = S.focus && S.you >= 0;
   const ex = extent();
-  const v = { ...box, zoom: me ? 2.4 : 1, ew: ex.w, eh: ex.h };
+  const v = { ...box, zoom: me ? 1.2 : 1, ew: ex.w, eh: ex.h };
   if (!me) {
     v.cx = 0;
     v.cy = ex.cy;
