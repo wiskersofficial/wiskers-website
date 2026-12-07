@@ -754,7 +754,7 @@ function pickYou() {
 /* ---------- start ---------- */
 
 function buildUI() {
-  document.querySelector(".memo-title").textContent = content.title;
+  { const mt = document.querySelector(".memo-title"); mt.classList.add("wk-title"); window.wkTitle(mt, content.title); }
 
   const roles = $("roles");
   content.roles.forEach((r) => {

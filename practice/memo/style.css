@@ -95,7 +95,7 @@ button:hover, button:active, .chip:hover, .chip:active, summary:hover { transiti
 #brand b { display: block; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink); }
 #brand span { display: block; font-size: 11px; color: var(--ink-soft); }
 
-.memo-title { margin: 0 0 24px; max-width: 62ch; color: var(--ink); }
+.memo-title { margin: 0 0 24px; font-size: 1.15em; max-width: 62ch; color: var(--ink); }
 
 #reader p { max-width: 62ch; }
 
@@ -190,7 +190,7 @@ textarea:focus-visible { outline: 2px solid var(--teal); }
 #paper { margin: 0 0 24px; }
 
 .block { border-top: 1px solid var(--rule); border-left: 4px solid transparent; padding-left: 16px; }
-.block-head { display: block; width: 100%; text-align: left; border: 0; background: none; color: var(--ink); font-family: var(--serif); font-weight: 400; font-size: 28px; line-height: 1.15; padding: 12px 0; }
+.block-head { display: block; width: 100%; text-align: left; border: 0; background: none; color: var(--ink); font-size: 26px; line-height: 1.15; padding: 12px 0; }
 .block-head:hover { color: var(--teal); }
 .block.lit { border-left-color: var(--teal); }
 .block.lit .block-head, .block.lit .block-head:hover { color: var(--ink); }

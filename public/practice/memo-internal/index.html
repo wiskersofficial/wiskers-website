@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en" data-variant="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>We now ship every change live: internal memo, Wiskers</title>
+<meta name="description" content="Internal Wiskers memo: how rule 13 makes every change request end live.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/practice/brand/wk-title.css">
+<style>
+@font-face { font-family: 'Inter'; font-weight: 100 900; font-display: swap; src: url('/pitchdeck-assets/fonts/inter-latin-wght-normal.woff2') format('woff2'); }
+/* Wiskers palette v1: deep navy #091540, blue-green #2f97c1, seaweed #25a583,
+ * light coral #ef767a, coffee bean #15060d, off-white #f3f0e9. Three colourways. */
+:root {
+  --navy: #091540; --blue: #2f97c1; --seaweed: #25a583; --coral: #ef767a; --coffee: #15060d; --cream: #f3f0e9;
+  --body: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: dark;
+}
+/* 1 · Night: the navy of the pitch deck, blue-green light, coral for the signal */
+[data-variant="night"] {
+  --bg: #091540; --glow-a: rgba(47,151,193,.34); --glow-b: rgba(239,118,122,.16); --glow-c: rgba(37,165,131,.14);
+  --sheet: rgba(243,240,233,.055); --sheet-edge: rgba(243,240,233,.16); --ink: #f3f0e9; --muted: rgba(243,240,233,.72);
+  --faint: rgba(243,240,233,.48); --line: rgba(243,240,233,.14); --kick: #7cc7e4; --accent: #2f97c1; --signal: #ef767a;
+  --chip: rgba(47,151,193,.18); --code: rgba(6,15,48,.62); --dot: rgba(243,240,233,.16); --mark: rgba(243,240,233,.045);
+  --on-accent: #091540; color-scheme: dark;
+}
+/* 2 · Paper: off-white, navy ink, the blue-green kept for rules and light */
+[data-variant="paper"] {
+  --bg: #f3f0e9; --glow-a: rgba(47,151,193,.20); --glow-b: rgba(239,118,122,.20); --glow-c: rgba(37,165,131,.12);
+  --sheet: rgba(255,253,248,.82); --sheet-edge: rgba(9,21,64,.12); --ink: #091540; --muted: rgba(9,21,64,.74);
+  --faint: rgba(9,21,64,.54); --line: rgba(9,21,64,.14); --kick: #1f7396; --accent: #2f97c1; --signal: #e0545a;
+  --chip: rgba(47,151,193,.13); --code: rgba(9,21,64,.06); --dot: rgba(9,21,64,.16); --mark: rgba(9,21,64,.05);
+  --on-accent: #f3f0e9; color-scheme: light;
+}
+/* 3 · Seaweed: coffee bean turned green, off-white type, coral against it */
+[data-variant="seaweed"] {
+  --bg: #0b2622; --glow-a: rgba(37,165,131,.38); --glow-b: rgba(239,118,122,.14); --glow-c: rgba(47,151,193,.16);
+  --sheet: rgba(243,240,233,.06); --sheet-edge: rgba(243,240,233,.16); --ink: #f3f0e9; --muted: rgba(243,240,233,.74);
+  --faint: rgba(243,240,233,.5); --line: rgba(243,240,233,.15); --kick: #6fd6b6; --accent: #25a583; --signal: #ef767a;
+  --chip: rgba(37,165,131,.2); --code: rgba(21,6,13,.5); --dot: rgba(243,240,233,.15); --mark: rgba(243,240,233,.05);
+  --on-accent: #06150f; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--bg); transition: background-color .5s ease; }
+body {
+  margin: 0; min-height: 100vh; color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.62;
+  background: transparent; transition: color .5s ease;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+
+/* the page: soft light from three brand colours, a dot field fading out, and the logo's w very large behind the sheet */
+.stage { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.stage::before {
+  content: ""; position: absolute; inset: -20%;
+  background:
+    radial-gradient(48% 42% at 12% 6%, var(--glow-a), transparent 70%),
+    radial-gradient(40% 38% at 94% 30%, var(--glow-b), transparent 70%),
+    radial-gradient(46% 40% at 30% 100%, var(--glow-c), transparent 72%);
+  transition: opacity .5s ease;
+}
+.stage .dots {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(circle, var(--dot) 1.3px, transparent 1.7px);
+  background-size: 26px 26px;
+  -webkit-mask-image: linear-gradient(115deg, #000 0%, rgba(0,0,0,.55) 38%, transparent 78%);
+  mask-image: linear-gradient(115deg, #000 0%, rgba(0,0,0,.55) 38%, transparent 78%);
+}
+.stage .big-w { position: absolute; right: -9vw; bottom: -14vh; width: min(78vw, 980px); height: auto; fill: var(--mark); transform: rotate(-4deg); }
+
+/* top bar */
+.bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  max-width: 1040px; margin: 0 auto; padding: 22px clamp(18px, 4vw, 40px) 0;
+}
+.lockup { display: block; width: clamp(118px, 15vw, 156px); aspect-ratio: 760 / 184; background: var(--ink);
+  -webkit-mask: url(/assets/brand-v2/wiskers-v2-wordmark-dark.svg) left center / contain no-repeat;
+  mask: url(/assets/brand-v2/wiskers-v2-wordmark-dark.svg) left center / contain no-repeat; }
+.switch { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--sheet); border: 1px solid var(--sheet-edge);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.switch button {
+  display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 8px 14px 8px 10px; cursor: pointer;
+  background: transparent; color: var(--muted); font: 600 13px/1 var(--body); letter-spacing: .01em; transition: background .25s, color .25s;
+}
+.switch button i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--line); }
+.switch button[data-v="night"] i { background: linear-gradient(135deg, #091540 55%, #2f97c1); }
+.switch button[data-v="paper"] i { background: linear-gradient(135deg, #f3f0e9 55%, #ef767a); }
+.switch button[data-v="seaweed"] i { background: linear-gradient(135deg, #0b2622 55%, #25a583); }
+.switch button:hover { color: var(--ink); }
+.switch button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.switch button[aria-pressed="true"] i { border-color: var(--bg); }
+.switch button:focus-visible, .copy:focus-visible, a:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+
+/* the sheet */
+main { max-width: 1040px; margin: 0 auto; padding: clamp(26px, 5vw, 56px) clamp(14px, 4vw, 40px) 90px; }
+.sheet {
+  max-width: 800px; margin: 0 auto; padding: clamp(28px, 5.4vw, 66px) clamp(22px, 5.4vw, 70px) clamp(30px, 5vw, 56px);
+  background: var(--sheet); border: 1px solid var(--sheet-edge); border-radius: 28px;
+  -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1);
+  box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 40px 90px -40px rgba(0,0,0,.45);
+  animation: rise .7s cubic-bezier(.2,.7,.2,1) both;
+}
+[data-variant="paper"] .sheet { box-shadow: 0 1px 0 #fff inset, 0 40px 80px -44px rgba(9,21,64,.28); }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+.kicker { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 18px; color: var(--kick);
+  font: 600 12px/1 var(--body); letter-spacing: .2em; text-transform: uppercase; }
+.kicker::before { content: ""; width: 26px; height: 2px; border-radius: 2px; background: var(--signal); }
+
+h1 { margin: 0 0 30px; font-size: clamp(38px, 6.4vw, 62px); line-height: 1.04; text-wrap: balance; color: var(--ink); }
+h2 { margin: 0 0 14px; font-size: clamp(27px, 3.6vw, 34px); line-height: 1.1; text-wrap: balance; }
+h1 .wk-w, h2 .wk-w { color: var(--ink); }
+h1 > .wk-word:first-child > .wk-w:first-child { color: var(--signal); }
+
+.meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0; margin: 0 0 clamp(34px, 5vw, 52px);
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.meta div { padding: 15px 18px 14px 0; }
+.meta dt { margin: 0 0 3px; color: var(--faint); font: 600 11px/1.2 var(--body); letter-spacing: .16em; text-transform: uppercase; }
+.meta dd { margin: 0; color: var(--ink); font-size: 15px; line-height: 1.4; }
+.live { display: inline-flex; align-items: center; gap: 8px; }
+.live::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--seaweed); box-shadow: 0 0 0 4px color-mix(in srgb, var(--seaweed) 28%, transparent); }
+
+section { margin: 0 0 clamp(34px, 5vw, 50px); }
+section p { margin: 0 0 14px; max-width: 62ch; color: var(--muted); }
+section p b, section li b { color: var(--ink); font-weight: 600; }
+.lede { font-size: clamp(19px, 2.3vw, 22px); line-height: 1.5; color: var(--ink); max-width: 56ch; }
+.lede em { font-style: normal; color: var(--kick); font-weight: 600; }
+
+/* the six steps */
+.flow { list-style: none; margin: 22px 0 6px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; counter-reset: s; }
+.flow li {
+  position: relative; padding: 18px 16px 16px; border-radius: 18px; background: var(--chip); border: 1px solid var(--line);
+  color: var(--muted); font-size: 14.5px; line-height: 1.45; counter-increment: s;
+}
+.flow li::before { content: counter(s, decimal-leading-zero); display: block; margin-bottom: 9px; color: var(--kick);
+  font: 600 22px/1 'Wiskers Title', 'Montserrat Alternates', sans-serif; }
+.flow li b { display: block; margin-bottom: 3px; font-size: 15.5px; }
+.flow li span { display: block; }
+.flow li.hl { background: var(--ink); color: var(--bg); border-color: transparent; }
+.flow li.hl b { color: var(--bg); }
+.flow li.hl::before { color: var(--signal); }
+@media (max-width: 640px) { .flow { grid-template-columns: 1fr; } .flow li { padding: 14px 16px; display: grid; grid-template-columns: 44px 1fr; align-items: start; } .flow li::before { margin: 0; grid-row: 1 / span 2; } .flow li b { grid-column: 2; margin: 0 0 2px; } .flow li span { grid-column: 2; } }
+
+ul.tight { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 9px; max-width: 62ch; }
+ul.tight li { position: relative; padding-left: 24px; color: var(--muted); }
+ul.tight li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 10px; height: 2px; border-radius: 2px; background: var(--signal); }
+
+.quote { margin: 20px 0 0; padding: 20px 22px; border-radius: 18px; background: var(--code); border: 1px solid var(--line); position: relative; }
+.quote small { display: block; margin-bottom: 8px; color: var(--faint); font: 600 11px/1.2 var(--body); letter-spacing: .16em; text-transform: uppercase; }
+.quote p { margin: 0; max-width: none; color: var(--ink); font-size: 15px; line-height: 1.6; }
+.copy { margin-top: 14px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 10px 16px; cursor: pointer;
+  background: var(--accent); color: var(--on-accent); font: 600 13px/1 var(--body); transition: transform .15s, filter .2s; }
+.copy:hover { filter: brightness(1.08); } .copy:active { transform: scale(.97); }
+
+.nots { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+.nots div { padding: 18px 18px 16px; border-radius: 18px; border: 1px solid var(--line); }
+.nots h3 { margin: 0 0 8px; font: 600 11px/1.2 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--kick); }
+.nots p { margin: 0; font-size: 15px; }
+@media (max-width: 640px) { .nots { grid-template-columns: 1fr; } }
+
+.sign { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 22px; border-top: 1px solid var(--line); color: var(--faint); font-size: 13px; }
+.sign span:first-child { color: var(--muted); }
+code { padding: 2px 7px; border-radius: 7px; background: var(--code); color: var(--ink); font: 500 .86em/1 ui-monospace, 'SF Mono', Menlo, monospace; white-space: nowrap; }
+.hint { margin: 16px auto 0; max-width: 800px; text-align: center; color: var(--faint); font-size: 12.5px; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media print { .stage, .switch, .copy, .hint { display: none; } html, body { background: #fff; } }
+</style>
+</head>
+<body>
+<div class="stage" aria-hidden="true">
+  <div class="dots"></div>
+  <svg class="big-w" viewBox="0 0 165 108.2" focusable="false"><use href="/practice/brand/wk-w.svg#w"></use></svg>
+</div>
+
+<header class="bar">
+  <a class="lockup" href="/" aria-label="Wiskers"></a>
+  <div class="switch" id="switch" role="group" aria-label="Colour scheme">
+    <button type="button" data-v="night" aria-pressed="true"><i></i>Night</button>
+    <button type="button" data-v="paper" aria-pressed="false"><i></i>Paper</button>
+    <button type="button" data-v="seaweed" aria-pressed="false"><i></i>Seaweed</button>
+  </div>
+</header>
+
+<main>
+  <article class="sheet">
+    <p class="kicker">Internal memo</p>
+    <h1 class="wk-title" id="t">We now ship every change live, without being asked</h1>
+
+    <dl class="meta">
+      <div><dt>From</dt><dd>Josh Augustine</dd></div>
+      <div><dt>To</dt><dd>Imran Azizuddin, and every Wiskers chat</dd></div>
+      <div><dt>Date</dt><dd>7 December 2026</dd></div>
+      <div><dt>Status</dt><dd class="live">Live, rule 13</dd></div>
+    </dl>
+
+    <section>
+      <h2 class="wk-title">Why this, and why now</h2>
+      <p class="lede">A change would sit finished on a branch while one of us typed <em>merge</em>. We said yes every single time, so the question only cost us time.</p>
+      <p>A session opened a pull request and then ended its turn while the checks ran. Nothing went live until a person came back and asked for the merge, and that person was nearly always one of the two of us. The answer never changed, so the step is now part of the job.</p>
+    </section>
+
+    <section>
+      <h2 class="wk-title">What changes</h2>
+      <p>One new line in the workspace rules, <b>rule 13</b> in <code>~/Wiskers/CLAUDE.md</code>. Every chat loads that file when it starts, so every change request now follows the same six steps and ends live.</p>
+      <ol class="flow">
+        <li><b>Branch and push</b><span>Work on its own branch, never on main.</span></li>
+        <li><b>Open the PR</b><span>One change, one pull request.</span></li>
+        <li class="hl"><b>Wake in 60 seconds</b><span>The session sets its own timer and checks again, instead of waiting for us.</span></li>
+        <li><b>Merge on green</b><span>A merge commit, not a squash, so it can be reverted.</span></li>
+        <li><b>Sync dev</b><span>dev follows main, so there is always a way back.</span></li>
+        <li><b>Check it live</b><span>Open the real page, then report what it saw.</span></li>
+      </ol>
+    </section>
+
+    <section>
+      <h2 class="wk-title">What it means for you</h2>
+      <ul class="tight">
+        <li><b>Imran:</b><span> pull the workspace repo to get the rule. New chats pick it up on their own after that.</span></li>
+        <li><b>Chats opened before today</b><span> read the file once, when they started, so they have not seen it. Paste them this:</span></li>
+      </ul>
+      <div class="quote">
+        <small>Paste into an older chat</small>
+        <p id="prompt">New standing rule (rule 13 in ~/Wiskers/CLAUDE.md, merged 7 Dec 2026). Follow it from now on in this chat: every change request ends live without me asking you to merge. Work on a branch, push, open a PR, then schedule a ScheduleWakeup for 60s and repeat it while checks are pending. Never end a turn waiting for me to say "merge". When checks are green, merge with a merge commit (not a squash), keep dev in sync with main where the repo has one, verify the live result, and report. If a check fails, tell me instead of merging. This overrides any per-repo "ask before merging" line and your default against scheduling CI waits. It does not cover org settings, Cloudflare changes, force-pushes or the deploy branch, which still need my yes. Also: Wiskers is spelled with no "h", never "Whiskers".</p>
+        <button class="copy" id="copy" type="button">Copy the prompt</button>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="wk-title">What does not change</h2>
+      <div class="nots">
+        <div><h3>Still needs a yes</h3><p>Org settings, Cloudflare changes, force-pushes, and the <code>deploy</code> branch.</p></div>
+        <div><h3>Still stops on red</h3><p>A failing check blocks the merge. The session reports it instead of pushing through.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="wk-title">What is not done yet</h2>
+      <ul class="tight">
+        <li>The website repo's own <code>CLAUDE.md</code> still has the old line asking an owner before merging to main. Rule 13 overrides it, but the line should go.</li>
+        <li>The org-wide policy in the Claude admin console is untouched. An Owner would apply it there.</li>
+        <li>A chat can only wake itself if it has the timer tool, so the first run in each repo is worth watching.</li>
+      </ul>
+    </section>
+
+    <footer class="sign"><span>Wiskers · pull requests 24 and 25, merged 7 December 2026</span><span>Internal, not for sharing</span></footer>
+  </article>
+  <p class="hint" id="hint">Three colour schemes, same memo. Pick one with the switch at the top, or open <code>?v=paper</code>.</p>
+</main>
+
+<script src="/practice/brand/wk-title.js"></script>
+<script>
+(function () {
+  document.querySelectorAll(".wk-title").forEach(function (el) { window.wkTitle(el, el.textContent); });
+
+  var root = document.documentElement, buttons = [].slice.call(document.querySelectorAll("#switch button"));
+  var names = buttons.map(function (b) { return b.dataset.v; });
+  function pick(v, push) {
+    if (names.indexOf(v) < 0) v = "night";
+    root.dataset.variant = v;
+    buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === v)); });
+    if (push) history.replaceState(null, "", "?v=" + v);
+  }
+  buttons.forEach(function (b) { b.addEventListener("click", function () { pick(b.dataset.v, true); }); });
+  pick(new URLSearchParams(window.location.search).get("v") || "night", false);
+
+  var copy = document.getElementById("copy");
+  copy.addEventListener("click", function () {
+    var text = document.getElementById("prompt").textContent;
+    function done(ok) { copy.textContent = ok ? "Copied" : "Select the text and copy it"; setTimeout(function () { copy.textContent = "Copy the prompt"; }, 2000); }
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    else done(false);
+  });
+})();
+</script>
+</body>
+</html>
