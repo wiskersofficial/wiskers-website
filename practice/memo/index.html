@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-slice="memo-wisker">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>A change to how we work: memo wisker</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="screenBg" aria-hidden="true"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="labels" aria-hidden="true"></div>
+
+<header id="viewBar">
+  <div id="viewBrand"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M16 7C16 11.5 22 14 22 20.5 22 25 19.5 27 16 27 12.5 27 10 25 10 20.5 10 17 13 15.5 14 12 15 14 16 13 16 7Z" fill="none" stroke="#E8832F" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 19C16 21 18 21.7 18 23.5 18 24.8 17.2 25.5 16 25.5 14.8 25.5 14 24.8 14 23.5 14 21.7 16 21 16 19Z" fill="#E8832F"/></svg><b>Hestia</b></div>
+  <div id="viewToggles" role="group" aria-label="Screens">
+    <button id="viewPhone" type="button" aria-pressed="true"><span></span></button>
+    <button id="viewSender" type="button" aria-pressed="true"><span></span></button>
+  </div>
+  <p id="viewNote">An invented company</p>
+</header>
+
+<main id="app">
+  <div class="slot" id="slotPhone">
+  <p class="frame-label" id="labelPhone"></p>
+  <div class="frame" id="phoneFrame">
+  <section id="reader" class="pane paper">
+    <header id="top">
+      <div id="brand"><b>Hestia</b><span>an invented company</span></div>
+    </header>
+
+    <h1 class="memo-title"></h1>
+
+    <nav id="parts" aria-label="The memo, in parts" hidden></nav>
+
+    <aside id="sheet" role="dialog" aria-labelledby="sheetTitle" hidden>
+      <button id="sheetClose" type="button" aria-label="Close">&times;</button>
+      <p id="sheetKicker"></p>
+      <h2 id="sheetTitle"></h2>
+      <div id="sheetBody"></div>
+    </aside>
+
+    <div id="asksRow"><span>Ask</span><div id="asks"></div></div>
+    <button id="checkBtn" type="button">Check I got it</button>
+
+    <section id="reveal" hidden></section>
+  </section>
+  </div>
+  </div>
+
+  <div class="slot" id="slotSender">
+  <p class="frame-label" id="labelSender"></p>
+  <div class="frame" id="senderFrame">
+  <section id="sender" class="pane night">
+    <header id="board" aria-labelledby="boardTitle" hidden>
+      <div class="board-head">
+        <p class="kicker">The sender's view</p>
+        <button id="viewSwitch" type="button" aria-expanded="false" hidden>Sender's view</button>
+        <details id="insightsBox">
+        <summary>Details for the sender</summary>
+        <div class="insights-pop">
+          <p class="fine">Built from your own taps on this page. The company-wide numbers are an invented illustration.</p>
+          <label id="mgrToggle"><input type="checkbox" id="mgrBox"> Read as a manager</label>
+          <div id="insights"></div>
+          <p class="fine" id="boardFoot">Nothing on this page was sent anywhere.</p>
+        </div>
+      </details>
+        <button id="boardClose" type="button" aria-label="Close the sender's view" hidden>&times;</button>
+      </div>
+      <h2 id="boardTitle">What the person who sent it can see</h2>
+      
+    </header>
+
+    <div id="sendField"></div>
+
+    <div id="fieldBar">
+      <div id="lens" role="group" aria-label="Colour the company by"></div>
+      <div id="legend"></div>
+    </div>
+
+    <section id="stage" hidden>
+      <p id="caption"></p>
+      <div id="timeline">
+        <button id="play" type="button" aria-label="Play the timeline"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg></button>
+        <div id="track">
+          <input id="slider" type="range" min="0" max="2" step="0.001" value="0" aria-label="Memo timeline, week 1 to month 3">
+          <div id="stops"></div>
+        </div>
+      </div>
+    </section>
+  </section>
+  </div>
+  </div>
+</main>
+
+<div id="turn" role="alert"><div class="turn-card"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><rect class="turn-phone" x="22" y="8" width="20" height="48" rx="5" fill="none" stroke="currentColor" stroke-width="2"/></svg><h2 id="turnTitle"></h2><p id="turnBody"></p></div></div>
+
+<div id="intro">
+  <div class="card">
+    <div class="intro-mark"><svg viewBox="0 0 32 32" width="44" height="44" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M16 7C16 11.5 22 14 22 20.5 22 25 19.5 27 16 27 12.5 27 10 25 10 20.5 10 17 13 15.5 14 12 15 14 16 13 16 7Z" fill="none" stroke="#E8832F" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 19C16 21 18 21.7 18 23.5 18 24.8 17.2 25.5 16 25.5 14.8 25.5 14 24.8 14 23.5 14 21.7 16 21 16 19Z" fill="#E8832F"/></svg></div>
+    <p class="kicker">A memo, as it could be</p>
+    <h1>A change to how we work</h1>
+    <p class="lede">Hestia, an invented company of 210 people, has announced a change. You are one of them. Read it in any order, and see what the person who sent it would learn.</p>
+    <p class="ask">Where do you sit?</p>
+    <div id="roles" role="group" aria-label="Where you sit"></div>
+    <label class="check"><input type="checkbox" id="introMgr"> I manage people</label>
+    <button id="go" type="button" disabled>Open the memo</button>
+    <p class="fine">Nothing you do here is sent anywhere.</p>
+  </div>
+</div>
+
+<div id="nogl" hidden><p>This page draws with WebGL, which this browser has turned off. The memo itself is still readable:</p><blockquote id="nogltext"></blockquote></div>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>
