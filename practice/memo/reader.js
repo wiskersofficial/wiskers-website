@@ -108,9 +108,9 @@ export function mountReader(root, store, content, hooks = {}) {
     el.dataset.id = block.id;
     const head = document.createElement("button");
     head.type = "button";
-    head.className = "block-head wk-title";
+    head.className = "block-head";
     head.setAttribute("aria-expanded", "false");
-    window.wkTitle(head, block.title);
+    head.textContent = block.title;
     const body = document.createElement("div");
     body.className = "block-body";
     const inner = document.createElement("div");
