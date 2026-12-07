@@ -47,7 +47,7 @@
 * { box-sizing: border-box; }
 html { background: var(--bg); transition: background-color .5s ease; }
 body {
-  margin: 0; min-height: 100vh; color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.62;
+  margin: 0; min-height: 100vh; color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.58;
   background: transparent; transition: color .5s ease; -webkit-font-smoothing: antialiased; overflow-x: hidden;
 }
 
@@ -96,9 +96,9 @@ body {
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
 
 /* the sheet */
-main { max-width: 1040px; margin: 0 auto; padding: clamp(26px, 5vw, 56px) clamp(14px, 4vw, 40px) 90px; }
+main { max-width: 1040px; margin: 0 auto; padding: clamp(18px, 3vw, 34px) clamp(14px, 4vw, 40px) 60px; }
 .sheet {
-  max-width: 800px; margin: 0 auto; padding: clamp(28px, 5.4vw, 66px) clamp(22px, 5.4vw, 70px) clamp(30px, 5vw, 56px);
+  max-width: 720px; margin: 0 auto; padding: clamp(22px, 4vw, 40px) clamp(18px, 4.4vw, 44px) clamp(20px, 3.4vw, 32px);
   background: var(--sheet); border: 1px solid var(--sheet-edge); border-radius: 28px;
   -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1);
   box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 40px 90px -40px rgba(0,0,0,.45);
@@ -107,37 +107,54 @@ main { max-width: 1040px; margin: 0 auto; padding: clamp(26px, 5vw, 56px) clamp(
 [data-variant="paper"] .sheet { box-shadow: 0 1px 0 #fff inset, 0 40px 80px -44px rgba(9,21,64,.28); }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
-.kicker { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 18px; color: var(--kick);
+.kicker { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 12px; color: var(--kick);
   font: 600 12px/1 var(--body); letter-spacing: .2em; text-transform: uppercase; }
 .kicker::before { content: ""; width: 26px; height: 2px; border-radius: 2px; background: var(--signal); }
 
-h1 { margin: 0 0 30px; font-size: clamp(36px, 6vw, 58px); line-height: 1.06; text-wrap: balance; color: var(--ink); }
-h2 { margin: 0 0 12px; font-size: clamp(25px, 3.4vw, 32px); line-height: 1.12; text-wrap: balance; }
+h1 { margin: 0 0 18px; font-size: clamp(27px, 4.4vw, 40px); line-height: 1.08; text-wrap: balance; color: var(--ink); }
 h1 .wk-w, h2 .wk-w { color: var(--ink); }
 h1 > .wk-word:first-child > .wk-w:first-child { color: var(--signal); }
 
-.meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0; margin: 0 0 clamp(34px, 5vw, 52px);
-  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.meta div { padding: 15px 18px 14px 0; }
-.meta dt { margin: 0 0 3px; color: var(--faint); font: 600 11px/1.2 var(--body); letter-spacing: .16em; text-transform: uppercase; }
-.meta dd { margin: 0; color: var(--ink); font-size: 15px; line-height: 1.4; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 14px; padding: 9px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.meta div { display: flex; align-items: baseline; gap: 7px; padding: 0; }
+.meta dt { margin: 0; color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; }
+.meta dd { margin: 0; color: var(--ink); font-size: 13px; line-height: 1.4; }
+.progress { margin: 0 0 12px; color: var(--faint); font-size: 12.5px; }
 .live { display: inline-flex; align-items: center; gap: 8px; }
-.live::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--seaweed); box-shadow: 0 0 0 4px color-mix(in srgb, var(--seaweed) 28%, transparent); }
+.live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--seaweed); box-shadow: 0 0 0 4px color-mix(in srgb, var(--seaweed) 28%, transparent); }
 
-/* the numbered parts: the number sits beside its heading and its text, so every point is read where it is explained */
-.part { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 0 18px; margin: 0 0 clamp(34px, 5vw, 50px); }
-.num { padding-top: 3px; color: var(--kick); font: 600 clamp(32px, 4.4vw, 42px)/1 'Wiskers Title', 'Montserrat Alternates', sans-serif; letter-spacing: -.02em; }
-.part.is-check .num { color: var(--signal); }
+/* the numbered points are tiles: closed until opened, and each one opens only after the one before it. Opening is the signal that it was read. */
+.tiles { display: grid; gap: 9px; margin: 0 0 16px; }
+.tile { margin: 0; border: 1px solid var(--line); border-radius: 16px; background: color-mix(in srgb, var(--ink) 3.5%, transparent); transition: border-color .25s, background .25s, opacity .25s; }
+.tile.is-open { border-color: var(--sheet-edge); background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.tile-h { margin: 0; font: inherit; }
+.tile-head { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 6px; width: 100%; padding: 13px 14px 13px 16px; border: 0; background: none; text-align: left; cursor: pointer; color: var(--ink); font: inherit; border-radius: 16px; }
+.num { color: var(--kick); font: 600 19px/1 'Wiskers Title', 'Montserrat Alternates', sans-serif; letter-spacing: -.02em; }
+.tile.is-check .num { color: var(--signal); }
+.tile-title { font-size: clamp(16px, 2vw, 18px); line-height: 1.25; text-wrap: balance; }
+.tile-title .wk-w { color: var(--ink); }
+.tile-state { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--faint); font: 600 10px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+.tile[data-state="ready"] .tile-state { color: var(--kick); border-color: var(--kick); }
+.tile[data-state="read"] .tile-state { color: var(--good); border-color: var(--good); }
+.tile[data-state="read"] .tile-state::before { content: "\2713\00a0"; }
+.tile[data-state="locked"] { opacity: .5; }
+.tile[data-state="locked"] .tile-head { cursor: not-allowed; }
+.tile-head.nudge { animation: nudge .45s; }
+@keyframes nudge { 0%, 100% { transform: none; } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.tile-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
+.tile.is-open .tile-panel { grid-template-rows: 1fr; }
+.tile-inner { overflow: hidden; min-height: 0; }
+.part-body { padding: 0 18px 16px 62px; }
 .part-body > * { max-width: 62ch; }
-.part-body p { margin: 0 0 14px; color: var(--muted); }
+.part-body p { margin: 0 0 11px; color: var(--muted); }
 .part-body b { color: var(--ink); font-weight: 600; }
-.lede { font-size: clamp(19px, 2.3vw, 22px); line-height: 1.5; color: var(--ink) !important; }
-@media (max-width: 640px) { .part { grid-template-columns: 1fr; } .num { margin-bottom: 8px; } }
+.lede { font-size: 16.5px; line-height: 1.5; color: var(--ink) !important; }
+@media (max-width: 640px) { .part-body { padding: 0 16px 14px; } .tile-head { grid-template-columns: 34px minmax(0, 1fr) auto; padding-left: 12px; } }
 
 /* the path: one line of steps inside a part, no numbers of its own */
 .chips { list-style: none; margin: 18px 0 16px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 4px; max-width: none; }
 .chips li { display: inline-flex; align-items: center; gap: 4px; }
-.chips li span { padding: 8px 13px; border-radius: 999px; background: var(--chip); border: 1px solid var(--line); color: var(--ink); font-size: 14px; font-weight: 500; line-height: 1.1; }
+.chips li span { padding: 7px 11px; border-radius: 999px; background: var(--chip); border: 1px solid var(--line); color: var(--ink); font-size: 13px; font-weight: 500; line-height: 1.1; }
 .chips li:not(:last-child)::after { content: "\2192"; color: var(--faint); font-size: 14px; margin: 0 2px; }
 .chips li.hl span { background: var(--ink); color: var(--bg); border-color: transparent; font-weight: 600; }
 
@@ -147,7 +164,7 @@ ul.tight li::before { content: ""; position: absolute; left: 2px; top: .62em; wi
 
 .quote { margin: 18px 0 0; padding: 20px 22px; border-radius: 18px; background: var(--code); border: 1px solid var(--line); max-width: none !important; }
 .quote small { display: block; margin-bottom: 8px; color: var(--faint); font: 600 11px/1.2 var(--body); letter-spacing: .16em; text-transform: uppercase; }
-.quote p { margin: 0; max-width: none; color: var(--ink); font-size: 15px; line-height: 1.6; }
+.quote p { margin: 0; max-width: none; color: var(--ink); font-size: 13.5px; line-height: 1.55; }
 .btn { margin-top: 14px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 10px 16px; cursor: pointer;
   background: var(--accent); color: var(--on-accent); font: 600 13px/1 var(--body); transition: transform .15s, filter .2s; }
 .btn:hover { filter: brightness(1.08); } .btn:active { transform: scale(.97); }
@@ -156,16 +173,16 @@ ul.tight li::before { content: ""; position: absolute; left: 2px; top: .62em; wi
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 6px; max-width: none !important; }
 .pair div { padding: 18px 18px 16px; border-radius: 18px; border: 1px solid var(--line); }
 .pair h3 { margin: 0 0 8px; font: 600 11px/1.2 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--kick); }
-.pair p { margin: 0; font-size: 15px; }
+.pair p { margin: 0; font-size: 14px; }
 @media (max-width: 640px) { .pair { grid-template-columns: 1fr; } }
 
 /* the check: one question the reader has to answer, then a receipt to hand back */
-.q { margin: 0 0 14px; color: var(--ink) !important; font-size: clamp(18px, 2.2vw, 20px); line-height: 1.45; font-weight: 500; }
+.q { margin: 0 0 12px; color: var(--ink) !important; font-size: 16.5px; line-height: 1.45; font-weight: 500; }
 .opts { display: grid; gap: 10px; max-width: none !important; }
 .opt {
   display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; width: 100%; text-align: left; cursor: pointer;
   padding: 14px 16px; border-radius: 16px; border: 1.5px solid var(--line); background: transparent; color: var(--ink);
-  font: 500 15.5px/1.45 var(--body); transition: border-color .2s, background .2s, transform .15s;
+  font: 500 14.5px/1.45 var(--body); transition: border-color .2s, background .2s, transform .15s;
 }
 .opt:hover:not(:disabled) { border-color: var(--kick); background: var(--chip); }
 .opt:active:not(:disabled) { transform: scale(.99); }
@@ -176,27 +193,27 @@ ul.tight li::before { content: ""; position: absolute; left: 2px; top: .62em; wi
 .opt.wrong b { border-color: var(--bad); color: var(--bad); }
 .opt.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
 .opt.right b { background: var(--good); border-color: var(--good); color: var(--bg); }
-.feedback { margin: 14px 0 0 !important; min-height: 1.6em; font-size: 15px; }
+.feedback { margin: 12px 0 0 !important; min-height: 1.6em; font-size: 14px; }
 .feedback.ok { color: var(--good) !important; } .feedback.no { color: var(--bad) !important; }
 .feedback strong { font-weight: 600; }
 .receipt { margin-top: 16px; padding: 20px 22px; border-radius: 18px; border: 1.5px solid var(--good); background: color-mix(in srgb, var(--good) 9%, transparent); max-width: none !important; }
 .receipt[hidden] { display: none; }
 .stamp { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; color: var(--ink); font: 600 20px/1.1 'Wiskers Title', 'Montserrat Alternates', sans-serif; }
 .stamp i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--good); color: var(--bg); font-style: normal; font-size: 18px; }
-.receipt p { margin: 0 0 12px; color: var(--muted); font-size: 14.5px; max-width: 56ch; }
+.receipt p { margin: 0 0 10px; color: var(--muted); font-size: 13.5px; max-width: 56ch; }
 .receipt label { display: block; margin: 0 0 6px; color: var(--faint); font: 600 11px/1.2 var(--body); letter-spacing: .16em; text-transform: uppercase; }
 .receipt input { width: 100%; max-width: 340px; padding: 11px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--code); color: var(--ink); font: 500 15px/1.2 var(--body); }
 .receipt .small { margin: 12px 0 0; color: var(--faint); font-size: 12.5px; }
 
 /* the skill section: copy the command if the memo is about a skill, otherwise say it is not */
-.skill { margin: 0 0 clamp(26px, 4vw, 40px); padding: 20px 22px; border-radius: 20px; border: 1px dashed var(--line); }
+.skill { margin: 0 0 18px; padding: 16px 18px; border-radius: 20px; border: 1px dashed var(--line); }
 .skill h3 { margin: 0 0 8px; font: 600 11px/1.2 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--kick); }
-.skill p { margin: 0 0 4px; color: var(--muted); font-size: 15px; max-width: 62ch; }
+.skill p { margin: 0 0 4px; color: var(--muted); font-size: 14px; max-width: 62ch; }
 .skill .cmd { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 14px; padding: 12px 14px 12px 18px; border-radius: 14px; background: var(--code); border: 1px solid var(--line); }
 .skill .cmd code { background: none; padding: 0; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .skill .cmd .btn { margin: 0; }
 
-.sign { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 22px; border-top: 1px solid var(--line); color: var(--faint); font-size: 13px; }
+.sign { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 14px; border-top: 1px solid var(--line); color: var(--faint); font-size: 13px; }
 .sign span:first-child { color: var(--muted); }
 code { padding: 2px 7px; border-radius: 7px; background: var(--code); color: var(--ink); font: 500 .86em/1 ui-monospace, 'SF Mono', Menlo, monospace; white-space: nowrap; }
 .hint { margin: 16px auto 0; max-width: 800px; text-align: center; color: var(--faint); font-size: 12.5px; }
@@ -207,7 +224,7 @@ html[data-embed] .bar, html[data-embed] .hint { display: none; }
 html[data-embed] main { padding-top: 18px; padding-bottom: 28px; }
 html[data-embed] .sheet { animation: none; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
-@media print { .stage, .switch-wrap, .btn, .hint, .opts, .receipt { display: none; } html, body { background: #fff; } }
+@media print { .stage, .switch-wrap, .btn, .hint, .opts, .receipt, .progress { display: none; } html, body { background: #fff; } .tile-panel { grid-template-rows: 1fr; } .tile-state { display: none; } }
 </style>
 </head>
 <body>
@@ -279,12 +296,49 @@ html[data-embed] .sheet { animation: none; }
   }
   function title(tag, text) { var h = el(tag, "wk-title", text); window.wkTitle(h, text); return h; }
 
-  /* ---- the parts ---- */
+  /* ---- the points: collapsed tiles, opened in order. Opening a tile is the signal that it was read. ---- */
+  var tiles = [], progress = null;
+  var embed = !!root.dataset.embed;
+
+  function refresh() {
+    var read = tiles.filter(function (t) { return t.opened; }).length;
+    tiles.forEach(function (t, i) {
+      t.unlocked = i === 0 || tiles[i - 1].opened;
+      t.wrap.dataset.state = !t.unlocked ? "locked" : t.opened ? "read" : "ready";
+      t.wrap.classList.toggle("is-open", t.open);
+      t.head.setAttribute("aria-expanded", String(t.open));
+      t.head.setAttribute("aria-disabled", String(!t.unlocked));
+      if (t.open) t.panel.removeAttribute("inert"); else t.panel.setAttribute("inert", "");
+      t.st.textContent = !t.unlocked ? "Locked" : t.opened ? "Read" : "Open";
+      t.head.setAttribute("aria-label", t.n + ". " + t.title + ", " + (!t.unlocked ? "locked, open point " + (t.n - 1) + " first" : t.opened ? "read" : "not opened yet"));
+    });
+    if (progress) progress.textContent = read === tiles.length ? "All " + tiles.length + " points read." : "Open each point in turn. " + read + " of " + tiles.length + " read.";
+  }
+  function toggle(t) {
+    if (!t.unlocked) {
+      var prev = tiles[t.n - 2];
+      if (prev) { prev.head.classList.remove("nudge"); void prev.head.offsetWidth; prev.head.classList.add("nudge"); prev.head.focus(); }
+      return;
+    }
+    t.open = !t.open;
+    if (t.open) t.opened = true;
+    refresh();
+    if (t.open && !embed) setTimeout(function () { t.head.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 300);
+  }
+
   function renderPart(part, n, extra) {
-    var wrap = el("section", "part" + (extra ? " " + extra : ""));
-    wrap.appendChild(el("div", "num", (n < 10 ? "0" : "") + n));
-    var body = el("div", "part-body");
-    body.appendChild(title("h2", part.title));
+    var wrap = el("section", "part tile" + (extra ? " " + extra : ""));
+    var h = el("h2", "tile-h");
+    var head = el("button", "tile-head"); head.type = "button";
+    var ttl = el("span", "tile-title wk-title"); window.wkTitle(ttl, part.title);
+    var st = el("span", "tile-state");
+    head.appendChild(el("span", "num", (n < 10 ? "0" : "") + n)); head.appendChild(ttl); head.appendChild(st);
+    h.appendChild(head);
+    var panel = el("div", "tile-panel"), inner = el("div", "tile-inner"), body = el("div", "part-body");
+    inner.appendChild(body); panel.appendChild(inner);
+    var tile = { wrap: wrap, head: head, st: st, panel: panel, n: n, title: part.title, open: false, opened: false, unlocked: false };
+    tiles.push(tile);
+    head.addEventListener("click", function () { toggle(tile); });
     if (part.lede) body.appendChild(para(part.lede, "lede"));
     (part.text || []).forEach(function (t) { body.appendChild(para(t)); });
     if (part.flow) {
@@ -305,7 +359,7 @@ html[data-embed] .sheet { animation: none; }
       qd.appendChild(copyButton("Copy the prompt", function () { return part.prompt.text; }));
       body.appendChild(qd);
     }
-    wrap.appendChild(body);
+    wrap.appendChild(h); wrap.appendChild(panel);
     return { wrap: wrap, body: body };
   }
 
@@ -342,7 +396,7 @@ html[data-embed] .sheet { animation: none; }
     function showReceipt() {
       var stamp = el("p", "stamp"); stamp.appendChild(el("i", null, "✓")); stamp.appendChild(document.createTextNode("Understood"));
       receipt.appendChild(stamp);
-      receipt.appendChild(para("You answered on attempt " + attempts + ". Add your name, copy the receipt, and send it back to " + memo.from + " so they know you read it."));
+      receipt.appendChild(para("You read all " + memo.parts.length + " points and answered on attempt " + attempts + ". Add your name, copy the receipt, and send it back to " + memo.from + " so they know you read it."));
       var lab = el("label", null, "Your name, for the receipt"); lab.setAttribute("for", "who");
       var inp = el("input"); inp.id = "who"; inp.type = "text"; inp.autocomplete = "name"; inp.maxLength = 60;
       var when = new Date().toLocaleString("en-GB", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -350,7 +404,7 @@ html[data-embed] .sheet { animation: none; }
       receipt.appendChild(el("br"));
       receipt.appendChild(copyButton("Copy the receipt", function () {
         var who = inp.value.trim();
-        return "Understood: “" + memo.title + "” (" + memo.date + "). Answered the check on attempt " + attempts + "." + (who ? " " + who + "," : "") + " " + when + ".";
+        return "Understood: “" + memo.title + "” (" + memo.date + "). Read all " + memo.parts.length + " points and answered the check on attempt " + attempts + "." + (who ? " " + who + "," : "") + " " + when + ".";
       }));
       receipt.appendChild(el("p", "small", "Nothing is sent anywhere and nothing is stored. The receipt is text you paste back yourself."));
       receipt.hidden = false;
@@ -383,8 +437,15 @@ html[data-embed] .sheet { animation: none; }
       var d = el("div"); d.appendChild(el("dt", null, m[0])); d.appendChild(el("dd", m[2] || "", m[1])); dl.appendChild(d);
     });
     sheet.appendChild(dl);
-    memo.parts.forEach(function (p, i) { sheet.appendChild(renderPart(p, i + 1).wrap); });
-    if (memo.check) sheet.appendChild(renderCheck(memo, memo.parts.length + 1));
+    tiles = [];
+    progress = el("p", "progress"); progress.setAttribute("aria-live", "polite");
+    sheet.appendChild(progress);
+    var list = el("div", "tiles");
+    memo.parts.forEach(function (p, i) { list.appendChild(renderPart(p, i + 1).wrap); });
+    if (memo.check) list.appendChild(renderCheck(memo, memo.parts.length + 1));
+    sheet.appendChild(list);
+    refresh();
+    if (embed && tiles[0]) toggle(tiles[0]);
     sheet.appendChild(renderSkill(memo.skill));
     var f = el("footer", "sign"); f.appendChild(el("span", null, "Wiskers · " + memo.date)); f.appendChild(el("span", null, "Internal, not for sharing"));
     sheet.appendChild(f);
