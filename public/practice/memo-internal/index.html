@@ -77,6 +77,9 @@ body {
 .lockup { display: block; width: clamp(118px, 15vw, 156px); aspect-ratio: 760 / 184; background: var(--ink);
   -webkit-mask: url(/assets/brand-v2/wiskers-v2-wordmark-dark.svg) left center / contain no-repeat;
   mask: url(/assets/brand-v2/wiskers-v2-wordmark-dark.svg) left center / contain no-repeat; }
+.switch-wrap { display: inline-flex; align-items: center; gap: 12px; }
+.switch-label { color: var(--faint); font: 600 11px/1 var(--body); letter-spacing: .16em; text-transform: uppercase; }
+@media (max-width: 560px) { .switch-label { display: none; } }
 .switch { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--sheet); border: 1px solid var(--sheet-edge);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .switch button {
@@ -164,6 +167,10 @@ ul.tight li::before { content: ""; position: absolute; left: 2px; top: .62em; wi
 code { padding: 2px 7px; border-radius: 7px; background: var(--code); color: var(--ink); font: 500 .86em/1 ui-monospace, 'SF Mono', Menlo, monospace; white-space: nowrap; }
 .hint { margin: 16px auto 0; max-width: 800px; text-align: center; color: var(--faint); font-size: 12.5px; }
 
+/* ?embed=1: the console shows the memo in a frame, with the colour scheme picked by the frame */
+html[data-embed] .bar, html[data-embed] .hint { display: none; }
+html[data-embed] main { padding-top: 18px; padding-bottom: 28px; }
+html[data-embed] .sheet { animation: none; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 @media print { .stage, .switch, .copy, .hint { display: none; } html, body { background: #fff; } }
 </style>
@@ -176,11 +183,12 @@ code { padding: 2px 7px; border-radius: 7px; background: var(--code); color: var
 
 <header class="bar">
   <a class="lockup" href="/" aria-label="Wiskers"></a>
+  <div class="switch-wrap"><span class="switch-label">Colour scheme</span>
   <div class="switch" id="switch" role="group" aria-label="Colour scheme">
     <button type="button" data-v="night" aria-pressed="true"><i></i>Night</button>
     <button type="button" data-v="paper" aria-pressed="false"><i></i>Paper</button>
     <button type="button" data-v="seaweed" aria-pressed="false"><i></i>Seaweed</button>
-  </div>
+  </div></div>
 </header>
 
 <main>
@@ -263,7 +271,9 @@ code { padding: 2px 7px; border-radius: 7px; background: var(--code); color: var
     if (push) history.replaceState(null, "", "?v=" + v);
   }
   buttons.forEach(function (b) { b.addEventListener("click", function () { pick(b.dataset.v, true); }); });
-  pick(new URLSearchParams(window.location.search).get("v") || "night", false);
+  var q = new URLSearchParams(window.location.search);
+  if (q.get("embed")) root.dataset.embed = "1";
+  pick(q.get("v") || "night", false);
 
   var copy = document.getElementById("copy");
   copy.addEventListener("click", function () {
