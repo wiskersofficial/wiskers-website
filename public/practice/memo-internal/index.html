@@ -260,10 +260,10 @@ code { padding: 2px 7px; border-radius: 7px; background: var(--code); color: var
     if (names.indexOf(v) < 0) v = "night";
     root.dataset.variant = v;
     buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === v)); });
-    if (push) { var u = new URL(location.href); u.searchParams.set("v", v); history.replaceState(null, "", u); }
+    if (push) history.replaceState(null, "", "?v=" + v);
   }
   buttons.forEach(function (b) { b.addEventListener("click", function () { pick(b.dataset.v, true); }); });
-  pick(new URL(location.href).searchParams.get("v") || "night", false);
+  pick(new URLSearchParams(window.location.search).get("v") || "night", false);
 
   var copy = document.getElementById("copy");
   copy.addEventListener("click", function () {
