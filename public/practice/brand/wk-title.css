@@ -1,0 +1,6 @@
+/* the logo's typeface (Montserrat Alternates SemiBold, OFL) and the sizes of its w */
+@font-face { font-family: 'Wiskers Title'; font-weight: 600; font-display: swap; src: url('/pitchdeck-assets/MontserratAlternates-SemiBold.ttf') format('truetype'); }
+.wk-title { font-family: 'Wiskers Title', 'Montserrat Alternates', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif; font-weight: 600; letter-spacing: -0.012em; }
+.wk-w { display: inline-block; height: 0.53em; width: 0.808em; fill: currentColor; vertical-align: baseline; margin: 0 0.015em; overflow: visible; }
+.wk-w.wk-cap { height: 0.7em; width: 1.067em; }
+.wk-word { white-space: nowrap; }
