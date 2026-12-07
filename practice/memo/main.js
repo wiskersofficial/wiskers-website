@@ -40,14 +40,16 @@ window.__memo = {
     return store.get().step;
   },
   get badge() {
-    const b = document.querySelector("#paneTabs .badge-plus");
+    const b = document.querySelector("#viewBar .badge-plus");
     return b && !b.hidden ? b.textContent : "";
   },
   intro: "idle"
 };
 
-/* on a phone the two panes sit side by side: tabs at the top, a count on the sender */
-mountLayout($("app"), store, content);
+/* two screens, each in its own frame, each switched on or off from the bar at the top */
+mountLayout(content, store);
+$("turnTitle").textContent = content.ui.turnTitle;
+$("turnBody").textContent = content.ui.turnBody;
 
 /* every telemetry signal, plus the store event behind it */
 function emit(kind, id, value = null) {
@@ -168,7 +170,7 @@ function setLabelText(stop) {
 }
 
 function placeLabels(stop) {
-  const dim = S.focus && innerWidth < 900 ? 0.0 : 1;
+  const dim = S.focus && smallScreen() ? 0.0 : 1;
   setLabelText(stop);
   for (const key of clusterKeys) {
     const c = centreOf(key);
@@ -187,28 +189,55 @@ function placeLabels(stop) {
   }
 }
 
-/* the dots live in the sender's pane after the memo opens: before that, the whole window */
+/* the dots live in the sender's frame after the memo opens: before that, the whole window */
 function fieldBox() {
   if (!started) return { x0: 8, x1: innerWidth - 8, y0: 8, y1: innerHeight - 8 };
   const r = $("sendField").getBoundingClientRect();
-  /* on a laptop the field runs under the glass bars above and below it: aim the camera at the free band */
-  if (innerWidth >= 900) {
-    const feed = document.getElementById("feed");
-    const top = Math.max($("board").getBoundingClientRect().bottom, feed ? feed.getBoundingClientRect().bottom : 0) + 34;
-    const low = $("fieldBar").getBoundingClientRect().top;
-    return { x0: r.left, x1: r.right - 28, y0: Math.min(top, r.bottom - 120), y1: Math.max(low, top + 120) };
+  /* the field runs under the glass bars above and below it: aim the camera at the free band */
+  const feed = document.getElementById("feed");
+  const top = Math.max($("board").getBoundingClientRect().bottom, feed ? feed.getBoundingClientRect().bottom : 0) + (smallScreen() ? 10 : 34);
+  const low = $("fieldBar").getBoundingClientRect().top;
+  return { x0: r.left, x1: r.right - 28, y0: Math.min(top, r.bottom - 120), y1: Math.max(low, top + 120) };
+}
+
+/* a small sender screen (a phone on its side) leans in on your group instead of showing everyone */
+function smallScreen() {
+  const r = $("senderFrame").getBoundingClientRect();
+  return r.width < 600 || r.height < 420;
+}
+
+/* the screen's own backdrop and the canvas clip follow the sender frame, so the dots never spill onto the desk */
+function frameScreen() {
+  const root = document.documentElement.style;
+  if (!started) {
+    ["sx", "sy", "sw", "sh", "sr"].forEach((k) => root.removeProperty("--" + k));
+    return;
   }
-  return { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom };
+  const r = $("senderFrame").getBoundingClientRect();
+  root.setProperty("--sx", r.left + "px");
+  root.setProperty("--sy", r.top + "px");
+  root.setProperty("--sw", r.width + "px");
+  root.setProperty("--sh", r.height + "px");
+  root.setProperty("--sr", getComputedStyle($("senderFrame")).borderTopLeftRadius);
+}
+
+/* the dots arrange themselves for the shape of the screen they are on */
+function fitShape() {
+  const r = started ? $("senderFrame").getBoundingClientRect() : { width: innerWidth, height: innerHeight };
+  if (r.width < 1) return;
+  if (setPortrait(r.width < r.height * 0.9) && S.you >= 0) pickYou();
 }
 
 function applyView(instant) {
+  frameScreen();
+  fitShape();
   const box = fieldBox();
   /* a collapsed pane has no box to give the camera; keep the last one */
   if (box.x1 - box.x0 < 1 || box.y1 - box.y0 < 1) return;
   const me = S.focus && S.you >= 0;
   /* a laptop has room for the whole company: keep it all in frame and only dim everyone but you.
    * a phone leans in on your group instead */
-  const lean = me && innerWidth < 900;
+  const lean = me && smallScreen();
   const ex = extent();
   const v = { ...box, zoom: lean ? 1.2 : 1, ew: ex.w, eh: ex.h };
   if (!lean) {
@@ -844,8 +873,6 @@ function start() {
 
 function wire() {
   $("go").addEventListener("click", start);
-  /* on a phone the panes slide: keep the dots inside the sender pane while it moves */
-  $("app").addEventListener("scroll", () => started && applyView(true), { passive: true });
   $("sheetClose").addEventListener("click", () => {
     closeSheet();
     applyView();
@@ -899,11 +926,9 @@ function wire() {
       applyView();
     }
   });
-  window.addEventListener("resize", () => {
-    if (setPortrait(innerWidth < innerHeight * 0.9) && S.you >= 0) pickYou();
-    applyView(true);
-  });
-  /* the dots follow the sender's pane: it changes size at the 900 px breakpoint and in the browser UI */
+  window.addEventListener("resize", () => applyView(true));
+  /* the dots follow the sender's frame: it grows, shrinks and disappears as the screens are switched */
+  new ResizeObserver(() => applyView(true)).observe($("senderFrame"));
   new ResizeObserver(() => applyView(true)).observe($("sendField"));
   /* the picture leans a little towards the pointer, on a mouse and never in calm */
   if (!calm && matchMedia("(hover: hover) and (pointer: fine)").matches) {
@@ -917,7 +942,7 @@ function wire() {
   window.addEventListener("pointerdown", skipHold);
 }
 
-setPortrait(innerWidth < innerHeight * 0.9);
+fitShape();
 buildUI();
 buildLabels();
 field = createField($("gl"), { people, calm, onFrame: frame });

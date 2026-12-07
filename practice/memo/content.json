@@ -1,6 +1,6 @@
 {
   "company": {
-    "name": "Northgate",
+    "name": "Hestia",
     "note": "An invented company, 210 people."
   },
   "title": "A change to how we work",
@@ -557,8 +557,12 @@
     "emailOn": "As an email",
     "emailOff": "As a memo",
     "emailHint": "The same words, as most people get them.",
-    "paneYou": "You",
-    "paneSender": "Sender",
+    "paneYou": "Phone",
+    "paneSender": "Sender screen",
+    "frameYou": "The memo, on a phone",
+    "frameSender": "Sender screen",
+    "turnTitle": "Turn your phone sideways",
+    "turnBody": "This page has two screens side by side, and they need the width.",
     "next": "Next",
     "back": "Back",
     "askLabel": "Ask",
@@ -597,7 +601,7 @@
   ],
   "board": {
     "kicker": "What the sender sees",
-    "title": "Northgate, from the sender's side",
+    "title": "Hestia, from the sender's side",
     "invented": "invented",
     "fromYou": "from you",
     "tiles": {
@@ -622,7 +626,7 @@
   },
   "receipt": {
     "title": "What you took from the memo",
-    "sub": "Northgate, an invented company",
+    "sub": "Hestia, an invented company",
     "sitLabel": "You sit in",
     "checkLabel": "The week 5 question",
     "right": "You read it right.",
