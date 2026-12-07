@@ -1,3 +1,4 @@
 [
-  { "slug": "rule-13", "title": "We now ship every change live, without being asked", "date": "2026-12-07", "theme": "night" }
+  { "slug": "rule-13", "title": "We now ship every change live, without being asked", "date": "2026-12-07", "theme": "night" },
+  { "slug": "memo-skill", "title": "Type /memo and the update becomes a memo", "date": "2026-12-07", "theme": "paper" }
 ]
