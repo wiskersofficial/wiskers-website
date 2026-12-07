@@ -1,10 +1,10 @@
-// Node tests for the phone layout: which pane a scroll position has reached and
-// when the sender's tab has earned a count. No browser, no bundled content.
+// Node tests for the two-screen layout: what each toggle does, how a small window
+// shows one screen, and when the sender's toggle has earned a count. No browser, no bundled content.
 //   node --test --test-reporter=tap practice/memo/test/layout.test.js
 // Expected values are written out, not built from the code under test.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { paneFromScroll, badgeStep } from "../layout.js";
+import { nextViews, fitViews, viewName, badgeStep } from "../layout.js";
 import { initialState, reduce } from "../store.js";
 
 const deepFreeze = (s) => {
@@ -15,13 +15,27 @@ const deepFreeze = (s) => {
 };
 
 // T1
-test("the pane nearest the left edge is the one being read", () => {
-  assert.equal(paneFromScroll(0, 375), "you");
-  assert.equal(paneFromScroll(187, 375), "you");
-  assert.equal(paneFromScroll(187.5, 375), "sender");
-  assert.equal(paneFromScroll(375, 375), "sender");
-  // a pane with no width gives nothing to divide: the second pane wins
-  assert.equal(paneFromScroll(0, 0), "sender");
+test("switching one screen off leaves the other; the only screen shown swaps", () => {
+  const both = { phone: true, sender: true };
+  assert.deepEqual(nextViews(both, "phone", false), { phone: false, sender: true });
+  assert.deepEqual(nextViews({ phone: false, sender: true }, "sender", false), { phone: true, sender: false });
+  assert.deepEqual(nextViews({ phone: true, sender: false }, "phone", false), { phone: false, sender: true });
+});
+
+// T1b
+test("switching a screen on adds it, or swaps to it in a small window", () => {
+  assert.deepEqual(nextViews({ phone: true, sender: false }, "sender", false), { phone: true, sender: true });
+  assert.deepEqual(nextViews({ phone: true, sender: false }, "sender", true), { phone: false, sender: true });
+  assert.deepEqual(nextViews({ phone: false, sender: true }, "phone", true), { phone: true, sender: false });
+});
+
+// T1c
+test("a small window shows one screen, the memo; names say which are up", () => {
+  assert.deepEqual(fitViews({ phone: true, sender: true }, true), { phone: true, sender: false });
+  assert.deepEqual(fitViews({ phone: true, sender: true }, false), { phone: true, sender: true });
+  assert.equal(viewName({ phone: true, sender: true }), "both");
+  assert.equal(viewName({ phone: true, sender: false }), "phone");
+  assert.equal(viewName({ phone: false, sender: true }), "sender");
 });
 
 // T2
