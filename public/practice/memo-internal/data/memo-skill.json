@@ -1,0 +1,65 @@
+{
+  "slug": "memo-skill",
+  "title": "Type /memo and the update becomes a memo",
+  "date": "7 December 2026",
+  "from": "Josh Augustine",
+  "to": "Imran Azizuddin",
+  "status": "Merged, plugin 0.35.1",
+  "theme": "paper",
+  "parts": [
+    {
+      "title": "Why this, and why now",
+      "lede": "Updates told in chat get lost, and nobody can tell who understood them.",
+      "text": [
+        "A change is explained in a thread, the thread scrolls away, and the other owner may or may not have read it. A memo gives the update one page and one question, so understanding becomes something you can see."
+      ]
+    },
+    {
+      "title": "What changes",
+      "text": [
+        "One command, **/memo**, typed at the end of a piece of work. Claude turns the latest update in that chat into a memo and publishes it."
+      ],
+      "flow": ["Ask for /memo", "It writes the memo", "It takes the next colour", "PR, merged on green", "The link comes back"],
+      "flowHighlight": 2,
+      "after": [
+        "Claude never chooses the colour. It is the one after the newest published memo: Night, Paper, Seaweed, then Night again. This memo is Paper."
+      ]
+    },
+    {
+      "title": "What it means for you",
+      "bullets": [
+        "**Sender:** type `/memo` when something is done. The memo is addressed from you to the other owner, and the other way round in their chat.",
+        "**Reader:** open each point in order, answer the question, copy the receipt and send it back.",
+        "**Both:** plugin version 0.35.1 has to reach your Mac first, by auto-update or by restarting Claude."
+      ]
+    },
+    {
+      "title": "What does not change",
+      "pair": [
+        { "title": "The look is yours", "text": "The page template and the three colour schemes belong to the owners. The skill writes the words and never touches the design." },
+        { "title": "Nothing is sent", "text": "The receipt is text the reader pastes back. The page sends and stores nothing." }
+      ]
+    },
+    {
+      "title": "What is not done yet",
+      "bullets": [
+        "No fresh chat has run `/memo` from start to finish yet. This memo is the first real run, and it already found one bug (a Mac with no git name set), fixed in 0.35.1.",
+        "The bare `/memo` name works only while no other command uses it. If it ever clashes, use `/wiskers:memo`."
+      ]
+    }
+  ],
+  "check": {
+    "question": "Josh asks for a memo in his chat. Who is it addressed to?",
+    "options": [
+      { "text": "The whole team, whoever happens to be reading.", "correct": false, "why": "The team address is only the fallback for someone who is not one of the two owners." },
+      { "text": "Josh himself, so that he has a copy.", "correct": false, "why": "The memo is for the other owner. The sender is in the From line." },
+      { "text": "Imran, the other owner.", "correct": true, "why": "A memo goes from whoever asked for it to the other owner, and the other way round in Imran's chat." }
+    ]
+  },
+  "skill": {
+    "isSkill": true,
+    "command": "/memo",
+    "summary": "Type /memo at the end of a piece of work. Claude writes the latest update as a memo, publishes it, and sends you the link.",
+    "copy": "/memo"
+  }
+}
