@@ -1,0 +1,80 @@
+{
+  "slug": "rule-13",
+  "title": "We now ship every change live, without being asked",
+  "kicker": "Internal memo",
+  "date": "7 December 2026",
+  "from": "Josh Augustine",
+  "to": "Imran Azizuddin, and every Wiskers chat",
+  "status": "Live, rule 13",
+  "theme": "night",
+  "parts": [
+    {
+      "title": "Why this, and why now",
+      "lede": "A change would sit finished on a branch while one of us typed merge. We said yes every single time, so the question only cost us time.",
+      "text": [
+        "A session opened a pull request and then ended its turn while the checks ran. Nothing went live until a person came back and asked for the merge, and that person was nearly always one of the two of us. The answer never changed, so the step is now part of the job."
+      ]
+    },
+    {
+      "title": "What changes",
+      "text": [
+        "One new line in the workspace rules: **rule 13** in `~/Wiskers/CLAUDE.md`. Every chat loads that file when it starts, so every change request now follows the same path and ends live."
+      ],
+      "flow": ["Branch and push", "Open the PR", "Wake in 60 seconds", "Merge on green", "Sync dev", "Check it live"],
+      "flowHighlight": 2,
+      "after": [
+        "The timer is the new part. The session sets its own 60-second wake-up and checks again, instead of waiting for us. The merge is a merge commit, not a squash, so any release can be reverted in one step."
+      ]
+    },
+    {
+      "title": "What it means for you",
+      "bullets": [
+        "**Imran:** pull the workspace repo to get the rule. New chats pick it up on their own after that.",
+        "**Chats opened before today** read the file once, when they started, so they have not seen it. Paste them this:"
+      ],
+      "prompt": {
+        "label": "Paste into an older chat",
+        "text": "New standing rule (rule 13 in ~/Wiskers/CLAUDE.md, merged 7 Dec 2026). Follow it from now on in this chat: every change request ends live without me asking you to merge. Work on a branch, push, open a PR, then schedule a ScheduleWakeup for 60s and repeat it while checks are pending. Never end a turn waiting for me to say \"merge\". When checks are green, merge with a merge commit (not a squash), keep dev in sync with main where the repo has one, verify the live result, and report. If a check fails, tell me instead of merging. This overrides any per-repo \"ask before merging\" line and your default against scheduling CI waits. It does not cover org settings, Cloudflare changes, force-pushes or the deploy branch, which still need my yes. Also: Wiskers is spelled with no \"h\", never \"Whiskers\"."
+      }
+    },
+    {
+      "title": "What does not change",
+      "pair": [
+        { "title": "Still needs a yes", "text": "Org settings, Cloudflare changes, force-pushes, and the `deploy` branch." },
+        { "title": "Still stops on red", "text": "A failing check blocks the merge. The session reports it instead of pushing through." }
+      ]
+    },
+    {
+      "title": "What is not done yet",
+      "bullets": [
+        "The website repo's own `CLAUDE.md` still has the old line asking an owner before merging to main. Rule 13 overrides it, but the line should go.",
+        "The org-wide policy in the Claude admin console is untouched. An Owner would apply it there.",
+        "A chat can only wake itself if it has the timer tool, so the first run in each repo is worth watching."
+      ]
+    }
+  ],
+  "check": {
+    "title": "Check you have understood",
+    "question": "A chat has just opened a pull request and the checks are still running. What does rule 13 tell it to do?",
+    "options": [
+      {
+        "text": "End its turn and wait for someone to say merge.",
+        "correct": false,
+        "why": "That is the old way. Under rule 13 nobody has to come back and ask."
+      },
+      {
+        "text": "Set a 60-second timer, check again, and merge with a merge commit once the checks are green.",
+        "correct": true,
+        "why": "The timer is what lets the chat finish the job by itself. It then syncs dev and checks the live page."
+      },
+      {
+        "text": "Merge straight away, because the pull request is already open.",
+        "correct": false,
+        "why": "A merge waits for green checks. If one fails, the chat reports it instead of merging."
+      }
+    ]
+  },
+  "skill": {
+    "isSkill": false
+  }
+}
