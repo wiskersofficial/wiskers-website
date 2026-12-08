@@ -70,18 +70,15 @@ float maskEdge(int mode, float t, vec2 uv, vec3 wp, bool letter) {
 const BG_FUNCS = [
   /* glsl */ `
 vec3 bgGlass(vec2 uv) {
-  // A flat, bold Michael Craig-Martin-style room: a pink wall, an orange floor, a crisp black horizon.
+  // A calm Michael Craig-Martin room in pastel brand tones: blush wall, sky floor, a mint panel, an ink horizon.
   float asp = uRes.x / uRes.y;
   vec2 p = (uv - 0.5) * vec2(asp, 1.0);
-  float hy = -0.22 + 0.02 * p.x;
-  vec3 wall = vec3(0.97, 0.71, 0.77);
-  vec3 floorC = vec3(0.98, 0.58, 0.31);
-  vec3 c = p.y > hy ? wall : floorC;
+  float hy = -0.24 + 0.02 * p.x;
+  vec3 c = p.y > hy ? vec3(0.96, 0.87, 0.85) : vec3(0.76, 0.86, 0.91);
   float px = uDpr / uRes.y;
-  c = mix(c, vec3(0.06, 0.05, 0.08), 1.0 - smoothstep(px * 1.2, px * 2.6, abs(p.y - hy)));
-  // A big flat disc of colour, like a painted shape on the wall.
-  vec2 dsc = p - vec2(0.34 * asp, 0.2);
-  c = mix(c, vec3(1.0, 0.83, 0.25), (1.0 - smoothstep(0.255, 0.255 + px * 1.5, length(dsc))) * step(hy, p.y));
+  vec2 pn = abs(p - vec2(-0.3 * asp, 0.12)) - vec2(0.17 * asp, 0.24);
+  c = mix(c, vec3(0.81, 0.91, 0.86), (1.0 - smoothstep(0.0, px * 1.5, max(pn.x, pn.y))) * step(hy, p.y));
+  c = mix(c, INK, 1.0 - smoothstep(px * 1.0, px * 2.4, abs(p.y - hy)));
   return c;
 }
 `,
@@ -108,6 +105,7 @@ vec3 bgInk(vec2 uv) {
 `,
   /* glsl */ `
 uniform float uFlash;
+uniform vec3 uFlashColor;
 vec3 bgChrome(vec2 uv) {
   float asp = uRes.x / uRes.y;
   vec2 p = (uv - 0.5) * vec2(asp, 1.0);
@@ -116,7 +114,7 @@ vec3 bgChrome(vec2 uv) {
   vec3 c = mix(vec3(0.025, 0.03, 0.09), vec3(0.10, 0.08, 0.25), smoothstep(0.3, 0.8, n));
   c += vec3(0.25, 0.45, 1.0) * 0.2 * smoothstep(0.55, 0.85, n2) * smoothstep(0.0, 0.8, uv.y);
   c += vec3(0.55, 0.25, 0.8) * 0.14 * exp(-length(p - vec2(0.0, -0.6)) * 1.8);
-  c += vec3(0.6, 0.75, 1.0) * uFlash * (0.2 + 0.6 * smoothstep(0.4, 0.9, n));
+  c += uFlashColor * uFlash * (0.2 + 0.6 * smoothstep(0.4, 0.9, n));
   // Falling rain, in two depths, slanting slightly.
   for (int k = 0; k < 2; k++) {
     float fk = float(k);
@@ -147,26 +145,16 @@ float tapeMask(vec2 p, vec2 c, vec2 h, float ang) {
   return 1.0 - smoothstep(0.0, 0.002, max(d.x, d.y));
 }
 vec3 bgPaper(vec2 uv) {
+  // Soft, pale handmade paper: warm, fibrous, lit from the top left, with one faint old fold.
   float asp = uRes.x / uRes.y;
   vec2 p = (uv - 0.5) * vec2(asp, 1.0);
-  // An unfolded origami sheet: a square crease pattern with diagonals; each facet catches the light differently.
-  float S = 0.5;
-  vec2 g = p / S + 0.5;
-  vec2 id = floor(g);
-  vec2 f = fract(g) - 0.5;
-  float tri = (f.x > 0.0 ? 1.0 : 0.0) + (f.y > 0.0 ? 2.0 : 0.0) + (abs(f.x) > abs(f.y) ? 4.0 : 0.0);
-  float shade = hash(vec3(id, tri));
-  vec3 c = vec3(0.90, 0.84, 0.76) * (0.92 + 0.08 * shade);
-  float px = uDpr / uRes.y / S;
-  float mid = min(abs(f.x), abs(f.y));
-  float dia = min(abs(f.x - f.y), abs(f.x + f.y)) * 0.7071;
-  float rim = min(0.5 - abs(f.x), 0.5 - abs(f.y));
-  float crease = min(min(mid, dia), rim);
-  c *= 1.0 - 0.1 * (1.0 - smoothstep(0.0, px * 1.6, crease));
-  c += 0.05 * (1.0 - smoothstep(0.0, px * 1.2, abs(crease - px * 1.6)));
-  c *= 0.97 + 0.05 * noise(vec3(uv * uRes / uDpr * 0.4, 3.0));
-  c += vec3(0.05, 0.035, 0.01) * exp(-length(p - vec2(-0.3, 0.4)) * 1.6);
-  return c * (1.0 - 0.16 * smoothstep(0.45, 1.2, length(p)));
+  vec2 px = uv * uRes / uDpr;
+  vec3 c = mix(vec3(0.93, 0.89, 0.84), vec3(0.97, 0.95, 0.91), smoothstep(-0.7, 0.6, p.y - p.x * 0.3));
+  c *= 0.965 + 0.05 * fbm(vec3(px * 0.03, 2.0)) + 0.02 * noise(vec3(px * 0.6, 5.0));
+  float fold = p.x * 0.55 + p.y * 0.2 - 0.12;
+  c *= 1.0 - 0.025 * smoothstep(0.0, 0.25, fold) + 0.02 * exp(-abs(fold) * 180.0);
+  c += vec3(0.04, 0.03, 0.01) * exp(-length(p - vec2(-0.35, 0.45)) * 1.5);
+  return c * (1.0 - 0.14 * smoothstep(0.45, 1.2, length(p)));
 }
 `,
   /* glsl */ `
@@ -187,16 +175,37 @@ vec3 bgPrint(vec2 uv) {
 `
 ];
 BG_FUNCS.push(/* glsl */ `
+vec2 hexCell(vec2 p) {
+  const vec2 sz = vec2(1.0, 1.7320508);
+  vec2 a = mod(p, sz) - sz * 0.5;
+  vec2 b = mod(p - sz * 0.5, sz) - sz * 0.5;
+  return dot(a, a) < dot(b, b) ? a : b;
+}
 vec3 bgPlate(vec2 uv) {
+  // A laser cutter's bed: smoked acrylic over a honeycomb grid lit from below, smoke rising,
+  // and the gantry rail sliding up and down with its red pilot dot.
   float asp = uRes.x / uRes.y;
   vec2 p = (uv - 0.5) * vec2(asp, 1.0);
-  vec3 c = mix(vec3(0.06, 0.045, 0.06), vec3(0.13, 0.08, 0.11), smoothstep(-0.7, 0.7, p.y - p.x * 0.2));
+  vec2 px = (uv - 0.5) * uRes / uDpr;
+  vec3 c = mix(vec3(0.045, 0.032, 0.045), vec3(0.09, 0.055, 0.075), smoothstep(-0.7, 0.7, p.y - p.x * 0.2));
+  vec2 g = abs(hexCell(px / 20.0));
+  float hexd = max(dot(g, normalize(vec2(1.0, 1.7320508))), g.x);
+  float edge = smoothstep(0.43, 0.5, hexd);
+  vec2 l1 = p - vec2(-0.55 + 0.12 * sin(uTime * 0.13), -0.35), l2 = p - vec2(0.62, 0.3 + 0.1 * sin(uTime * 0.17));
+  float glow = exp(-dot(l1, l1) * 4.0) + 0.8 * exp(-dot(l2, l2) * 5.0);
+  c += vec3(0.95, 0.42, 0.3) * glow * 0.14;
+  c += vec3(0.32, 0.2, 0.22) * edge * (0.25 + 0.75 * glow);
+  float sm = fbm(vec3(p * 2.2 + vec2(0.0, -uTime * 0.09), uTime * 0.05));
+  c += vec3(0.4, 0.27, 0.28) * smoothstep(0.55, 0.85, sm) * 0.2;
   float sheen = exp(-pow((p.x * 0.6 + p.y - 0.2 + sin(uTime * 0.2) * 0.25) * 2.2, 2.0));
-  c += vec3(0.25, 0.15, 0.18) * sheen * 0.35;
-  c += CORAL * 0.12 * exp(-length(p - vec2(-0.6, -0.45)) * 2.2) + vec3(1.0, 0.55, 0.25) * 0.08 * exp(-length(p - vec2(0.7, 0.42)) * 2.5);
-  vec2 g = abs(fract((uv - 0.5) * uRes / uDpr / 26.0) - 0.5);
-  c += vec3(0.3, 0.2, 0.22) * (1.0 - smoothstep(0.05, 0.1, length(g))) * 0.22;
-  return c;
+  c += vec3(0.22, 0.14, 0.16) * sheen * 0.3;
+  float gy = sin(uTime * 0.21) * 0.4;
+  float px1 = uDpr / uRes.y;
+  c += vec3(0.55, 0.45, 0.48) * 0.35 * (1.0 - smoothstep(px1, px1 * 3.0, abs(p.y - gy)));
+  c += vec3(0.3, 0.22, 0.25) * 0.12 * exp(-abs(p.y - gy) * 40.0);
+  vec2 hd = p - vec2(sin(uTime * 0.53) * 0.46 * asp, gy);
+  c += vec3(1.0, 0.25, 0.2) * (exp(-length(hd) * 140.0) * 1.2 + exp(-length(hd) * 18.0) * 0.18);
+  return c * (1.0 - 0.3 * smoothstep(0.5, 1.2, length(p)));
 }
 `);
 const BG_NAMES = ['bgGlass', 'bgClay', 'bgInk', 'bgChrome', 'bgPaper', 'bgPrint', 'bgPlate'];

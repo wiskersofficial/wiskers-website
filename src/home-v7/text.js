@@ -16,7 +16,7 @@ export function loadFont(name) {
 
 // Lay the three lines out at a common width. `fonts` and `sizes` are per line.
 // Returns one record per letter: character, word index, glyph origin (x, baseline y) and size.
-export function placeLetters(fonts, sizes, { width = TARGET_WIDTH, gap = 1.14, space = 0.3 } = {}) {
+export function placeLetters(fonts, sizes, { width = TARGET_WIDTH, gap = 1.25, space = 0.3 } = {}) {
   const lines = LINES.map((text, li) => {
     const { font, kern, res } = fonts[li];
     const size = sizes[li];

@@ -44,6 +44,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
     shared, coarse, lineRes, bgScene,
     bgTexture: { value: bgTarget.texture },
     flash: { value: 0 },
+    flashColor: { value: new Vector3(0.6, 0.75, 1.0) },
     decor: { value: null },
     plate: { uPlateR: { value: new Array(MAX_LETTERS).fill(0) }, uStrike: { value: Array.from({ length: MAX_LETTERS }, () => new Vector3()) } },
   };
@@ -56,7 +57,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
     if (!bgMats[key]) {
       bgMats[key] = new ShaderMaterial({
         vertexShader: BG_VERT, fragmentShader: bgFrag(index),
-        uniforms: { uTime: shared.uTime, uRes: shared.uRes, uDpr: shared.uDpr, uFlash: ctx.flash, uDecor: ctx.decor, ...bgShared, uIn: { value: 1 }, uSlot: { value: slot } },
+        uniforms: { uTime: shared.uTime, uRes: shared.uRes, uDpr: shared.uDpr, uFlash: ctx.flash, uFlashColor: ctx.flashColor, uDecor: ctx.decor, ...bgShared, uIn: { value: 1 }, uSlot: { value: slot } },
         depthTest: false, depthWrite: false, transparent: slot === 1,
       });
     }
@@ -102,7 +103,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
   // Fit the headline to the screen, leaving room for the bar at the bottom.
   let width = 1, height = 1, baseDist = 10, pull = 0, cols = 5, rows = 7, scrollP = 0;
   const cell = { w: 1, h: 1 };
-  const span = { w: TARGET_WIDTH + 0.9, h: 3.7 };
+  const span = { w: TARGET_WIDTH + 0.9, h: 3.95 };
   function resize() {
     width = root.clientWidth; height = root.clientHeight;
     renderer.setSize(width, height, false);
@@ -288,6 +289,10 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
   root.addEventListener('pointerleave', () => { pointer.tx = 0; pointer.ty = 0; });
   const tilt = { x: 0, y: 0 };
   const v3 = new Vector3();
+  // Now and then a random letter acts up in its own style's way.
+  const pokes = new Map();
+  let nextPoke = 0;
+  const POKE_MS = 1100;
   function stepPointer(now, dt) {
     const k = 1 - Math.pow(0.0015, dt);
     pointer.x += (pointer.tx - pointer.x) * k;
@@ -297,18 +302,31 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
     group.rotation.set(tilt.x, tilt.y, 0);
     group.updateMatrixWorld();
     const time = now / 1000;
+    if (!trans && !paused && !reduced && now > nextPoke) {
+      pokes.set(Math.floor(Math.random() * N), now);
+      nextPoke = now + 650 + Math.random() * 900;
+    }
     live().forEach((s) => {
       if (!s.root.visible) return;
+      const isCur = s === styles[cur] && !trans;
       s.items.forEach((it, i) => {
+        const p0 = isCur ? pokes.get(i) : undefined;
+        const pu = p0 === undefined ? -1 : (now - p0) / POKE_MS;
+        if (pu >= 1) pokes.delete(i);
         v3.set(...it.pivot).applyMatrix4(group.matrixWorld).project(camera);
         const dx = v3.x - pointer.x, dy = (v3.y - pointer.y) / Math.max(camera.aspect, 0.6);
         const near = Math.exp(-(dx * dx + dy * dy) * 14);
         const float = reduced || paused ? 0 : Math.sin(time * 1.3 + i * 0.5) * 0.02;
-        if (s.hover) { s.hover(it, near, dx, dy, float); return; }
-        // 3D styles: the letter leans and lifts towards the pointer.
-        it.holder.position.z = it.pivot[2] + near * 0.3 + float;
-        it.holder.rotation.x = -dy * near * 0.45;
-        it.holder.rotation.y = dx * near * 0.5;
+        if (s.hover) { s.hover(it, near, dx, dy, float); if (s.poke) s.poke(it, pu >= 0 && pu < 1 ? pu : -1, now); return; }
+        // 3D styles: the letter leans and lifts towards the pointer, drifts a little, and now and then hops and twists.
+        const hop = pu >= 0 && pu < 1 ? Math.sin(Math.PI * pu) : 0;
+        const twist = pu >= 0 && pu < 1 ? Math.sin(Math.PI * 2 * pu) * (i % 2 ? 1 : -1) : 0;
+        it.holder.position.y = it.pivot[1] + hop * 0.14;
+        it.holder.position.z = it.pivot[2] + near * 0.3 + float + hop * 0.35;
+        it.holder.rotation.x = -dy * near * 0.45 + (reduced ? 0 : Math.sin(time * 0.5 + i * 2.1) * 0.03);
+        it.holder.rotation.y = dx * near * 0.5 + twist * 0.45;
+        it.holder.rotation.z = reduced ? 0 : Math.sin(time * 0.6 + i * 1.3) * 0.02;
+        if (s.poke) s.poke(it, pu >= 0 && pu < 1 ? pu : -1, now);
       });
     });
   }
@@ -383,6 +401,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
     window.__hero = {
       names: NAMES,
       buildMs,
+      bgScene,
       at(from, t, seed = 1) {
         frozen = false;
         live().forEach((s) => { s.root.visible = false; s.reset(); s.setBackdrop?.(0); s.setActive?.(false); });
