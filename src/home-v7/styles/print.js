@@ -2,6 +2,8 @@
 // its own pen in a scattered order, then hatched. Behind it, faint sketches of a phone and a desktop screen
 // carry annotations of the signals an experience records. It leaves by fading as glass fills the outlines.
 import { Mesh, Object3D, ShaderMaterial, ShapeGeometry, Float32BufferAttribute, Sprite, SpriteMaterial, CanvasTexture, AdditiveBlending, Vector3, LinearFilter } from 'three';
+import { Line2 } from 'three/addons/lines/Line2.js';
+import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
@@ -179,15 +181,111 @@ export async function createPrint(ctx) {
   await document.fonts?.ready;
   ensureSketch();
 
+  // A drafting layer that never stops: arrows from the sketches into the words, compass circles and callouts on
+  // random letters, a dimension line. Each element is drawn in turn, held, then erased and redrawn differently.
+  const overlay = new Object3D();
+  overlay.position.z = -0.3;
+  root.add(overlay);
+  const label = (text) => {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+    const g = c.getContext('2d');
+    g.font = '500 30px "DM Sans", system-ui, sans-serif'; g.fillStyle = '#dff3ff'; g.textBaseline = 'middle';
+    g.fillText(text, 4, 32);
+    const sp = new Sprite(new SpriteMaterial({ map: new CanvasTexture(c), transparent: true, depthWrite: false, opacity: 0 }));
+    sp.scale.set(1.6, 0.4, 1);
+    sp.center.set(0, 0.5);
+    return sp;
+  };
+  const SIGNALS = ['interest', 'dwell 4.1 s', 'chose B', 'replayed', '→ CRM', 'returned', 'compared 3'];
+  let drawn = [];
+  let cycleStart = 0;
+  const bounds = words.map((list) => ({ x0: Math.min(...list.map((it) => it.pivot[0] - it.letter.halfW)), x1: Math.max(...list.map((it) => it.pivot[0] + it.letter.halfW)), y: list[0].pivot[1] }));
+  const mkOverlayLine = (pts, width = 1.4, op = 0.85) => {
+    const g = new LineGeometry().setPositions(pts.flatMap((p) => [p[0], p[1], 0]));
+    const l = new Line2(g, mkLine(width, 0xdff3ff, op));
+    l.computeLineDistances();
+    const d = l.geometry.attributes.instanceDistanceEnd;
+    l.userData.total = d.getX(d.count - 1);
+    l.material.dashSize = 0;
+    overlay.add(l);
+    return l;
+  };
+  const arc = (a, b, bend, n = 24) => {
+    const mx = (a[0] + b[0]) / 2 - (b[1] - a[1]) * bend, my = (a[1] + b[1]) / 2 + (b[0] - a[0]) * bend;
+    const out = [];
+    for (let i = 0; i <= n; i++) { const t = i / n; out.push([(1 - t) ** 2 * a[0] + 2 * (1 - t) * t * mx + t * t * b[0], (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * my + t * t * b[1]]); }
+    // Arrowhead.
+    const [px, py] = out[n - 2], [ex, ey] = out[n];
+    const ang = Math.atan2(ey - py, ex - px), k = 0.22;
+    out.push([ex - Math.cos(ang - 0.45) * k, ey - Math.sin(ang - 0.45) * k], [ex, ey], [ex - Math.cos(ang + 0.45) * k, ey - Math.sin(ang + 0.45) * k]);
+    return out;
+  };
+  const circle = (cx, cy, r, n = 40) => Array.from({ length: n + 1 }, (_, i) => [cx + Math.cos((i / n) * Math.PI * 2) * r, cy + Math.sin((i / n) * Math.PI * 2) * r]);
+  function newLayout() {
+    drawn.forEach((d) => {
+      overlay.remove(d.obj);
+      d.obj.geometry?.dispose();
+      d.obj.material?.map?.dispose();
+      const at = lineMats.indexOf(d.obj.material);
+      if (at >= 0) lineMats.splice(at, 1);
+      d.obj.material?.dispose();
+    });
+    drawn = [];
+    const pick = (list) => list[Math.floor(Math.random() * list.length)];
+    const w = TARGET_W;
+    const add = (obj, at) => drawn.push({ obj, at });
+    // Arrows in from the sketches.
+    add(mkOverlayLine(arc([-w * 0.62, bounds[0].y + 1.6], [bounds[0].x0 - 0.15, bounds[0].y + 0.4], -0.25)), 0);
+    add(mkOverlayLine(arc([w * 0.64, bounds[2].y - 1.5], [bounds[2].x1 + 0.15, bounds[2].y + 0.2], -0.25)), 1);
+    add(mkOverlayLine(arc([-w * 0.1, bounds[2].y - 1.9], [bounds[1].x0 + 1.2, bounds[1].y - 0.55], 0.3)), 2);
+    // Callouts: a circle on a random letter, a leader line, a signal label.
+    [0, 1, 2].forEach((k) => {
+      const it = pick(words[k === 2 ? 1 : k]);
+      const r = Math.max(it.letter.halfW, it.half) * 1.35;
+      add(mkOverlayLine(circle(it.pivot[0], it.pivot[1], r)), 3 + k);
+      const dir = k === 1 ? -1 : 1;
+      const end = [it.pivot[0] + dir * (r + 0.9), it.pivot[1] + (k === 0 ? 0.9 : -0.9)];
+      add(mkOverlayLine([[it.pivot[0] + dir * r * 0.71, it.pivot[1] + (k === 0 ? r : -r) * 0.71], end, [end[0] + dir * 0.5, end[1]]], 1.2, 0.7), 3.5 + k);
+      const lb = label(pick(SIGNALS));
+      lb.position.set(end[0] + (dir > 0 ? 0.6 : -2.1), end[1], 0);
+      add(lb, 4 + k);
+    });
+    // A dimension line under "experiences".
+    const yb = bounds[1].y - 0.85;
+    add(mkOverlayLine([[bounds[1].x0, yb + 0.12], [bounds[1].x0, yb - 0.12], [bounds[1].x0, yb], [bounds[1].x1, yb], [bounds[1].x1, yb + 0.12], [bounds[1].x1, yb - 0.12]], 1.1, 0.6), 7);
+  }
+  const TARGET_W = 10;
+  let wasVisible = false;
+  function stepOverlay(now, visible) {
+    overlay.visible = visible;
+    if (visible && !wasVisible) cycleStart = 0;
+    wasVisible = visible;
+    if (!visible) return;
+    if (!cycleStart || now - cycleStart > 15000) { cycleStart = now; newLayout(); }
+    const t = (now - cycleStart) / 1000;
+    const fade = 1 - Math.min(1, Math.max(0, (t - 13.6) / 1.2));
+    drawn.forEach((d) => {
+      const k = Math.min(1, Math.max(0, (t - 0.8 - d.at * 0.5) / 0.8));
+      if (d.obj.isSprite) d.obj.material.opacity = k * 0.9 * fade;
+      else { d.obj.material.dashSize = k * d.obj.userData.total * 1.01; d.obj.material.opacity = 0.75 * fade; }
+    });
+  }
+
   return {
     key: 'print', name: 'Blueprint', tone: 'light', bg: 5, bgDraw: true, root, items, materials: [hatchMat, ...lineMats],
     resize() { lineMats.forEach((m) => m.resolution.copy(ctx.lineRes)); ensureSketch(); },
+    tick(t, now) { stepOverlay(now, root.visible); },
     reset() { items.forEach((it) => draw(it, 1)); guides.forEach((g) => { g.g.material.dashSize = g.total * 1.01; g.g.material.opacity = 0.5; }); },
     scene(role, t) {
       guides.forEach((g) => {
         if (role === 'in') { g.g.material.dashSize = clamp01(t / 0.4) * g.total * 1.01; g.g.material.opacity = 0.5; }
         else g.g.material.opacity = 0.5 * (1 - clamp01((t - 0.5) / 0.4));
       });
+    },
+    poke(it, u) {
+      if (u < 0) { if (it.redrawing) { it.redrawing = false; draw(it, 1); } return; }
+      it.redrawing = true;
+      draw(it, Math.min(1, u * 1.25));
     },
     // 2D hover: the drawing under the pointer is inked heavier and its hatch fills in.
     hover(it, near) {

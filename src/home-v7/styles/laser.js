@@ -201,6 +201,13 @@ export async function createLaser(ctx) {
       sGeo.attributes.position.needsUpdate = true;
       sGeo.attributes.aLife.needsUpdate = true;
     },
+    poke(it, u) {
+      if (u < 0) { if (it.retrace) { it.retrace = false; setCut(it, 1); it.rim.material.opacity = 0.35; } return; }
+      it.retrace = true;
+      setCut(it, u < 0.999 ? u : 1);
+      it.kerf.material.dashSize = it.total * 1.001;
+      it.rim.material.opacity = 0.35 + 0.5 * Math.sin(Math.PI * u);
+    },
     // 2D hover: the slot under the pointer glows warmer and its edge brightens.
     hover(it, near) { warm[it.letter.index] = near; it.rim.material.opacity = 0.35 + near * 0.5; },
     morphIn(i, m) {

@@ -12,6 +12,8 @@ import { SOLID_VERT, PLATE_GLSL, solidFor } from './glass.js';
 const FRAG = COMMON + PLATE_GLSL + /* glsl */ `
 uniform float uHeat[${MAX_LETTERS}];
 uniform float uGone[${MAX_LETTERS}];
+uniform float uFlash;
+uniform vec3 uFlashColor;
 varying vec3 vN;
 varying vec3 vV;
 varying vec3 vO;
@@ -39,6 +41,8 @@ void main() {
   env += smoothstep(0.62, 0.7, R.x) * (1.0 - smoothstep(0.86, 0.94, R.x)) * 0.9;
   env += vec3(0.55, 0.75, 1.0) * smoothstep(0.6, 0.7, -R.x) * 0.6;
   vec3 c = env + pow(1.0 - max(dot(n, V), 0.0), 4.0) * vec3(0.4, 0.5, 1.0) * 0.4;
+  // The lightning's colour flashes across the chrome.
+  c += uFlashColor * uFlash * (0.25 + 0.9 * smoothstep(-0.1, 0.7, R.y));
   // The plating front crackles with electricity.
   float crackle = noise(vec3(vO * 40.0 + uTime * 20.0));
   float band = 1.0 - smoothstep(0.0, 0.06 + crackle * 0.05, e);
@@ -77,6 +81,7 @@ export async function createChrome(ctx) {
     uFlat: { value: new Array(MAX_LETTERS).fill(0) },
     uHeat: { value: new Array(MAX_LETTERS).fill(0) },
     uGone: { value: new Array(MAX_LETTERS).fill(0) },
+    uFlash: ctx.flash, uFlashColor: ctx.flashColor,
   };
   const material = new ShaderMaterial({ vertexShader: SOLID_VERT, fragmentShader: FRAG, uniforms });
   const root = new Object3D();
@@ -110,6 +115,10 @@ export async function createChrome(ctx) {
     b.core.geometry.dispose(); b.glow.geometry.dispose();
     b.core.geometry = new LineGeometry().setPositions(pos);
     b.glow.geometry = new LineGeometry().setPositions(pos);
+    // Mostly electric blue, now and then violet or red.
+    const pick = rand();
+    const tone = pick < 0.68 ? [0x6f9bff, 0xf2f7ff, [0.55, 0.7, 1.0]] : pick < 0.85 ? [0xb06bff, 0xf6eaff, [0.72, 0.45, 1.0]] : [0xff4d6a, 0xffe8ec, [1.0, 0.35, 0.45]];
+    b.glow.material.color.setHex(tone[0]); b.core.material.color.setHex(tone[1]); b.tone = tone[2];
     b.t0 = now; b.life = 280 + rand() * 160; b.strength = strength;
   }
 
@@ -137,6 +146,8 @@ export async function createChrome(ctx) {
         flash = Math.max(flash, flick * (b.strength ?? 1));
       });
       ctx.flash.value = flash;
+      const lead = bolts.reduce((a, x) => ((x.core.visible && (now - x.t0) < (now - (a?.t0 ?? -1e9))) ? x : a), null);
+      if (lead?.tone) ctx.flashColor.value.set(...lead.tone);
     },
     morphIn(i, m, now) {
       if (m <= 0) { u.uPlateR.value[i] = 0; struck[i] = false; u.uHeat.value[i] = 0; u.uGone.value[i] = 0; u.uFlat.value[i] = 0; return; }
