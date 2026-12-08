@@ -59,3 +59,41 @@ export function rng(seed) {
   let s = seed >>> 0 || 1;
   return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 100000) / 100000; };
 }
+
+// One shared set of letters for every style: same glyphs, same places, so styles morph in place.
+// Each letter carries its 2D contours (centred on its pivot) and an extruded, bevelled solid for the 3D styles.
+let baseCache = null;
+export function getBase() {
+  if (!baseCache) baseCache = (async () => {
+    const { ShapeUtils } = await import('three');
+    const [sans, serif] = await Promise.all([loadFont('sans'), loadFont('serif')]);
+    const { letters } = placeLetters([sans, serif, sans], [1, 1.2, 1]);
+    return letters.map((l) => {
+      const shapes = l.font.generateShapes(l.ch, l.size);
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      shapes.forEach((s) => s.getPoints(4).forEach((p) => { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); }));
+      const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+      shapes.forEach((s) => { s.curves.forEach((c) => shiftCurve(c, -cx, -cy)); s.holes.forEach((h) => h.curves.forEach((c) => shiftCurve(c, -cx, -cy))); });
+      const contours = (div) => {
+        const out = [];
+        shapes.forEach((s) => {
+          const outer = s.getPoints(div);
+          out.push({ pts: outer, hole: false, cw: ShapeUtils.isClockWise(outer) });
+          s.holes.forEach((h) => { const pts = h.getPoints(div); out.push({ pts, hole: true, cw: ShapeUtils.isClockWise(pts) }); });
+        });
+        return out;
+      };
+      return { ...l, shapes, contours, pivot: [l.x + cx, l.y + cy, 0], half: (maxY - minY) / 2, halfW: (maxX - minX) / 2 };
+    });
+  })();
+  return baseCache;
+}
+function shiftCurve(c, dx, dy) {
+  ['v0', 'v1', 'v2', 'v3'].forEach((k) => { if (c[k]) { c[k].x += dx; c[k].y += dy; } });
+}
+
+// The same random order is never used twice in a row: each change picks a fresh one.
+export function letterDelays(count, words, rand = Math.random) {
+  // Most letters change in a scattered order; "experiences" starts later and gets the longer, bigger moment.
+  return Array.from({ length: count }, (_, i) => (words[i] === 1 ? 0.28 + rand() * 0.3 : rand() * 0.42));
+}

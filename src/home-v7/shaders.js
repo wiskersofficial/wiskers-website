@@ -72,18 +72,13 @@ const BG_FUNCS = [
 vec3 bgGlass(vec2 uv) {
   float asp = uRes.x / uRes.y;
   vec2 p = (uv - 0.5) * vec2(asp, 1.0);
-  float t = uTime * 0.16;
-  vec2 o1 = vec2(sin(t * 1.3) * 0.5, cos(t) * 0.22 + 0.08);
-  vec2 o2 = vec2(cos(t * 0.9 + 2.0) * 0.55, sin(t * 1.1 + 1.0) * 0.26);
-  vec2 o3 = vec2(sin(t * 0.7 + 4.0) * 0.4, cos(t * 1.4 + 3.0) * 0.2 - 0.12);
-  vec3 c = PAPER;
-  c = mix(c, CORAL, 0.75 * exp(-dot(p - o1, p - o1) * 6.0));
-  c = mix(c, BLUE, 0.65 * exp(-dot(p - o2, p - o2) * 5.5));
-  c = mix(c, GREEN, 0.5 * exp(-dot(p - o3, p - o3) * 8.0));
-  vec2 o4 = vec2(cos(t * 0.6 + 5.0) * 0.3, sin(t * 0.8 + 2.0) * 0.18 + 0.05);
-  c = mix(c, INK, 0.55 * exp(-dot(p - o4, p - o4) * 7.0));
-  c = mix(c, INK, 0.14 * gridLine(uv, 44.0, 1.0));
-  return c;
+  vec3 c = mix(vec3(0.91, 0.91, 0.95), vec3(0.99, 0.97, 0.94), smoothstep(-0.6, 0.6, p.y));
+  vec2 a = p - vec2(0.33 * asp, -0.3), b = p - vec2(-0.3 * asp, 0.3);
+  c = mix(c, vec3(0.78, 0.87, 0.98), 0.6 * exp(-dot(a, a) * 2.4));
+  c = mix(c, vec3(1.0, 0.83, 0.81), 0.55 * exp(-dot(b, b) * 2.8));
+  c *= 1.0 - 0.07 * smoothstep(-0.05, -0.55, p.y);
+  vec2 sp = p - vec2(-0.15, 0.55);
+  return c + 0.05 * exp(-dot(sp, sp) * 1.5);
 }
 `,
   /* glsl */ `
@@ -108,15 +103,17 @@ vec3 bgInk(vec2 uv) {
 }
 `,
   /* glsl */ `
+uniform float uFlash;
 vec3 bgChrome(vec2 uv) {
   float asp = uRes.x / uRes.y;
   vec2 p = (uv - 0.5) * vec2(asp, 1.0);
-  float n = fbm(vec3(p * 1.5 + vec2(0.0, uTime * 0.05), uTime * 0.06));
-  vec3 c = mix(PLUM, vec3(0.36, 0.09, 0.2), smoothstep(0.3, 0.75, n));
-  c = mix(c, CORAL * 0.8, 0.4 * smoothstep(0.62, 0.9, n));
-  float r = length(p - vec2(0.0, -0.04));
-  c += vec3(0.65, 0.28, 0.38) * 0.07 * sin(r * 38.0 - uTime * 1.4) * exp(-r * 2.2);
-  return c * (1.0 - 0.4 * smoothstep(0.4, 1.1, length(p)));
+  float n = fbm(vec3(p * 1.4 + vec2(uTime * 0.03, 0.0), uTime * 0.05));
+  float n2 = fbm(vec3(p * 3.0 - vec2(0.0, uTime * 0.04), 7.0 + uTime * 0.08));
+  vec3 c = mix(vec3(0.025, 0.03, 0.09), vec3(0.10, 0.08, 0.25), smoothstep(0.3, 0.8, n));
+  c += vec3(0.25, 0.45, 1.0) * 0.2 * smoothstep(0.55, 0.85, n2) * smoothstep(0.0, 0.8, uv.y);
+  c += vec3(0.55, 0.25, 0.8) * 0.14 * exp(-length(p - vec2(0.0, -0.6)) * 1.8);
+  c += vec3(0.6, 0.75, 1.0) * uFlash * (0.2 + 0.6 * smoothstep(0.4, 0.9, n));
+  return c * (1.0 - 0.35 * smoothstep(0.5, 1.2, length(p)));
 }
 `,
   /* glsl */ `
@@ -126,41 +123,67 @@ vec3 paperLayer(vec3 c, vec2 uv, float x, float h, float ph, vec3 col) {
   c *= 1.0 - 0.25 * exp(-max(d, 0.0) * 70.0) * step(0.0, d);
   return mix(col * (0.96 + 0.04 * smoothstep(-0.2, 0.0, d)), c, smoothstep(-0.0015, 0.0015, d));
 }
+float tapeMask(vec2 p, vec2 c, vec2 h, float ang) {
+  vec2 q = p - c;
+  float cs = cos(ang), sn = sin(ang);
+  q = vec2(cs * q.x + sn * q.y, -sn * q.x + cs * q.y);
+  float torn = (noise(vec3(q.y * 60.0, ang * 10.0, 1.0)) - 0.5) * 0.012;
+  vec2 d = abs(q) - h - vec2(torn, 0.0);
+  return 1.0 - smoothstep(0.0, 0.002, max(d.x, d.y));
+}
 vec3 bgPaper(vec2 uv) {
   float asp = uRes.x / uRes.y;
   vec2 p = (uv - 0.5) * vec2(asp, 1.0);
-  vec3 c = mix(vec3(0.12, 0.47, 0.66), vec3(0.22, 0.63, 0.81), smoothstep(-0.7, 0.7, p.y + p.x * 0.3));
-  float f1 = p.x * 0.8 + p.y;
-  float f2 = p.x * 0.8 - p.y - 0.1;
-  c *= 1.0 + 0.045 * sign(f1) * smoothstep(0.0, 0.6, abs(f1)) - 0.03 * step(0.0, f2);
-  c += 0.05 * exp(-abs(f1) * 260.0) + 0.03 * exp(-abs(f2) * 260.0);
-  return c * (0.965 + 0.05 * noise(vec3(uv * uRes / uDpr * 0.35, 1.0)));
+  vec2 px = (uv - 0.5) * uRes / uDpr;
+  vec3 c = vec3(0.12, 0.40, 0.34) * (0.9 + 0.1 * smoothstep(-0.8, 0.8, p.y));
+  vec3 line = vec3(0.55, 0.82, 0.72);
+  c = mix(c, line, 0.16 * gridLine(uv, 22.0, 1.0) + 0.3 * gridLine(uv, 110.0, 1.2));
+  float dg = abs(fract((px.x + px.y) / 330.0) - 0.5) * 330.0;
+  c = mix(c, line, 0.1 * (1.0 - smoothstep(0.5, 1.5, dg)));
+  // Paper scraps with soft shadows, and washi tape.
+  float hw = 0.5 * asp;
+  float k = clamp(asp, 0.42, 1.0);
+  vec2 s1 = (p - vec2(hw - 0.12 * k, 0.36)) / k;
+  float tri = step(0.0, s1.y + s1.x * 0.6 + 0.08) * step(s1.y, 0.12) * step(s1.x, 0.2);
+  float triS = step(0.0, s1.y + 0.015 + (s1.x - 0.015) * 0.6 + 0.08) * step(s1.y + 0.015, 0.12) * step(s1.x - 0.015, 0.2);
+  tri *= step(abs(p.y), 0.5);
+  c *= 1.0 - 0.3 * triS * (1.0 - tri);
+  c = mix(c, vec3(0.97, 0.95, 0.9), tri);
+  c = mix(c, vec3(0.97, 0.82, 0.38), 0.82 * tapeMask(p, vec2(-hw + 0.16 * k, 0.32), vec2(0.12, 0.028) * k, 0.5));
+  c = mix(c, vec3(0.94, 0.55, 0.57), 0.8 * tapeMask(p, vec2(hw - 0.22 * k, -0.4), vec2(0.13, 0.026) * k, -0.35));
+  c = mix(c, vec3(0.75, 0.88, 0.95), 0.7 * tapeMask(p, vec2(-hw + 0.3 * k, -0.44), vec2(0.09, 0.024) * k, 0.12));
+  c *= 1.0 - 0.3 * smoothstep(0.4, 1.2, length(p));
+  return c + 0.05 * exp(-length(p - vec2(-0.3, 0.35)) * 2.0);
 }
 `,
   /* glsl */ `
+uniform sampler2D uDecor;
 vec3 bgPrint(vec2 uv) {
   vec3 c = vec3(0.043, 0.20, 0.36);
   vec2 cell = floor((uv - 0.5) * uRes / uDpr / 120.0);
   float rv = clamp(uIn * 1.8 - (uv.x * 0.55 + (1.0 - uv.y) * 0.45) - hash(vec3(cell, 3.0)) * 0.25, 0.0, 1.0);
   c = mix(c, vec3(0.55, 0.80, 0.95), 0.11 * gridLine(uv, 24.0, 1.0) * rv);
   c = mix(c, vec3(0.70, 0.88, 1.0), 0.24 * gridLine(uv, 120.0, 1.0) * rv);
-  c *= 1.0 - 0.32 * smoothstep(0.3, 0.9, length(uv - 0.5));
+  vec2 duv = uv + vec2(sin(uTime * 0.05), cos(uTime * 0.04)) * 0.003;
+  float sk = texture2D(uDecor, duv).r;
+  c = mix(c, vec3(0.80, 0.93, 1.0), sk * 0.42 * rv);
+  c *= 1.0 - 0.3 * smoothstep(0.35, 0.95, length(uv - 0.5));
   float s = fract(uTime * 0.11);
-  return c + vec3(0.3, 0.6, 0.8) * 0.07 * exp(-abs(uv.y - (1.15 - s * 1.3)) * 50.0);
+  return c + vec3(0.3, 0.6, 0.8) * 0.06 * exp(-abs(uv.y - (1.15 - s * 1.3)) * 50.0);
 }
 `
 ];
 BG_FUNCS.push(/* glsl */ `
 vec3 bgPlate(vec2 uv) {
-  vec2 px = uv * uRes / uDpr;
   float asp = uRes.x / uRes.y;
   vec2 p = (uv - 0.5) * vec2(asp, 1.0);
-  float brush = noise(vec3(px.x * 0.004, px.y * 0.9, 2.0)) * 0.6 + noise(vec3(px.x * 0.02, px.y * 0.35, 5.0)) * 0.4;
-  vec3 c = mix(vec3(0.70, 0.40, 0.37), vec3(0.94, 0.68, 0.60), smoothstep(1.0, -0.3, length(p - vec2(-0.35, 0.3))));
-  c *= 0.92 + 0.12 * brush;
-  float band = exp(-pow((p.y + p.x * 0.35 - sin(uTime * 0.25) * 0.35) * 3.0, 2.0));
-  c += vec3(1.0, 0.86, 0.8) * band * 0.16;
-  return c * (1.0 - 0.25 * smoothstep(0.5, 1.2, length(p)));
+  vec3 c = mix(vec3(0.06, 0.045, 0.06), vec3(0.13, 0.08, 0.11), smoothstep(-0.7, 0.7, p.y - p.x * 0.2));
+  float sheen = exp(-pow((p.x * 0.6 + p.y - 0.2 + sin(uTime * 0.2) * 0.25) * 2.2, 2.0));
+  c += vec3(0.25, 0.15, 0.18) * sheen * 0.35;
+  c += CORAL * 0.12 * exp(-length(p - vec2(-0.6, -0.45)) * 2.2) + vec3(1.0, 0.55, 0.25) * 0.08 * exp(-length(p - vec2(0.7, 0.42)) * 2.5);
+  vec2 g = abs(fract((uv - 0.5) * uRes / uDpr / 26.0) - 0.5);
+  c += vec3(0.3, 0.2, 0.22) * (1.0 - smoothstep(0.05, 0.1, length(g))) * 0.22;
+  return c;
 }
 `);
 const BG_NAMES = ['bgGlass', 'bgClay', 'bgInk', 'bgChrome', 'bgPaper', 'bgPrint', 'bgPlate'];

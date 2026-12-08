@@ -19,10 +19,6 @@ const font = (name, file) => {
 const jobs = [
   { out: 'sans.json', src: font('dm-sans', 'dm-sans-latin-700-normal.woff') },
   { out: 'serif.json', src: resolve(root, 'node_modules/@fontsource/dm-serif-display/files/dm-serif-display-latin-400-italic.woff') },
-  { out: 'engrave.json', src: font('playfair-display', 'playfair-display-latin-700-normal.woff') },
-  { out: 'engrave-italic.json', src: font('playfair-display', 'playfair-display-latin-700-italic.woff') },
-  { out: 'chrome.json', src: font('michroma', 'michroma-latin-400-normal.woff') },
-  { out: 'paper.json', src: font('unbounded', 'unbounded-latin-800-normal.woff') },
 ].map((j) => ({ ...j, words: WORDS }));
 
 for (const job of jobs) {

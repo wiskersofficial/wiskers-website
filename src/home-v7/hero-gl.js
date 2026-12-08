@@ -1,7 +1,9 @@
-// The home hero: "Interactive experiences at scale", continuously morphing between five made-by-hand styles.
-// Each word leaves one style and arrives in the next on its own clock, so the line never stops changing:
-// glass cracks and smashes, engraving is cut into copper, chrome slots together, paper unfolds, blueprint is drafted,
-// and glass fills the drafted outlines to start again. Loaded after first paint; the plain <h1> stays in the page.
+// The home hero: "Interactive experiences at scale", morphing in place through five made-by-hand styles.
+// Every style uses the same letters in the same places, and each change moves letter by letter in a scattered
+// order, so the words stay put while their material changes: glass is electroplated into chrome by lightning,
+// chrome glows red-hot and presses into an acrylic sheet that lasers cut out, the cut pieces flip over into paper
+// (and "experiences" folds up into origami), the paper dissolves into a blueprint drawing, and glass fills the
+// drawing to begin again. Loaded after first paint; the plain <h1> stays in the page.
 import {
   Scene, PerspectiveCamera, WebGLRenderer, Mesh, Object3D, PlaneGeometry, ShaderMaterial, InstancedMesh, Matrix4,
   Quaternion, Vector2, Vector3, Euler, Color, LinearSRGBColorSpace, NoToneMapping, WebGLRenderTarget, Float32BufferAttribute,
@@ -9,23 +11,19 @@ import {
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { BG_VERT, bgFrag, LETTER_VERT, letterFrag } from './shaders.js';
-import { loadFont, placeLetters, TARGET_WIDTH } from './text.js';
-import { createCursor } from './cursor.js';
+import { loadFont, placeLetters, letterDelays, TARGET_WIDTH, MAX_LETTERS } from './text.js';
 import { createGlass } from './styles/glass.js';
-import { createEngrave } from './styles/engrave.js';
 import { createChrome } from './styles/chrome.js';
+import { createLaser } from './styles/laser.js';
 import { createPaper } from './styles/paper.js';
 import { createPrint } from './styles/print.js';
 
-const HOLD = 1700;
-const TRANS = 4200;
-const INTRO = 2200;
-// When each word leaves the old style and arrives in the new one, as fractions of the change.
-// "experiences" goes last and takes longest: it carries the big moment.
-const EXIT = [[0.0, 0.42], [0.1, 0.6], [0.05, 0.47]];
-const ENTER = [[0.3, 0.8], [0.42, 1.0], [0.35, 0.86]];
+const HOLD = 1800;
+const TRANS = 4800;
+const INTRO = 2600;
+const MORPH = 0.42; // how much of a change one letter's own morph takes
+const NAMES = ['Glass', 'Chrome', 'Laser cut', 'Paper', 'Blueprint'];
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
-const win = (t, [a, b]) => clamp01((t - a) / (b - a));
 const easeOutBack = (t) => { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 
 export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }) {
@@ -42,9 +40,15 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
   const bgTarget = new WebGLRenderTarget(4, 4);
   const shared = { uTime: { value: 0 }, uRes: { value: new Vector2(1, 1) }, uDpr: { value: dpr }, uIn: { value: 1 }, uMaskMode: { value: 0 }, uMaskT: { value: 0 }, uEdge: { value: new Color() } };
   const lineRes = new Vector2(1, 1);
-  const ctx = { shared, coarse, lineRes, bgTexture: { value: bgTarget.texture } };
+  const ctx = {
+    shared, coarse, lineRes, bgScene,
+    bgTexture: { value: bgTarget.texture },
+    flash: { value: 0 },
+    decor: { value: null },
+    plate: { uPlateR: { value: new Array(MAX_LETTERS).fill(0) }, uStrike: { value: Array.from({ length: MAX_LETTERS }, () => new Vector3()) } },
+  };
 
-  // Backgrounds are drawn into a texture first, so glass can refract whatever is really behind it.
+  // Backgrounds are drawn into a texture first (with any floating objects), so glass can refract what is really behind it.
   const bgShared = { uBgMode: { value: 0 }, uBgT: { value: 0 }, uBgEdge: { value: new Color(1, 1, 1) } };
   const bgMats = {};
   const bgMat = (index, slot) => {
@@ -52,7 +56,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
     if (!bgMats[key]) {
       bgMats[key] = new ShaderMaterial({
         vertexShader: BG_VERT, fragmentShader: bgFrag(index),
-        uniforms: { uTime: shared.uTime, uRes: shared.uRes, uDpr: shared.uDpr, ...bgShared, uIn: { value: 1 }, uSlot: { value: slot } },
+        uniforms: { uTime: shared.uTime, uRes: shared.uRes, uDpr: shared.uDpr, uFlash: ctx.flash, uDecor: ctx.decor, ...bgShared, uIn: { value: 1 }, uSlot: { value: slot } },
         depthTest: false, depthWrite: false, transparent: slot === 1,
       });
     }
@@ -61,7 +65,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
   const quad = new PlaneGeometry(2, 2);
   const bgA = new Mesh(quad, bgMat(0, 0));
   const bgB = new Mesh(quad, bgMat(0, 1));
-  [bgA, bgB].forEach((m, i) => { m.frustumCulled = false; m.renderOrder = i; bgScene.add(m); });
+  [bgA, bgB].forEach((m, i) => { m.frustumCulled = false; m.renderOrder = i - 10; bgScene.add(m); });
   bgB.visible = false;
   const copy = new Mesh(quad, new ShaderMaterial({
     vertexShader: BG_VERT,
@@ -75,7 +79,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
   const group = new Object3D();
   scene.add(group);
   // Glass is built first so the intro can start; the other styles are built in the background while it plays.
-  const FACTORIES = [createGlass, createEngrave, createChrome, createPaper, createPrint];
+  const FACTORIES = [createGlass, createChrome, createLaser, createPaper, createPrint];
   const styles = new Array(FACTORIES.length);
   const live = () => styles.filter(Boolean);
   const buildMs = [];
@@ -84,7 +88,9 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
   buildMs.push(Math.round(performance.now() - tb));
   group.add(styles[0].root);
   styles[0].reset();
-  const cursor = reduced ? null : createCursor(root);
+  styles[0].setBackdrop?.(1);
+  const words = styles[0].items.map((it) => it.letter.word);
+  const N = words.length;
 
   // Fit the headline to the screen, leaving room for the bar at the bottom.
   let width = 1, height = 1, baseDist = 10, pull = 0, cols = 5, rows = 7, scrollP = 0;
@@ -185,7 +191,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
   resize();
   new ResizeObserver(() => { resize(); requestRender(); }).observe(root);
 
-  // The timeline.
+  // The timeline: each change gives every letter its own start time, so the morph moves around the line.
   let cur = 0;
   let trans = null;
   let phaseStart = performance.now();
@@ -194,12 +200,12 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
   let warmed = false;
   let pending = null;
 
-  function setBg(from, to, mode) {
+  function setBg(from, to) {
     bgA.material = bgMat(styles[from].bg, 0);
     if (to === null) { bgB.visible = false; bgShared.uBgMode.value = 0; return; }
     bgB.material = bgMat(styles[to].bg, 1);
     bgB.material.uniforms.uIn.value = styles[to].bgDraw ? 0 : 1;
-    bgShared.uBgMode.value = mode;
+    bgShared.uBgMode.value = 5;
     bgShared.uBgT.value = 0;
     bgB.visible = true;
   }
@@ -212,43 +218,46 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
     if (to === cur) return;
     const A = styles[cur], B = styles[to];
     if (reduced) {
-      B.reset(); A.root.visible = false; B.root.visible = true; cur = to; setBg(to, null); finishUi(); requestRender();
+      B.reset(); A.root.visible = false; B.root.visible = true; A.setBackdrop?.(0); B.setBackdrop?.(1);
+      cur = to; setBg(to, null); finishUi(); requestRender();
       return;
     }
-    trans = { from: cur, to, t0: now };
-    [0, 1, 2].forEach((w) => B.enter(w, 0));
+    trans = { from: cur, to, t0: now, delays: letterDelays(N, words) };
+    for (let i = 0; i < N; i++) B.morphIn(i, 0, now);
     B.root.visible = true;
-    setBg(cur, to, B.bgMode);
-    if (A.key === 'glass') cursor?.click();
+    B.setActive?.(true);
+    setBg(cur, to);
   }
   function stepTimeline(now) {
     if (trans?.intro) {
-      // Intro: the glass pours into its letters, line after line.
+      // Intro: the glass pours into its letters, scattered across the line.
       const t = clamp01((now - trans.t0) / INTRO);
-      [0, 1, 2].forEach((w) => styles[0].enter(w, clamp01((t - w * 0.12) / 0.76)));
+      for (let i = 0; i < N; i++) styles[0].morphIn(i, clamp01((t - trans.delays[i] * 0.9) / 0.5), now);
       if (t >= 1) { styles[0].reset(); trans = null; phaseStart = now; }
       return;
     }
     if (!trans) {
-      const held = now - phaseStart;
-      const glassUp = cursor && styles[cur].key === 'glass';
-      // Before glass smashes, the cursor drifts to "experiences" to click it.
-      if (glassUp && !paused && held > HOLD - 1300) {
-        const p = toScreen(styles[cur].impactPoint());
-        cursor.goTo(p.x, p.y);
-      }
-      if (warmed && !paused && !reduced && held > HOLD && (!glassUp || cursorNear() || held > HOLD + 1500)) go((cur + 1) % styles.length, now);
+      if (warmed && !paused && !reduced && now - phaseStart > HOLD) go((cur + 1) % styles.length, now);
       return;
     }
     const A = styles[trans.from], B = styles[trans.to];
     const t = clamp01((now - trans.t0) / TRANS);
-    [0, 1, 2].forEach((w) => { A.exit(w, win(t, EXIT[w])); B.enter(w, win(t, ENTER[w])); });
-    bgShared.uBgT.value = clamp01((t - 0.22) / 0.55);
+    for (let i = 0; i < N; i++) {
+      const m = clamp01((t - trans.delays[i]) / MORPH);
+      A.morphOut(i, m, now);
+      B.morphIn(i, m, now);
+    }
+    A.scene?.('out', t);
+    B.scene?.('in', t);
+    const bt = clamp01((t - 0.15) / 0.6);
+    bgShared.uBgT.value = bt;
+    A.setBackdrop?.(1 - bt);
+    B.setBackdrop?.(bt);
     if (B.bgDraw) bgB.material.uniforms.uIn.value = clamp01((t - 0.1) / 0.6);
     if (t > 0.5 && root.dataset.tone !== B.tone) root.dataset.tone = B.tone;
-    if (t > 0.3) cursor?.wander();
     if (t >= 1 && !frozen) {
       A.root.visible = false;
+      A.setActive?.(false);
       A.reset();
       B.reset();
       cur = trans.to;
@@ -259,31 +268,19 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
       if (pending !== null) { const p = pending; pending = null; if (p !== cur) go(p, now); }
     }
   }
-  const v3 = new Vector3();
-  function toScreen(p) {
-    v3.copy(p).applyMatrix4(group.matrixWorld).project(camera);
-    return { x: (v3.x * 0.5 + 0.5) * width, y: (-v3.y * 0.5 + 0.5) * height };
-  }
-  function cursorNear() {
-    const p = toScreen(styles[cur].impactPoint());
-    return !cursor.active || Math.hypot(cursor.x - p.x, cursor.y - p.y) < 14;
-  }
 
-  // Pointer: the line tilts towards the mouse (or the drifting cursor) and letters near it lift towards you.
-  const pointer = { x: 0, y: 0, tx: 0, ty: 0, real: -1e9 };
+  // Pointer: the line tilts towards the mouse, and letters near it lean and lift towards you.
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
   root.addEventListener('pointermove', (e) => {
     const r = root.getBoundingClientRect();
     pointer.tx = ((e.clientX - r.left) / r.width) * 2 - 1;
     pointer.ty = -(((e.clientY - r.top) / r.height) * 2 - 1);
-    pointer.real = performance.now();
     if (paused) requestRender();
   });
+  root.addEventListener('pointerleave', () => { pointer.tx = 0; pointer.ty = 0; });
   const tilt = { x: 0, y: 0 };
+  const v3 = new Vector3();
   function stepPointer(now, dt) {
-    if (now - pointer.real > 2500 && cursor) {
-      pointer.tx = (cursor.x / width) * 2 - 1;
-      pointer.ty = -((cursor.y / height) * 2 - 1);
-    }
     const k = 1 - Math.pow(0.0015, dt);
     pointer.x += (pointer.tx - pointer.x) * k;
     pointer.y += (pointer.ty - pointer.y) * k;
@@ -293,16 +290,15 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
     group.updateMatrixWorld();
     const time = now / 1000;
     live().forEach((s) => {
-      if (!s.root.visible || s.flat) return;
+      if (!s.root.visible) return;
       s.items.forEach((it, i) => {
-        if (!it.mesh) return;
         v3.set(...it.pivot).applyMatrix4(group.matrixWorld).project(camera);
         const dx = v3.x - pointer.x, dy = (v3.y - pointer.y) / Math.max(camera.aspect, 0.6);
         const near = Math.exp(-(dx * dx + dy * dy) * 14);
-        const float = reduced || paused ? 0 : Math.sin(time * 1.3 + i * 0.5) * 0.025;
-        it.mesh.position.z = near * 0.3 + float;
-        it.mesh.rotation.x = -dy * near * 0.45;
-        it.mesh.rotation.y = dx * near * 0.5;
+        const float = reduced || paused ? 0 : Math.sin(time * 1.3 + i * 0.5) * 0.02;
+        it.holder.position.z = it.pivot[2] + near * 0.3 + float;
+        it.holder.rotation.x = -dy * near * 0.45;
+        it.holder.rotation.y = dx * near * 0.5;
       });
     });
   }
@@ -317,7 +313,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
     last = now;
     shared.uTime.value = now / 1000;
     if (!frozen && (!paused || trans)) stepTimeline(now);
-    cursor?.update(now, dt);
+    live().forEach((s) => { if (s.root.visible || s.key === 'chrome') s.tick?.(now / 1000, now, dt); });
     stepPointer(now, dt);
     stepMosaic(now / 1000);
     renderer.setRenderTarget(bgTarget);
@@ -333,8 +329,8 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); root.classList.add('is-fallback'); root.classList.remove('is-live'); });
 
   if (!reduced) {
-    [0, 1, 2].forEach((w) => styles[0].enter(w, 0));
-    trans = { intro: true, t0: performance.now() + 150 };
+    for (let i = 0; i < N; i++) styles[0].morphIn(i, 0);
+    trans = { intro: true, t0: performance.now() + 150, delays: letterDelays(N, words) };
   }
   root.dataset.tone = styles[0].tone;
   requestRender();
@@ -347,6 +343,8 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
       buildMs.push(Math.round(performance.now() - tb));
       st.root.visible = false;
       st.reset();
+      st.setBackdrop?.(0);
+      st.resize?.();
       group.add(st.root);
       styles[i] = st;
     }
@@ -365,27 +363,29 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
   if (new URLSearchParams(location.search).has('hero-debug')) {
     // For checking a change frame by frame: __hero.at(fromIndex, t) freezes the change from that style at t (0 to 1).
     window.__hero = {
-      styles: styles.map((s) => s.name),
+      names: NAMES,
       buildMs,
-      at(from, t) {
+      at(from, t, seed = 1) {
         frozen = false;
-        live().forEach((s) => { s.root.visible = false; s.reset(); });
+        live().forEach((s) => { s.root.visible = false; s.reset(); s.setBackdrop?.(0); s.setActive?.(false); });
         styles[from].root.visible = true;
+        styles[from].setBackdrop?.(1);
         cur = from; trans = null; pending = null;
         setBg(from, null);
         const now = performance.now();
         go((from + 1) % styles.length, now - t * TRANS);
+        let s = seed; trans.delays = letterDelays(N, words, () => { s = (s * 16807) % 2147483647; return s / 2147483647; });
         frozen = true;
         stepTimeline(now);
         requestRender();
-        return `${styles[from].name} → ${styles[(from + 1) % styles.length].name} at ${t}`;
+        return `${NAMES[from]} → ${NAMES[(from + 1) % styles.length]} at ${t}`;
       },
       resume() { frozen = false; requestRender(); },
     };
   }
 
   return {
-    styles: [{ name: 'Glass' }, { name: 'Engraving' }, { name: 'Chrome' }, { name: 'Paper' }, { name: 'Blueprint' }],
+    styles: NAMES.map((name) => ({ name })),
     next() { go(((trans && !trans.intro ? trans.to : cur) + 1) % styles.length); requestRender(); },
     go(i) { if (!trans?.intro) go(i); requestRender(); },
     setPaused(p) { paused = p; phaseStart = performance.now(); requestRender(); },
