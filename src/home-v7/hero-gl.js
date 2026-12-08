@@ -10,7 +10,7 @@ import {
 } from 'three';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { BG_VERT, bgFrag, LETTER_VERT, letterFrag } from './shaders.js';
+import { BG_VERT, bgFrag, LETTER_VERT, letterFrag, RAIN_FRAG } from './shaders.js';
 import { loadFont, placeLetters, letterDelays, TARGET_WIDTH, MAX_LETTERS } from './text.js';
 import { createGlass } from './styles/glass.js';
 import { createChrome } from './styles/chrome.js';
@@ -67,6 +67,13 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
   const bgB = new Mesh(quad, bgMat(0, 1));
   [bgA, bgB].forEach((m, i) => { m.frustumCulled = false; m.renderOrder = i - 10; bgScene.add(m); });
   bgB.visible = false;
+  // Raindrops on the lens (chrome scene): the finished frame is drawn through a layer of water.
+  const sceneTarget = new WebGLRenderTarget(4, 4);
+  ctx.rain = { value: 0 };
+  const postScene = new Scene();
+  const post = new Mesh(quad, new ShaderMaterial({ vertexShader: BG_VERT, fragmentShader: RAIN_FRAG, uniforms: { uScene: { value: sceneTarget.texture }, uRes: shared.uRes, uTime: shared.uTime, uRain: ctx.rain, uDpr: shared.uDpr }, depthTest: false, depthWrite: false }));
+  post.frustumCulled = false;
+  postScene.add(post);
   const copy = new Mesh(quad, new ShaderMaterial({
     vertexShader: BG_VERT,
     fragmentShader: 'uniform sampler2D uTex; uniform vec2 uRes; void main() { gl_FragColor = texture2D(uTex, gl_FragCoord.xy / uRes); }',
@@ -103,6 +110,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
     shared.uRes.value.copy(buf);
     shared.uDpr.value = renderer.getPixelRatio();
     bgTarget.setSize(buf.x, buf.y);
+    sceneTarget.setSize(buf.x, buf.y);
     lineRes.set(width, height);
     live().forEach((s) => s.resize?.());
     camera.aspect = width / height;
@@ -222,7 +230,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
       cur = to; setBg(to, null); finishUi(); requestRender();
       return;
     }
-    trans = { from: cur, to, t0: now, delays: letterDelays(N, words) };
+    trans = { from: cur, to, t0: now, delays: (B.delays || letterDelays)(N, words), morph: B.morph || MORPH };
     for (let i = 0; i < N; i++) B.morphIn(i, 0, now);
     B.root.visible = true;
     B.setActive?.(true);
@@ -243,7 +251,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
     const A = styles[trans.from], B = styles[trans.to];
     const t = clamp01((now - trans.t0) / TRANS);
     for (let i = 0; i < N; i++) {
-      const m = clamp01((t - trans.delays[i]) / MORPH);
+      const m = clamp01((t - trans.delays[i]) / trans.morph);
       A.morphOut(i, m, now);
       B.morphIn(i, m, now);
     }
@@ -296,6 +304,8 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
         const dx = v3.x - pointer.x, dy = (v3.y - pointer.y) / Math.max(camera.aspect, 0.6);
         const near = Math.exp(-(dx * dx + dy * dy) * 14);
         const float = reduced || paused ? 0 : Math.sin(time * 1.3 + i * 0.5) * 0.02;
+        if (s.hover) { s.hover(it, near, dx, dy, float); return; }
+        // 3D styles: the letter leans and lifts towards the pointer.
         it.holder.position.z = it.pivot[2] + near * 0.3 + float;
         it.holder.rotation.x = -dy * near * 0.45;
         it.holder.rotation.y = dx * near * 0.5;
@@ -318,8 +328,15 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
     stepMosaic(now / 1000);
     renderer.setRenderTarget(bgTarget);
     renderer.render(bgScene, camera);
-    renderer.setRenderTarget(null);
-    renderer.render(scene, camera);
+    if (ctx.rain.value > 0.01) {
+      renderer.setRenderTarget(sceneTarget);
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(null);
+      renderer.render(postScene, camera);
+    } else {
+      renderer.setRenderTarget(null);
+      renderer.render(scene, camera);
+    }
     if (running()) raf = requestAnimationFrame(frame);
   }
   const running = () => !frozen && ((visible && !document.hidden && !paused && !reduced) || trans !== null);
@@ -352,6 +369,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
     const warm = new Object3D();
     styles.forEach((s) => s.materials.forEach((m) => warm.add(new Mesh(quad, m))));
     styles.forEach((s) => { [0, 1].forEach((slot) => warm.add(new Mesh(quad, bgMat(s.bg, slot)))); });
+    warm.add(new Mesh(quad, post.material));
     if (mosaicOn) mosaic.forEach((m) => { const w = new InstancedMesh(lowGeo, m.material, 1); warm.add(w); });
     warm.traverse((o) => { o.frustumCulled = false; });
     await renderer.compileAsync(warm, camera, scene).catch(() => {});
@@ -374,7 +392,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
         setBg(from, null);
         const now = performance.now();
         go((from + 1) % styles.length, now - t * TRANS);
-        let s = seed; trans.delays = letterDelays(N, words, () => { s = (s * 16807) % 2147483647; return s / 2147483647; });
+        let s = seed; trans.delays = (styles[(from + 1) % styles.length].delays || letterDelays)(N, words, () => { s = (s * 16807) % 2147483647; return s / 2147483647; });
         frozen = true;
         stepTimeline(now);
         requestRender();

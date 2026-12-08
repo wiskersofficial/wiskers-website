@@ -1,9 +1,12 @@
 // Glass: clear letters that refract the real background, including the glossy shapes floating behind them.
 // Arrives by filling each drawn outline from the bottom up. Leaves by being electroplated into chrome
 // (the chrome style paints over it from a lightning strike; this style hides where the plating has reached).
-import { Mesh, Object3D, ShaderMaterial, Float32BufferAttribute, ExtrudeGeometry, SphereGeometry, TorusGeometry, Vector3 } from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+import { Mesh, Object3D, ShaderMaterial, Float32BufferAttribute, ExtrudeGeometry, EdgesGeometry, BackSide, Vector3 } from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { toCreasedNormals, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { COMMON } from '../shaders.js';
 import { getBase, MAX_LETTERS } from '../text.js';
 
@@ -80,23 +83,65 @@ void main() {
 }
 `;
 
-// Glossy shapes for the backdrop. They live in the background pass, so the glass refracts them.
-const OBJ_VERT = /* glsl */ `
-varying vec3 vN; varying vec3 vV;
-void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = mv.xyz; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * mv; }
+// Backdrop objects drawn like Michael Craig-Martin: one flat bold colour each, a thick black outline,
+// and black drawing lines on the hard edges. They sit in the background pass, so the glass bends them.
+const FILL_VERT = /* glsl */ `
+varying vec3 vN;
+void main() { vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
 `;
-const OBJ_FRAG = /* glsl */ `
+const FILL_FRAG = /* glsl */ `
 uniform vec3 uColor; uniform float uOpacity;
-varying vec3 vN; varying vec3 vV;
+varying vec3 vN;
 void main() {
-  vec3 N = normalize(vN), V = normalize(-vV), L = normalize(vec3(-0.4, 0.8, 0.5));
-  float d = dot(N, L) * 0.5 + 0.5;
-  vec3 c = uColor * (0.55 + 0.55 * d);
-  c += pow(max(dot(reflect(-L, N), V), 0.0), 40.0) * 0.7;
-  c += pow(1.0 - max(dot(N, V), 0.0), 3.0) * 0.25;
-  gl_FragColor = vec4(c, uOpacity);
+  float side = step(0.35, dot(normalize(vN), normalize(vec3(-0.5, 0.6, 0.6))));
+  gl_FragColor = vec4(uColor * (0.9 + 0.1 * side), uOpacity);
 }
 `;
+const HULL_VERT = /* glsl */ `
+uniform float uWidth;
+void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position + normal * uWidth, 1.0); }
+`;
+const HULL_FRAG = /* glsl */ `
+uniform float uOpacity;
+void main() { gl_FragColor = vec4(0.05, 0.04, 0.07, uOpacity); }
+`;
+const PALETTE = [[0.2, 0.75, 0.75], [0.55, 0.43, 0.85], [0.71, 0.86, 0.3], [1.0, 0.83, 0.25], [0.18, 0.59, 0.76], [0.9, 0.29, 0.31], [1.0, 1.0, 1.0], [0.98, 0.58, 0.31]];
+const SPOTS = [[-4.8, 1.3, -5, 2.6], [4.7, -1.0, -4.5, 2.4], [2.3, 1.5, -6.5, 3.4], [-3.7, -1.5, -5, 2.7], [0.0, 2.5, -7, 2.4], [6.4, 1.9, -8, 2.7], [-7.4, 0.3, -8, 4.4], [1.5, -2.0, -5.5, 2.1]];
+
+async function loadDrawnObjects(ctx, backdrop, lineMats) {
+  let list = [];
+  try { list = await (await fetch('/hero/objects/objects.json')).json(); } catch { return []; }
+  const loader = new GLTFLoader();
+  const made = [];
+  await Promise.all(list.map(async (entry, i) => {
+    try {
+      const gltf = await loader.loadAsync(`/hero/objects/${entry.file}`);
+      let geo = null;
+      gltf.scene.traverse((o) => { if (o.isMesh && !geo) geo = o.geometry; });
+      if (!geo) return;
+      const spot = SPOTS[i % SPOTS.length];
+      const color = entry.color || PALETTE[i % PALETTE.length];
+      const fill = new Mesh(geo, new ShaderMaterial({ vertexShader: FILL_VERT, fragmentShader: FILL_FRAG, transparent: true, uniforms: { uColor: { value: color }, uOpacity: { value: 1 } } }));
+      // Outline: a slightly fattened copy, drawn inside out in black, using smooth normals so corners stay closed.
+      const smooth = mergeVertices(geo.clone().deleteAttribute('normal'));
+      smooth.computeVertexNormals();
+      const hull = new Mesh(smooth, new ShaderMaterial({ vertexShader: HULL_VERT, fragmentShader: HULL_FRAG, side: BackSide, transparent: true, uniforms: { uWidth: { value: 0.017 }, uOpacity: { value: 1 } } }));
+      const lm = new LineMaterial({ color: 0x0d0a12, linewidth: 2.2, transparent: true, opacity: 1 });
+      lm.resolution.copy(ctx.lineRes);
+      lineMats.push(lm);
+      const edges = new LineSegments2(new LineSegmentsGeometry().fromEdgesGeometry(new EdgesGeometry(geo, 35)), lm);
+      const obj = new Object3D();
+      obj.add(hull, fill, edges);
+      obj.scale.setScalar(spot[3]);
+      obj.position.set(spot[0], spot[1], spot[2]);
+      obj.userData = { base: spot, phase: i * 1.37, spin: entry.spin ?? 0.25, tilt: entry.tilt ?? 0.3 };
+      obj.traverse((o) => { o.renderOrder = 5; o.frustumCulled = false; });
+      backdrop.add(obj);
+      made.push(obj);
+    } catch { /* a missing model is skipped */ }
+  }));
+  return made;
+}
 
 // One bevelled solid per letter, shared by glass and chrome so they can trade places on the same surface.
 export function solidFor(l, coarse) {
@@ -131,35 +176,28 @@ export async function createGlass(ctx) {
     items.push({ holder, mesh, letter: l, half: l.half, pivot: l.pivot });
   }
 
-  // Backdrop shapes, drifting slowly behind the headline.
   const backdrop = new Object3D();
-  const objs = [
-    { g: new SphereGeometry(0.9, 40, 24), c: [0.94, 0.46, 0.48], p: [-5.4, 1.5, -5] },
-    { g: new SphereGeometry(0.55, 32, 20), c: [0.18, 0.59, 0.76], p: [4.6, -1.7, -4] },
-    { g: new TorusGeometry(0.75, 0.24, 24, 64), c: [0.15, 0.65, 0.51], p: [3.4, 1.9, -6] },
-    { g: new RoundedBoxGeometry(2.2, 1.3, 0.18, 4, 0.16), c: [0.98, 0.97, 0.95], p: [-2.8, -2.0, -5.5] },
-    { g: new SphereGeometry(0.35, 24, 16), c: [0.96, 0.77, 0.33], p: [-0.6, 2.3, -3.5] },
-    { g: new RoundedBoxGeometry(1.4, 2.4, 0.16, 4, 0.2), c: [0.2, 0.25, 0.45], p: [6.2, 0.3, -7] },
-  ].map((o, i) => {
-    const m = new Mesh(o.g, new ShaderMaterial({ vertexShader: OBJ_VERT, fragmentShader: OBJ_FRAG, transparent: true, uniforms: { uColor: { value: new Vector3(...o.c) }, uOpacity: { value: 1 } } }));
-    m.position.set(...o.p);
-    m.userData = { base: o.p, phase: i * 1.7 };
-    m.renderOrder = 5;
-    backdrop.add(m);
-    return m;
-  });
   ctx.bgScene.add(backdrop);
+  const lineMats = [];
+  let objs = [];
+  loadDrawnObjects(ctx, backdrop, lineMats).then((o) => { objs = o; setOpacity(lastBackdrop); });
+  let lastBackdrop = 1;
+  const setOpacity = (a) => {
+    objs.forEach((o) => o.traverse((m) => { if (m.material?.uniforms?.uOpacity) m.material.uniforms.uOpacity.value = a; }));
+    lineMats.forEach((m) => { m.opacity = a; });
+  };
 
   const fill = uniforms.uFill.value;
   return {
-    key: 'glass', name: 'Glass', tone: 'dark', bg: 0, root, items, materials: [material, ...objs.map((o) => o.material)],
+    key: 'glass', name: 'Glass', tone: 'dark', bg: 0, root, items, materials: [material],
     reset() { fill.fill(1.2); uniforms.uPlated.value = 0; },
-    setBackdrop(a) { backdrop.visible = a > 0.01; objs.forEach((o) => { o.material.uniforms.uOpacity.value = a; }); },
+    setBackdrop(a) { lastBackdrop = a; backdrop.visible = a > 0.01; setOpacity(a); },
+    resize() { lineMats.forEach((m) => m.resolution.copy(ctx.lineRes)); },
     tick(t) {
       objs.forEach((o) => {
-        const { base, phase } = o.userData;
-        o.position.set(base[0] + Math.sin(t * 0.21 + phase) * 0.6, base[1] + Math.cos(t * 0.17 + phase) * 0.4, base[2]);
-        o.rotation.set(t * 0.1 + phase, t * 0.13, 0);
+        const { base, phase, spin, tilt } = o.userData;
+        o.position.set(base[0] + Math.sin(t * 0.19 + phase) * 0.5, base[1] + Math.cos(t * 0.16 + phase) * 0.35, base[2]);
+        o.rotation.set(Math.sin(t * 0.3 + phase) * tilt, t * spin + phase, Math.sin(t * 0.21 + phase) * tilt * 0.5);
       });
     },
     // Fill from the bottom up, like glass poured into a mould.
