@@ -1,0 +1,75 @@
+[
+ {
+  "file": "lightbulb.glb",
+  "color": [
+   1.0,
+   0.83,
+   0.25
+  ],
+  "spin": 0.2
+ },
+ {
+  "file": "headphones.glb",
+  "color": [
+   0.2,
+   0.75,
+   0.75
+  ],
+  "spin": 0.25
+ },
+ {
+  "file": "umbrella.glb",
+  "color": [
+   0.55,
+   0.43,
+   0.85
+  ],
+  "spin": 0.15
+ },
+ {
+  "file": "chair.glb",
+  "color": [
+   0.71,
+   0.86,
+   0.3
+  ],
+  "spin": 0.18
+ },
+ {
+  "file": "scissors.glb",
+  "color": [
+   0.9,
+   0.29,
+   0.31
+  ],
+  "spin": 0.3
+ },
+ {
+  "file": "wristwatch.glb",
+  "color": [
+   0.18,
+   0.59,
+   0.76
+  ],
+  "spin": 0.22
+ },
+ {
+  "file": "ladder.glb",
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "spin": 0.12,
+  "tilt": 0.15
+ },
+ {
+  "file": "bucket.glb",
+  "color": [
+   0.2,
+   0.24,
+   0.6
+  ],
+  "spin": 0.2
+ }
+]

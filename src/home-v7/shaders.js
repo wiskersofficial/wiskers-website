@@ -70,15 +70,19 @@ float maskEdge(int mode, float t, vec2 uv, vec3 wp, bool letter) {
 const BG_FUNCS = [
   /* glsl */ `
 vec3 bgGlass(vec2 uv) {
+  // A flat, bold Michael Craig-Martin-style room: a pink wall, an orange floor, a crisp black horizon.
   float asp = uRes.x / uRes.y;
   vec2 p = (uv - 0.5) * vec2(asp, 1.0);
-  vec3 c = mix(vec3(0.91, 0.91, 0.95), vec3(0.99, 0.97, 0.94), smoothstep(-0.6, 0.6, p.y));
-  vec2 a = p - vec2(0.33 * asp, -0.3), b = p - vec2(-0.3 * asp, 0.3);
-  c = mix(c, vec3(0.78, 0.87, 0.98), 0.6 * exp(-dot(a, a) * 2.4));
-  c = mix(c, vec3(1.0, 0.83, 0.81), 0.55 * exp(-dot(b, b) * 2.8));
-  c *= 1.0 - 0.07 * smoothstep(-0.05, -0.55, p.y);
-  vec2 sp = p - vec2(-0.15, 0.55);
-  return c + 0.05 * exp(-dot(sp, sp) * 1.5);
+  float hy = -0.22 + 0.02 * p.x;
+  vec3 wall = vec3(0.97, 0.71, 0.77);
+  vec3 floorC = vec3(0.98, 0.58, 0.31);
+  vec3 c = p.y > hy ? wall : floorC;
+  float px = uDpr / uRes.y;
+  c = mix(c, vec3(0.06, 0.05, 0.08), 1.0 - smoothstep(px * 1.2, px * 2.6, abs(p.y - hy)));
+  // A big flat disc of colour, like a painted shape on the wall.
+  vec2 dsc = p - vec2(0.34 * asp, 0.2);
+  c = mix(c, vec3(1.0, 0.83, 0.25), (1.0 - smoothstep(0.255, 0.255 + px * 1.5, length(dsc))) * step(hy, p.y));
+  return c;
 }
 `,
   /* glsl */ `
@@ -113,6 +117,17 @@ vec3 bgChrome(vec2 uv) {
   c += vec3(0.25, 0.45, 1.0) * 0.2 * smoothstep(0.55, 0.85, n2) * smoothstep(0.0, 0.8, uv.y);
   c += vec3(0.55, 0.25, 0.8) * 0.14 * exp(-length(p - vec2(0.0, -0.6)) * 1.8);
   c += vec3(0.6, 0.75, 1.0) * uFlash * (0.2 + 0.6 * smoothstep(0.4, 0.9, n));
+  // Falling rain, in two depths, slanting slightly.
+  for (int k = 0; k < 2; k++) {
+    float fk = float(k);
+    vec2 r = vec2((uv.x * uRes.x / uDpr) / (5.0 + fk * 4.0) + uv.y * (3.0 + fk * 2.0), uv.y * uRes.y / uDpr / (90.0 + fk * 60.0) + uTime * (2.6 - fk * 0.9));
+    float col = floor(r.x);
+    float hh = hash(vec3(col, fk, 2.0));
+    float yy = fract(r.y + hh * 13.0);
+    float w = abs(fract(r.x) - 0.5);
+    float streak = smoothstep(0.1, 0.0, w) * smoothstep(0.0, 0.2, yy) * smoothstep(0.6, 0.2, yy) * step(0.5, hh);
+    c += vec3(0.6, 0.72, 1.0) * streak * (0.14 - fk * 0.05);
+  }
   return c * (1.0 - 0.35 * smoothstep(0.5, 1.2, length(p)));
 }
 `,
@@ -134,26 +149,24 @@ float tapeMask(vec2 p, vec2 c, vec2 h, float ang) {
 vec3 bgPaper(vec2 uv) {
   float asp = uRes.x / uRes.y;
   vec2 p = (uv - 0.5) * vec2(asp, 1.0);
-  vec2 px = (uv - 0.5) * uRes / uDpr;
-  vec3 c = vec3(0.12, 0.40, 0.34) * (0.9 + 0.1 * smoothstep(-0.8, 0.8, p.y));
-  vec3 line = vec3(0.55, 0.82, 0.72);
-  c = mix(c, line, 0.16 * gridLine(uv, 22.0, 1.0) + 0.3 * gridLine(uv, 110.0, 1.2));
-  float dg = abs(fract((px.x + px.y) / 330.0) - 0.5) * 330.0;
-  c = mix(c, line, 0.1 * (1.0 - smoothstep(0.5, 1.5, dg)));
-  // Paper scraps with soft shadows, and washi tape.
-  float hw = 0.5 * asp;
-  float k = clamp(asp, 0.42, 1.0);
-  vec2 s1 = (p - vec2(hw - 0.12 * k, 0.36)) / k;
-  float tri = step(0.0, s1.y + s1.x * 0.6 + 0.08) * step(s1.y, 0.12) * step(s1.x, 0.2);
-  float triS = step(0.0, s1.y + 0.015 + (s1.x - 0.015) * 0.6 + 0.08) * step(s1.y + 0.015, 0.12) * step(s1.x - 0.015, 0.2);
-  tri *= step(abs(p.y), 0.5);
-  c *= 1.0 - 0.3 * triS * (1.0 - tri);
-  c = mix(c, vec3(0.97, 0.95, 0.9), tri);
-  c = mix(c, vec3(0.97, 0.82, 0.38), 0.82 * tapeMask(p, vec2(-hw + 0.16 * k, 0.32), vec2(0.12, 0.028) * k, 0.5));
-  c = mix(c, vec3(0.94, 0.55, 0.57), 0.8 * tapeMask(p, vec2(hw - 0.22 * k, -0.4), vec2(0.13, 0.026) * k, -0.35));
-  c = mix(c, vec3(0.75, 0.88, 0.95), 0.7 * tapeMask(p, vec2(-hw + 0.3 * k, -0.44), vec2(0.09, 0.024) * k, 0.12));
-  c *= 1.0 - 0.3 * smoothstep(0.4, 1.2, length(p));
-  return c + 0.05 * exp(-length(p - vec2(-0.3, 0.35)) * 2.0);
+  // An unfolded origami sheet: a square crease pattern with diagonals; each facet catches the light differently.
+  float S = 0.5;
+  vec2 g = p / S + 0.5;
+  vec2 id = floor(g);
+  vec2 f = fract(g) - 0.5;
+  float tri = (f.x > 0.0 ? 1.0 : 0.0) + (f.y > 0.0 ? 2.0 : 0.0) + (abs(f.x) > abs(f.y) ? 4.0 : 0.0);
+  float shade = hash(vec3(id, tri));
+  vec3 c = vec3(0.90, 0.84, 0.76) * (0.92 + 0.08 * shade);
+  float px = uDpr / uRes.y / S;
+  float mid = min(abs(f.x), abs(f.y));
+  float dia = min(abs(f.x - f.y), abs(f.x + f.y)) * 0.7071;
+  float rim = min(0.5 - abs(f.x), 0.5 - abs(f.y));
+  float crease = min(min(mid, dia), rim);
+  c *= 1.0 - 0.1 * (1.0 - smoothstep(0.0, px * 1.6, crease));
+  c += 0.05 * (1.0 - smoothstep(0.0, px * 1.2, abs(crease - px * 1.6)));
+  c *= 0.97 + 0.05 * noise(vec3(uv * uRes / uDpr * 0.4, 3.0));
+  c += vec3(0.05, 0.035, 0.01) * exp(-length(p - vec2(-0.3, 0.4)) * 1.6);
+  return c * (1.0 - 0.16 * smoothstep(0.45, 1.2, length(p)));
 }
 `,
   /* glsl */ `
@@ -340,6 +353,99 @@ void main() {
   }
   vec3 col = shade(N, V, L);
   if (uMaskMode > 0) col = mix(col, uEdge, 1.0 - smoothstep(0.0, 0.035, abs(e)));
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+// Water on the lens for the chrome scene. Our own model: beaded droplets that appear and evaporate,
+// and larger drops that slide down in stick-slip steps, leaving a trail of small beads and wiping a clear path.
+// Each drop refracts the finished frame behind it and catches a highlight.
+export const RAIN_FRAG = /* glsl */ `
+uniform sampler2D uScene;
+uniform vec2 uRes;
+uniform float uTime;
+uniform float uRain;
+uniform float uDpr;
+float h1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// A drop as a lens: returns (height, offset to the drop's centre in its own radius units).
+vec3 lens(vec2 d, float r) {
+  if (r <= 0.0) return vec3(0.0);
+  vec2 u = d / r;
+  float r2 = dot(u, u);
+  return r2 < 1.0 ? vec3(sqrt(1.0 - r2), u) : vec3(0.0);
+}
+vec4 pick(vec4 a, vec4 b) { return b.x > a.x ? b : a; }
+// Beads that form and evaporate. (height, u.x, u.y, radius)
+vec4 beads(vec2 q, float scale, float density, float t, float seed) {
+  vec2 g = q * scale;
+  vec2 id = floor(g);
+  vec2 f = fract(g) - 0.5;
+  float a = h2(id + seed), b = h2(id + seed + 7.3), c = h2(id + seed + 19.1);
+  if (a > density) return vec4(0.0);
+  vec2 ctr = (vec2(b, c) - 0.5) * 0.5;
+  float life = fract(t * (0.02 + 0.04 * b) + c);
+  float r = (0.16 + 0.26 * a / density) * smoothstep(0.0, 0.1, life) * smoothstep(1.0, 0.8, life);
+  vec3 l = lens(f - ctr, r);
+  return vec4(l, r / scale);
+}
+// Running drops: one per column, stepping down; a trail of small beads above; a clear path wiped behind.
+vec4 runners(vec2 q, float t, out float wipe) {
+  wipe = 0.0;
+  float cols = 5.0;
+  float ci = floor(q.x * cols);
+  float h = h1(ci + 3.0), hb = h1(ci + 11.0), hc = h1(ci + 23.0);
+  if (h < 0.3) return vec4(0.0);
+  float phase = t * (0.045 + 0.06 * hb) + hc * 9.0;
+  float cyc = fract(phase);
+  float steps = 6.0;
+  float fall = (floor(cyc * steps) + smoothstep(0.0, 1.0, pow(fract(cyc * steps), 0.5))) / steps;
+  float y = 1.25 - 1.5 * fall;
+  float colW = 1.0 / cols;
+  float x = (ci + 0.5 + (hb - 0.5) * 0.6) * colW + 0.008 * sin(q.y * 24.0 + h * 6.0);
+  float r = colW * (0.1 + 0.07 * h);
+  vec2 d = (q - vec2(x, y)) * vec2(1.0, 0.85);
+  vec4 best = vec4(lens(d, r), r);
+  float above = q.y - y;
+  float L = 0.22 + 0.35 * hc;
+  if (above > 0.0 && above < L) {
+    float k = above / (r * 1.5);
+    float kf = floor(k);
+    vec2 dt = vec2(q.x - x - (h1(kf + ci * 7.0) - 0.5) * r * 0.5, (fract(k) - 0.5) * r * 1.5);
+    float rt = r * 0.4 * (1.0 - above / L) * step(0.3, h1(kf * 3.1 + ci));
+    best = pick(best, vec4(lens(dt, rt), rt));
+    wipe = smoothstep(r * 1.3, r * 0.7, abs(q.x - x)) * (1.0 - above / L);
+  }
+  return best;
+}
+void main() {
+  vec2 uv = gl_FragCoord.xy / uRes;
+  float asp = uRes.x / uRes.y;
+  vec2 q = vec2(uv.x * asp, uv.y);
+  float t = uTime;
+  float wipe;
+  vec4 run = runners(q, t, wipe);
+  vec4 st = pick(beads(q, 22.0, 0.5, t, 1.0), beads(q, 9.0, 0.22, t, 5.0));
+  st.x *= 1.0 - wipe;
+  vec4 dr = pick(st, run);
+  float H = dr.x * step(0.001, uRain);
+  vec3 col;
+  if (H > 0.0) {
+    // Through a drop the world is flipped and pulled in, like a tiny lens; the rim darkens; a highlight sits top-left.
+    vec2 u = dr.yz;
+    vec2 off = -u * dr.w * 2.6 * vec2(1.0 / asp, 1.0) * uRain;
+    col = texture2D(uScene, clamp(uv + off, 0.001, 0.999)).rgb;
+    col *= 1.0 + 0.1 * H;
+    float rim = smoothstep(0.55, 1.0, length(u));
+    col *= 1.0 - 0.45 * rim * rim;
+    vec2 hl = u - vec2(-0.35, 0.38);
+    col += vec3(1.0) * smoothstep(0.22, 0.0, length(hl)) * 0.85;
+    col += vec3(0.75, 0.85, 1.0) * smoothstep(0.25, 0.0, length(u - vec2(0.3, -0.45))) * 0.15;
+    col = mix(texture2D(uScene, uv).rgb, col, smoothstep(0.0, 0.12, H) * uRain);
+  } else {
+    col = texture2D(uScene, uv).rgb;
+  }
+  col = mix(col, col * vec3(0.94, 0.96, 1.03), uRain * 0.35);
   gl_FragColor = vec4(col, 1.0);
 }
 `;

@@ -122,6 +122,7 @@ export async function createChrome(ctx) {
     resize() { lineMats.forEach((m) => m.resolution.copy(ctx.lineRes)); },
     reset() { u.uPlateR.value.fill(99); u.uFlat.value.fill(0); u.uHeat.value.fill(0); u.uGone.value.fill(0); struck.fill(false); },
     setActive(a) { active = a; },
+    setBackdrop(a) { ctx.rain.value = a; },
     tick(t, now) {
       // Now and then a small bolt crackles down while chrome is on screen.
       if (active && now - lastAmbient > 900 + rand() * 1400) { lastAmbient = now; strike(items[Math.floor(rand() * items.length)], now, 0.45); }
@@ -144,9 +145,10 @@ export async function createChrome(ctx) {
       u.uPlateR.value[i] = m >= 1 ? 99 : (1 - Math.pow(1 - m, 2.2)) * items[i].reach;
     },
     morphOut(i, m) {
-      u.uHeat.value[i] = Math.min(1, m / 0.45);
-      u.uFlat.value[i] = Math.min(1, Math.max(0, (m - 0.2) / 0.4));
-      u.uGone.value[i] = Math.min(1, Math.max(0, (m - 0.5) / 0.45));
+      // Quick: the laser's beam heats the chrome, it presses flat and burns away under the cut.
+      u.uHeat.value[i] = Math.min(1, m / 0.22);
+      u.uFlat.value[i] = Math.min(1, Math.max(0, (m - 0.08) / 0.25));
+      u.uGone.value[i] = Math.min(1, Math.max(0, (m - 0.25) / 0.2));
     },
   };
 }
