@@ -1,8 +1,9 @@
 // GLSL for the home hero: six art styles for the 3D headline and its background.
 // Everything is procedural: no textures, so the whole look costs a few kilobytes.
 
-const COMMON = /* glsl */ `
+export const COMMON = /* glsl */ `
 uniform float uTime;
+uniform float uIn;
 uniform vec2 uRes;
 uniform float uDpr;
 
@@ -126,27 +127,43 @@ vec3 paperLayer(vec3 c, vec2 uv, float x, float h, float ph, vec3 col) {
   return mix(col * (0.96 + 0.04 * smoothstep(-0.2, 0.0, d)), c, smoothstep(-0.0015, 0.0015, d));
 }
 vec3 bgPaper(vec2 uv) {
-  float x = uv.x * uRes.x / uRes.y;
-  vec3 c = vec3(0.975, 0.955, 0.915);
-  c = paperLayer(c, uv, x, 0.25, 0.0, SUN);
-  c = paperLayer(c, uv, x, 0.18, 1.3, GREEN);
-  c = paperLayer(c, uv, x, 0.115, 2.6, BLUE);
-  c = paperLayer(c, uv, x, 0.05, 3.9, CORAL);
+  float asp = uRes.x / uRes.y;
+  vec2 p = (uv - 0.5) * vec2(asp, 1.0);
+  vec3 c = mix(vec3(0.12, 0.47, 0.66), vec3(0.22, 0.63, 0.81), smoothstep(-0.7, 0.7, p.y + p.x * 0.3));
+  float f1 = p.x * 0.8 + p.y;
+  float f2 = p.x * 0.8 - p.y - 0.1;
+  c *= 1.0 + 0.045 * sign(f1) * smoothstep(0.0, 0.6, abs(f1)) - 0.03 * step(0.0, f2);
+  c += 0.05 * exp(-abs(f1) * 260.0) + 0.03 * exp(-abs(f2) * 260.0);
   return c * (0.965 + 0.05 * noise(vec3(uv * uRes / uDpr * 0.35, 1.0)));
 }
 `,
   /* glsl */ `
 vec3 bgPrint(vec2 uv) {
   vec3 c = vec3(0.043, 0.20, 0.36);
-  c = mix(c, vec3(0.55, 0.80, 0.95), 0.11 * gridLine(uv, 24.0, 1.0));
-  c = mix(c, vec3(0.70, 0.88, 1.0), 0.24 * gridLine(uv, 120.0, 1.0));
+  vec2 cell = floor((uv - 0.5) * uRes / uDpr / 120.0);
+  float rv = clamp(uIn * 1.8 - (uv.x * 0.55 + (1.0 - uv.y) * 0.45) - hash(vec3(cell, 3.0)) * 0.25, 0.0, 1.0);
+  c = mix(c, vec3(0.55, 0.80, 0.95), 0.11 * gridLine(uv, 24.0, 1.0) * rv);
+  c = mix(c, vec3(0.70, 0.88, 1.0), 0.24 * gridLine(uv, 120.0, 1.0) * rv);
   c *= 1.0 - 0.32 * smoothstep(0.3, 0.9, length(uv - 0.5));
   float s = fract(uTime * 0.11);
-  return c + vec3(0.3, 0.6, 0.8) * 0.09 * exp(-abs(uv.y - (1.15 - s * 1.3)) * 50.0);
+  return c + vec3(0.3, 0.6, 0.8) * 0.07 * exp(-abs(uv.y - (1.15 - s * 1.3)) * 50.0);
 }
 `
 ];
-const BG_NAMES = ['bgGlass', 'bgClay', 'bgInk', 'bgChrome', 'bgPaper', 'bgPrint'];
+BG_FUNCS.push(/* glsl */ `
+vec3 bgPlate(vec2 uv) {
+  vec2 px = uv * uRes / uDpr;
+  float asp = uRes.x / uRes.y;
+  vec2 p = (uv - 0.5) * vec2(asp, 1.0);
+  float brush = noise(vec3(px.x * 0.004, px.y * 0.9, 2.0)) * 0.6 + noise(vec3(px.x * 0.02, px.y * 0.35, 5.0)) * 0.4;
+  vec3 c = mix(vec3(0.70, 0.40, 0.37), vec3(0.94, 0.68, 0.60), smoothstep(1.0, -0.3, length(p - vec2(-0.35, 0.3))));
+  c *= 0.92 + 0.12 * brush;
+  float band = exp(-pow((p.y + p.x * 0.35 - sin(uTime * 0.25) * 0.35) * 3.0, 2.0));
+  c += vec3(1.0, 0.86, 0.8) * band * 0.16;
+  return c * (1.0 - 0.25 * smoothstep(0.5, 1.2, length(p)));
+}
+`);
+const BG_NAMES = ['bgGlass', 'bgClay', 'bgInk', 'bgChrome', 'bgPaper', 'bgPrint', 'bgPlate'];
 
 export const BG_VERT = /* glsl */ `
 void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }
@@ -164,6 +181,7 @@ void main() {
   if (uSlot == 0) { gl_FragColor = vec4(c, 1.0); return; }
   float e = maskEdge(uBgMode, uBgT, uv, vec3(0.0), false);
   if (uBgMode == 4) { gl_FragColor = vec4(c, 1.0 - smoothstep(-0.18, 0.18, e)); return; }
+  if (uBgMode == 5) { gl_FragColor = vec4(c, smoothstep(0.0, 1.0, uBgT)); return; }
   if (e >= 0.0) discard;
   c = mix(c, uBgEdge, (1.0 - smoothstep(0.0, 0.03, abs(e))) * 0.85);
   gl_FragColor = vec4(c, 1.0);
@@ -256,7 +274,7 @@ vec3 shade(vec3 N, vec3 V, vec3 L) {
   return env + pow(1.0 - max(dot(n, V), 0.0), 4.0) * 0.3;
 #elif STYLE == 4
   // Paper cut-out: flat coloured faces, darker sides, fibre grain, crisp fold line.
-  vec3 face = tint(vL + 1.0);
+  vec3 face = (vL > 10.5 && vL < 21.5) ? CORAL : vec3(0.98, 0.97, 0.94);
   float front = smoothstep(0.82, 0.92, ndv);
   vec3 c = mix(face * (0.58 + 0.12 * N.y), face, front);
   c *= 0.93 + 0.1 * fbm(vec3(gl_FragCoord.xy / uDpr * 0.12, 7.0));
