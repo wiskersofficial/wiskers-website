@@ -30,6 +30,7 @@ export default defineConfig({
         demoday: resolve(import.meta.dirname, 'demoday/index.html'),
         scroll: resolve(import.meta.dirname, 'scroll/index.html'),
         main: resolve(import.meta.dirname, 'index.html'),
+        leadgen: resolve(import.meta.dirname, 'leadgen/index.html'),
         playground: resolve(import.meta.dirname, 'playground.html'),
         memo: resolve(import.meta.dirname, 'practice/memo/index.html'),
         howWeBuild: resolve(import.meta.dirname, 'how-we-build/index.html'),
