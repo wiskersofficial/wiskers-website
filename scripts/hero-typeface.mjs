@@ -9,10 +9,21 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const opentype = (await import(pathToFileURL(resolve(process.argv[2])).href)).default;
 
+// Each style of the hero has its own typeface. Fonts come from @fontsource packages (all SIL OFL):
+// found in node_modules, or unpacked under FONTSOURCE_DIR/<name>/package (npm pack @fontsource/<name>).
+const WORDS = ['Interactive', 'experiences', 'at', 'scale'];
+const font = (name, file) => {
+  const local = resolve(root, 'node_modules/@fontsource', name, 'files', file);
+  return process.env.FONTSOURCE_DIR ? resolve(process.env.FONTSOURCE_DIR, name, 'package/files', file) : local;
+};
 const jobs = [
-  { out: 'sans.json', src: process.env.DM_SANS_WOFF, words: ['Interactive', 'at', 'scale'] },
-  { out: 'serif.json', src: resolve(root, 'node_modules/@fontsource/dm-serif-display/files/dm-serif-display-latin-400-italic.woff'), words: ['experiences'] },
-];
+  { out: 'sans.json', src: font('dm-sans', 'dm-sans-latin-700-normal.woff') },
+  { out: 'serif.json', src: resolve(root, 'node_modules/@fontsource/dm-serif-display/files/dm-serif-display-latin-400-italic.woff') },
+  { out: 'engrave.json', src: font('playfair-display', 'playfair-display-latin-700-normal.woff') },
+  { out: 'engrave-italic.json', src: font('playfair-display', 'playfair-display-latin-700-italic.woff') },
+  { out: 'chrome.json', src: font('michroma', 'michroma-latin-400-normal.woff') },
+  { out: 'paper.json', src: font('unbounded', 'unbounded-latin-800-normal.woff') },
+].map((j) => ({ ...j, words: WORDS }));
 
 for (const job of jobs) {
   const buf = readFileSync(job.src);
