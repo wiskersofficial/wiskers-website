@@ -1,0 +1,146 @@
+{
+  "stages": [
+    { "id": "brief", "name": "Brief", "do": "You tell us the offer, the audience and the one thing you need to learn. We work backwards from the signal.", "see": "A one-page brief to sign off." },
+    { "id": "shape", "name": "Shape", "do": "We pick the format and the few moments that will earn that signal, and nothing else.", "see": "A short plan, with each moment named." },
+    { "id": "build", "name": "Build", "do": "Our engine assembles it from a library of tested parts and your brand, so it comes together quickly and looks professional.", "see": "A working experience on a link you can open on your phone." },
+    { "id": "check", "name": "Check", "do": "Automatic checks run on every build: smooth on a slowed-down phone, readable text, nothing off screen, safe with reduced motion.", "see": "A pass, or a fix, before you look at it." },
+    { "id": "signal", "name": "Signal", "do": "What people choose, how far they go and what they come back to is captured as the signal we designed for. Consent is recorded when someone shares details.", "see": "A read-out of what people chose and where they went." }
+  ],
+  "parts": [
+    { "id": "engine", "name": "The engine", "text": "Turns a brief into a finished experience. It shapes the moments, assembles the screens and publishes the link." },
+    { "id": "parts", "name": "The parts library", "text": "Tested screens, choices, type and motion we reuse. Each build starts well along, and still looks made for you." },
+    { "id": "checks", "name": "The quality checks", "text": "Every experience is run through the same automatic checks before anyone reviews it, so what you see is already clean." },
+    { "id": "signal", "name": "Signal capture", "text": "Built in from the first moment: what people choose, how far they go and what they return to, ready to read." }
+  ],
+  "learns": [
+    { "id": "read", "name": "What they read" },
+    { "id": "understood", "name": "Whether it stuck" },
+    { "id": "say", "name": "What they say" },
+    { "id": "choose", "name": "What they choose" },
+    { "id": "interested", "name": "Who is interested" }
+  ],
+  "cases": [
+    {
+      "id": "memos",
+      "name": "Memos that report back",
+      "tag": "Internal communications",
+      "line": "Turn an internal memo into something people explore, and see which parts were read.",
+      "buyer": "An employee opens the memo on their phone and taps into the parts that matter to them.",
+      "learn": "Which parts were read, where people stopped and what needs saying again.",
+      "learns": ["read", "understood"],
+      "examples": [{ "label": "Try the memo", "href": "/practice/memo-internal/" }],
+      "path": {
+        "brief": "Which memo, who reads it and what you need to know afterwards.",
+        "shape": "The memo becomes a few parts a reader can open in any order.",
+        "build": "Your wording and your brand, on parts that work on a phone.",
+        "check": "Reads cleanly on small screens and for people who turn motion off.",
+        "signal": "Which parts were opened, how far people got and what they skipped."
+      }
+    },
+    {
+      "id": "training",
+      "name": "Training people finish",
+      "tag": "Employee training",
+      "line": "Short, hands-on training people choose to finish, with a clear read on what stuck.",
+      "buyer": "A new starter works through a real scenario instead of clicking through slides.",
+      "learn": "Who finished, where people got stuck and which choices showed they understood.",
+      "learns": ["understood"],
+      "examples": [{ "label": "Try the espresso training", "href": "/practice/espresso/" }],
+      "path": {
+        "brief": "What people must be able to do, and how you will know they can.",
+        "shape": "Short, hands-on scenarios built around the mistakes that matter.",
+        "build": "Real tasks and choices on tested parts, in your brand and tone.",
+        "check": "Clear text, smooth on older phones and safe with reduced motion.",
+        "signal": "Where people got it right, where they stalled and who finished."
+      }
+    },
+    {
+      "id": "research",
+      "name": "Research they want to answer",
+      "tag": "Research",
+      "line": "Branded interview experiences where people answer by exploring, not by filling in a form.",
+      "buyer": "A customer is guided through a short experience and answers by choosing and reacting.",
+      "learn": "What they chose, how they reacted and what they said, organised by your questions.",
+      "learns": ["say", "choose"],
+      "examples": [{ "label": "See an example", "href": "https://bagel.wiskers.click/x/upgrade-tray/" }],
+      "path": {
+        "brief": "The questions you need answered, and who you are asking.",
+        "shape": "We turn each question into a moment people want to answer.",
+        "build": "Branded to you, in the tone of a conversation rather than a questionnaire.",
+        "check": "Every question reads clearly and works on a phone.",
+        "signal": "Choices, reactions and typed answers, organised by question."
+      }
+    },
+    {
+      "id": "live-call",
+      "name": "Live on the call",
+      "tag": "Sales calls",
+      "line": "Open an experience during a sales call and see what the buyer explores.",
+      "buyer": "A buyer explores a short experience on the call, or straight after it.",
+      "learn": "What caught their attention and where they need help, before the next conversation.",
+      "learns": ["choose", "interested"],
+      "examples": [],
+      "path": {
+        "brief": "The call you want to improve and what you wish you knew halfway through it.",
+        "shape": "A short experience a rep can open from one link, made to explore together.",
+        "build": "Your offer and your proof, as parts a buyer can open on their own.",
+        "check": "Loads quickly on whatever device the buyer happens to be using.",
+        "signal": "What the buyer opened and in what order, shared with the rep."
+      }
+    },
+    {
+      "id": "pages",
+      "name": "Pages that learn",
+      "tag": "Web page and landing page optimisation",
+      "line": "Rebuild a key page as an experience, then learn which route and message works.",
+      "buyer": "A visitor lands, explores the offer in the order they choose and acts when they are ready.",
+      "learn": "Which messages, routes and proof lead to action, so the next version improves.",
+      "learns": ["choose", "interested"],
+      "examples": [{ "label": "See an example", "href": "https://bagel.wiskers.click/lab/agent-build/" }],
+      "path": {
+        "brief": "The page, the action you want and what you suspect is holding people back.",
+        "shape": "Routes through the offer, so visitors can pick what they need first.",
+        "build": "Made to sit on your site or at its own link, on your brand.",
+        "check": "Fast, readable and nothing off screen, before it goes near your traffic.",
+        "signal": "Which routes and messages people chose before they acted."
+      }
+    },
+    {
+      "id": "bagel",
+      "name": "Stories, swiped",
+      "tag": "Bagel, our own story feed",
+      "line": "Bagel turns news stories into short, swipe-through interactive pieces. It is our engine working at pace.",
+      "buyer": "A reader swipes through a story and chooses what to look at.",
+      "learn": "Which stories and moments hold attention, which shapes the next ones we make.",
+      "learns": ["read", "choose"],
+      "examples": [
+        { "label": "Try a story", "href": "/bagel/MSP26NO03006/index.html" },
+        { "label": "Try another", "href": "/bagel/MFU26NO03001/index.html" }
+      ],
+      "path": {
+        "brief": "A story worth telling, and the one thing a reader should take away.",
+        "shape": "The story becomes a few screens, each with one idea and one choice.",
+        "build": "Built by the engine from our parts library, quickly.",
+        "check": "Every story passes the same automatic checks before anyone sees it.",
+        "signal": "Which screens held attention and where readers moved on."
+      }
+    },
+    {
+      "id": "events",
+      "name": "Event stalls",
+      "tag": "Events",
+      "line": "A scan-and-explore experience for your stall, so every visitor leaves a signal, not just a badge scan.",
+      "buyer": "A visitor scans a code and explores your brand on their phone.",
+      "learn": "What they chose, how far they went and who agreed to be contacted.",
+      "learns": ["choose", "interested"],
+      "examples": [{ "label": "See the events page", "href": "/events/" }],
+      "path": {
+        "brief": "The event, your stall and what you want to know about visitors.",
+        "shape": "A short, tappable experience people will do standing up.",
+        "build": "On your brand, opened by a code on your stall.",
+        "check": "Checked on small screens and slower phones.",
+        "signal": "Choices, depth of interest and recorded consent, per visitor."
+      }
+    }
+  ]
+}

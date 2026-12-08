@@ -7,7 +7,7 @@ const ALLOWED_ORIGINS = new Set([
   'https://fonts.googleapis.com', // DM Sans, loaded by index.html
   'https://fonts.gstatic.com',    // font files for the same stylesheet
 ])
-const PAGES = ['/', '/cat/']
+const PAGES = ['/', '/cat/', '/how-we-build/', '/use-cases/']
 
 for (const path of PAGES) {
   test(`no external requests on ${path}`, async ({ page, baseURL }) => {

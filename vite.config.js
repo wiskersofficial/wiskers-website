@@ -1,9 +1,10 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
+import { stackPages } from './src/stack/stack-plugin.js';
 
 export default defineConfig({
   cacheDir: '.vite-cache',
-  plugins: [{
+  plugins: [stackPages(), {
     name: 'scrollo-route-alias',
     configureServer(server) {
       server.middlewares.use((request, _response, next) => {
@@ -31,6 +32,8 @@ export default defineConfig({
         main: resolve(import.meta.dirname, 'index.html'),
         playground: resolve(import.meta.dirname, 'playground.html'),
         memo: resolve(import.meta.dirname, 'practice/memo/index.html'),
+        howWeBuild: resolve(import.meta.dirname, 'how-we-build/index.html'),
+        useCases: resolve(import.meta.dirname, 'use-cases/index.html'),
         cat: resolve(import.meta.dirname, 'cat/index.html'),
         catPlayground: resolve(import.meta.dirname, 'cat/playground.html'),
       },
