@@ -1,19 +1,24 @@
-// Laser cut: the letters are cut from a sheet of birch plywood that fills the screen. It slams up into place
-// out of the storm; three cutting heads (one per word) trace the letters, each head's first cut struck by the
-// last bolt of lightning; the cut pieces knock loose and tumble out, leaving the words as holes through to the
-// glowing honeycomb bed. Offcuts from earlier jobs, engraved rulers and registration marks make it a real job.
-// Leaves by falling: the whole sheet rushes up past the camera and the paper letters are already there below.
+// Laser cut: the letters are cut from a sheet of finished birch plywood on a joiner's bench. The layout is
+// pencilled on the board first (guide lines through every line of type, dimensions and notes); a hand plane
+// rests on a freshly planed strip with its shavings, a chisel and a carpenter's pencil lie nearby. The sheet
+// slams up out of the storm; one head per word cuts the letters, each head only a red-hot glow running along
+// its kerf, the first cut on each word struck by the storm's last bolt. The cut pieces knock loose and fall,
+// leaving real holes through the board: you see its charred plies all the way down to the glowing bed.
+// Leaves in place: the lights go down, the kerfs glow, the hologram prints up out of the cuts and the board
+// dissolves into the dark of the hologram table.
 import {
   Mesh, Object3D, ShaderMaterial, ShapeGeometry, ExtrudeGeometry, PlaneGeometry, Vector3, Points, BufferGeometry,
   BufferAttribute, AdditiveBlending, NormalBlending, Sprite, SpriteMaterial, CanvasTexture, TextureLoader,
-  MirroredRepeatWrapping, Vector2, Vector4,
+  MirroredRepeatWrapping, Vector2, MeshBasicMaterial, BackSide, DoubleSide, AlwaysStencilFunc, NotEqualStencilFunc,
+  ReplaceStencilOp, KeepStencilOp, DirectionalLight, HemisphereLight, PMREMGenerator, Float32BufferAttribute,
+  CatmullRomCurve3, LinearFilter,
 } from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
-import { Line2 } from 'three/addons/lines/Line2.js';
-import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { getBase, MAX_LETTERS } from '../text.js';
+import { getBase, rng, MAX_LETTERS } from '../text.js';
 
 const HEX = /* glsl */ `
 vec2 hexCell(vec2 p) {
@@ -27,9 +32,9 @@ vec3 bed(vec2 p, float warm) {
   vec2 g = abs(hexCell(p * 3.2));
   float d = max(dot(g, normalize(vec2(1.0, 1.7320508))), g.x);
   float edge = smoothstep(0.40, 0.48, d);
-  vec3 c = vec3(0.035, 0.025, 0.03);
-  c += vec3(0.30, 0.21, 0.19) * edge * (0.45 + 0.55 * warm);
-  c += vec3(0.95, 0.38, 0.22) * (1.0 - edge) * 0.08 * warm;
+  vec3 c = vec3(0.05, 0.03, 0.03);
+  c += vec3(0.42, 0.28, 0.22) * edge * (0.45 + 0.55 * warm);
+  c += vec3(1.0, 0.42, 0.22) * (1.0 - edge) * (0.08 + 0.14 * warm);
   return c;
 }
 `;
@@ -38,112 +43,103 @@ const SHEET_VERT = /* glsl */ `
 varying vec2 vP;
 void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
 `;
-const SHEET_FRAG = HEX + /* glsl */ `
+const SHEET_FRAG = /* glsl */ `
 uniform sampler2D uTex;
-uniform vec4 uHoles[7];
+uniform sampler2D uPencil;
+uniform vec4 uPencilBox;
 uniform vec2 uView;
 uniform float uOffY;
+uniform vec2 uStrip;
+uniform float uAlpha;
+uniform float uDim;
 varying vec2 vP;
-float sdBox(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
-float sdTri(vec2 p, vec2 a, vec2 b, vec2 c) {
-  vec2 e0 = b - a, e1 = c - b, e2 = a - c, v0 = p - a, v1 = p - b, v2 = p - c;
-  vec2 pq0 = v0 - e0 * clamp(dot(v0, e0) / dot(e0, e0), 0.0, 1.0);
-  vec2 pq1 = v1 - e1 * clamp(dot(v1, e1) / dot(e1, e1), 0.0, 1.0);
-  vec2 pq2 = v2 - e2 * clamp(dot(v2, e2) / dot(e2, e2), 0.0, 1.0);
-  float s = sign(e0.x * e2.y - e0.y * e2.x);
-  vec2 d = min(min(vec2(dot(pq0, pq0), s * (v0.x * e0.y - v0.y * e0.x)), vec2(dot(pq1, pq1), s * (v1.x * e1.y - v1.y * e1.x))), vec2(dot(pq2, pq2), s * (v2.x * e2.y - v2.y * e2.x)));
-  return -sqrt(d.x) * sign(d.y);
-}
-float shape(vec2 p, vec4 h) {
-  vec2 q = (p - h.xy) / h.z;
-  float d;
-  if (h.w < 0.5) d = length(q) - 1.0;
-  else if (h.w < 1.5) d = sdBox(q, vec2(1.0, 0.7), 0.3);
-  else if (h.w < 2.5) {
-    // A cat's head, of course.
-    d = length(q) - 0.85;
-    d = min(d, sdTri(q, vec2(-0.82, 0.25), vec2(-0.25, 0.75), vec2(-0.72, 1.25)));
-    d = min(d, sdTri(q, vec2(0.82, 0.25), vec2(0.25, 0.75), vec2(0.72, 1.25)));
-  } else d = sdBox(q, vec2(1.4, 0.18), 0.18);
-  return d * h.z;
-}
-float ink(float d, float w) { float f = fwidth(d); return 1.0 - smoothstep(w - f, w + f, abs(d)); }
 void main() {
-  vec2 p = vP;
   // View space: centred on the screen, so marks sit where they read best.
-  vec2 v = vec2(p.x, p.y + uOffY);
+  vec2 v = vec2(vP.x, vP.y + uOffY);
   vec3 wood = texture2D(uTex, v / 7.0 + vec2(0.13, 0.31)).rgb;
-  wood = mix(wood, wood * vec3(1.02, 0.96, 0.9), 0.5);
-  // Soft studio light from the top left; darker towards the corners.
-  float lit = 0.86 + 0.14 * smoothstep(-1.2, 1.0, v.y / uView.y - v.x / uView.x * 0.4);
-  vec3 c = wood * lit;
-  // Engraved marks: rulers along the top and bottom of the view, registration crosses in the corners.
-  float rule = 0.0;
-  for (int k = 0; k < 2; k++) {
-    float y0 = (k == 0 ? 1.0 : -1.0) * uView.y * 0.88;
-    float dy = (v.y - y0) * (k == 0 ? -1.0 : 1.0);
-    float tick = mod(v.x + 50.0, 0.25);
-    float big = step(mod(v.x + 50.0 + 0.125, 1.0), 0.25);
-    float len = mix(0.08, 0.2, big);
-    float inRule = step(abs(v.x), uView.x * 0.82);
-    rule = max(rule, (1.0 - smoothstep(0.0, fwidth(v.x) * 1.5, min(tick, 0.25 - tick))) * step(0.0, dy) * step(dy, len) * inRule);
-    rule = max(rule, ink(dy, 0.006) * inRule);
-  }
-  for (int k = 0; k < 4; k++) {
-    vec2 cc = vec2((k < 2 ? -1.0 : 1.0) * uView.x * 0.9, (mod(float(k), 2.0) < 0.5 ? -1.0 : 1.0) * uView.y * 0.7);
-    vec2 q = v - cc;
-    float cr = max(ink(q.x, 0.006) * step(abs(q.y), 0.22), ink(q.y, 0.006) * step(abs(q.x), 0.22));
-    rule = max(rule, max(cr, ink(length(q) - 0.12, 0.006)));
-  }
-  c = mix(c, vec3(0.36, 0.2, 0.11), rule * 0.7);
-  // Offcuts from earlier jobs: holes through to the bed, each with a charred rim.
-  float hole = 1e5;
-  for (int k = 0; k < 7; k++) { if (uHoles[k].z > 0.0) hole = min(hole, shape(v, uHoles[k])); }
-  float f = fwidth(hole);
-  float scorch = exp(-max(hole, 0.0) * 22.0);
-  c = mix(c, c * vec3(0.55, 0.38, 0.28), scorch * 0.8);
-  c = mix(c, vec3(0.16, 0.08, 0.04), 1.0 - smoothstep(0.0, 0.012 + f, hole));
-  vec3 inside = bed(v + vec2(0.0, 0.06), 0.4) * (0.55 + 0.45 * smoothstep(-0.25, 0.0, hole));
-  c = mix(c, inside, 1.0 - smoothstep(-f, f, hole + 0.012));
-  gl_FragColor = vec4(c, 1.0);
+  vec3 fine = texture2D(uTex, v / 2.2 + vec2(0.71, 0.05)).rgb;
+  wood = mix(wood, wood * (0.9 + 0.2 * fine.r), 0.6);
+  wood *= vec3(0.99, 0.85, 0.66);
+  // The planed strip: fresh pale wood, long straight streaks, a small step down at its edges.
+  float inStrip = step(uStrip.x, v.y) * step(v.y, uStrip.y);
+  float streak = 0.5 + 0.5 * sin(v.y * 140.0 + sin(v.x * 0.7) * 2.0);
+  vec3 planed = mix(wood, vec3(0.98, 0.86, 0.68), 0.55) * (0.95 + 0.08 * streak);
+  vec3 c = mix(wood, planed, inStrip);
+  // The cut step: a crisp shadow under the top edge, a lit lip along the bottom edge.
+  c *= 1.0 - 0.32 * exp(-max(uStrip.y - v.y, 0.0) * 70.0) * inStrip;
+  c += vec3(0.25, 0.2, 0.14) * exp(-max(v.y - uStrip.x, 0.0) * 160.0) * inStrip;
+  c *= 1.0 - 0.3 * exp(-max(uStrip.x - v.y, 0.0) * 120.0) * step(v.y, uStrip.x);
+  // Soft studio light from the top left and a broad satin sheen from the finish.
+  float lit = 0.84 + 0.16 * smoothstep(-1.2, 1.0, v.y / uView.y - v.x / uView.x * 0.4);
+  c *= lit;
+  float sheen = exp(-pow((v.x / uView.x * 0.55 + v.y / uView.y * 0.85 - 0.25) * 1.7, 2.0));
+  c += vec3(1.0, 0.9, 0.76) * sheen * mix(0.09, 0.15, inStrip);
+  // A clear satin finish: a faint mirror streak of the studio window.
+  c += vec3(1.0, 0.95, 0.88) * 0.05 * smoothstep(0.08, 0.0, abs(v.x / uView.x * 0.3 - v.y / uView.y * 0.9 + 0.55));
+  c *= 1.0 - 0.32 * smoothstep(0.6, 1.4, length(v / uView));
+  // Pencil: graphite sits on top of the grain and catches a little light.
+  vec2 pu = (v - uPencilBox.xy) / uPencilBox.zw;
+  float pen = texture2D(uPencil, pu).a * step(0.0, pu.x) * step(pu.x, 1.0) * step(0.0, pu.y) * step(pu.y, 1.0);
+  c = mix(c, vec3(0.26, 0.25, 0.27), pen * 0.62);
+  c *= 1.0 - 0.86 * uDim;
+  gl_FragColor = vec4(c, uAlpha);
 }
 `;
 
 const PIECE_VERT = /* glsl */ `
-varying vec3 vN; varying vec3 vV; varying vec2 vP;
-void main() { vP = position.xy; vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = mv.xyz; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * mv; }
+varying vec3 vN; varying vec3 vV; varying vec3 vP;
+void main() { vP = position; vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = mv.xyz; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * mv; }
 `;
-const PIECE_FRAG = /* glsl */ `
+// Laser-cut plywood edge: charred dark brown, the plies just showing through.
+const PLY = /* glsl */ `
+vec3 plyEdge(float depth01, float hot) {
+  float band = step(0.5, fract(depth01 * 5.0));
+  vec3 c = mix(vec3(0.16, 0.09, 0.05), vec3(0.22, 0.13, 0.07), band);
+  c = mix(c, vec3(0.07, 0.04, 0.025), 0.45 + 0.3 * exp(-depth01 * 6.0));
+  return mix(c, vec3(1.0, 0.42, 0.16), hot * 0.75);
+}
+`;
+const PIECE_FRAG = PLY + /* glsl */ `
 uniform sampler2D uTex;
 uniform float uHot;
 uniform vec2 uAt;
-varying vec3 vN; varying vec3 vV; varying vec2 vP;
+uniform float uT;
+varying vec3 vN; varying vec3 vV; varying vec3 vP;
 void main() {
-  vec3 N = normalize(vN), V = normalize(-vV);
+  vec3 N = normalize(vN);
   float front = smoothstep(0.6, 0.9, abs(N.z));
   vec3 L = normalize(vec3(-0.4, 0.7, 0.6));
-  vec3 wood = texture2D(uTex, (vP + uAt) / 7.0 + vec2(0.13, 0.31)).rgb * (0.75 + 0.3 * max(dot(N, L), 0.0));
-  vec3 side = mix(vec3(0.17, 0.09, 0.05), vec3(1.0, 0.45, 0.2), uHot * 0.7);
+  vec3 wood = texture2D(uTex, (vP.xy + uAt) / 7.0 + vec2(0.13, 0.31)).rgb * vec3(1.04, 0.97, 0.9) * (0.72 + 0.32 * max(dot(N, L), 0.0));
+  vec3 side = plyEdge(clamp(-vP.z / uT, 0.0, 1.0), uHot) * (0.7 + 0.4 * max(dot(N, L), 0.0));
   gl_FragColor = vec4(mix(side, wood, front), 1.0);
 }
 `;
-// The letter's hole: the bed far below, lit warm from underneath, brighter where the pointer is.
-const SLOT_VERT = /* glsl */ `
+// The inside walls of a cut letter, seen through the hole.
+const WALL_FRAG = PLY + /* glsl */ `
+uniform float uT;
+uniform float uFront;
+varying vec3 vN; varying vec3 vV; varying vec3 vP;
+void main() {
+  vec3 N = -normalize(vN);
+  vec3 L = normalize(vec3(-0.4, 0.7, 0.6));
+  float d = clamp((uFront - vP.z) / uT, 0.0, 1.0);
+  vec3 c = plyEdge(d, 0.0) * (0.55 + 0.6 * max(dot(N, L), 0.0));
+  c *= 1.0 - 0.45 * d;
+  gl_FragColor = vec4(c, 1.0);
+}
+`;
+const BED_VERT = /* glsl */ `
 attribute float aLetter;
 varying float vL; varying vec2 vP;
 void main() { vL = aLetter; vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
 `;
-const SLOT_FRAG = HEX + /* glsl */ `
-uniform float uOpen[${MAX_LETTERS}];
+const BED_FRAG = HEX + /* glsl */ `
 uniform float uWarm[${MAX_LETTERS}];
 uniform vec2 uAt[${MAX_LETTERS}];
 varying float vL; varying vec2 vP;
 void main() {
   int i = int(vL + 0.5);
-  float o = uOpen[i];
-  if (o <= 0.001) discard;
-  vec3 c = bed(vP + uAt[i] + vec2(0.0, 0.05), 0.5 + 0.5 * uWarm[i]);
-  gl_FragColor = vec4(c, o);
+  gl_FragColor = vec4(bed(vP + uAt[i] + vec2(0.0, 0.05), 0.6 + 0.4 * uWarm[i]), 1.0);
 }
 `;
 const PART_VERT = /* glsl */ `
@@ -164,24 +160,133 @@ varying float vLife; varying float vKind;
 void main() {
   float d = length(gl_PointCoord - 0.5);
   if (d > 0.5 || vLife <= 0.0) discard;
-  if (vKind > 0.5) { gl_FragColor = vec4(vec3(0.42, 0.38, 0.36), (1.0 - d * 2.0) * (1.0 - d * 2.0) * vLife * 0.22); return; }
+  if (vKind > 0.5) { gl_FragColor = vec4(vec3(0.42, 0.38, 0.36), (1.0 - d * 2.0) * (1.0 - d * 2.0) * vLife * 0.2); return; }
   gl_FragColor = vec4(mix(vec3(1.0, 0.35, 0.15), vec3(1.0, 0.95, 0.75), vLife), (1.0 - d * 2.0) * vLife);
 }
+`;
+// Shavings: thin curls of pale wood, lit on both sides, a little translucent at the edges.
+const SHAVE_VERT = /* glsl */ `
+attribute vec2 aUv;
+varying vec3 vN; varying vec2 vUv; varying vec3 vW;
+void main() { vUv = aUv; vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.0); vW = position; gl_Position = projectionMatrix * mv; }
+`;
+const SHAVE_FRAG = /* glsl */ `
+uniform sampler2D uTex;
+uniform float uDim;
+uniform float uAlpha;
+varying vec3 vN; varying vec2 vUv; varying vec3 vW;
+void main() {
+  vec3 N = normalize(vN);
+  if (!gl_FrontFacing) N = -N;
+  vec3 L = normalize(vec3(-0.4, 0.7, 0.6));
+  vec3 w = texture2D(uTex, vec2(vUv.x * 0.6, vUv.y * 0.05) + vec2(0.3, 0.2)).rgb;
+  w = mix(w * vec3(1.0, 0.86, 0.66), vec3(0.97, 0.84, 0.63), 0.55);
+  float edge = smoothstep(0.0, 0.18, min(vUv.y, 1.0 - vUv.y));
+  // Thin shavings glow a little where light comes through them.
+  vec3 c = w * (0.82 + 0.38 * abs(dot(N, L))) * (0.88 + 0.12 * edge) + vec3(0.12, 0.07, 0.02) * (1.0 - edge);
+  gl_FragColor = vec4(c * (1.0 - 0.86 * uDim), uAlpha);
+}
+`;
+const SHADOW_FRAG = /* glsl */ `
+uniform float uOpacity;
+varying vec2 vUv;
+void main() { vec2 p = (vUv - 0.5) * 2.0; float d = dot(p, p); gl_FragColor = vec4(0.12, 0.07, 0.03, exp(-d * 3.0) * uOpacity); }
+`;
+const UV_VERT = /* glsl */ `
+varying vec2 vUv;
+void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
 `;
 
 function glowTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d');
   const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  r.addColorStop(0, 'rgba(255,255,240,1)'); r.addColorStop(0.2, 'rgba(255,170,120,0.85)'); r.addColorStop(1, 'rgba(255,90,70,0)');
+  r.addColorStop(0, 'rgba(255,250,235,1)'); r.addColorStop(0.15, 'rgba(255,150,90,0.9)'); r.addColorStop(0.45, 'rgba(255,60,40,0.35)'); r.addColorStop(1, 'rgba(255,40,30,0)');
   g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   return new CanvasTexture(c);
 }
 
 const MORPH = 0.2;
 const CUT = 0.45; // part of each letter's morph spent cutting; the rest is the piece knocking loose and falling out
+const T = 0.2; // thickness of the board
+const ZS = -0.06; // the board's face, in letter space
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const ease = (t) => t * t * (3 - 2 * t);
+
+// The pencilled layout, drawn from the real letter positions: guide lines through each line of type,
+// the block's width dimensioned, a centre line, ticks, and a few workshop notes.
+function drawPencil(letters, box, gy, narrow) {
+  const W = 2048, H = Math.round(2048 * (box.h / box.w));
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  const r = rng(5);
+  const X = (x) => ((x - box.x) / box.w) * W, Y = (y) => H - ((y + gy - box.y) / box.h) * H;
+  const stroke = (pts, a = 0.55, w = 2.2) => {
+    for (let pass = 0; pass < 2; pass++) {
+      g.beginPath();
+      pts.forEach(([x, y], k) => { const jx = (r() - 0.5) * 1.6, jy = (r() - 0.5) * 1.6; k ? g.lineTo(X(x) + jx, Y(y) + jy) : g.moveTo(X(x) + jx, Y(y) + jy); });
+      g.strokeStyle = `rgba(0,0,0,${a * (pass ? 0.5 : 1)})`; g.lineWidth = w * (pass ? 0.7 : 1); g.stroke();
+    }
+  };
+  g.lineCap = 'round';
+  const lines = [0, 1, 2].map((w) => letters.filter((l) => l.word === w));
+  const ext = (ls) => ({ x0: Math.min(...ls.map((l) => l.pivot[0] - l.halfW)), x1: Math.max(...ls.map((l) => l.pivot[0] + l.halfW)), y0: Math.min(...ls.map((l) => l.pivot[1] - l.half)), y1: Math.max(...ls.map((l) => l.pivot[1] + l.half)) });
+  const all = ext(letters);
+  lines.forEach((ls) => {
+    const e = ext(ls);
+    const base = Math.min(...ls.filter((l) => !'gpyq'.includes(l.ch)).map((l) => l.pivot[1] - l.half));
+    stroke([[all.x0 - 1.1, base], [all.x1 + 1.0, base]], 0.6, 2.2);
+    stroke([[e.x0 - 0.5, e.y1 + 0.04], [e.x1 + 0.7, e.y1 + 0.04]], 0.32, 1.6);
+    // Ticks where each letter starts.
+    ls.forEach((l) => stroke([[l.pivot[0] - l.halfW, base - 0.08], [l.pivot[0] - l.halfW, base - 0.2]], 0.4, 1.6));
+  });
+  // Width dimension above the block, with arrows and a figure (not on a phone, where it would crowd the type).
+  if (narrow) { const t = new CanvasTexture(cv); t.minFilter = LinearFilter; t.anisotropy = 8; return t; }
+  const dy = all.y1 + 0.45;
+  stroke([[all.x0, all.y1 + 0.1], [all.x0, dy + 0.15]], 0.4); stroke([[all.x1, all.y1 + 0.1], [all.x1, dy + 0.15]], 0.4);
+  stroke([[all.x0, dy], [all.x1, dy]], 0.45);
+  [[all.x0, 1], [all.x1, -1]].forEach(([x, s]) => stroke([[x + s * 0.18, dy + 0.07], [x, dy], [x + s * 0.18, dy - 0.07]], 0.5));
+  g.fillStyle = 'rgba(0,0,0,0.6)';
+  g.font = `italic 600 ${Math.round(H * 0.032)}px "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive`;
+  g.textAlign = 'center';
+  g.fillText('1200', X((all.x0 + all.x1) / 2), Y(dy) - H * 0.012);
+  // Centre line.
+  stroke([[0, all.y0 - 0.5], [0, all.y0 - 0.15]], 0.35, 1.6); stroke([[0, dy + 0.3], [0, dy + 0.55]], 0.35, 1.6);
+  // Notes.
+  g.save();
+  g.translate(X(all.x1 - 0.2), Y(all.y0 - 0.5)); g.rotate(-0.04); g.textAlign = 'right';
+  g.fillText('6mm birch ply', 0, 0);
+  g.font = `italic 600 ${Math.round(H * 0.026)}px "Bradley Hand", "Segoe Print", cursive`;
+  g.fillText('kerf 0.2 · 3 passes', 0, H * 0.04);
+  g.restore();
+  g.save();
+  g.translate(X(all.x0 - 0.9), Y(all.y1 + 0.25)); g.rotate(-0.04); g.textAlign = 'left';
+  g.fillText('× 3 lines, centred', 0, 0);
+  g.restore();
+  const t = new CanvasTexture(cv);
+  t.minFilter = LinearFilter; t.anisotropy = 8;
+  return t;
+}
+
+// A shaving: a thin ribbon wound into a loose spiral.
+function shavingGeo(r, len, width) {
+  const segs = 46, pos = [], uv = [], idx = [];
+  const turns = 0.9 + r() * 0.9, r0 = len * (0.07 + r() * 0.05), grow = len * (0.05 + r() * 0.05);
+  for (let s = 0; s <= segs; s++) {
+    const u = s / segs, a = u * turns * Math.PI * 2;
+    const rad = r0 + grow * u * turns;
+    const x = Math.cos(a) * rad, y = Math.sin(a) * rad, z = u * width * 0.35;
+    pos.push(x, y, z - width / 2, x, y, z + width / 2);
+    uv.push(u, 0, u, 1);
+  }
+  for (let s = 0; s < segs; s++) { const a = s * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new Float32BufferAttribute(pos, 3));
+  g.setAttribute('aUv', new Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
 
 export async function createLaser(ctx) {
   const letters = await getBase();
@@ -192,73 +297,169 @@ export async function createLaser(ctx) {
   const mk = (w, color, op, extra = {}) => { const m = new LineMaterial({ color, linewidth: w, transparent: true, opacity: op, depthWrite: false, ...extra }); m.resolution.copy(ctx.lineRes); lineMats.push(m); return m; };
   const glowTex = glowTexture();
 
-  // The sheet, on a hinge along its bottom edge so it can slam up into place.
-  const sheetU = { uTex: { value: tex }, uView: { value: [7, 4] }, uOffY: { value: 0 }, uHoles: { value: Array.from({ length: 7 }, () => new Vector4()) } };
-  const sheetMat = new ShaderMaterial({ vertexShader: SHEET_VERT, fragmentShader: SHEET_FRAG, uniforms: sheetU });
+  // The sheet, on a hinge along its bottom edge so it can slam up into place and tip back into the desk.
+  const sheetU = { uTex: { value: tex }, uPencil: { value: null }, uPencilBox: { value: [0, 0, 1, 1] }, uView: { value: [7, 4] }, uOffY: { value: 0 }, uStrip: { value: [0, 0] }, uAlpha: { value: 1 }, uDim: { value: 0 } };
+  const sheetMat = new ShaderMaterial({
+    vertexShader: SHEET_VERT, fragmentShader: SHEET_FRAG, uniforms: sheetU,
+    // Wherever a letter has been cut out, the stencil keeps the board from drawing: a real hole.
+    stencilWrite: true, stencilRef: 1, stencilFunc: NotEqualStencilFunc, stencilWriteMask: 0x00, stencilFail: KeepStencilOp, stencilZPass: KeepStencilOp,
+  });
   const sheet = new Mesh(new PlaneGeometry(1, 1), sheetMat);
   sheet.frustumCulled = false;
   sheet.renderOrder = -5;
   const hinge = new Object3D();
   hinge.add(sheet);
   root.add(hinge);
+  // Everything on the board rides the hinge with it.
+  const onBoard = new Object3D();
+  hinge.add(onBoard);
   const cuts = new Object3D();
-  root.add(cuts);
+  onBoard.add(cuts);
+  const props = new Object3D();
+  onBoard.add(props);
+  let hingeY = 0;
   function layout() {
     const { dist, tanV, aspect, gy } = ctx.view;
     const hh = dist * tanV, hw = hh * aspect;
-    const hingeY = -gy - hh * 1.6;
-    hinge.position.set(0, hingeY, -0.06);
-    const W = hw * 4, H = hh * 5;
+    hingeY = -gy - hh * 1.6;
+    hinge.position.set(0, hingeY, ZS);
+    onBoard.position.set(0, -hingeY, -ZS);
+    const Wd = hw * 4, Hd = hh * 5;
     sheet.geometry.dispose();
-    sheet.geometry = new PlaneGeometry(W, H).translate(0, H / 2, 0);
+    sheet.geometry = new PlaneGeometry(Wd, Hd).translate(0, Hd / 2, 0);
     sheetU.uView.value = [hw, hh];
-    // Sheet space starts at the hinge; view space is centred on the screen (which sits at -gy in headline space).
     sheetU.uOffY.value = hingeY + gy;
-    // Offcuts placed around the headline, inside the visible sheet: circles, a plaque, a cat's head, a slot.
     const narrow = aspect < 0.9;
-    const spots = narrow
-      ? [[-0.62, 0.62, 0.32, 2], [0.6, 0.72, 0.22, 0], [0.5, -0.55, 0.28, 1], [-0.6, -0.5, 0.16, 0], [0.05, 0.8, 0.25, 3], [-0.05, -0.62, 0.14, 0], [0.7, -0.3, 0.12, 0]]
-      : [[-0.82, 0.55, 0.34, 2], [0.86, 0.56, 0.2, 0], [0.8, -0.58, 0.3, 1], [-0.86, -0.42, 0.18, 0], [-0.45, -0.72, 0.26, 3], [0.42, 0.78, 0.14, 0], [0.92, 0.05, 0.1, 0]];
-    const unit = Math.min(hw, hh);
-    spots.forEach(([x, y, r, k], i) => sheetU.uHoles.value[i].set(x * hw, y * hh, r * unit * 0.55, k));
+    sheetU.uStrip.value = narrow ? [-hh * 0.62, -hh * 0.5] : [-hh * 0.63, -hh * 0.45];
+    const box = { x: -hw * 1.1, y: -hh * 1.1, w: hw * 2.2, h: hh * 2.2 };
+    sheetU.uPencil.value?.dispose();
+    sheetU.uPencil.value = drawPencil(letters, box, gy, narrow);
+    sheetU.uPencilBox.value = [box.x, box.y, box.w, box.h];
+    placeProps(hw, hh, gy, narrow);
   }
 
-  const slotU = { uOpen: { value: new Array(MAX_LETTERS).fill(1) }, uWarm: { value: new Array(MAX_LETTERS).fill(0) }, uAt: { value: Array.from({ length: MAX_LETTERS }, () => new Vector2()) } };
-  const slotMat = new ShaderMaterial({ vertexShader: SLOT_VERT, fragmentShader: SLOT_FRAG, transparent: true, depthWrite: false, uniforms: slotU });
+  // Cut letters: a stencil mask per hole, the board's inner walls, and the bed far below.
+  const maskMat = new MeshBasicMaterial({ colorWrite: false, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: AlwaysStencilFunc, stencilZPass: ReplaceStencilOp });
+  const wallMat = new ShaderMaterial({ vertexShader: PIECE_VERT, fragmentShader: WALL_FRAG, side: BackSide, uniforms: { uT: { value: T }, uFront: { value: ZS } } });
+  const capOff = new MeshBasicMaterial({ visible: false });
+  const bedU = { uWarm: { value: new Array(MAX_LETTERS).fill(0) }, uAt: { value: Array.from({ length: MAX_LETTERS }, () => new Vector2()) } };
+  const bedMat = new ShaderMaterial({ vertexShader: BED_VERT, fragmentShader: BED_FRAG, uniforms: bedU });
   const pieceMats = [];
   const items = letters.map((l) => {
-    slotU.uAt.value[l.index].set(l.pivot[0], l.pivot[1]);
+    bedU.uAt.value[l.index].set(l.pivot[0], l.pivot[1]);
     const seg = [], path = [];
-    l.contours(10).forEach(({ pts }) => { for (let i = 0; i < pts.length - 1; i++) { const a = new Vector3(pts[i].x, pts[i].y, 0.01), b = new Vector3(pts[i + 1].x, pts[i + 1].y, 0.01); seg.push(a.x, a.y, a.z, b.x, b.y, b.z); path.push([a, b]); } });
+    l.contours(10).forEach(({ pts }) => { for (let i = 0; i < pts.length - 1; i++) { const a = new Vector3(pts[i].x, pts[i].y, ZS + 0.005), b = new Vector3(pts[i + 1].x, pts[i + 1].y, ZS + 0.005); seg.push(a.x, a.y, a.z, b.x, b.y, b.z); path.push([a, b]); } });
     const geo = new LineSegmentsGeometry().setPositions(seg);
-    // The charred edge left by the beam, and the hot line glowing behind the head while it cuts.
-    const burnt = new LineSegments2(geo, mk(2.6, 0x2a150b, 1, { dashed: true, gapSize: 1e5, dashSize: 0 }));
+    // The charred kerf left behind the head, and the red-hot line glowing behind it while it cuts.
+    const burnt = new LineSegments2(geo, mk(2.2, 0x2a150b, 0.9, { dashed: true, gapSize: 1e5, dashSize: 0 }));
     burnt.computeLineDistances();
-    const hot = new LineSegments2(geo, mk(3.2, 0xff7a3c, 0, { dashed: true, gapSize: 1e5, dashSize: 0, blending: AdditiveBlending }));
+    const hot = new LineSegments2(geo, mk(3.4, 0xff5a2c, 0, { dashed: true, gapSize: 1e5, dashSize: 0, blending: AdditiveBlending }));
     const ends = geo.attributes.instanceDistanceEnd;
     const total = ends.getX(ends.count - 1);
-    const pm = new ShaderMaterial({ vertexShader: PIECE_VERT, fragmentShader: PIECE_FRAG, uniforms: { uTex: { value: tex }, uHot: { value: 1 }, uAt: { value: [l.pivot[0], l.pivot[1]] } } });
+    const pm = new ShaderMaterial({ vertexShader: PIECE_VERT, fragmentShader: PIECE_FRAG, uniforms: { uTex: { value: tex }, uHot: { value: 1 }, uAt: { value: [l.pivot[0], l.pivot[1]] }, uT: { value: T } } });
     pieceMats.push(pm);
-    const pg = new ExtrudeGeometry(l.shapes, { depth: 0.1 * l.size, curveSegments: 6, bevelEnabled: false });
-    pg.translate(0, 0, -0.1 * l.size);
+    const pg = new ExtrudeGeometry(l.shapes, { depth: T, curveSegments: 6, bevelEnabled: false });
+    pg.translate(0, 0, ZS - T);
     const piece = new Mesh(pg, pm);
     const pieceHolder = new Object3D();
     pieceHolder.add(piece);
     const sg = new ShapeGeometry(l.shapes, 8);
-    sg.setAttribute('aLetter', new BufferAttribute(new Float32Array(sg.attributes.position.count).fill(l.index), 1));
-    const slot = new Mesh(sg, slotMat);
-    slot.position.z = -0.03;
-    const beam = new Line2(new LineGeometry().setPositions([0, 0, 0, 0, 1, 0]), mk(2.2, 0xfff1e6, 0.95));
-    const beamGlow = new Line2(new LineGeometry().setPositions([0, 0, 0, 0, 1, 0]), mk(9, 0xff6a50, 0.3, { blending: AdditiveBlending }));
-    const head = new Sprite(new SpriteMaterial({ map: glowTex, blending: AdditiveBlending, depthWrite: false, transparent: true }));
-    head.scale.setScalar(0.55);
-    [beam, beamGlow, head].forEach((o) => { o.visible = false; o.frustumCulled = false; o.renderOrder = 15; });
+    const mask = new Mesh(sg, maskMat);
+    mask.position.z = ZS;
+    mask.renderOrder = -7;
+    const wg = new ExtrudeGeometry(l.shapes, { depth: T + 0.32, curveSegments: 8, bevelEnabled: false });
+    wg.translate(0, 0, ZS - T - 0.32);
+    const walls = new Mesh(wg, [capOff, wallMat]);
+    const bg = new ShapeGeometry(l.shapes, 8);
+    bg.setAttribute('aLetter', new BufferAttribute(new Float32Array(bg.attributes.position.count).fill(l.index), 1));
+    const bedMesh = new Mesh(bg, bedMat);
+    bedMesh.position.z = ZS - T - 0.31;
+    const head = new Sprite(new SpriteMaterial({ map: glowTex, blending: AdditiveBlending, depthWrite: false, depthTest: false, transparent: true }));
+    head.scale.setScalar(0.75);
+    const halo = new Sprite(new SpriteMaterial({ map: glowTex, blending: AdditiveBlending, depthWrite: false, depthTest: false, transparent: true, opacity: 0.35 }));
+    halo.scale.setScalar(2.2);
+    [head, halo].forEach((o) => { o.visible = false; o.frustumCulled = false; o.renderOrder = 15; });
     const holder = new Object3D();
     holder.position.set(...l.pivot);
-    holder.add(slot, burnt, hot, pieceHolder, beam, beamGlow, head);
+    holder.add(mask, walls, bedMesh, burnt, hot, pieceHolder, halo, head);
     cuts.add(holder);
-    return { holder, pieceHolder, piece, slot, burnt, hot, total, path, beam, beamGlow, head, letter: l, half: l.half, pivot: l.pivot, spin: Math.sin(l.index * 7.7) };
+    return { holder, pieceHolder, piece, mask, walls, bedMesh, burnt, hot, total, path, head, halo, letter: l, half: l.half, pivot: l.pivot, spin: Math.sin(l.index * 7.7) };
   });
+
+  // Tools on the bench: Meshy models, lit by a soft studio room.
+  const pmrem = new PMREMGenerator(ctx.renderer);
+  const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const hemi = new HemisphereLight(0xfff4e6, 0x3a2a1c, 1.4);
+  props.add(hemi);
+  const key = new DirectionalLight(0xfff1df, 2.2);
+  key.position.set(-3, 4, 5);
+  props.add(key, key.target);
+  const shadowMat = (o) => new ShaderMaterial({ vertexShader: UV_VERT, fragmentShader: SHADOW_FRAG, transparent: true, depthWrite: false, uniforms: { uOpacity: { value: o } } });
+  const tools = {};
+  const loader = new GLTFLoader();
+  await Promise.all(['plane', 'chisel', 'pencil'].map(async (name) => {
+    try {
+      const gltf = await loader.loadAsync(`/hero/objects/bench/${name}.glb`);
+      const obj = gltf.scene;
+      obj.traverse((o) => {
+        if (!o.isMesh) return;
+        o.material.envMap = env; o.material.envMapIntensity = 0.9;
+        // The Meshy plane comes out a toy yellow: knock it back to oiled beech.
+        if (name === 'plane') o.material.color.setRGB(0.74, 0.66, 0.56);
+        ['map', 'emissiveMap'].forEach((k) => { if (o.material[k]) o.material[k].colorSpace = ''; });
+        o.frustumCulled = false;
+      });
+      const holder = new Object3D();
+      const shadow = new Mesh(new PlaneGeometry(1, 1), shadowMat(0.55));
+      holder.add(shadow, obj);
+      props.add(holder);
+      tools[name] = { holder, obj, shadow };
+    } catch { /* a missing tool is skipped */ }
+  }));
+  // Shavings.
+  const shaveMat = new ShaderMaterial({ vertexShader: SHAVE_VERT, fragmentShader: SHAVE_FRAG, side: DoubleSide, uniforms: { uTex: { value: tex }, uDim: sheetU.uDim, uAlpha: { value: 1 } } });
+  const shavings = [];
+  const sr = rng(23);
+  for (let k = 0; k < 11; k++) {
+    const m = new Mesh(shavingGeo(sr, 1, 0.34 + sr() * 0.2), shaveMat);
+    m.rotation.set(sr() * 0.8 - 0.4, sr() * 0.8 - 0.4, sr() * Math.PI * 2);
+    m.userData = { u: sr(), v: sr(), s: 0.45 + sr() * 0.55 };
+    props.add(m);
+    shavings.push(m);
+  }
+  function placeProps(hw, hh, gy, narrow) {
+    const at = (x, y) => [x, y - gy]; // view space to letter space
+    const put = (t, [x, y], len, rot, lift) => {
+      if (!t) return;
+      const s = len / 1.9; // Meshy models are about 1.9 long
+      t.obj.scale.setScalar(s);
+      t.obj.rotation.set(Math.PI / 2, 0, 0);
+      t.holder.position.set(x, y, ZS + lift * s);
+      t.holder.rotation.set(0, 0, rot);
+      t.shadow.scale.set(len * 1.08, len * 0.32, 1);
+      t.shadow.position.set(len * 0.03, -len * 0.04, -lift * s + 0.004);
+    };
+    const strip = sheetU.uStrip.value;
+    const sy = (strip[0] + strip[1]) / 2;
+    if (narrow) {
+      put(tools.plane, at(hw * 0.45, sy), hw * 0.75, 0.04, 0.0);
+      put(tools.chisel, at(-hw * 0.35, hh * 0.68), hw * 0.85, 0.18, 0.0);
+      put(tools.pencil, at(hw * 0.25, -hh * 0.5), hw * 0.6, -0.12, 0.0);
+    } else {
+      put(tools.plane, at(hw * 0.5, sy + hh * 0.01), hh * 0.5, 0.04, 0.0);
+      put(tools.chisel, at(-hw * 0.86, hh * 0.18), hh * 0.7, 1.32, 0.0);
+      put(tools.pencil, at(hw * 0.88, hh * 0.3), hh * 0.5, -1.45, 0.0);
+    }
+    // Shavings curl off the plane's mouth and scatter along the strip.
+    const px = narrow ? hw * 0.1 : hw * 0.3;
+    shavings.forEach((m) => {
+      const { u, v, s } = m.userData;
+      const sz = (narrow ? hw * 0.4 : hh * 0.42) * s;
+      m.scale.setScalar(sz);
+      const [x, y] = at(px - u * (narrow ? hw * 0.5 : hw * 0.6), sy + (v - 0.5) * (strip[1] - strip[0]) * 1.3);
+      m.position.set(x, y, ZS + sz * 0.1);
+    });
+  }
 
   // Sparks and smoke from the cutting heads.
   const PARTS = 420;
@@ -276,8 +477,8 @@ export async function createLaser(ctx) {
     for (let k = 0; k < count; k++) {
       const j = sNext; sNext = (sNext + 1) % PARTS;
       sPos[j * 3] = p.x; sPos[j * 3 + 1] = p.y; sPos[j * 3 + 2] = p.z + 0.02;
-      const a = Math.random() * Math.PI * 2, s = kind ? 0.2 + Math.random() * 0.3 : 1.2 + Math.random() * 2.6;
-      sVel[j * 3] = Math.cos(a) * s; sVel[j * 3 + 1] = kind ? 0.5 + Math.random() * 0.5 : Math.abs(Math.sin(a)) * s * 0.7 + 0.6; sVel[j * 3 + 2] = Math.random() * (kind ? 0.4 : 2.2);
+      const a = Math.random() * Math.PI * 2, s = kind ? 0.2 + Math.random() * 0.3 : 1.0 + Math.random() * 2.2;
+      sVel[j * 3] = Math.cos(a) * s; sVel[j * 3 + 1] = kind ? 0.5 + Math.random() * 0.5 : Math.abs(Math.sin(a)) * s * 0.7 + 0.6; sVel[j * 3 + 2] = Math.random() * (kind ? 0.4 : 2.0);
       sLife[j] = 1; sKind[j] = kind;
     }
   };
@@ -289,7 +490,7 @@ export async function createLaser(ctx) {
     return tmp.copy(it.path[it.path.length - 1][1]);
   };
   const cutting = new Set();
-  const open = slotU.uOpen.value, warm = slotU.uWarm.value;
+  const warm = bedU.uWarm.value;
   let firsts = new Set();
   const bolted = new Set();
   const boltAt = new Vector3();
@@ -297,27 +498,28 @@ export async function createLaser(ctx) {
     it.burnt.material.dashSize = k * it.total * 1.001;
     it.hot.material.dashSize = k * it.total * 1.001;
     const on = k > 0 && k < 1;
-    [it.beam, it.beamGlow, it.head].forEach((o) => { o.visible = on; });
+    it.head.visible = it.halo.visible = on;
     if (on) {
       const h = headAt(it, k * it.total);
       it.head.position.copy(h);
-      const src = [h.x * 0.5 + 0.3, h.y + 9, h.z + 3];
-      it.beam.geometry.setPositions([...src, h.x, h.y, h.z]);
-      it.beamGlow.geometry.setPositions([...src, h.x, h.y, h.z]);
+      it.halo.position.copy(h);
+      it.halo.material.opacity = 0.3 + 0.08 * Math.sin(performance.now() * 0.05);
       cutting.add(it);
-      // The first cut on each word is struck by the storm's last bolt: lightning becomes the beam.
+      // The first cut on each word is struck by the storm's last bolt: lightning becomes the cut.
       if (now && firsts.has(it.letter.index) && !bolted.has(it.letter.word) && ctx.bolt) {
         bolted.add(it.letter.word);
         root.updateMatrixWorld();
-        ctx.bolt(boltAt.copy(h).add(new Vector3(...it.pivot)).applyMatrix4(root.matrixWorld), now);
+        ctx.bolt(boltAt.copy(h).applyMatrix4(it.holder.matrixWorld), now);
       }
     } else cutting.delete(it);
   }
+  // A hole is open once its piece has knocked loose.
+  const setOpen = (it, o) => { const on = o > 0.5; it.mask.visible = it.walls.visible = it.bedMesh.visible = on; };
   // The cut piece knocks loose, tips forward and tumbles out of frame, still glowing at the edges.
   function setFall(it, u) {
     const i = it.letter.index;
     it.pieceHolder.visible = u > 0 && u < 1;
-    open[i] = clamp01(u * 5);
+    setOpen(it, u > 0.02 ? 1 : 0);
     if (u <= 0) return;
     const knock = Math.sin(clamp01(u / 0.16) * Math.PI) * 0.1;
     const g = clamp01((u - 0.1) / 0.9);
@@ -330,7 +532,7 @@ export async function createLaser(ctx) {
   layout();
   return {
     key: 'laser', name: 'Laser cut', tone: 'dark', bg: 6, root, items, morph: MORPH,
-    materials: [parts.material, slotMat, sheetMat, ...pieceMats, ...lineMats],
+    materials: [parts.material, sheetMat, wallMat, bedMat, shaveMat, ...pieceMats, ...lineMats],
     // One head per word: its letters are cut one after another, in a shuffled order, once the sheet has landed.
     delays(count, words, rand = Math.random) {
       const out = new Array(count).fill(0);
@@ -351,8 +553,12 @@ export async function createLaser(ctx) {
     bgT(t, from) { return from === 'chrome' ? Math.min(1, Math.max(0, (t - 0.08) / 0.16)) : null; },
     reset() {
       root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); hinge.rotation.x = 0;
-      items.forEach((it) => { setCut(it, 1); setFall(it, 1); setHot(it, 0); it.cooling = false; it.burnt.material.opacity = 1; });
-      open.fill(1); warm.fill(0); bolted.clear(); cutting.clear();
+      sheetU.uAlpha.value = 1; sheetU.uDim.value = 0; sheetMat.transparent = false; hinge.visible = true; props.visible = true;
+      hemi.intensity = 1.4; key.intensity = 2.2;
+      Object.values(tools).forEach((tl) => { tl.shadow.material.uniforms.uOpacity.value = 0.55; tl.obj.traverse((o) => { if (o.isMesh) { o.material.envMapIntensity = 0.9; o.material.opacity = 1; o.material.transparent = false; } }); });
+      shaveMat.uniforms.uAlpha.value = 1; shaveMat.transparent = false;
+      items.forEach((it) => { setCut(it, 1); setFall(it, 1); setHot(it, 0); it.cooling = false; it.burnt.material.opacity = 0.9; it.hot.material.color.setHex(0xff5a2c); });
+      warm.fill(0); bolted.clear(); cutting.clear();
     },
     scene(role, t) {
       if (role === 'in') {
@@ -364,18 +570,29 @@ export async function createLaser(ctx) {
         root.position.y = land > 0 && land < 1 ? Math.sin(land * 60) * 0.03 * (1 - land) : 0;
         ctx.camFx.shake = land > 0 && land < 1 ? (1 - land) * 0.8 : 0;
       } else {
-        // The fall: the sheet rushes up past the camera, and the paper below is already there through the holes.
-        const u = clamp01((t - 0.06) / 0.5);
-        const g = u * u * u;
-        root.position.z = g * ctx.view.dist * 1.08;
-        root.position.y = -g * 1.2;
-        root.rotation.x = -g * 0.35;
-        ctx.camFx.dolly = -0.25 * ease(u);
+        // The workshop lights go down; the board stays where it is while the hologram prints up out of its
+        // cuts, then the board dissolves into the dark of the hologram table.
+        const dim = ease(clamp01((t - 0.04) / 0.3));
+        sheetU.uDim.value = dim;
+        hemi.intensity = 1.4 * (1 - dim * 0.85); key.intensity = 2.2 * (1 - dim * 0.9);
+        Object.values(tools).forEach((tl) => tl.obj.traverse((o) => { if (o.isMesh) o.material.envMapIntensity = 0.9 * (1 - dim * 0.85); }));
+        const a = 1 - ease(clamp01((t - 0.42) / 0.24));
+        sheetU.uAlpha.value = a;
+        sheetMat.transparent = a < 1;
+        // The tools and shavings fade with the board.
+        props.visible = a > 0.01;
+        Object.values(tools).forEach((tl) => tl.obj.traverse((o) => { if (o.isMesh) { o.material.transparent = a < 1; o.material.opacity = a; } }));
+        Object.values(tools).forEach((tl) => { tl.shadow.material.uniforms.uOpacity.value = 0.55 * a; });
+        shaveMat.uniforms.uAlpha.value = a; shaveMat.transparent = a < 1;
+        items.forEach((it) => { if (a < 0.75) { it.walls.visible = it.bedMesh.visible = it.mask.visible = false; } });
+        hinge.visible = a > 0.01;
       }
     },
     tick(t, now, dt) {
       cutting.forEach((it) => {
-        tmp.copy(it.head.position).add(new Vector3(...it.pivot));
+        tmp.copy(it.head.position);
+        it.holder.localToWorld(tmp);
+        cuts.worldToLocal(tmp);
         emit(tmp, 2, 0);
         if (Math.random() < 0.45) emit(tmp, 1, 1);
       });
@@ -401,14 +618,18 @@ export async function createLaser(ctx) {
       if (k <= 0) setHot(it, 0);
       setFall(it, clamp01((m - CUT) / (1 - CUT)));
       it.pieceHolder.visible = m < 1 && (m <= CUT ? m > 0.01 : true);
-      if (m <= CUT) { it.pieceHolder.position.set(0, 0, 0); it.pieceHolder.rotation.set(0, 0, 0); pieceMats[i].uniforms.uHot.value = 1; open[i] = 0; }
+      if (m <= CUT) { it.pieceHolder.position.set(0, 0, 0); it.pieceHolder.rotation.set(0, 0, 0); pieceMats[i].uniforms.uHot.value = 1; setOpen(it, 0); }
     },
-    // Leaving: the holes stay open; the whole sheet falls away (see scene).
-    morphOut(i) {
+    // Leaving: the holes stay open while the board tips back (see scene); the kerfs glow once more as the
+    // hologram prints up out of them.
+    morphOut(i, m) {
       const it = items[i];
       setCut(it, 1);
       it.pieceHolder.visible = false;
-      open[i] = 1;
+      if (sheetU.uAlpha.value >= 0.75) setOpen(it, 1);
+      setHot(it, Math.sin(clamp01(m / 0.7) * Math.PI) * 0.9);
+      const c = clamp01((m - 0.15) / 0.4);
+      it.hot.material.color.setRGB(1 - 0.6 * c, 0.35 + 0.5 * c, 0.17 + 0.83 * c);
     },
   };
 }

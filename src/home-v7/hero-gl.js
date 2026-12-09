@@ -1,9 +1,10 @@
 // The home hero: "Interactive experiences at scale", morphing in place through five made-by-hand styles.
 // Every style uses the same letters in the same places, and each change moves letter by letter in a scattered
 // order, so the words stay put while their material changes: glass is electroplated into chrome by lightning,
-// chrome glows red-hot and presses into an acrylic sheet that lasers cut out, the cut pieces flip over into paper
-// (and "experiences" folds up into origami), the paper dissolves into a blueprint drawing, and glass fills the
-// drawing to begin again. Loaded after first paint; the plain <h1> stays in the page.
+// chrome's last bolt becomes the laser cutting the letters out of a plywood board, the workshop lights go down
+// and the letters print up out of the cuts as a hologram over a miniature world, the hologram drops to
+// wireframe and dives into a blueprint drawing, and glass fills the drawing to begin again. Loaded after
+// first paint; the plain <h1> stays in the page.
 import {
   Scene, PerspectiveCamera, WebGLRenderer, Mesh, Object3D, PlaneGeometry, ShaderMaterial, InstancedMesh, Matrix4,
   Quaternion, Vector2, Vector3, Euler, Color, LinearSRGBColorSpace, NoToneMapping, WebGLRenderTarget, Float32BufferAttribute,
@@ -15,20 +16,20 @@ import { loadFont, placeLetters, letterDelays, TARGET_WIDTH, MAX_LETTERS } from 
 import { createGlass } from './styles/glass.js';
 import { createChrome } from './styles/chrome.js';
 import { createLaser } from './styles/laser.js';
-import { createPaper } from './styles/paper.js';
+import { createHolo } from './styles/holo.js';
 import { createPrint } from './styles/print.js';
 
 const HOLD = 1800;
 const TRANS = 4800;
 const INTRO = 2600;
 const MORPH = 0.42; // how much of a change one letter's own morph takes
-const NAMES = ['Glass', 'Chrome', 'Laser cut', 'Paper', 'Blueprint'];
+const NAMES = ['Glass', 'Chrome', 'Laser cut', 'Hologram', 'Blueprint'];
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const easeOutBack = (t) => { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 
 export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }) {
   const coarse = matchMedia('(pointer: coarse)').matches;
-  const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  const renderer = new WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = LinearSRGBColorSpace;
   renderer.toneMapping = NoToneMapping;
   const dpr = Math.min(window.devicePixelRatio || 1, coarse ? 1.6 : 2);
@@ -47,7 +48,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
   const camFx = { dolly: 0, pitch: 0, roll: 0, lift: 0, shake: 0 };
   const view = { dist: 10, tanV: 0.23, aspect: 1, gy: 0 };
   const ctx = {
-    shared, coarse, lineRes, bgScene, worldCam, camFx, view,
+    shared, coarse, lineRes, bgScene, worldCam, camFx, view, renderer,
     bgTexture: { value: bgTarget.texture },
     flash: { value: 0 },
     flashColor: { value: new Vector3(0.6, 0.75, 1.0) },
@@ -75,7 +76,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
   [bgA, bgB].forEach((m, i) => { m.frustumCulled = false; m.renderOrder = i - 10; bgScene.add(m); });
   bgB.visible = false;
   // Raindrops on the lens (chrome scene): the finished frame is drawn through a layer of water.
-  const sceneTarget = new WebGLRenderTarget(4, 4, { samples });
+  const sceneTarget = new WebGLRenderTarget(4, 4, { samples, stencilBuffer: true });
   ctx.rain = { value: 0 };
   const postScene = new Scene();
   const post = new Mesh(quad, new ShaderMaterial({ vertexShader: BG_VERT, fragmentShader: RAIN_FRAG, uniforms: { uScene: { value: sceneTarget.texture }, uRes: shared.uRes, uTime: shared.uTime, uRain: ctx.rain, uDpr: shared.uDpr }, depthTest: false, depthWrite: false }));
@@ -93,7 +94,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
   const group = new Object3D();
   scene.add(group);
   // Glass is built first so the intro can start; the other styles are built in the background while it plays.
-  const FACTORIES = [createGlass, createChrome, createLaser, createPaper, createPrint];
+  const FACTORIES = [createGlass, createChrome, createLaser, createHolo, createPrint];
   const styles = new Array(FACTORIES.length);
   const live = () => styles.filter(Boolean);
   const buildMs = [];
@@ -275,7 +276,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
       return;
     }
     if (!trans) {
-      if (warmed && !paused && !reduced && now - phaseStart > HOLD) go((cur + 1) % styles.length, now);
+      if (warmed && !paused && !reduced && now - phaseStart > (styles[cur].hold || HOLD)) go((cur + 1) % styles.length, now);
       return;
     }
     const A = styles[trans.from], B = styles[trans.to];
@@ -360,6 +361,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
 
   // Render loop: runs only while the hero is on screen, the tab is visible and motion is on.
   let raf = 0;
+  let frameOnce = false;
   let last = performance.now();
   let visible = true;
   function frame(now) {
@@ -385,6 +387,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
       renderer.setRenderTarget(null);
       renderer.render(scene, camera);
     }
+    if (frameOnce) { frameOnce = false; raf = requestAnimationFrame(frame); return; }
     if (running()) raf = requestAnimationFrame(frame);
   }
   const running = () => !frozen && ((visible && !document.hidden && !paused && !reduced) || trans !== null);
@@ -448,6 +451,17 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
         return `${NAMES[from]} → ${NAMES[(from + 1) % styles.length]} at ${t}`;
       },
       resume() { frozen = false; requestRender(); },
+      // Hold on one style with no change running (paused), and pass anything else to its debug hook.
+      show(i, ...args) {
+        frozen = false; paused = true;
+        live().forEach((s) => { s.root.visible = false; s.reset(); s.setBackdrop?.(0); s.setActive?.(false); });
+        cur = i; trans = null; pending = null;
+        styles[i].root.visible = true; styles[i].setBackdrop?.(1); styles[i].setActive?.(true);
+        setBg(i, null); finishUi();
+        styles[i].debug?.(...args);
+        frameOnce = true; requestRender();
+        return NAMES[i];
+      },
     };
   }
 
