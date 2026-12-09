@@ -206,7 +206,8 @@ vec3 bgHolo(vec2 uv) {
   // lights far behind.
   float asp = uRes.x / uRes.y;
   vec2 p = (uv - 0.5) * vec2(asp, 1.0);
-  vec3 c = mix(vec3(0.012, 0.016, 0.022), vec3(0.03, 0.045, 0.06), smoothstep(-0.6, 0.3, p.y) * smoothstep(0.7, 0.1, p.y));
+  // A deep blue-grey room rather than black, so arriving from the warm workshop is not a blackout.
+  vec3 c = mix(vec3(0.03, 0.04, 0.055), vec3(0.075, 0.1, 0.13), smoothstep(-0.6, 0.3, p.y) * smoothstep(0.7, 0.1, p.y));
   for (int k = 0; k < 7; k++) {
     float fk = float(k);
     vec2 o = vec2(sin(fk * 2.4 + 0.7) * 0.8 * asp, 0.28 + 0.16 * sin(fk * 1.7));
