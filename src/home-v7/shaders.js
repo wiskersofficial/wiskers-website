@@ -200,7 +200,26 @@ vec3 bgPlate(vec2 uv) {
   return c * (1.0 - 0.3 * smoothstep(0.5, 1.2, length(p)));
 }
 `);
-const BG_NAMES = ['bgGlass', 'bgClay', 'bgInk', 'bgChrome', 'bgPaper', 'bgPrint', 'bgPlate'];
+BG_FUNCS.push(/* glsl */ `
+vec3 bgHolo(vec2 uv) {
+  // A dark studio around the hologram table: near-black, a cool haze above the table, and a few out-of-focus
+  // lights far behind.
+  float asp = uRes.x / uRes.y;
+  vec2 p = (uv - 0.5) * vec2(asp, 1.0);
+  vec3 c = mix(vec3(0.012, 0.016, 0.022), vec3(0.03, 0.045, 0.06), smoothstep(-0.6, 0.3, p.y) * smoothstep(0.7, 0.1, p.y));
+  for (int k = 0; k < 7; k++) {
+    float fk = float(k);
+    vec2 o = vec2(sin(fk * 2.4 + 0.7) * 0.8 * asp, 0.28 + 0.16 * sin(fk * 1.7));
+    float r = 0.035 + 0.025 * fract(fk * 0.37);
+    float d = length(p - o);
+    float disc = smoothstep(r, r * 0.8, d) * (0.6 + 0.4 * smoothstep(r * 0.5, r, d));
+    vec3 col = mod(fk, 3.0) < 1.0 ? vec3(1.0, 0.7, 0.42) : vec3(0.45, 0.7, 1.0);
+    c += col * disc * (0.05 + 0.02 * sin(uTime * 0.4 + fk));
+  }
+  return c * (1.0 - 0.35 * smoothstep(0.4, 1.1, length(p)));
+}
+`);
+const BG_NAMES = ['bgGlass', 'bgClay', 'bgInk', 'bgChrome', 'bgPaper', 'bgPrint', 'bgPlate', 'bgHolo'];
 
 export const BG_VERT = /* glsl */ `
 void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }
