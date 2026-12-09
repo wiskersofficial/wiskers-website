@@ -1,16 +1,18 @@
-// Hologram: the headline is projected light standing over a smoked-glass interface table. Behind it, a glass
-// plinth holds a living miniature world that is rebuilt whenever a choice is made at the table: the old world
-// breaks into tiles and drops away, new tiles snap in, the ground sweeps across, trees grow, then sun, clouds
-// and weather arrive in turn. Each choice ticks the "choices logged" counter: what a visitor explores becomes
-// the signal. Worlds: tropical (sun), alpine (snow), storm (rain and lightning).
-// Arrives in place: the workshop lights go down and the letters print upward in light out of the plywood's
-// cuts, then the board dissolves into the dark table as the camera rises;
-// leaves by dropping to wireframe while the camera dives down into the plinth and lands on the blueprint.
+// Hologram: the headline is projected light, 3D and a little translucent, rising in a faint beam from a smoked-glass
+// interface table. Strips of it flicker now and then, half a word at a time. Behind it, a glass plinth holds a
+// living miniature world that is rebuilt whenever a choice is made at the table: the lit button sinks, the old
+// world flickers out in strips and dissolves (and the letters flicker with it), tiles flicker on, the ground
+// sweeps across, trees grow, then sun, clouds and weather arrive. Each choice ticks the "choices logged"
+// counter: what a visitor explores becomes the signal. Worlds: tropical, alpine, storm. While the scene holds,
+// the letters come loose twice (stacking back into their words, then a wave in depth) and return in time.
+// Arrives in place: the workshop lights dim and the letters print upward out of the plywood's cuts, then the
+// board dissolves into the table as the camera rises. Leaves by flickering to its wireframe tile grid while the
+// camera dives straight down onto it, zoomed so the tiles line up with the blueprint's grid, which takes over.
 import {
-  Mesh, Object3D, ShaderMaterial, ExtrudeGeometry, PlaneGeometry, BoxGeometry, BufferGeometry, BufferAttribute,
+  Mesh, Object3D, ShaderMaterial, MeshBasicMaterial, ExtrudeGeometry, PlaneGeometry, BoxGeometry, BufferGeometry, BufferAttribute,
   Float32BufferAttribute, InstancedMesh, InstancedBufferAttribute, Matrix4, Quaternion, Euler, Vector3, Vector4,
   Color, TextureLoader, RepeatWrapping, ClampToEdgeWrapping, CanvasTexture, Sprite, SpriteMaterial, AdditiveBlending,
-  NormalBlending, DoubleSide, LineSegments, Points, CatmullRomCurve3, TubeGeometry, SRGBColorSpace, LinearFilter,
+  NormalBlending, DoubleSide, LineSegments, Points, CatmullRomCurve3, TubeGeometry, SRGBColorSpace, LinearFilter, Shape, LatheGeometry, Vector2,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -28,14 +30,15 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const MAX_TREES = 24;
 const PITCH = 0.5;
 const BUILD = 2.3; // seconds for one world to build
-const BREAK = 0.55; // seconds for the old world to clear
+const BREAK = 0.75; // seconds for the old world to flicker out
 
 // ——— The letters: projected light. ———
 const LETTER_VERT = /* glsl */ `
 attribute float aLetter;
-varying vec3 vP; varying vec3 vN; varying vec3 vV; varying float vL;
+varying vec3 vP; varying vec3 vN; varying vec3 vV; varying float vL; varying vec3 vG;
 void main() {
   vP = position; vL = aLetter;
+  vG = (modelMatrix * vec4(position, 1.0)).xyz;
   vN = normalize(normalMatrix * normal);
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   vV = mv.xyz;
@@ -49,7 +52,9 @@ uniform float uGlow[${MAX_LETTERS}];
 uniform float uFace[${MAX_LETTERS}];
 uniform vec3 uKey;
 uniform float uWarm;
-varying vec3 vP; varying vec3 vN; varying vec3 vV; varying float vL;
+uniform float uGlitch;
+uniform float uDepth;
+varying vec3 vP; varying vec3 vN; varying vec3 vV; varying float vL; varying vec3 vG;
 void main() {
   int i = int(vL + 0.5);
   float y01 = vP.y / max(uHalf[i] * 2.0, 0.01) + 0.5;
@@ -59,21 +64,31 @@ void main() {
   float facing = abs(dot(N, V));
   float cap = smoothstep(0.75, 0.95, abs(N.z));
   float fres = pow(1.0 - facing, 2.0);
+  // How deep into the letter this point is: the light is brightest at the front face and fades back.
+  float d01 = clamp((uDepth * 0.5 - vP.z) / uDepth, 0.0, 1.0);
   // Fine scanlines in screen space and a slow bright band rolling up through the light.
-  float sl = 0.78 + 0.22 * step(0.5, fract(gl_FragCoord.y / uDpr / 3.0));
-  float band = exp(-pow(fract(vP.y * 0.22 - uTime * 0.28 + vL * 0.013) - 0.5, 2.0) * 90.0);
+  float sl = 0.74 + 0.26 * step(0.5, fract(gl_FragCoord.y / uDpr / 3.0));
+  float band = exp(-pow(fract(vG.y * 0.22 - uTime * 0.28 + vL * 0.013) - 0.5, 2.0) * 90.0);
   vec3 cyan = vec3(0.45, 0.86, 1.0);
-  vec3 core = mix(cyan, vec3(1.0), 0.62);
-  vec3 c = core * mix(0.5, 0.95, cap) * sl;
-  // A faint colour fringe on the sides, as projected light splits at the edges.
-  c += mix(vec3(0.0, 0.55, 1.0), vec3(1.0, 0.3, 0.75), step(0.0, N.x)) * (1.0 - cap) * 0.35;
-  c += cyan * fres * 0.8 + vec3(0.8, 0.95, 1.0) * band * 0.35;
-  c *= mix(vec3(1.0), uKey, 0.3) * (1.0 + uGlow[i] * 0.55);
+  vec3 core = mix(cyan, vec3(1.0), 0.6);
+  vec3 c = core * mix(0.42, 0.92, cap) * sl;
+  // The sides: light thinning out into the depth, with a colour fringe where projected light splits.
+  c += mix(vec3(0.0, 0.55, 1.0), vec3(1.0, 0.3, 0.75), step(0.0, N.x)) * (1.0 - cap) * 0.3 * (1.0 - d01);
+  c += cyan * fres * 0.75 + vec3(0.8, 0.95, 1.0) * band * 0.35;
+  c *= mix(vec3(1.0), uKey, 0.45) * (1.0 + uGlow[i] * 0.55);
+  // Strips of the projection flicker: a band across half a word drops out or flares for a few frames.
+  vec2 cell = vec2(floor(vG.x * 0.42 + 0.5), floor(vG.y * 4.2));
+  float slot = floor(uTime * 11.0);
+  float h = hash(vec3(cell, slot));
+  float drop = step(0.982 - uGlitch * 0.3, h);
+  float flare = step(0.993 - uGlitch * 0.1, hash(vec3(cell + 7.0, slot)));
+  c *= 1.0 - 0.75 * drop;
+  c += vec3(0.6, 0.9, 1.0) * flare * 0.5;
   // The print head: a bright slice at the top of what has been printed so far, red-hot cooling to light.
   float cut = exp(-max(pr - y01, 0.0) * 55.0) * step(pr, 1.02);
   vec3 hot = mix(vec3(1.0, 0.36, 0.16), vec3(0.75, 0.95, 1.0), clamp(pr * 1.3 - uWarm * 0.6, 0.0, 1.0));
   c += hot * cut * 1.8;
-  float a = mix(0.62, 0.9, cap) * uFace[i] + cut;
+  float a = mix(0.36, 0.8, cap) * (1.0 - 0.55 * d01 * (1.0 - cap)) * uFace[i] * (1.0 - 0.7 * drop) + cut;
   gl_FragColor = vec4(c, clamp(a, 0.0, 1.0));
 }
 `;
@@ -83,15 +98,26 @@ const HALO_FRAG = /* glsl */ `
 uniform float uPrint[${MAX_LETTERS}];
 uniform float uHalf[${MAX_LETTERS}];
 uniform float uFace[${MAX_LETTERS}];
+uniform float uBacking;
 varying vec3 vP; varying vec3 vN; varying vec3 vV; varying float vL;
 void main() {
   int i = int(vL + 0.5);
   if (vP.y / max(uHalf[i] * 2.0, 0.01) + 0.5 > uPrint[i]) discard;
-  gl_FragColor = vec4(0.01, 0.025, 0.05, 0.78 * uFace[i]);
+  gl_FragColor = vec4(0.01, 0.025, 0.05, uBacking * uFace[i]);
 }
 `;
 
 // ——— The world: trees, ground tiles, table, plinth. One light rig shared by every world material. ———
+// The world appears and disappears as a hologram: a fine screen-door dissolve plus strips that drop out.
+const DISSOLVE = /* glsl */ `
+uniform float uVis; uniform float uGlitch;
+bool holoGone() {
+  vec2 px = floor(gl_FragCoord.xy / uDpr);
+  if (hash(vec3(px, 1.7)) > uVis) return true;
+  float band = floor(gl_FragCoord.y / uDpr / 7.0);
+  return uGlitch > 0.0 && hash(vec3(band, floor(uTime * 16.0), 4.1)) < uGlitch * 0.45;
+}
+`;
 const LIGHT = /* glsl */ `
 uniform vec3 uKeyCol; uniform vec3 uAmb; uniform vec3 uKeyDir; uniform float uWire; uniform float uFade;
 vec3 shade(vec3 albedo, vec3 N) {
@@ -118,7 +144,7 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * w;
 }
 `;
-const TREE_FRAG = LIGHT + /* glsl */ `
+const TREE_FRAG = COMMON + DISSOLVE + LIGHT + /* glsl */ `
 uniform sampler2D uTex; uniform vec3 uTint; uniform float uCut;
 varying vec2 vUv; varying vec3 vN; varying vec3 vW; varying float vH;
 void main() {
@@ -130,7 +156,7 @@ void main() {
     gl_FragColor = vec4(vec3(0.75, 0.93, 1.0), e * uFade);
     return;
   }
-  if (t.a < uCut) discard;
+  if (t.a < uCut || holoGone()) discard;
   vec3 N = gl_FrontFacing ? vN : -vN;
   vec3 c = shade(t.rgb * uTint, N + vec3(0.0, 0.6, 0.0));
   c *= 0.75 + 0.35 * vH;
@@ -149,20 +175,23 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * w;
 }
 `;
-const TILE_FRAG = LIGHT + /* glsl */ `
+const TILE_FRAG = COMMON + DISSOLVE + LIGHT + /* glsl */ `
 uniform sampler2D uGround; uniform vec3 uSoil; uniform vec4 uTrees[${MAX_TREES}]; uniform float uWet; uniform float uScale;
-uniform vec2 uOrigin; uniform float uWipe; uniform float uWipeW; uniform float uGain; uniform float uPW;
+uniform vec2 uOrigin; uniform float uWipe; uniform float uWipeW; uniform float uGain; uniform float uPW; uniform float uBlueLine;
 varying vec3 vW; varying vec3 vN; varying vec3 vLocal; varying float vTop;
 void main() {
   vec2 g = (vW.xz - uOrigin) / uScale;
   if (uWire > 0.5) {
-    vec3 a = abs(vLocal);
-    float e = max(step(0.47, max(a.x, a.z)) * vTop, 0.0);
-    e = max(e, step(0.47, a.x) * step(0.47, a.z));
-    if (e < 0.5) discard;
-    gl_FragColor = vec4(vec3(0.7, 0.9, 1.0), 0.6 * uFade);
+    // Wireframe: thin lines along the tile edges, the same weight and colour as the blueprint's grid.
+    if (vTop < 0.5) discard;
+    vec2 q = 0.5 - abs(vLocal.xz);
+    vec2 w = fwidth(vLocal.xz) * 1.2;
+    float e = 1.0 - smoothstep(0.0, 1.0, min(q.x / w.x, q.y / w.y));
+    if (e < 0.02) discard;
+    gl_FragColor = vec4(vec3(0.70, 0.88, 1.0), e * mix(0.85, 0.3, uBlueLine) * uFade);
     return;
   }
+  if (holoGone()) discard;
   vec3 soil = uSoil * (0.8 + 0.2 * fract(sin(dot(floor(vW.xz * 7.0), vec2(12.9, 78.2))) * 43758.5));
   vec3 top = texture2D(uGround, g * 0.6).rgb;
   top = mix(top, vec3(0.9, 0.93, 0.98) * (0.85 + 0.15 * top.b), uGain);
@@ -253,6 +282,49 @@ void main() {
   gl_FragColor = vec4(t.rgb, t.a * uFade * (1.0 - w));
 }
 `;
+// Table hardware: dark smoked glass with a lit rim, lit by the world's key light.
+const UI_VERT = /* glsl */ `
+varying vec3 vN; varying vec3 vWN; varying vec3 vV;
+void main() {
+  vN = normalize(normalMatrix * normal);
+  vWN = normalize(mat3(modelMatrix) * normal);
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vV = mv.xyz;
+  gl_Position = projectionMatrix * mv;
+}
+`;
+const UI_FRAG = /* glsl */ `
+uniform vec3 uBase; uniform vec3 uRim; uniform vec3 uKeyCol; uniform vec3 uKeyDir; uniform float uFade; uniform float uGlow;
+varying vec3 vN; varying vec3 vWN; varying vec3 vV;
+void main() {
+  vec3 N = normalize(vN), V = normalize(-vV), WN = normalize(vWN);
+  float f = pow(1.0 - abs(dot(N, V)), 2.5);
+  float key = max(dot(WN, normalize(uKeyDir)), 0.0);
+  float top = smoothstep(0.7, 0.98, WN.y);
+  vec3 c = uBase * (0.45 + 0.55 * key) + uKeyCol * 0.05 * key;
+  // A soft studio reflection across the top, and light caught by the bevelled edge.
+  c += vec3(0.5, 0.65, 0.8) * 0.06 * top * smoothstep(-0.4, 0.6, V.y);
+  c += uRim * (f * 0.55 + (1.0 - top) * 0.12 + uGlow * 0.8 * (1.0 - top));
+  gl_FragColor = vec4(c, 0.94 * uFade);
+}
+`;
+// The projection: a faint fan of light rising from the table's emitters up through the headline.
+const BEAM_FRAG = COMMON + /* glsl */ `
+uniform float uAmt; uniform float uGlitch;
+varying vec2 vUv;
+void main() {
+  vec2 p = vec2(vUv.x * 2.0 - 1.0, vUv.y);
+  float spread = 0.25 + p.y * 0.75;
+  float x = p.x / spread;
+  if (abs(x) > 1.0) discard;
+  float rays = 0.55 + 0.45 * sin(x * 38.0 + sin(x * 11.0) * 2.0);
+  float fall = pow(1.0 - p.y, 1.6) * smoothstep(1.0, 0.75, abs(x)) * smoothstep(0.0, 0.05, p.y);
+  float motes = step(0.996, hash(vec3(floor(gl_FragCoord.xy / uDpr / 2.0), floor(uTime * 6.0))));
+  float a = (fall * (0.11 + 0.1 * rays) + motes * fall * 0.8) * uAmt * (1.0 - 0.5 * uGlitch);
+  gl_FragColor = vec4(vec3(0.45, 0.85, 1.0) * a, 1.0);
+}
+`;
+
 const RAIN_VERT = /* glsl */ `
 attribute float aEnd;
 uniform float uTime; uniform vec3 uBox; uniform vec3 uCentre; uniform float uLen;
@@ -523,25 +595,26 @@ export async function createHolo(ctx) {
 
   // ——— Letters ———
   const root = new Object3D();
+  const glitchU = { value: 0 };
   const LU = {
     uPrint: { value: new Array(MAX_LETTERS).fill(1.2) }, uHalf: { value: new Array(MAX_LETTERS).fill(1) },
     uGlow: { value: new Array(MAX_LETTERS).fill(0) }, uFace: { value: new Array(MAX_LETTERS).fill(1) },
-    uKey: { value: new Color(1, 1, 1) }, uWarm: { value: 0 },
+    uKey: { value: new Color(1, 1, 1) }, uWarm: { value: 0 }, uGlitch: glitchU, uDepth: { value: 0.32 * letters[0].size }, uBacking: { value: 0.5 },
   };
   const letterMat = new ShaderMaterial({ vertexShader: LETTER_VERT, fragmentShader: LETTER_FRAG, uniforms: { ...ctx.shared, ...LU }, transparent: true, depthWrite: false, side: DoubleSide, blending: NormalBlending });
   const haloMat = new ShaderMaterial({ vertexShader: LETTER_VERT, fragmentShader: HALO_FRAG, uniforms: { ...LU }, transparent: true, depthWrite: false });
   const lineMats = [];
   const items = letters.map((l) => {
     LU.uHalf.value[l.index] = l.half;
-    const geo = new ExtrudeGeometry(l.shapes, { depth: 0.12 * l.size, curveSegments: 6, bevelEnabled: false });
-    geo.translate(0, 0, -0.06 * l.size);
+    const geo = new ExtrudeGeometry(l.shapes, { depth: 0.32 * l.size, curveSegments: 6, bevelEnabled: false });
+    geo.translate(0, 0, -0.16 * l.size);
     geo.setAttribute('aLetter', new Float32BufferAttribute(new Float32Array(geo.attributes.position.count).fill(l.index), 1));
     const mesh = new Mesh(geo, letterMat);
     const halo = new Mesh(geo, haloMat);
-    halo.scale.set(1.1, 1.12, 1); halo.position.z = -0.12 * l.size; halo.renderOrder = -1;
+    halo.scale.set(1.1, 1.12, 1); halo.position.z = -0.3 * l.size; halo.renderOrder = -1;
     // The wireframe the letter drops to as the scene leaves.
     const seg = [];
-    l.contours(8).forEach(({ pts }) => { for (let i = 0; i < pts.length - 1; i++) seg.push(pts[i].x, pts[i].y, 0.06 * l.size, pts[i + 1].x, pts[i + 1].y, 0.06 * l.size); });
+    l.contours(8).forEach(({ pts }) => { for (let i = 0; i < pts.length - 1; i++) seg.push(pts[i].x, pts[i].y, 0.16 * l.size, pts[i + 1].x, pts[i + 1].y, 0.16 * l.size); });
     const lm = new LineMaterial({ color: 0xbfeaff, linewidth: 1.6, transparent: true, opacity: 0, depthWrite: false });
     lm.resolution.copy(ctx.lineRes); lineMats.push(lm);
     const outline = new LineSegments2(new LineSegmentsGeometry().setPositions(seg), lm);
@@ -553,11 +626,20 @@ export async function createHolo(ctx) {
     return { holder, mesh, halo, outline, lm, letter: l, half: l.half, pivot: l.pivot, glow: 0 };
   });
 
+  // The projection beam, behind the letters: they are made of this light.
+  const beamU = { uAmt: { value: 1 }, uGlitch: glitchU };
+  const beam = new Mesh(new PlaneGeometry(1, 1).translate(0, 0.5, 0), new ShaderMaterial({ vertexShader: UV_VERT, fragmentShader: BEAM_FRAG, transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { ...ctx.shared, ...beamU } }));
+  beam.renderOrder = -3;
+  beam.frustumCulled = false;
+  root.add(beam);
+  const wordCx = [0, 1, 2].map((w) => { const ls = letters.filter((l) => l.word === w); return ls.reduce((a, l) => a + l.pivot[0], 0) / ls.length; });
+  const topY = Math.max(...letters.map((l) => l.pivot[1] + l.half));
+
   // ——— World ———
   const world = new Object3D();
   world.visible = false;
   ctx.bgScene.add(world);
-  const W = { uKeyCol: { value: new Color(1, 1, 1) }, uAmb: { value: new Color(0.2, 0.22, 0.28) }, uKeyDir: { value: new Vector3(-0.6, 0.75, 0.35) }, uWire: { value: 0 }, uFade: { value: 1 } };
+  const W = { uKeyCol: { value: new Color(1, 1, 1) }, uAmb: { value: new Color(0.2, 0.22, 0.28) }, uKeyDir: { value: new Vector3(-0.6, 0.75, 0.35) }, uWire: { value: 0 }, uFade: { value: 1 }, uVis: { value: 1 }, uGlitch: glitchU };
   const blueU = { value: 0 };
   const table = new Mesh(new PlaneGeometry(1, 1), new ShaderMaterial({ vertexShader: TABLE_VERT, fragmentShader: TABLE_FRAG, transparent: true, depthWrite: false, uniforms: { ...ctx.shared, uKeyCol: W.uKeyCol, uFade: W.uFade, uWire: W.uWire, uPool: { value: [0, 0] }, uSize: { value: [1, 1] }, uBlue: blueU } }));
   table.rotation.x = -Math.PI / 2;
@@ -579,14 +661,20 @@ export async function createHolo(ctx) {
   plinth.add(edges);
 
   // Ground tiles.
-  const COLS = ctx.coarse ? 10 : 14, ROWS = ctx.coarse ? 6 : 8;
-  const groundU = { uGround: { value: grassT }, uSoil: { value: new Color(0.36, 0.25, 0.16) }, uTrees: { value: Array.from({ length: MAX_TREES }, () => new Vector4()) }, uWet: { value: 0 }, uScale: { value: 1 }, uOrigin: { value: [0, 0] }, uWipe: { value: 1 }, uWipeW: { value: 0.25 }, uGain: { value: 1 }, uPW: { value: 1 } };
-  const tileMat = new ShaderMaterial({ vertexShader: TILE_VERT, fragmentShader: TILE_FRAG, transparent: true, uniforms: { ...W, ...groundU } });
-  const tiles = new InstancedMesh(new BoxGeometry(1, 1, 1), tileMat, COLS * ROWS);
+  // Square tiles, an even number each way, so the tile grid can line up with the blueprint's grid.
+  const COLS = ctx.coarse ? 10 : 14, MAX_ROWS = 12;
+  let ROWS = 8;
+  const groundU = { uGround: { value: grassT }, uSoil: { value: new Color(0.36, 0.25, 0.16) }, uTrees: { value: Array.from({ length: MAX_TREES }, () => new Vector4()) }, uWet: { value: 0 }, uScale: { value: 1 }, uOrigin: { value: [0, 0] }, uWipe: { value: 1 }, uWipeW: { value: 0.25 }, uGain: { value: 1 }, uPW: { value: 1 }, uBlueLine: { value: 0 } };
+  const tileMat = new ShaderMaterial({ vertexShader: TILE_VERT, fragmentShader: TILE_FRAG, transparent: true, uniforms: { ...ctx.shared, ...W, ...groundU } });
+  const tiles = new InstancedMesh(new BoxGeometry(1, 1, 1), tileMat, COLS * MAX_ROWS);
   tiles.frustumCulled = false;
   world.add(tiles);
-  const tileInfo = [];
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) tileInfo.push({ c, r, rand: Math.sin(c * 12.9 + r * 78.2) * 0.5 + 0.5, spin: Math.sin(c * 3.1 + r * 5.7) });
+  let tileInfo = [];
+  function makeTiles() {
+    tileInfo = [];
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) tileInfo.push({ c, r, rand: Math.sin(c * 12.9 + r * 78.2) * 0.5 + 0.5, seed: Math.abs(Math.sin(c * 3.1 + r * 5.7)) * 97 });
+    tiles.count = tileInfo.length;
+  }
 
   // Trees: one merged mesh per world for leaves and one for trunks.
   const treeU = { uGrow: { value: new Array(MAX_TREES).fill(1) }, uWind: { value: 0.1 } };
@@ -636,17 +724,64 @@ export async function createHolo(ctx) {
 
   // Table UI: cards lying on the glass, a control bar, and the world's title.
   const mkCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new CanvasTexture(c); t.colorSpace = ''; t.minFilter = LinearFilter; t.anisotropy = 8; return { c, g: c.getContext('2d'), t, w, h }; };
-  const cards = {
-    gauge: mkCanvas(512, 384), radar: mkCanvas(512, 384), count: mkCanvas(512, 384), bar: mkCanvas(768, 192),
+  const cards = { gauge: mkCanvas(512, 384), radar: mkCanvas(512, 384), count: mkCanvas(512, 384) };
+  const rounded = (w, h, r) => {
+    const sh = new Shape();
+    sh.moveTo(-w / 2 + r, -h / 2); sh.lineTo(w / 2 - r, -h / 2); sh.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
+    sh.lineTo(w / 2, h / 2 - r); sh.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); sh.lineTo(-w / 2 + r, h / 2);
+    sh.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); sh.lineTo(-w / 2, -h / 2 + r); sh.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+    return sh;
   };
+  const uiMat = (base, rim, glow = 0) => new ShaderMaterial({ vertexShader: UI_VERT, fragmentShader: UI_FRAG, transparent: true, uniforms: { uBase: { value: new Color(...base) }, uRim: { value: new Color(...rim) }, uKeyCol: W.uKeyCol, uKeyDir: W.uKeyDir, uFade: W.uFade, uGlow: { value: glow } } });
+  const slabMat = uiMat([0.05, 0.07, 0.09], [0.4, 0.8, 1.0]);
+  const glowT = glowTexture([[0, 'rgba(110,210,255,0.55)'], [0.5, 'rgba(80,180,255,0.15)'], [1, 'rgba(60,160,255,0)']]);
+  const uiParts = [];
+  // A card: a bevelled slab of smoked glass standing slightly proud of the table, its screen inset in the top,
+  // and a pool of its own light spilling onto the glass below.
   const cardMeshes = {};
   Object.entries(cards).forEach(([k, cv]) => {
-    const m = new Mesh(new PlaneGeometry(1, cv.h / cv.w), new ShaderMaterial({ vertexShader: UV_VERT, fragmentShader: CARD_FRAG, transparent: true, depthWrite: false, uniforms: { uTex: { value: cv.t }, uFade: W.uFade, uIn: { value: 1 } } }));
-    m.rotation.x = -Math.PI / 2;
-    m.renderOrder = -7;
-    world.add(m);
-    cardMeshes[k] = m;
+    const h = cv.h / cv.w, d = 0.05;
+    const g = new Object3D();
+    const slab = new Mesh(new ExtrudeGeometry(rounded(1.04, h + 0.04, 0.07), { depth: d, bevelEnabled: true, bevelThickness: d * 0.5, bevelSize: 0.02, bevelSegments: 3, curveSegments: 6 }).rotateX(-Math.PI / 2), slabMat);
+    slab.position.y = 0.035;
+    const screen = new Mesh(new PlaneGeometry(1, h).rotateX(-Math.PI / 2), new ShaderMaterial({ vertexShader: UV_VERT, fragmentShader: CARD_FRAG, transparent: true, depthWrite: false, uniforms: { uTex: { value: cv.t }, uFade: W.uFade, uIn: { value: 1 } } }));
+    screen.position.y = 0.035 + d + d * 0.5 + 0.004;
+    const pool = new Mesh(new PlaneGeometry(1.7, h * 1.9).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: glowT, transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0.5 }));
+    pool.position.y = 0.002;
+    g.add(pool, slab, screen);
+    world.add(g);
+    cardMeshes[k] = g;
+    uiParts.push(pool);
   });
+  // The control bar: a capsule of glass with three real push buttons. The lit one presses on every choice.
+  const bar = new Object3D();
+  const barBase = new Mesh(new ExtrudeGeometry(rounded(1, 0.26, 0.13), { depth: 0.04, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 3, curveSegments: 10 }).rotateX(-Math.PI / 2), slabMat);
+  barBase.position.y = 0.03;
+  bar.add(barBase);
+  const btnProfile = [[0, 0], [0.085, 0], [0.088, 0.02], [0.086, 0.045], [0.07, 0.058], [0, 0.06]].map(([x, y]) => new Vector2(x, y));
+  const btnGeo = new LatheGeometry(btnProfile, 32);
+  const icon = (draw) => { const cv = mkCanvas(128, 128); cv.g.strokeStyle = cv.g.fillStyle = '#fff'; cv.g.lineWidth = 9; cv.g.lineCap = cv.g.lineJoin = 'round'; draw(cv.g); cv.t.needsUpdate = true; return cv.t; };
+  const icons = [
+    icon((g) => [-1, 0, 1].forEach((d) => { g.beginPath(); g.arc(64 + d * 24, 64, 7, 0, Math.PI * 2); g.fill(); })),
+    icon((g) => { g.beginPath(); g.moveTo(40, 66); g.lineTo(58, 84); g.lineTo(90, 46); g.stroke(); }),
+    icon((g) => [-12, 14].forEach((d) => { g.beginPath(); g.moveTo(52 + d, 42); g.lineTo(74 + d, 64); g.lineTo(52 + d, 86); g.stroke(); })),
+  ];
+  const buttons = [-0.3, 0, 0.3].map((x, k) => {
+    const m = uiMat(k === 2 ? [0.12, 0.3, 0.38] : [0.08, 0.1, 0.12], [0.5, 0.88, 1.0], k === 2 ? 0.6 : 0);
+    const b = new Mesh(btnGeo, m);
+    const top = new Mesh(new PlaneGeometry(0.11, 0.11).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: icons[k], transparent: true, depthWrite: false, opacity: 0.9 }));
+    top.position.y = 0.062;
+    const ring = new Mesh(new PlaneGeometry(0.42, 0.42).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: glowT, transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0 }));
+    ring.position.y = 0.065;
+    const holder = new Object3D();
+    holder.position.set(x, 0.09, 0);
+    holder.add(b, top);
+    bar.add(holder, ring);
+    ring.position.x = x;
+    return { holder, ring, mat: m };
+  });
+  world.add(bar);
+  cardMeshes.bar = bar;
   const title = mkCanvas(1024, 256);
   const titleSprites = [0, 1, 2].map((k) => {
     const s = new Sprite(new SpriteMaterial({ map: title.t, depthWrite: false, depthTest: false, transparent: true, opacity: k ? 0 : 1 }));
@@ -665,8 +800,15 @@ export async function createHolo(ctx) {
     L.ty = -hh * (narrow ? 0.62 : 0.72);
     L.pw = narrow ? hw * 1.7 : Math.min(hw * 1.45, hh * 2.4);
     L.pd = narrow ? hw * 1.15 : hh * 0.95;
+    ROWS = Math.max(4, Math.min(MAX_ROWS, 2 * Math.round(L.pd / (L.pw / COLS) / 2)));
+    L.pd = ROWS * (L.pw / COLS);
+    makeTiles();
     L.ph = L.pd * 0.09;
     L.cz = -L.pd * (narrow ? 0.55 : 0.45);
+    // The beam rises from about the plinth's top edge on screen up past the headline.
+    const by = -ctx.view.gy - hh * (narrow ? 0.42 : 0.5);
+    beam.position.set(0, by, -1.4);
+    beam.scale.set(narrow ? hw * 2.2 : 13.5, topY + 0.9 - by, 1);
     table.scale.set(hw * 7, hh * 9, 1); table.position.set(0, L.ty, -hh * 2.5);
     table.material.uniforms.uPool.value = [0, L.cz]; table.material.uniforms.uSize.value = [L.pw * 0.8, L.pd * 0.9];
     desk.scale.set(hw * 9, hh * 9, 1); desk.position.set(0, L.ty - 0.02, hh * 1.5);
@@ -689,19 +831,19 @@ export async function createHolo(ctx) {
     rainMat.uniforms.uLen.value = L.pd * 0.1;
     // Cards: the gauge and the counter on the left, the radar on the right, the control bar in front.
     const cw = narrow ? hw * 0.62 : L.pw * 0.2;
-    const place = (m, px, pz, w, yaw) => { m.scale.set(w, w, 1); m.position.set(px, L.ty + 0.01, pz); m.rotation.set(-Math.PI / 2, 0, yaw); };
+    const place = (m, px, pz, w, yaw) => { m.scale.setScalar(w); m.position.set(px, L.ty, pz); m.rotation.set(0, yaw, 0); };
     const front = L.cz + L.pd / 2;
     if (narrow) {
       // On a phone only the counter and the control bar fit around the plinth.
       cardMeshes.gauge.visible = cardMeshes.radar.visible = cardMeshes.bar.visible = false;
-      place(cardMeshes.count, -hw * 0.6, L.cz - L.pd * 0.3, cw * 0.8, 0.05);
+      place(cardMeshes.count, -hw * 0.6, L.cz - L.pd * 0.3, cw * 0.8, -0.05);
       place(cardMeshes.bar, 0, front + L.pd * 0.95, hw * 0.9, 0);
     } else {
       cardMeshes.gauge.visible = cardMeshes.radar.visible = cardMeshes.bar.visible = true;
-      place(cardMeshes.gauge, -L.pw * 0.62, front - L.pd * 0.05, cw, 0.12);
-      place(cardMeshes.count, -L.pw * 0.66, L.cz - L.pd * 0.42, cw, 0.08);
-      place(cardMeshes.radar, L.pw * 0.62, front - L.pd * 0.05, cw, -0.12);
-      place(cardMeshes.bar, 0, front + L.pd * 0.32, L.pw * 0.36, 0);
+      place(cardMeshes.gauge, -L.pw * 0.62, front - L.pd * 0.05, cw, -0.12);
+      place(cardMeshes.count, -L.pw * 0.66, L.cz - L.pd * 0.42, cw, -0.08);
+      place(cardMeshes.radar, L.pw * 0.62, front - L.pd * 0.05, cw, 0.12);
+      place(cardMeshes.bar, 0, front + L.pd * 0.4, L.pw * 0.3, 0);
     }
     buildTrees();
   }
@@ -754,7 +896,7 @@ export async function createHolo(ctx) {
     worldObjs.forEach((w, k) => { const on = k === st.world && !w.hideAt; w.leaves.visible = on; w.trunks.visible = on; });
     const b = st.build, k = st.brk;
     // Light.
-    const lightIn = ease(clamp01((b - 0.1) / 0.5)) * (1 - k);
+    const lightIn = ease(clamp01((b - 0.1) / 0.5));
     const fl = wd.rain ? flash.v : 0;
     W.uKeyCol.value.setRGB(...wd.key).multiplyScalar(0.35 + 0.65 * lightIn).addScalar(fl * 0.9);
     W.uAmb.value.setRGB(...wd.amb).addScalar(fl * 0.25);
@@ -765,39 +907,43 @@ export async function createHolo(ctx) {
     groundU.uWet.value = wd.wet;
     groundU.uGain.value = wd.ground === 'snow' ? 0.55 : 0;
     treeU.uWind.value = wd.wind;
+    // Over bright snow the letters need a stronger dark backing to read.
+    LU.uBacking.value = wd.snow ? 0.74 : 0.5;
     leafMats.palm.uniforms.uTint.value.setScalar(wd.wet ? 0.6 : 1);
-    // Tiles: drop in with overshoot in a sweep from the left; break by falling away in the same order.
+    // Tiles flicker on, sweeping in from the left like a projection finding its focus.
     const dropT = clamp01(b / 0.42);
     groundU.uWipe.value = clamp01((b - 0.22) / 0.3);
+    const tw = L.pw / COLS, td = L.pd / ROWS;
+    const fslot = Math.floor(time * 24);
     tileInfo.forEach((ti, n) => {
-      const tw = L.pw / COLS, td = L.pd / ROWS;
       const x = -L.pw / 2 + (ti.c + 0.5) * tw, z = L.cz - L.pd / 2 + (ti.r + 0.5) * td;
       const order = ti.c / COLS * 0.7 + ti.rand * 0.3;
       const u = clamp01((dropT - order * 0.6) / 0.4);
-      const kb = clamp01((k - order * 0.5) / 0.5);
-      const y = L.ty + L.ph + L.pd * 0.035 / 2 + (1 - back(u)) * L.pd * 0.22 - kb * kb * L.pd * 1.2;
-      e4.set(kb * ti.spin * 1.5, 0, kb * ti.spin);
-      q4.setFromEuler(e4);
-      const sc = u > 0 && kb < 1 ? 1 : 0.0001;
-      const gap = u >= 1 && kb <= 0 ? 1.002 : 0.97;
-      s4.set(tw * gap * sc, L.pd * 0.035 * sc, td * gap * sc);
-      p4.set(x, y, z);
+      const flick = u > 0 && (u > 0.35 || Math.sin(ti.seed * 13.7 + fslot * 2.3) > 0);
+      const sc = flick ? 1 : 0.0001;
+      s4.set(tw * 1.002 * sc, L.pd * 0.035 * sc, td * 1.002 * sc);
+      p4.set(x, L.ty + L.ph + L.pd * 0.035 / 2, z);
+      q4.identity();
       m4.compose(p4, q4, s4);
       tiles.setMatrixAt(n, m4);
     });
     tiles.instanceMatrix.needsUpdate = true;
+    // Breaking: the whole world flickers in strips and dissolves; the letters flicker with it.
+    W.uVis.value = 1 - ease(clamp01((k - 0.12) / 0.88));
+    const buildGlitch = b < 1 ? Math.max(0, 1 - b / 0.12) * 0.6 : 0;
+    glitchU.value = Math.max(Math.sin(Math.PI * k) * 0.9, buildGlitch, st.outGlitch || 0);
     // Trees grow one after another with a little overshoot, and shrink back into the ground on the break.
     const grow = treeU.uGrow.value;
     grow.fill(0);
     o.trees.forEach((t, n) => {
       const g = clamp01((b - 0.36 - t.order * 0.22) / 0.3);
-      const gk = clamp01((k - t.order * 0.3) / 0.45);
-      grow[n] = Math.max(0.0001, back(g) * (1 - ease(gk)));
-      groundU.uTrees.value[n].set(t.x, t.z, t.H * 0.32, grow[n] > 0.01 ? Math.min(1, grow[n]) * (0.4 + 0.6 * lightIn) : 0);
+      grow[n] = Math.max(0.0001, back(g));
+      groundU.uTrees.value[n].set(t.x, t.z, t.H * 0.32, grow[n] > 0.01 ? Math.min(1, grow[n]) * (0.4 + 0.6 * lightIn) * W.uVis.value : 0);
     });
     for (let n = o.trees.length; n < MAX_TREES; n++) groundU.uTrees.value[n].set(0, 0, 1, 0);
     // Sky.
-    const sunIn = wd.sun ? ease(clamp01((b - 0.6) / 0.25)) * (1 - k) : 0;
+    const strip = 1 - (glitchU.value > 0.2 && Math.sin(time * 90) > 0.3 ? 0.6 : 0);
+    const sunIn = wd.sun ? ease(clamp01((b - 0.6) / 0.25)) * W.uVis.value * strip : 0;
     const sp = new Vector3(-L.pw * 0.3, L.ty + L.pd * 0.95, L.cz - L.pd * 0.7);
     sun.position.copy(sp); halo.position.copy(sp);
     sun.scale.setScalar(L.pd * 0.42 * (0.6 + 0.4 * sunIn)); halo.scale.setScalar(L.pd * 1.6 * (0.5 + 0.5 * sunIn));
@@ -805,13 +951,13 @@ export async function createHolo(ctx) {
     sun.visible = halo.visible = sunIn > 0.01 && W.uWire.value < 0.5;
     clouds.forEach((c, n) => {
       const on = n < wd.clouds;
-      const cin = on ? ease(clamp01((b - 0.66 - n * 0.03) / 0.22)) * (1 - ease(clamp01(k / 0.6))) : 0;
+      const cin = on ? ease(clamp01((b - 0.66 - n * 0.03) / 0.22)) * W.uVis.value * (glitchU.value > 0.2 && Math.sin(time * 70 + n * 2) > 0.4 ? 0.3 : 1) : 0;
       c.s.visible = cin > 0.01 && W.uWire.value < 0.5;
       if (!c.s.visible) return;
       const spread = wd.rain ? 0.95 : 0.8;
       const u = ((n * 0.618 + c.seed * 0.3) % 1) * 2 - 1;
       const drift = Math.sin(time * 0.05 + n) * L.pw * 0.03;
-      const hgt = wd.rain ? 0.85 : 0.98 + c.seed * 0.16;
+      const hgt = (wd.rain ? 0.85 : 0.98 + c.seed * 0.16) * (ctx.view.narrow ? 0.62 : 1);
       c.s.position.set(u * L.pw * 0.5 * spread + drift, L.ty + L.pd * hgt, L.cz - L.pd * (0.45 + c.seed * 0.4));
       const sz = L.pd * (wd.rain ? 0.55 : 0.34) * (0.75 + c.seed * 0.5) * (0.7 + 0.3 * cin);
       c.s.scale.set(sz * 1.5, sz, 1);
@@ -820,25 +966,32 @@ export async function createHolo(ctx) {
       c.s.material.color.setRGB(tint[0] * lit, tint[1] * lit, tint[2] * lit);
       c.s.material.opacity = cin * (wd.rain ? 0.95 : 0.88) * W.uFade.value;
     });
-    const wIn = ease(clamp01((b - 0.82) / 0.18)) * (1 - k) * (1 - W.uWire.value);
+    const wIn = ease(clamp01((b - 0.82) / 0.18)) * W.uVis.value * (1 - W.uWire.value);
     rainMat.uniforms.uAmt.value = wd.rain * wIn * W.uFade.value;
     snowMat.uniforms.uAmt.value = wd.snow * wIn * W.uFade.value;
     rain.visible = wd.rain > 0 && wIn > 0.01;
     snow.visible = wd.snow > 0 && wIn > 0.01;
     // Chevrons sweep along the plinth while it builds.
     faceU.uSweep.value = b < 1 ? lerp(-0.2, 1.2, clamp01(b / 0.85)) : -1;
-    // The title whips in from the right with a motion smear, and out to the left on the break.
-    const tin = clamp01((b - 0.5) / 0.22), tout = clamp01(k / 0.5);
-    const off = (1 - easeOut(tin)) * L.pw * 0.5 - ease(tout) * L.pw * 0.5;
-    const speed = Math.abs((tin > 0 && tin < 1 ? 1 - tin : 0) + (tout > 0 && tout < 1 ? tout : 0));
-    const tp = new Vector3(0, L.ty + L.ph * 0.5, L.cz + L.pd * (ctx.view.narrow ? 0.74 : 0.62));
-    const tw = L.pd * (ctx.view.narrow ? 1.1 : 0.62);
+    // The world's name settles in quietly under the plinth and flickers out with the world.
+    const tin = ease(clamp01((b - 0.55) / 0.3));
+    const tp = new Vector3(0, L.ty + L.ph * 0.5 + (1 - tin) * L.pd * 0.02, L.cz + L.pd * (ctx.view.narrow ? 0.74 : 0.6));
+    const titleW = L.pd * (ctx.view.narrow ? 0.9 : 0.46);
     titleSprites.forEach((s, n) => {
-      s.position.copy(tp).add(new Vector3(off + n * speed * L.pw * 0.05 * Math.sign(off || 1), 0, 0));
-      s.scale.set(tw, tw / 4, 1);
-      s.material.opacity = (n ? 0 : 1) * (tin > 0 ? 1 : 0) * (1 - tout) * W.uFade.value * (1 - W.uWire.value);
+      s.position.copy(tp);
+      s.scale.set(titleW, titleW / 4, 1);
+      s.material.opacity = (n ? 0 : 0.85) * tin * W.uVis.value * strip * W.uFade.value * (1 - W.uWire.value);
       s.visible = s.material.opacity > 0.01;
     });
+    // The lit button sinks as the choice is made and a ring of light spreads from it.
+    buttons.forEach((bt, n) => {
+      const p = n === 2 ? st.press : 0;
+      bt.holder.position.y = 0.09 - p * 0.035;
+      bt.mat.uniforms.uGlow.value = n === 2 ? 0.6 + p * 0.8 : 0;
+      bt.ring.material.opacity = n === 2 ? (0.25 + p * 0.75) * W.uFade.value : 0;
+      bt.ring.scale.setScalar(1 + p * 0.6);
+    });
+    uiParts.forEach((pl) => { pl.material.opacity = 0.5 * W.uFade.value; });
     // Cards: gauge and radar ease to the world's values; the counter flashes as a choice is logged.
     const ui = `${st.world}|${b.toFixed(2)}|${k.toFixed(2)}|${st.count}|${st.press.toFixed(2)}`;
     if (ui !== st.lastUi) {
@@ -847,7 +1000,6 @@ export async function createHolo(ctx) {
       drawGauge(cards.gauge.g, cards.gauge.w, cards.gauge.h, lerp(st.gaugeFrom, wd.values[0], e));
       drawRadar(cards.radar.g, cards.radar.w, cards.radar.h, st.radarFrom.map((v, n) => lerp(v, wd.values[n], e)));
       drawCount(cards.count.g, cards.count.w, cards.count.h, st.count, st.press);
-      drawBar(cards.bar.g, cards.bar.w, cards.bar.h, 2, st.press);
       drawTitle(title.g, title.w, title.h, wd, st.world);
       Object.values(cards).forEach((c) => { c.t.needsUpdate = true; });
       title.t.needsUpdate = true;
@@ -869,6 +1021,11 @@ export async function createHolo(ctx) {
   }
 
   let sceneAt = -1e9, holdStart = 0, debug = null;
+  // While the scene holds, the letters come loose twice, timed with the two choices, and are back in place
+  // before the scene changes: first each word fans its letters back into a stack, then a wave rolls through
+  // them, dropping letters back behind their neighbours.
+  const chor = { a: 0, b: 0, t: 0 };
+  const win = (x, a, b) => ease(clamp01((x - a) / 0.8)) * (1 - ease(clamp01((x - (b - 0.9)) / 0.9)));
   function camHold(now) {
     ctx.camFx.pitch = PITCH;
     ctx.camFx.lift = Math.sin(now / 1000 * 0.2) * 0.04 * L.unit;
@@ -876,7 +1033,7 @@ export async function createHolo(ctx) {
   layout();
   st.base = 0; st.baseCount = 2; st.world = 0;
 
-  const materials = [letterMat, haloMat, ...(leafMats.fir ? [leafMats.fir] : []), table.material, desk.material, face.material, tileMat, rainMat, snowMat, ...Object.values(leafMats), ...Object.values(barkMats), ...Object.values(cardMeshes).map((m) => m.material), ...lineMats];
+  const materials = [letterMat, haloMat, ...(leafMats.fir ? [leafMats.fir] : []), table.material, desk.material, face.material, tileMat, rainMat, snowMat, ...Object.values(leafMats), ...Object.values(barkMats), slabMat, ...buttons.map((b) => b.mat), ...lineMats];
   const api = {
     key: 'holo', name: 'Hologram', tone: 'light', bg: 7, root, items, materials, hold: 7600, twistWord: null, morph: 0.32,
     // The letters print up out of the cuts in a sweep from left to right while the workshop lights go down.
@@ -886,13 +1043,13 @@ export async function createHolo(ctx) {
     bgT(t, from) { return from === 'laser' ? clamp01((t - 0.12) / 0.3) : null; },
     reset() {
       items.forEach((it, i) => { LU.uPrint.value[i] = 1.2; LU.uFace.value[i] = 1; it.outline.visible = false; it.lm.opacity = 0; it.mesh.visible = true; });
-      W.uWire.value = 0; W.uFade.value = 1; blueU.value = 0; LU.uWarm.value = 0;
+      W.uWire.value = 0; W.uFade.value = 1; blueU.value = 0; LU.uWarm.value = 0; st.outGlitch = 0; groundU.uBlueLine.value = 0;
       worldObjs.forEach((w) => { w.hideAt = false; });
       holdStart = performance.now();
       // The scene holds on the world that built during the arrival, then makes two more choices.
       st.base = st.world; st.baseCount = st.count;
     },
-    debug(k, u, wire = 0) { debug = { k, u, wire }; },
+    debug(k, u, wire = 0, ca = 0, cb = 0) { debug = { k, u, wire, ca, cb }; },
     scene(role, t, other) {
       sceneAt = performance.now();
       debug = null;
@@ -902,23 +1059,32 @@ export async function createHolo(ctx) {
         const u = ease(clamp01((t - 0.46) / 0.44));
         ctx.camFx.pitch = PITCH * u;
         LU.uWarm.value = other === 'laser' ? 1 - clamp01((t - 0.2) / 0.5) : 0;
-        W.uWire.value = 0; W.uFade.value = 1; blueU.value = 0;
+        W.uWire.value = 0; W.uFade.value = 1; blueU.value = 0; st.outGlitch = 0; groundU.uBlueLine.value = 0;
+        beamU.uAmt.value = clamp01((t - 0.18) / 0.3);
         worldObjs.forEach((w) => { w.hideAt = false; });
         st.world = 0; st.count = 1; st.press = 0; st.brk = 0;
         st.gaugeFrom = 0.3; st.radarFrom = [0.3, 0.3, 0.3, 0.3, 0.3];
         st.build = clamp01((t - 0.5) / 0.5);
       } else {
-        // The dive: the scene drops to wireframe and the camera swoops down into the plinth to look straight down,
-        // where the wireframe becomes the first lines of the blueprint.
-        const u = clamp01((t - 0.06) / 0.5);
-        const e = u * u * (3 - 2 * u);
-        ctx.camFx.pitch = lerp(PITCH, 1.36, e);
-        ctx.camFx.dolly = -0.62 * e * e;
-        ctx.camFx.lift = L.ty * 0.55 * e;
-        W.uWire.value = t > 0.1 ? 1 : 0;
-        worldObjs.forEach((w) => { w.hideAt = t > 0.3; });
-        W.uFade.value = 1 - clamp01((t - 0.3) / 0.22);
-        blueU.value = clamp01((t - 0.25) / 0.3);
+        // The dive: the world flickers out to its wireframe and the camera swoops down until it looks straight
+        // onto the plinth's tile grid, zoomed so one tile is one square of the blueprint's grid; the grid
+        // lines then simply become the blueprint's.
+        const u = clamp01((t - 0.04) / 0.56);
+        const e = ease(u);
+        const top = L.ty + L.ph + L.pd * 0.035;
+        ctx.camFx.pitch = lerp(PITCH, 1.55, e);
+        ctx.camFx.dz = L.cz * e;
+        ctx.camFx.lift = top * e;
+        const halfTarget = (L.pw / COLS) * ctx.lineRes.x / (2 * 120);
+        const halfNow = ctx.view.dist * ctx.view.tanV * ctx.view.aspect;
+        ctx.camFx.zoom = (halfNow / halfTarget - 1) * e;
+        st.outGlitch = t < 0.3 ? Math.sin(Math.PI * t / 0.3) * 0.9 : 0;
+        W.uWire.value = t > 0.16 ? 1 : 0;
+        worldObjs.forEach((w) => { w.hideAt = t > 0.16; });
+        groundU.uBlueLine.value = clamp01((t - 0.45) / 0.3);
+        W.uFade.value = 1 - clamp01((t - 0.62) / 0.3);
+        blueU.value = clamp01((t - 0.3) / 0.3);
+        beamU.uAmt.value = 1 - clamp01(t / 0.25);
       }
     },
     tick(time, now) {
@@ -929,6 +1095,11 @@ export async function createHolo(ctx) {
         } else stepHold((now - holdStart) / 1000);
         camHold(now);
       }
+      const sec = (now - holdStart) / 1000;
+      chor.a = inScene ? 0 : debug ? debug.ca : win(sec, 0.3, 3.1);
+      chor.b = inScene ? 0 : debug ? debug.cb : win(sec, 3.8, 6.8);
+      chor.t = time;
+      if (!inScene) beamU.uAmt.value = 1;
       if (WORLDS[st.world].rain) {
         if (now > flash.next) { flash.v = 1; flash.next = now + 1400 + Math.random() * 2600; }
         flash.v *= 0.86;
@@ -938,8 +1109,20 @@ export async function createHolo(ctx) {
     hover(it, near, dx, dy, mo) {
       it.glow += (Math.max(near, Math.max(0, mo.lift) * 0.25) - it.glow) * 0.2;
       LU.uGlow.value[it.letter.index] = it.glow;
-      it.holder.position.set(it.pivot[0], it.pivot[1], it.pivot[2] + near * 0.25 + mo.lift * 0.06);
-      it.holder.rotation.set(-dy * near * 0.35 + mo.twist, dx * near * 0.4, 0);
+      const i = it.letter.index, w = it.letter.word, rel = it.pivot[0] - wordCx[w];
+      let x = 0, y = 0, z = 0, rx = 0, ry = 0;
+      // The stack: letters slide in towards their word's centre and step back, the outer ones furthest.
+      x -= rel * 0.22 * chor.a;
+      z -= chor.a * ((w === 1 ? 0.5 : 1.5) + Math.abs(rel) * 0.4);
+      ry += chor.a * rel * 0.07;
+      // The wave: each letter drops back in turn, overlapping its neighbours, and rises again.
+      const ph = Math.sin(chor.t * 1.6 - i * 0.45);
+      z -= chor.b * (1.1 + 0.9 * ph);
+      x += chor.b * ph * 0.22 * (w === 1 ? -1 : 1);
+      y += chor.b * 0.12 * Math.cos(chor.t * 1.6 - i * 0.45);
+      rx += chor.b * 0.22 * ph;
+      it.holder.position.set(it.pivot[0] + x, it.pivot[1] + y, it.pivot[2] + z + near * 0.25 + mo.lift * 0.06);
+      it.holder.rotation.set(-dy * near * 0.35 + mo.twist + rx, dx * near * 0.4 + ry, 0);
     },
     // Printed upward in light, slice by slice.
     morphIn(i, m) {

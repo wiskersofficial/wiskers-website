@@ -52,6 +52,7 @@ uniform float uOffY;
 uniform vec2 uStrip;
 uniform float uAlpha;
 uniform float uDim;
+uniform float uSpill;
 varying vec2 vP;
 void main() {
   // View space: centred on the screen, so marks sit where they read best.
@@ -81,7 +82,10 @@ void main() {
   vec2 pu = (v - uPencilBox.xy) / uPencilBox.zw;
   float pen = texture2D(uPencil, pu).a * step(0.0, pu.x) * step(pu.x, 1.0) * step(0.0, pu.y) * step(pu.y, 1.0);
   c = mix(c, vec3(0.26, 0.25, 0.27), pen * 0.62);
-  c *= 1.0 - 0.86 * uDim;
+  c *= 1.0 - 0.55 * uDim;
+  // The hologram's light spills across the board as it prints.
+  vec2 hq = v / vec2(uView.x * 0.85, uView.y * 0.5);
+  c += vec3(0.12, 0.32, 0.42) * uSpill * exp(-dot(hq, hq) * 1.4);
   gl_FragColor = vec4(c, uAlpha);
 }
 `;
@@ -184,7 +188,7 @@ void main() {
   float edge = smoothstep(0.0, 0.18, min(vUv.y, 1.0 - vUv.y));
   // Thin shavings glow a little where light comes through them.
   vec3 c = w * (0.82 + 0.38 * abs(dot(N, L))) * (0.88 + 0.12 * edge) + vec3(0.12, 0.07, 0.02) * (1.0 - edge);
-  gl_FragColor = vec4(c * (1.0 - 0.86 * uDim), uAlpha);
+  gl_FragColor = vec4(c * (1.0 - 0.55 * uDim), uAlpha);
 }
 `;
 const SHADOW_FRAG = /* glsl */ `
@@ -298,7 +302,7 @@ export async function createLaser(ctx) {
   const glowTex = glowTexture();
 
   // The sheet, on a hinge along its bottom edge so it can slam up into place and tip back into the desk.
-  const sheetU = { uTex: { value: tex }, uPencil: { value: null }, uPencilBox: { value: [0, 0, 1, 1] }, uView: { value: [7, 4] }, uOffY: { value: 0 }, uStrip: { value: [0, 0] }, uAlpha: { value: 1 }, uDim: { value: 0 } };
+  const sheetU = { uTex: { value: tex }, uPencil: { value: null }, uPencilBox: { value: [0, 0, 1, 1] }, uView: { value: [7, 4] }, uOffY: { value: 0 }, uStrip: { value: [0, 0] }, uAlpha: { value: 1 }, uDim: { value: 0 }, uSpill: { value: 0 } };
   const sheetMat = new ShaderMaterial({
     vertexShader: SHEET_VERT, fragmentShader: SHEET_FRAG, uniforms: sheetU,
     // Wherever a letter has been cut out, the stencil keeps the board from drawing: a real hole.
@@ -427,6 +431,14 @@ export async function createLaser(ctx) {
     props.add(m);
     shavings.push(m);
   }
+  const tally = new LineSegments2(new LineSegmentsGeometry(), mk(2.0, 0x3a3a40, 0.75, { dashed: true, gapSize: 1e5, dashSize: 0 }));
+  tally.renderOrder = 2;
+  props.add(tally);
+  let tallyPts = [], tallyEnds = [], tallyStarts = [], pencilLen = 1, tipSign = 1;
+  const pencilRest = new Vector2(), plane0 = new Vector3();
+  const tallyState = { shown: 0, target: 0 };
+  // The Meshy pencil's sharpened end is at its local -x.
+  tipSign = -1;
   function placeProps(hw, hh, gy, narrow) {
     const at = (x, y) => [x, y - gy]; // view space to letter space
     const put = (t, [x, y], len, rot, lift) => {
@@ -441,26 +453,71 @@ export async function createLaser(ctx) {
     };
     const strip = sheetU.uStrip.value;
     const sy = (strip[0] + strip[1]) / 2;
+    // The plane works the left end of the planed strip and its shavings spill towards the middle, clear of
+    // the notes on the right; the chisel lies at the left edge; the pencil keeps a tally at the top right.
     if (narrow) {
-      put(tools.plane, at(hw * 0.45, sy), hw * 0.75, 0.04, 0.0);
-      put(tools.chisel, at(-hw * 0.35, hh * 0.68), hw * 0.85, 0.18, 0.0);
-      put(tools.pencil, at(hw * 0.25, -hh * 0.5), hw * 0.6, -0.12, 0.0);
+      put(tools.plane, at(-hw * 0.4, sy), hw * 0.7, 0.04, 0.0);
+      put(tools.chisel, at(hw * 0.55, -hh * 0.36), hw * 0.75, 0.2, 0.0);
     } else {
-      put(tools.plane, at(hw * 0.5, sy + hh * 0.01), hh * 0.5, 0.04, 0.0);
-      put(tools.chisel, at(-hw * 0.86, hh * 0.18), hh * 0.7, 1.32, 0.0);
-      put(tools.pencil, at(hw * 0.88, hh * 0.3), hh * 0.5, -1.45, 0.0);
+      put(tools.plane, at(-hw * 0.5, sy + hh * 0.01), hh * 0.5, 0.04, 0.0);
+      put(tools.chisel, at(hw * 0.87, hh * 0.12), hh * 0.62, -1.3, 0.0);
     }
-    // Shavings curl off the plane's mouth and scatter along the strip.
-    const px = narrow ? hw * 0.1 : hw * 0.3;
+    plane0.copy(tools.plane?.holder.position || plane0);
+    const px = narrow ? -hw * 0.05 : -hw * 0.22;
     shavings.forEach((m) => {
       const { u, v, s } = m.userData;
       const sz = (narrow ? hw * 0.4 : hh * 0.42) * s;
       m.scale.setScalar(sz);
-      const [x, y] = at(px - u * (narrow ? hw * 0.5 : hw * 0.6), sy + (v - 0.5) * (strip[1] - strip[0]) * 1.3);
+      m.userData.size = sz;
+      const [x, y] = at(px + u * (narrow ? hw * 0.35 : hw * 0.35), sy + (v - 0.5) * (strip[1] - strip[0]) * 1.3);
       m.position.set(x, y, ZS + sz * 0.1);
     });
+    // The tally: one pencil stroke for every letter cut. What gets made is counted.
+    const ls = letters;
+    const x0 = Math.min(...ls.map((l) => l.pivot[0] - l.halfW)), y1 = Math.max(...ls.map((l) => l.pivot[1] + l.half));
+    const line3 = ls.filter((l) => l.word === 2);
+    const l3x0 = Math.min(...line3.map((l) => l.pivot[0] - l.halfW)), l3y = line3.reduce((a, l) => a + l.pivot[1], 0) / line3.length;
+    const mark = narrow ? 0.09 : 0.06, gap = narrow ? 0.2 : 0.13, hgt = narrow ? 0.42 : 0.32;
+    const groups = Math.ceil(ls.length / 5);
+    const width = groups * (mark * 4 + gap);
+    // Desktop: in the open space left of "at scale". Phone: above the headline.
+    const ox = narrow ? -width / 2 : Math.max(x0 + 0.1, l3x0 - width - 0.7), oy = narrow ? y1 + 0.75 : l3y + 0.05;
+    const seg = [];
+    tallyPts = [];
+    const tr = rng(41);
+    for (let n = 0; n < ls.length; n++) {
+      const gi = Math.floor(n / 5), j = n % 5;
+      const gx = ox + gi * (mark * 4 + gap);
+      let a, b;
+      if (j < 4) { a = [gx + j * mark + (tr() - 0.5) * 0.02, oy - hgt / 2]; b = [gx + j * mark + 0.02 + (tr() - 0.5) * 0.02, oy + hgt / 2]; }
+      else { a = [gx - mark * 0.6, oy - hgt * 0.3]; b = [gx + mark * 3.6, oy + hgt * 0.25]; }
+      seg.push(a[0], a[1], ZS + 0.004, b[0], b[1], ZS + 0.004);
+      tallyPts.push([a, b]);
+    }
+    tally.geometry.dispose();
+    tally.geometry = new LineSegmentsGeometry().setPositions(seg);
+    tally.computeLineDistances();
+    const ends = tally.geometry.attributes.instanceDistanceEnd;
+    tallyEnds = Array.from({ length: ends.count }, (_, k) => ends.getX(k));
+    tallyStarts = Array.from({ length: ends.count }, (_, k) => tally.geometry.attributes.instanceDistanceStart.getX(k));
+    pencilLen = narrow ? hw * 0.6 : hh * 0.5;
+    pencilRest.set(ox - 0.15, oy - hgt * 0.75);
+    placePencil(pencilRest.x, pencilRest.y, 2.75, 0);
   }
-
+  // The pencil, placed by its sharpened tip.
+  function placePencil(x, y, rot, lift) {
+    const t = tools.pencil;
+    if (!t) return;
+    const len = pencilLen, s = len / 1.9;
+    t.obj.scale.setScalar(s);
+    t.obj.rotation.set(Math.PI / 2, 0, 0);
+    const half = len / 2 * tipSign;
+    t.holder.rotation.set(0, 0, rot);
+    t.holder.position.set(x - Math.cos(rot) * half, y - Math.sin(rot) * half, ZS + lift);
+    t.shadow.scale.set(len * 1.08, len * 0.32, 1);
+    t.shadow.position.set(len * 0.03 + lift * 0.4, -len * 0.04 - lift * 0.4, -lift + 0.004);
+    t.shadow.material.uniforms.uOpacity.value = 0.55 * (1 - lift * 2) * (sheetU.uAlpha.value);
+  }
   // Sparks and smoke from the cutting heads.
   const PARTS = 420;
   const sPos = new Float32Array(PARTS * 3), sVel = new Float32Array(PARTS * 3), sLife = new Float32Array(PARTS), sKind = new Float32Array(PARTS);
@@ -553,11 +610,12 @@ export async function createLaser(ctx) {
     bgT(t, from) { return from === 'chrome' ? Math.min(1, Math.max(0, (t - 0.08) / 0.16)) : null; },
     reset() {
       root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); hinge.rotation.x = 0;
-      sheetU.uAlpha.value = 1; sheetU.uDim.value = 0; sheetMat.transparent = false; hinge.visible = true; props.visible = true;
+      sheetU.uAlpha.value = 1; sheetU.uDim.value = 0; sheetU.uSpill.value = 0; sheetMat.transparent = false; hinge.visible = true; props.visible = true;
       hemi.intensity = 1.4; key.intensity = 2.2;
       Object.values(tools).forEach((tl) => { tl.shadow.material.uniforms.uOpacity.value = 0.55; tl.obj.traverse((o) => { if (o.isMesh) { o.material.envMapIntensity = 0.9; o.material.opacity = 1; o.material.transparent = false; } }); });
       shaveMat.uniforms.uAlpha.value = 1; shaveMat.transparent = false;
-      items.forEach((it) => { setCut(it, 1); setFall(it, 1); setHot(it, 0); it.cooling = false; it.burnt.material.opacity = 0.9; it.hot.material.color.setHex(0xff5a2c); });
+      tally.material.opacity = 0.75;
+      items.forEach((it) => { it.isCut = true; setCut(it, 1); setFall(it, 1); setHot(it, 0); it.cooling = false; it.burnt.material.opacity = 0.9; it.hot.material.color.setHex(0xff5a2c); });
       warm.fill(0); bolted.clear(); cutting.clear();
     },
     scene(role, t) {
@@ -574,21 +632,45 @@ export async function createLaser(ctx) {
         // cuts, then the board dissolves into the dark of the hologram table.
         const dim = ease(clamp01((t - 0.04) / 0.3));
         sheetU.uDim.value = dim;
-        hemi.intensity = 1.4 * (1 - dim * 0.85); key.intensity = 2.2 * (1 - dim * 0.9);
-        Object.values(tools).forEach((tl) => tl.obj.traverse((o) => { if (o.isMesh) o.material.envMapIntensity = 0.9 * (1 - dim * 0.85); }));
+        sheetU.uSpill.value = ease(clamp01((t - 0.14) / 0.3));
+        hemi.intensity = 1.4 * (1 - dim * 0.55); key.intensity = 2.2 * (1 - dim * 0.6);
+        Object.values(tools).forEach((tl) => tl.obj.traverse((o) => { if (o.isMesh) o.material.envMapIntensity = 0.9 * (1 - dim * 0.55); }));
         const a = 1 - ease(clamp01((t - 0.42) / 0.24));
         sheetU.uAlpha.value = a;
         sheetMat.transparent = a < 1;
         // The tools and shavings fade with the board.
         props.visible = a > 0.01;
-        Object.values(tools).forEach((tl) => tl.obj.traverse((o) => { if (o.isMesh) { o.material.transparent = a < 1; o.material.opacity = a; } }));
-        Object.values(tools).forEach((tl) => { tl.shadow.material.uniforms.uOpacity.value = 0.55 * a; });
-        shaveMat.uniforms.uAlpha.value = a; shaveMat.transparent = a < 1;
+        // The tools go a little ahead of the board, so nothing sits on the wood as the table appears.
+        const ap = 1 - ease(clamp01((t - 0.34) / 0.18));
+        Object.values(tools).forEach((tl) => tl.obj.traverse((o) => { if (o.isMesh) { o.material.transparent = ap < 1; o.material.opacity = ap; } }));
+        Object.values(tools).forEach((tl) => { tl.shadow.material.uniforms.uOpacity.value = 0.55 * ap; });
+        shaveMat.uniforms.uAlpha.value = ap; shaveMat.transparent = ap < 1;
+        tally.material.opacity = 0.75 * ap;
         items.forEach((it) => { if (a < 0.75) { it.walls.visible = it.bedMesh.visible = it.mask.visible = false; } });
         hinge.visible = a > 0.01;
       }
     },
     tick(t, now, dt) {
+      // The tally catches up with the letters cut, a stroke at a time, the pencil's tip on each stroke.
+      const ts = tallyState;
+      ts.target = items.filter((it) => it.isCut).length;
+      if (ts.shown > ts.target) ts.shown = ts.target;
+      ts.shown = Math.min(ts.target, ts.shown + dt * 7);
+      const n = Math.floor(ts.shown), f = ts.shown - n;
+      const dash = n >= tallyEnds.length ? (tallyEnds[tallyEnds.length - 1] || 0) * 1.01 : (tallyStarts[n] ?? 0) + ((tallyEnds[n] ?? 0) - (tallyStarts[n] ?? 0)) * f;
+      tally.material.dashSize = dash;
+      if (ts.shown < ts.target && tallyPts[n]) {
+        const [a, b] = tallyPts[n];
+        placePencil(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, 2.4, 0.02);
+      } else placePencil(pencilRest.x, pencilRest.y, 2.75 + Math.sin(t * 0.7) * 0.02, 0);
+      // Every few seconds the plane takes a stroke along the strip and a fresh shaving curls up behind it.
+      if (tools.plane) {
+        const cyc = (t % 5.5) / 1.4;
+        const push = cyc < 1 ? Math.sin(cyc * Math.PI) : 0;
+        tools.plane.holder.position.x = plane0.x + push * pencilLen * 0.45;
+        const sh = shavings[0];
+        if (sh) { const g = cyc < 1 ? cyc : 1; sh.position.x = plane0.x - pencilLen * 0.2 + push * pencilLen * 0.3; sh.scale.setScalar((sh.userData.size || 1) * (0.3 + 0.7 * g)); }
+      }
       cutting.forEach((it) => {
         tmp.copy(it.head.position);
         it.holder.localToWorld(tmp);
@@ -617,6 +699,7 @@ export async function createLaser(ctx) {
       if (k > 0 && k < 1) { setHot(it, 1); it.cooling = false; } else if (k >= 1 && !it.cooling && it.hot.material.opacity > 0.99) it.cooling = true;
       if (k <= 0) setHot(it, 0);
       setFall(it, clamp01((m - CUT) / (1 - CUT)));
+      it.isCut = k >= 1;
       it.pieceHolder.visible = m < 1 && (m <= CUT ? m > 0.01 : true);
       if (m <= CUT) { it.pieceHolder.position.set(0, 0, 0); it.pieceHolder.rotation.set(0, 0, 0); pieceMats[i].uniforms.uHot.value = 1; setOpen(it, 0); }
     },

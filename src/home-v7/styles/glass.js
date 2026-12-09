@@ -73,7 +73,7 @@ void main() {
   c = 0.6 * c + 0.4 * vec3(bgAt(suv - off * 0.92 + vec2(0.0015, 0.0)).r, bgAt(suv - off * 1.04 - vec2(0.0, 0.0015)).g, bgAt(suv - off * 1.12 + vec2(0.0, 0.0015)).b);
   c = mix(c, vec3(0.97, 0.99, 1.0), 0.05);
   // A faint ink-blue tint in the body, so clear glass still reads against the pale room.
-  c = mix(c, c * vec3(0.62, 0.7, 0.86), 0.32);
+  c = mix(c, c * vec3(0.58, 0.66, 0.84), 0.46);
   c = mix(c, c * vec3(0.3, 0.4, 0.64), smoothstep(0.2, 0.8, th) * 0.9);
   vec3 R = reflect(-V, P);
   float box = smoothstep(0.32, 0.4, R.y) * (1.0 - smoothstep(0.6, 0.68, R.y)) * smoothstep(-0.75, -0.45, R.x) * (1.0 - smoothstep(0.1, 0.35, R.x));
@@ -82,6 +82,8 @@ void main() {
   c = mix(c, vec3(1.0), pow(pth, 2.6) * 0.35);
   c += pow(max(dot(reflect(-L, N), V), 0.0), 70.0) * 1.4;
   c *= 1.0 - 0.5 * smoothstep(0.55, 1.0, th);
+  // An ink line round each letter's edge, like the drawn objects in the room, so the words read on the pale wall.
+  c = mix(c, INK, smoothstep(0.62, 0.86, th) * 0.85);
   // Cracks run ahead of the chrome plating, radiating from the lightning strike.
   if (uPlated > 0.5) {
     int li = int(vL + 0.5);

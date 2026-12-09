@@ -275,7 +275,7 @@ export async function createPrint(ctx) {
     key: 'print', name: 'Blueprint', tone: 'light', bg: 5, bgDraw: true, root, items, materials: [hatchMat, ...lineMats],
     resize() { lineMats.forEach((m) => m.resolution.copy(ctx.lineRes)); ensureSketch(); },
     // From the hologram, the drawing comes in under the wireframe as the camera dives.
-    bgT(t, from) { return from === 'holo' ? Math.min(1, Math.max(0, (t - 0.3) / 0.3)) : null; },
+    bgT(t, from) { return from === 'holo' ? Math.min(1, Math.max(0, (t - 0.5) / 0.25)) : null; },
     tick(t, now) { stepOverlay(now, root.visible); },
     reset() { items.forEach((it) => draw(it, 1)); guides.forEach((g) => { g.g.material.dashSize = g.total * 1.01; g.g.material.opacity = 0.5; }); },
     scene(role, t) {

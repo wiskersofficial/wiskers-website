@@ -23,7 +23,8 @@ const HOLD = 1800;
 const TRANS = 4800;
 const INTRO = 2600;
 const MORPH = 0.42; // how much of a change one letter's own morph takes
-const NAMES = ['Glass', 'Chrome', 'Laser cut', 'Hologram', 'Blueprint'];
+// The loop opens on the blueprint, the easiest to read, and draws it in with the pen.
+const NAMES = ['Blueprint', 'Glass', 'Chrome', 'Laser cut', 'Hologram'];
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const easeOutBack = (t) => { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 
@@ -45,7 +46,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
   const bgTarget = new WebGLRenderTarget(4, 4, { samples });
   const shared = { uTime: { value: 0 }, uRes: { value: new Vector2(1, 1) }, uDpr: { value: dpr }, uIn: { value: 1 }, uMaskMode: { value: 0 }, uMaskT: { value: 0 }, uEdge: { value: new Color() } };
   const lineRes = new Vector2(1, 1);
-  const camFx = { dolly: 0, pitch: 0, roll: 0, lift: 0, shake: 0 };
+  const camFx = { dolly: 0, pitch: 0, roll: 0, lift: 0, shake: 0, zoom: 0, dz: 0 };
   const view = { dist: 10, tanV: 0.23, aspect: 1, gy: 0 };
   const ctx = {
     shared, coarse, lineRes, bgScene, worldCam, camFx, view, renderer,
@@ -93,13 +94,13 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
 
   const group = new Object3D();
   scene.add(group);
-  // Glass is built first so the intro can start; the other styles are built in the background while it plays.
-  const FACTORIES = [createGlass, createChrome, createLaser, createHolo, createPrint];
+  // The blueprint is built first so the intro can start; the other styles are built in the background while it plays.
+  const FACTORIES = [createPrint, createGlass, createChrome, createLaser, createHolo];
   const styles = new Array(FACTORIES.length);
   const live = () => styles.filter(Boolean);
   const buildMs = [];
   let tb = performance.now();
-  styles[0] = await createGlass(ctx);
+  styles[0] = await FACTORIES[0](ctx);
   buildMs.push(Math.round(performance.now() - tb));
   group.add(styles[0].root);
   styles[0].reset();
@@ -148,13 +149,13 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
   function updateWorldCam(now = performance.now()) {
     const d = camera.position.z, k = 1 + camFx.dolly;
     worldCam.aspect = camera.aspect;
-    worldCam.fov = (2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) / k) * 180) / Math.PI;
+    worldCam.fov = (2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) / k / (1 + camFx.zoom)) * 180) / Math.PI;
     const sh = camFx.shake * 0.12;
     const jx = sh * Math.sin(now * 0.071) * Math.sin(now * 0.033), jy = sh * Math.sin(now * 0.057 + 1.3);
-    look.set(camera.position.x, camera.position.y + camFx.lift, 0);
-    worldCam.position.set(look.x + jx, look.y + Math.sin(camFx.pitch) * d * k + jy, Math.cos(camFx.pitch) * d * k);
+    look.set(camera.position.x, camera.position.y + camFx.lift, camFx.dz);
+    worldCam.position.set(look.x + jx, look.y + Math.sin(camFx.pitch) * d * k + jy, look.z + Math.cos(camFx.pitch) * d * k);
     worldCam.up.set(Math.sin(camFx.roll), Math.cos(camFx.roll), 0);
-    worldCam.lookAt(look.x + jx * 0.5, look.y + jy * 0.5, 0);
+    worldCam.lookAt(look.x + jx * 0.5, look.y + jy * 0.5, look.z);
     worldCam.updateProjectionMatrix();
   }
 
@@ -369,7 +370,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     shared.uTime.value = now / 1000;
-    camFx.dolly = camFx.pitch = camFx.roll = camFx.lift = camFx.shake = 0;
+    camFx.dolly = camFx.pitch = camFx.roll = camFx.lift = camFx.shake = camFx.zoom = camFx.dz = 0;
     if (!frozen && (!paused || trans)) stepTimeline(now);
     else if (frozen && trans) stepScenes(trans.t ?? 0);
     live().forEach((s) => { if (s.root.visible || s.key === 'chrome') s.tick?.(now / 1000, now, dt); });
