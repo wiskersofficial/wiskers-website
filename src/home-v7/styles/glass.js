@@ -1,7 +1,7 @@
 // Glass: clear letters that refract the real background, including the glossy shapes floating behind them.
 // Arrives by filling each drawn outline from the bottom up. Leaves by being electroplated into chrome
 // (the chrome style paints over it from a lightning strike; this style hides where the plating has reached).
-import { Mesh, Object3D, ShaderMaterial, Float32BufferAttribute, ExtrudeGeometry, EdgesGeometry, BackSide, Vector3 } from 'three';
+import { Mesh, Object3D, ShaderMaterial, Float32BufferAttribute, ExtrudeGeometry, EdgesGeometry, BackSide, PlaneGeometry, DoubleSide } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
@@ -63,20 +63,25 @@ void main() {
   vec3 L = normalize(vec3(-0.45, 0.65, 0.62));
   float ndv = max(dot(N, V), 0.0);
   vec2 suv = gl_FragCoord.xy / uRes;
-  vec3 P = normalize(N + vec3(vO.xy * 0.9, 0.0));
+  // A smooth "lens" normal (mostly from the position across the letter, a little from the surface), so the
+  // bending changes gently across bevels instead of jumping at every crease.
+  vec3 P = normalize(N * 0.55 + vec3(vO.xy * 0.95, 0.35));
   float th = 1.0 - ndv;
   float pth = 1.0 - max(dot(P, V), 0.0);
-  vec2 off = P.xy * (0.06 + 0.12 * th);
-  vec3 c = vec3(bgAt(suv - off * 0.8).r, bgAt(suv - off).g, bgAt(suv - off * 1.25).b);
+  vec2 off = P.xy * (0.05 + 0.05 * smoothstep(0.0, 1.0, th)) * vec2(uRes.y / uRes.x, 1.0) * 1.6;
+  vec3 c = vec3(bgAt(suv - off * 0.85).r, bgAt(suv - off).g, bgAt(suv - off * 1.18).b);
+  c = 0.6 * c + 0.4 * vec3(bgAt(suv - off * 0.92 + vec2(0.0015, 0.0)).r, bgAt(suv - off * 1.04 - vec2(0.0, 0.0015)).g, bgAt(suv - off * 1.12 + vec2(0.0, 0.0015)).b);
   c = mix(c, vec3(0.97, 0.99, 1.0), 0.05);
-  c = mix(c, c * vec3(0.38, 0.5, 0.72), smoothstep(0.25, 0.85, th) * 0.85);
+  // A faint ink-blue tint in the body, so clear glass still reads against the pale room.
+  c = mix(c, c * vec3(0.62, 0.7, 0.86), 0.32);
+  c = mix(c, c * vec3(0.3, 0.4, 0.64), smoothstep(0.2, 0.8, th) * 0.9);
   vec3 R = reflect(-V, P);
   float box = smoothstep(0.32, 0.4, R.y) * (1.0 - smoothstep(0.6, 0.68, R.y)) * smoothstep(-0.75, -0.45, R.x) * (1.0 - smoothstep(0.1, 0.35, R.x));
   float side = smoothstep(0.55, 0.65, R.x) * (1.0 - smoothstep(0.8, 0.9, R.x));
   c += box * 0.75 + side * vec3(1.0, 0.95, 0.92) * 0.35;
   c = mix(c, vec3(1.0), pow(pth, 2.6) * 0.35);
   c += pow(max(dot(reflect(-L, N), V), 0.0), 70.0) * 1.4;
-  c *= 1.0 - 0.6 * smoothstep(0.75, 1.0, th);
+  c *= 1.0 - 0.5 * smoothstep(0.55, 1.0, th);
   // Cracks run ahead of the chrome plating, radiating from the lightning strike.
   if (uPlated > 0.5) {
     int li = int(vL + 0.5);
@@ -112,8 +117,7 @@ const FILL_FRAG = /* glsl */ `
 uniform vec3 uColor; uniform float uOpacity;
 varying vec3 vN;
 void main() {
-  float side = step(0.35, dot(normalize(vN), normalize(vec3(-0.5, 0.6, 0.6))));
-  gl_FragColor = vec4(uColor * (0.9 + 0.1 * side), uOpacity);
+  gl_FragColor = vec4(uColor, uOpacity);
 }
 `;
 const HULL_VERT = /* glsl */ `
@@ -124,8 +128,12 @@ const HULL_FRAG = /* glsl */ `
 uniform float uOpacity;
 void main() { gl_FragColor = vec4(0.035, 0.082, 0.251, uOpacity); }
 `;
-const PALETTE = [[0.2, 0.75, 0.75], [0.55, 0.43, 0.85], [0.71, 0.86, 0.3], [1.0, 0.83, 0.25], [0.18, 0.59, 0.76], [0.9, 0.29, 0.31], [1.0, 1.0, 1.0], [0.98, 0.58, 0.31]];
-const SPOTS = [[-5.4, 1.1, -5, 3.2], [5.6, -1.3, -4.5, 3.0], [2.4, 1.7, -7, 4.0], [-3.9, -1.9, -5, 3.3], [-0.5, 2.9, -7.5, 2.8], [7.4, 1.6, -8, 3.3], [-8.6, 0.2, -8, 5.2], [1.4, -2.5, -5.5, 2.6]];
+const PALETTE = [[0.96, 0.86, 0.56], [0.56, 0.77, 0.86], [0.94, 0.62, 0.62], [0.56, 0.81, 0.72]];
+// x, y, z, size: big, and allowed to overlap and drift through each other.
+// Mostly around the headline, with one or two far behind it for the glass to bend.
+// On a tall phone screen the headline fills the width, so the objects sit above and below it instead.
+const SPOTS_NARROW = [[-3.2, 6.8, -6, 3.6], [3.6, -5.0, -6, 3.6], [2.6, 7.6, -10, 4.4], [-3.4, -6.2, -5, 3.6], [0.4, 10.2, -9, 3.0], [4.6, 4.8, -9, 3.2], [-5.6, 3.2, -10, 5.0], [0.8, -8.8, -6, 3.2]];
+const SPOTS = [[-8.4, 1.0, -6, 4.8], [8.6, -1.2, -6, 4.6], [3.6, 2.8, -12, 6.2], [-6.6, -3.6, -5, 4.6], [-2.2, 4.6, -9, 4.0], [10.6, 3.2, -9, 4.6], [-12.2, 0.6, -10, 6.6], [2.6, -4.8, -6, 4.0]];
 
 async function loadDrawnObjects(ctx, backdrop, lineMats) {
   let list = [];
@@ -141,19 +149,21 @@ async function loadDrawnObjects(ctx, backdrop, lineMats) {
       const spot = SPOTS[i % SPOTS.length];
       const color = entry.color || PALETTE[i % PALETTE.length];
       const fill = new Mesh(geo, new ShaderMaterial({ vertexShader: FILL_VERT, fragmentShader: FILL_FRAG, transparent: true, uniforms: { uColor: { value: color }, uOpacity: { value: 1 } } }));
-      // Outline: a slightly fattened copy, drawn inside out in black, using smooth normals so corners stay closed.
+      // Outline: a slightly fattened copy, drawn inside out in ink, using smooth normals so corners stay closed.
       const smooth = mergeVertices(geo.clone().deleteAttribute('normal'));
       smooth.computeVertexNormals();
-      const hull = new Mesh(smooth, new ShaderMaterial({ vertexShader: HULL_VERT, fragmentShader: HULL_FRAG, side: BackSide, transparent: true, uniforms: { uWidth: { value: 0.017 }, uOpacity: { value: 1 } } }));
-      const lm = new LineMaterial({ color: 0x091540, linewidth: 2.4, transparent: true, opacity: 1 });
+      const hull = new Mesh(smooth, new ShaderMaterial({ vertexShader: HULL_VERT, fragmentShader: HULL_FRAG, side: BackSide, transparent: true, uniforms: { uWidth: { value: 0.014 }, uOpacity: { value: 1 } } }));
+      const lm = new LineMaterial({ color: 0x091540, linewidth: 2.2, transparent: true, opacity: 1, dashed: true, dashSize: 1e5, gapSize: 1e5 });
       lm.resolution.copy(ctx.lineRes);
       lineMats.push(lm);
-      const edges = new LineSegments2(new LineSegmentsGeometry().fromEdgesGeometry(new EdgesGeometry(geo, 35)), lm);
+      const edges = new LineSegments2(new LineSegmentsGeometry().fromEdgesGeometry(new EdgesGeometry(geo, 48)), lm);
+      edges.computeLineDistances();
+      const ends = edges.geometry.attributes.instanceDistanceEnd;
       const obj = new Object3D();
       obj.add(hull, fill, edges);
       obj.scale.setScalar(spot[3]);
       obj.position.set(spot[0], spot[1], spot[2]);
-      obj.userData = { base: spot, phase: i * 1.37, spin: entry.spin ?? 0.25, tilt: entry.tilt ?? 0.3 };
+      obj.userData = { slot: i % SPOTS.length, base: spot, phase: i * 1.37, spin: (entry.spin ?? 0.25) * 0.7, tilt: entry.tilt ?? 0.3, lm, total: ends.getX(ends.count - 1) };
       obj.traverse((o) => { o.renderOrder = 5; o.frustumCulled = false; });
       backdrop.add(obj);
       made.push(obj);
@@ -179,6 +189,38 @@ export function solidFor(l, coarse) {
   return l.solid;
 }
 
+// The room's floor: a real plane, so the camera can move through the room. Through the change from the
+// blueprint it stands up as the blueprint sheet itself, then falls back with a thud and becomes the floor.
+const FLOOR_VERT = /* glsl */ `
+varying vec2 vUv; varying vec3 vW;
+void main() { vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }
+`;
+const FLOOR_FRAG = /* glsl */ `
+uniform float uBlue; uniform float uOpacity; uniform vec2 uSize;
+varying vec2 vUv; varying vec3 vW;
+float gridAA(vec2 p, float w) { vec2 g = abs(fract(p - 0.5) - 0.5) / fwidth(p); return 1.0 - clamp(min(g.x, g.y) - w, 0.0, 1.0); }
+void main() {
+  vec2 q = vUv * uSize;
+  vec3 floorC = mix(vec3(0.74, 0.85, 0.91), vec3(0.79, 0.88, 0.93), vUv.y);
+  vec3 bp = vec3(0.043, 0.20, 0.36);
+  bp = mix(bp, vec3(0.55, 0.80, 0.95), 0.13 * gridAA(q / 0.5, 0.0));
+  bp = mix(bp, vec3(0.70, 0.88, 1.0), 0.28 * gridAA(q / 2.5, 0.2));
+  vec3 c = mix(floorC, bp, uBlue);
+  // The ink line where the floor meets the wall.
+  float far = (1.0 - vUv.y) * uSize.y;
+  float px = far / max(fwidth(far), 1e-5);
+  c = mix(c, vec3(0.035, 0.082, 0.251), (1.0 - smoothstep(1.2, 2.4, px)) * (1.0 - uBlue));
+  gl_FragColor = vec4(c, uOpacity);
+}
+`;
+const WIN_FRAG = /* glsl */ `
+uniform float uOpacity; varying vec2 vUv; varying vec3 vW;
+void main() {
+  vec3 c = mix(vec3(0.80, 0.90, 0.96), vec3(0.93, 0.96, 0.98), vUv.y);
+  gl_FragColor = vec4(c, uOpacity);
+}
+`;
+
 export async function createGlass(ctx) {
   const letters = await getBase();
   const uniforms = { ...ctx.shared, ...ctx.plate, uFlat: { value: new Array(MAX_LETTERS).fill(0) }, uBgTex: ctx.bgTexture, uPlated: { value: 0 }, uFill: { value: new Array(MAX_LETTERS).fill(1.2) } };
@@ -198,25 +240,106 @@ export async function createGlass(ctx) {
   const backdrop = new Object3D();
   ctx.bgScene.add(backdrop);
   const lineMats = [];
+  // The room: floor on a hinge at its near edge, and a window on the far wall.
+  const WALL_Z = -18;
+  const floorU = { uBlue: { value: 0 }, uOpacity: { value: 1 }, uSize: { value: [1, 1] } };
+  const floorMat = new ShaderMaterial({ vertexShader: FLOOR_VERT, fragmentShader: FLOOR_FRAG, uniforms: floorU, transparent: true, side: DoubleSide, depthWrite: false });
+  const hinge = new Object3D();
+  const floor = new Mesh(new PlaneGeometry(1, 1), floorMat);
+  floor.renderOrder = 1; floor.frustumCulled = false;
+  hinge.add(floor);
+  backdrop.add(hinge);
+  const winMat = new ShaderMaterial({ vertexShader: FLOOR_VERT, fragmentShader: WIN_FRAG, uniforms: { uOpacity: { value: 1 } }, transparent: true, depthWrite: false });
+  const win = new Mesh(new PlaneGeometry(1, 1), winMat);
+  win.renderOrder = 2; win.frustumCulled = false;
+  const winLineMat = new LineMaterial({ color: 0x091540, linewidth: 2.4, transparent: true, opacity: 1, dashed: true, dashSize: 1e5, gapSize: 1e5 });
+  lineMats.push(winLineMat);
+  const winLines = new LineSegments2(new LineSegmentsGeometry().setPositions([
+    -0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0, -0.5, 0.5, 0, -0.5, -0.5, 0,
+    0, -0.5, 0, 0, 0.5, 0, -0.5, 0.08, 0, 0.5, 0.08, 0, -0.58, -0.56, 0, 0.58, -0.56, 0,
+  ]), winLineMat);
+  winLines.computeLineDistances();
+  const winTotal = (() => { const e = winLines.geometry.attributes.instanceDistanceEnd; return e.getX(e.count - 1); })();
+  winLines.renderOrder = 3; winLines.frustumCulled = false;
+  const winBox = new Object3D();
+  winBox.add(win, winLines);
+  backdrop.add(winBox);
+  const room = { floorY: -3, near: 0, len: 10 };
+  function layout() {
+    const { dist, tanV, aspect } = ctx.view;
+    const depth = dist - WALL_Z;
+    room.floorY = -0.47 * depth * tanV;
+    const D = 0.88 * (-room.floorY / tanV);
+    room.near = dist - D;
+    room.len = room.near - WALL_Z;
+    const W = Math.max(depth * tanV * aspect * 2.6, 30);
+    floor.geometry.dispose();
+    floor.geometry = new PlaneGeometry(W, room.len).rotateX(-Math.PI / 2).translate(0, 0, -room.len / 2);
+    floorU.uSize.value = [W, room.len];
+    hinge.position.set(0, room.floorY, room.near);
+    const H = depth * tanV;
+    const narrow = aspect < 0.9;
+    winBox.position.set(narrow ? -0.3 * H * aspect : -0.62 * H * aspect, narrow ? 0.62 * H : 0.42 * H, WALL_Z + 0.01);
+    winBox.scale.set(H * (narrow ? 0.36 : 0.3), H * (narrow ? 0.3 : 0.42), 1);
+  }
   let objs = [];
-  loadDrawnObjects(ctx, backdrop, lineMats).then((o) => { objs = o; setOpacity(lastBackdrop); });
-  let lastBackdrop = 1;
-  const setOpacity = (a) => {
-    objs.forEach((o) => o.traverse((m) => { if (m.material?.uniforms?.uOpacity) m.material.uniforms.uOpacity.value = a; }));
-    lineMats.forEach((m) => { m.opacity = a; });
+  let lastBackdrop = 1, drawK = 1;
+  const applyLook = () => {
+    const a = lastBackdrop;
+    const lineK = Math.min(1, drawK / 0.6), fillK = Math.min(1, Math.max(0, (drawK - 0.45) / 0.45));
+    objs.forEach((o) => {
+      o.traverse((m) => { if (m.material?.uniforms?.uOpacity) m.material.uniforms.uOpacity.value = a * fillK; });
+      o.userData.lm.opacity = a; o.userData.lm.dashSize = lineK >= 1 ? 1e5 : lineK * o.userData.total;
+    });
+    winMat.uniforms.uOpacity.value = a * fillK;
+    winLineMat.opacity = a; winLineMat.dashSize = lineK >= 1 ? 1e5 : lineK * winTotal;
+    floorU.uOpacity.value = a;
   };
+  loadDrawnObjects(ctx, backdrop, lineMats).then((o) => { objs = o; lineMats.forEach((m) => m.resolution.copy(ctx.lineRes)); applyLook(); });
+  layout();
 
   const fill = uniforms.uFill.value;
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  const ease = (t) => t * t * (3 - 2 * t);
+  const restFloor = () => { hinge.rotation.x = 0; floor.scale.z = 1; floorU.uBlue.value = 0; };
   return {
-    key: 'glass', name: 'Glass', tone: 'dark', bg: 0, root, items, materials: [material],
-    reset() { fill.fill(1.2); uniforms.uPlated.value = 0; },
-    setBackdrop(a) { lastBackdrop = a; backdrop.visible = a > 0.01; setOpacity(a); },
-    resize() { lineMats.forEach((m) => m.resolution.copy(ctx.lineRes)); },
+    key: 'glass', name: 'Glass', tone: 'dark', bg: 0, root, items, materials: [material, floorMat, winMat], twistWord: 1,
+    reset() { fill.fill(1.2); uniforms.uPlated.value = 0; restFloor(); drawK = 1; applyLook(); },
+    setBackdrop(a) { lastBackdrop = a; backdrop.visible = a > 0.01; applyLook(); },
+    resize() { lineMats.forEach((m) => m.resolution.copy(ctx.lineRes)); layout(); },
+    // The pink wall shows through as soon as the blueprint sheet starts to fall.
+    bgT(t, from) { return from === 'print' ? clamp01((t - 0.04) / 0.12) : null; },
+    scene(role, t, other) {
+      if (role === 'in' && other === 'print') {
+        // The blueprint stands as a sheet facing us, tips back, falls flat with a thud, and bleaches into the floor.
+        const fall = clamp01((t - 0.14) / 0.36);
+        const g = fall * fall * fall;
+        const land = clamp01((t - 0.5) / 0.22);
+        const bounce = land > 0 && land < 1 ? Math.sin(land * Math.PI * 2.2) * Math.exp(-land * 4) * 0.09 : 0;
+        hinge.rotation.x = (Math.PI / 2) * (1 - g) + bounce;
+        // Standing, the sheet must reach past the top of the screen; it shortens to the floor's length as it falls.
+        floor.scale.z = 1 + 1.5 * (1 - g);
+        floorU.uBlue.value = 1 - ease(clamp01((t - 0.5) / 0.3));
+        lastBackdrop = 1; backdrop.visible = true;
+        drawK = clamp01((t - 0.55) / 0.4);
+        applyLook();
+        floorU.uOpacity.value = clamp01(t / 0.06);
+        ctx.camFx.shake = land > 0 && land < 1 ? Math.exp(-land * 5) * 1.0 : 0;
+        // A slight push in as it lands (only ever towards us, so the floor's near edge never comes into view).
+        ctx.camFx.dolly = -0.12 * Math.sin(Math.PI * clamp01((t - 0.14) / 0.75));
+      }
+      if (role === 'out') {
+        // The storm arrives: the room rushes in around the letters (a slow vertigo) as it darkens.
+        ctx.camFx.dolly = -0.35 * ease(clamp01((t - 0.05) / 0.8));
+      }
+    },
     tick(t) {
       objs.forEach((o) => {
         const { base, phase, spin, tilt } = o.userData;
-        o.position.set(base[0] + Math.sin(t * 0.19 + phase) * 0.5, base[1] + Math.cos(t * 0.16 + phase) * 0.35, base[2]);
-        o.rotation.set(Math.sin(t * 0.3 + phase) * tilt, t * spin + phase, Math.sin(t * 0.21 + phase) * tilt * 0.5);
+        const b = ctx.view.aspect < 0.9 ? SPOTS_NARROW[o.userData.slot] : base;
+        o.scale.setScalar(b[3]);
+        o.position.set(b[0] + Math.sin(t * 0.15 + phase) * 0.9, b[1] + Math.cos(t * 0.12 + phase) * 0.5, b[2] + Math.sin(t * 0.09 + phase) * 1.2);
+        o.rotation.set(Math.sin(t * 0.25 + phase) * tilt, t * spin + phase, Math.sin(t * 0.18 + phase) * tilt * 0.5);
       });
     },
     // Fill from the bottom up, like glass poured into a mould.

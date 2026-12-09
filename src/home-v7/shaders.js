@@ -70,16 +70,8 @@ float maskEdge(int mode, float t, vec2 uv, vec3 wp, bool letter) {
 const BG_FUNCS = [
   /* glsl */ `
 vec3 bgGlass(vec2 uv) {
-  // A calm Michael Craig-Martin room in pastel brand tones: blush wall, sky floor, a mint panel, an ink horizon.
-  float asp = uRes.x / uRes.y;
-  vec2 p = (uv - 0.5) * vec2(asp, 1.0);
-  float hy = -0.24 + 0.02 * p.x;
-  vec3 c = p.y > hy ? vec3(0.96, 0.87, 0.85) : vec3(0.76, 0.86, 0.91);
-  float px = uDpr / uRes.y;
-  vec2 pn = abs(p - vec2(-0.3 * asp, 0.12)) - vec2(0.17 * asp, 0.24);
-  c = mix(c, vec3(0.81, 0.91, 0.86), (1.0 - smoothstep(0.0, px * 1.5, max(pn.x, pn.y))) * step(hy, p.y));
-  c = mix(c, INK, 1.0 - smoothstep(px * 1.0, px * 2.4, abs(p.y - hy)));
-  return c;
+  // The Craig-Martin room's wall: flat blush pink, a whisper lighter towards the top. The floor and window are real geometry.
+  return mix(vec3(0.95, 0.85, 0.83), vec3(0.97, 0.89, 0.87), uv.y);
 }
 `,
   /* glsl */ `

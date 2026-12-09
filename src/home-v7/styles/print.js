@@ -274,6 +274,8 @@ export async function createPrint(ctx) {
   return {
     key: 'print', name: 'Blueprint', tone: 'light', bg: 5, bgDraw: true, root, items, materials: [hatchMat, ...lineMats],
     resize() { lineMats.forEach((m) => m.resolution.copy(ctx.lineRes)); ensureSketch(); },
+    // From paper, the drawing comes in behind the squares as they turn over.
+    bgT(t, from) { return from === 'paper' ? Math.min(1, Math.max(0, (t - 0.22) / 0.3)) : null; },
     tick(t, now) { stepOverlay(now, root.visible); },
     reset() { items.forEach((it) => draw(it, 1)); guides.forEach((g) => { g.g.material.dashSize = g.total * 1.01; g.g.material.opacity = 0.5; }); },
     scene(role, t) {
@@ -282,16 +284,12 @@ export async function createPrint(ctx) {
         else g.g.material.opacity = 0.5 * (1 - clamp01((t - 0.5) / 0.4));
       });
     },
-    poke(it, u) {
-      if (u < 0) { if (it.redrawing) { it.redrawing = false; draw(it, 1); } return; }
-      it.redrawing = true;
-      draw(it, Math.min(1, u * 1.25));
-    },
     // 2D hover: the drawing under the pointer is inked heavier and its hatch fills in.
-    hover(it, near) {
+    hover(it, near, dx, dy, mo) {
       const hero = it.letter.word === 1;
-      it.mat.linewidth = (hero ? 2.2 : 1.7) * (1 + near * 0.9);
-      if (it.mat.opacity > 0.99 && it.mat.dashSize >= it.total) hatch[it.letter.index] = 1 + near * 0.6;
+      const swell = Math.max(0, mo.lift) * 0.22;
+      it.mat.linewidth = (hero ? 2.2 : 1.7) * (1 + near * 0.9 + swell);
+      if (it.mat.opacity > 0.99 && it.mat.dashSize >= it.total) hatch[it.letter.index] = 1 + near * 0.6 + swell;
     },
     // The outline is drawn by a pen, then the hatch fills it.
     morphIn(i, m) { draw(items[i], clamp01((m - 0.15) / 0.85)); },

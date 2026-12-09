@@ -37,11 +37,17 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
   const scene = new Scene();
   const bgScene = new Scene();
   const camera = new PerspectiveCamera(26, 1, 0.5, 2000);
-  const bgTarget = new WebGLRenderTarget(4, 4);
+  // The world behind the letters has its own camera, so set pieces can dolly, tilt and shake the world
+  // while the words stay exactly where they are. Both render targets are multisampled, so edges stay clean.
+  const worldCam = new PerspectiveCamera(26, 1, 0.5, 2000);
+  const samples = coarse ? 2 : 4;
+  const bgTarget = new WebGLRenderTarget(4, 4, { samples });
   const shared = { uTime: { value: 0 }, uRes: { value: new Vector2(1, 1) }, uDpr: { value: dpr }, uIn: { value: 1 }, uMaskMode: { value: 0 }, uMaskT: { value: 0 }, uEdge: { value: new Color() } };
   const lineRes = new Vector2(1, 1);
+  const camFx = { dolly: 0, pitch: 0, roll: 0, lift: 0, shake: 0 };
+  const view = { dist: 10, tanV: 0.23, aspect: 1, gy: 0 };
   const ctx = {
-    shared, coarse, lineRes, bgScene,
+    shared, coarse, lineRes, bgScene, worldCam, camFx, view,
     bgTexture: { value: bgTarget.texture },
     flash: { value: 0 },
     flashColor: { value: new Vector3(0.6, 0.75, 1.0) },
@@ -69,7 +75,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
   [bgA, bgB].forEach((m, i) => { m.frustumCulled = false; m.renderOrder = i - 10; bgScene.add(m); });
   bgB.visible = false;
   // Raindrops on the lens (chrome scene): the finished frame is drawn through a layer of water.
-  const sceneTarget = new WebGLRenderTarget(4, 4);
+  const sceneTarget = new WebGLRenderTarget(4, 4, { samples });
   ctx.rain = { value: 0 };
   const postScene = new Scene();
   const post = new Mesh(quad, new ShaderMaterial({ vertexShader: BG_VERT, fragmentShader: RAIN_FRAG, uniforms: { uScene: { value: sceneTarget.texture }, uRes: shared.uRes, uTime: shared.uTime, uRain: ctx.rain, uDpr: shared.uDpr }, depthTest: false, depthWrite: false }));
@@ -120,6 +126,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
     const marginW = narrow ? 1.04 : 1.3;
     baseDist = Math.max((span.w * marginW) / 2 / (tanV * camera.aspect), (span.h * 1.5) / 2 / tanV);
     group.position.y = baseDist * tanV * (narrow ? 0.1 : 0.06);
+    Object.assign(view, { dist: baseDist, tanV, aspect: camera.aspect, gy: group.position.y, narrow });
     const cellW = span.w * 1.08, cellH = 3.9;
     cols = narrow ? 3 : 5;
     pull = (cols * cellW) / (span.w * marginW) - 1;
@@ -132,6 +139,22 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
     const e = scrollP * scrollP * (3 - 2 * scrollP);
     camera.position.set(0, -group.position.y * e, baseDist * (1 + pull * e));
     camera.updateProjectionMatrix();
+    updateWorldCam();
+  }
+  // The world camera: the letter camera plus whatever the current set piece asks for. A dolly keeps the
+  // headline plane the same size while the space behind it stretches (the vertigo shot).
+  const look = new Vector3();
+  function updateWorldCam(now = performance.now()) {
+    const d = camera.position.z, k = 1 + camFx.dolly;
+    worldCam.aspect = camera.aspect;
+    worldCam.fov = (2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) / k) * 180) / Math.PI;
+    const sh = camFx.shake * 0.12;
+    const jx = sh * Math.sin(now * 0.071) * Math.sin(now * 0.033), jy = sh * Math.sin(now * 0.057 + 1.3);
+    look.set(camera.position.x, camera.position.y + camFx.lift, 0);
+    worldCam.position.set(look.x + jx, look.y + Math.sin(camFx.pitch) * d * k + jy, Math.cos(camFx.pitch) * d * k);
+    worldCam.up.set(Math.sin(camFx.roll), Math.cos(camFx.roll), 0);
+    worldCam.lookAt(look.x + jx * 0.5, look.y + jy * 0.5, 0);
+    worldCam.updateProjectionMatrix();
   }
 
   // "At scale": on scroll the camera pulls back and the headline repeats in a wall of styles.
@@ -237,6 +260,12 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
     B.setActive?.(true);
     setBg(cur, to);
   }
+  // Set pieces: each style may move its own world (and the world camera) through a change.
+  function stepScenes(t) {
+    if (!trans || trans.intro) return;
+    styles[trans.from].scene?.('out', t, styles[trans.to].key);
+    styles[trans.to].scene?.('in', t, styles[trans.from].key);
+  }
   function stepTimeline(now) {
     if (trans?.intro) {
       // Intro: the glass pours into its letters, scattered across the line.
@@ -251,17 +280,17 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
     }
     const A = styles[trans.from], B = styles[trans.to];
     const t = clamp01((now - trans.t0) / TRANS);
+    trans.t = t;
     for (let i = 0; i < N; i++) {
       const m = clamp01((t - trans.delays[i]) / trans.morph);
       A.morphOut(i, m, now);
       B.morphIn(i, m, now);
     }
-    A.scene?.('out', t);
-    B.scene?.('in', t);
-    const bt = clamp01((t - 0.15) / 0.6);
+    const bt = B.bgT?.(t, A.key) ?? clamp01((t - 0.15) / 0.6);
     bgShared.uBgT.value = bt;
     A.setBackdrop?.(1 - bt);
     B.setBackdrop?.(bt);
+    stepScenes(t);
     if (B.bgDraw) bgB.material.uniforms.uIn.value = clamp01((t - 0.1) / 0.6);
     if (t > 0.5 && root.dataset.tone !== B.tone) root.dataset.tone = B.tone;
     if (t >= 1 && !frozen) {
@@ -289,10 +318,11 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
   root.addEventListener('pointerleave', () => { pointer.tx = 0; pointer.ty = 0; });
   const tilt = { x: 0, y: 0 };
   const v3 = new Vector3();
-  // Now and then a random letter acts up in its own style's way.
-  const pokes = new Map();
-  let nextPoke = 0;
-  const POKE_MS = 1100;
+  const motion = { lift: 0, twist: 0 };
+  const easeOut3 = (t) => 1 - Math.pow(1 - t, 3);
+  // Letters are never poked one at a time. Two coherent motions only: a slow swell that travels along each
+  // line (every letter rises a touch with its neighbours), and, inside a change, one word twisting into place
+  // as a ribbon while its new material forms.
   function stepPointer(now, dt) {
     const k = 1 - Math.pow(0.0015, dt);
     pointer.x += (pointer.tx - pointer.x) * k;
@@ -302,31 +332,28 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
     group.rotation.set(tilt.x, tilt.y, 0);
     group.updateMatrixWorld();
     const time = now / 1000;
-    if (!trans && !paused && !reduced && now > nextPoke) {
-      pokes.set(Math.floor(Math.random() * N), now);
-      nextPoke = now + 650 + Math.random() * 900;
-    }
+    const calm = reduced || paused ? 0 : 1;
+    const tw = trans && !trans.intro ? trans : null;
+    const twistWord = tw ? styles[tw.to].twistWord : undefined;
     live().forEach((s) => {
       if (!s.root.visible) return;
-      const isCur = s === styles[cur] && !trans;
       s.items.forEach((it, i) => {
-        const p0 = isCur ? pokes.get(i) : undefined;
-        const pu = p0 === undefined ? -1 : (now - p0) / POKE_MS;
-        if (pu >= 1) pokes.delete(i);
         v3.set(...it.pivot).applyMatrix4(group.matrixWorld).project(camera);
         const dx = v3.x - pointer.x, dy = (v3.y - pointer.y) / Math.max(camera.aspect, 0.6);
         const near = Math.exp(-(dx * dx + dy * dy) * 14);
-        const float = reduced || paused ? 0 : Math.sin(time * 1.3 + i * 0.5) * 0.02;
-        if (s.hover) { s.hover(it, near, dx, dy, float); if (s.poke) s.poke(it, pu >= 0 && pu < 1 ? pu : -1, now); return; }
-        // 3D styles: the letter leans and lifts towards the pointer, drifts a little, and now and then hops and twists.
-        const hop = pu >= 0 && pu < 1 ? Math.sin(Math.PI * pu) : 0;
-        const twist = pu >= 0 && pu < 1 ? Math.sin(Math.PI * 2 * pu) * (i % 2 ? 1 : -1) : 0;
-        it.holder.position.y = it.pivot[1] + hop * 0.14;
-        it.holder.position.z = it.pivot[2] + near * 0.3 + float + hop * 0.35;
-        it.holder.rotation.x = -dy * near * 0.45 + (reduced ? 0 : Math.sin(time * 0.5 + i * 2.1) * 0.03);
-        it.holder.rotation.y = dx * near * 0.5 + twist * 0.45;
-        it.holder.rotation.z = reduced ? 0 : Math.sin(time * 0.6 + i * 1.3) * 0.02;
-        if (s.poke) s.poke(it, pu >= 0 && pu < 1 ? pu : -1, now);
+        motion.lift = calm * Math.sin(time * 1.25 - it.pivot[0] * 0.5 - it.letter.word * 1.2);
+        motion.twist = 0;
+        if (twistWord !== undefined && twistWord !== null && it.letter.word === twistWord) {
+          const m = clamp01(((tw.t || 0) - tw.delays[i]) / tw.morph);
+          motion.twist = (1 - easeOut3(m)) * Math.PI * 2 * (twistWord === 0 ? -1 : 1);
+        }
+        if (s.hover) { s.hover(it, near, dx, dy, motion); return; }
+        // 3D styles: lean and lift towards the pointer, ride the swell, twist with their word.
+        it.holder.position.y = it.pivot[1];
+        it.holder.position.z = it.pivot[2] + near * 0.3 + motion.lift * 0.07;
+        it.holder.rotation.x = -dy * near * 0.45 + motion.lift * 0.06 + motion.twist;
+        it.holder.rotation.y = dx * near * 0.5;
+        it.holder.rotation.z = 0;
       });
     });
   }
@@ -340,12 +367,15 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     shared.uTime.value = now / 1000;
+    camFx.dolly = camFx.pitch = camFx.roll = camFx.lift = camFx.shake = 0;
     if (!frozen && (!paused || trans)) stepTimeline(now);
+    else if (frozen && trans) stepScenes(trans.t ?? 0);
     live().forEach((s) => { if (s.root.visible || s.key === 'chrome') s.tick?.(now / 1000, now, dt); });
     stepPointer(now, dt);
     stepMosaic(now / 1000);
+    updateWorldCam(now);
     renderer.setRenderTarget(bgTarget);
-    renderer.render(bgScene, camera);
+    renderer.render(bgScene, worldCam);
     if (ctx.rain.value > 0.01) {
       renderer.setRenderTarget(sceneTarget);
       renderer.render(scene, camera);
