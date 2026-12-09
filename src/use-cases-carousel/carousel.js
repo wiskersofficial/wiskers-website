@@ -1,6 +1,6 @@
 // Use-case carousel: seven tiles on a 3D ring. On wide screens each tile is a landscape card (title and what it
-// does on one side, a phone playing the real wisker on the other, like the Meet Bagel slide in the deck); on
-// narrow screens the phone fills a portrait tile. Drag or flick the ring (GSAP Draggable with inertia, snapping to
+// does on one side, a phone or a browser window playing the real wisker on the other, like the Meet Bagel slide in
+// the deck); on narrow screens the picture fills a portrait tile. Drag or flick the ring (GSAP Draggable, snapping to
 // a tile). Click a side tile to bring it round; click the front tile to open the wisker and play it.
 import gsap from 'gsap';
 import { Draggable } from 'gsap/Draggable';
@@ -61,10 +61,12 @@ export function mountUseCases(section) {
               <p class="uc-card-desc">${esc(c.desc)}</p>
               <span class="uc-play" aria-hidden="true"><i></i>Play it</span>
             </div>
-            <div class="uc-phone">
-              <span class="uc-island" aria-hidden="true"></span>
+            <div class="uc-device is-${c.device}">
+              ${c.device === 'desktop'
+                ? '<div class="uc-chrome" aria-hidden="true"><i></i><i></i><i></i></div>'
+                : '<span class="uc-island" aria-hidden="true"></span>'}
               <div class="uc-screen">
-                <img class="uc-poster" src="${MEDIA}/${c.id}.webp" width="390" height="844" alt="The ${esc(c.title)} wisker, on a phone" decoding="async" draggable="false">
+                <img class="uc-poster" src="${MEDIA}/${c.id}.webp" width="${c.device === 'desktop' ? 800 : 390}" height="${c.device === 'desktop' ? 500 : 844}" alt="The ${esc(c.title)} wisker, on a ${c.device === 'desktop' ? 'computer' : 'phone'}" decoding="async" draggable="false">
                 <video class="uc-clip" data-src="${MEDIA}/${c.id}.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
               </div>
               ${c.id === 'events' ? `<div class="uc-sign" aria-hidden="true"><div class="uc-qr">${qrSvg()}</div><b>Scan to explore</b><small>Illustrative code</small></div>` : ''}
