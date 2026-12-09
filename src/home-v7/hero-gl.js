@@ -6,13 +6,11 @@
 // wireframe and dives into a blueprint drawing, and glass fills the drawing to begin again. Loaded after
 // first paint; the plain <h1> stays in the page.
 import {
-  Scene, PerspectiveCamera, WebGLRenderer, Mesh, Object3D, PlaneGeometry, ShaderMaterial, InstancedMesh, Matrix4,
-  Quaternion, Vector2, Vector3, Euler, Color, LinearSRGBColorSpace, NoToneMapping, WebGLRenderTarget, Float32BufferAttribute,
+  Scene, PerspectiveCamera, WebGLRenderer, Mesh, Object3D, PlaneGeometry, ShaderMaterial,
+  Vector2, Vector3, Color, LinearSRGBColorSpace, NoToneMapping, WebGLRenderTarget,
 } from 'three';
-import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { BG_VERT, bgFrag, LETTER_VERT, letterFrag, RAIN_FRAG } from './shaders.js';
-import { loadFont, placeLetters, letterDelays, TARGET_WIDTH, MAX_LETTERS } from './text.js';
+import { BG_VERT, bgFrag, RAIN_FRAG } from './shaders.js';
+import { letterDelays, TARGET_WIDTH, MAX_LETTERS } from './text.js';
 import { createGlass } from './styles/glass.js';
 import { createChrome } from './styles/chrome.js';
 import { createLaser } from './styles/laser.js';
@@ -25,7 +23,6 @@ const INTRO = 2600;
 const MORPH = 0.42; // how much of a change one letter's own morph takes
 const NAMES = ['Glass', 'Chrome', 'Laser cut', 'Hologram', 'Blueprint'];
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
-const easeOutBack = (t) => { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 
 export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }) {
   const coarse = matchMedia('(pointer: coarse)').matches;
@@ -108,8 +105,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
   const N = words.length;
 
   // Fit the headline to the screen, leaving room for the bar at the bottom.
-  let width = 1, height = 1, baseDist = 10, pull = 0, cols = 5, rows = 7, scrollP = 0;
-  const cell = { w: 1, h: 1 };
+  let width = 1, height = 1, baseDist = 10, scrollP = 0;
   const span = { w: TARGET_WIDTH + 0.9, h: 3.95 };
   function resize() {
     width = root.clientWidth; height = root.clientHeight;
@@ -128,17 +124,15 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
     baseDist = Math.max((span.w * marginW) / 2 / (tanV * camera.aspect), (span.h * 1.5) / 2 / tanV);
     group.position.y = baseDist * tanV * (narrow ? 0.1 : 0.06);
     Object.assign(view, { dist: baseDist, tanV, aspect: camera.aspect, gy: group.position.y, narrow });
-    const cellW = span.w * 1.08, cellH = 3.9;
-    cols = narrow ? 3 : 5;
-    pull = (cols * cellW) / (span.w * marginW) - 1;
-    rows = Math.min(13, Math.ceil((2 * baseDist * (1 + pull) * tanV) / cellH) | 1);
-    cell.w = cellW; cell.h = cellH;
-    placeCells();
     applyCamera();
   }
+  // On scroll the scene first pulls back a little (never so far that a backdrop's edge comes into view);
+  // then the whole hero becomes a card that shrinks and lifts away with the page (see --card in home.css).
+  const PULL = 0.14;
   function applyCamera() {
-    const e = scrollP * scrollP * (3 - 2 * scrollP);
-    camera.position.set(0, -group.position.y * e, baseDist * (1 + pull * e));
+    const u = clamp01(scrollP / 0.45);
+    const e = u * u * (3 - 2 * u);
+    camera.position.set(0, 0, baseDist * (1 + PULL * e));
     camera.updateProjectionMatrix();
     updateWorldCam();
   }
@@ -158,65 +152,14 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
     worldCam.updateProjectionMatrix();
   }
 
-  // "At scale": on scroll the camera pulls back and the headline repeats in a wall of styles.
-  // (To be polished: for now the wall uses simple stand-in versions of each style.)
-  const mosaicOn = !reduced && !!pin;
-  const MOSAIC_STYLES = [0, 2, 3, 4, 5];
-  const glassFonts = await Promise.all([loadFont('sans'), loadFont('serif')]);
-  const lowGeo = (() => {
-    const { letters } = placeLetters([glassFonts[0], glassFonts[1], glassFonts[0]], [1, 1.2, 1]);
-    return mergeGeometries(letters.map((l) => {
-      const g = new TextGeometry(l.ch, { font: l.font, size: l.size, depth: 0.26 * l.size, curveSegments: 3, bevelEnabled: true, bevelThickness: 0.05 * l.size, bevelSize: 0.03 * l.size, bevelSegments: 1 });
-      g.computeBoundingBox();
-      const c = new Vector3(); g.boundingBox.getCenter(c);
-      g.translate(-c.x, -c.y, -c.z);
-      g.setAttribute('aLetter', new Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(l.index), 1));
-      g.translate(l.x + c.x, l.y + c.y, 0);
-      return g;
-    }));
-  })();
-  const mosaic = MOSAIC_STYLES.map((s) => {
-    const m = new InstancedMesh(lowGeo, new ShaderMaterial({ vertexShader: LETTER_VERT, fragmentShader: letterFrag(s), uniforms: { ...shared, uSlot: { value: 0 } } }), 13 * 7);
-    m.count = 0; m.frustumCulled = false; m.visible = false;
-    group.add(m);
-    return m;
-  });
-  let cells = [];
-  function placeCells() {
-    cells = [];
-    const half = { c: (cols - 1) / 2, r: (rows - 1) / 2 };
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      const dc = c - half.c, dr = r - half.r;
-      if (dc === 0 && dr === 0) continue;
-      cells.push({ x: dc * cell.w, y: -dr * cell.h, style: ((c * 2 + r) % 5 + 5) % 5, d: Math.hypot(dc, dr * 1.4), seed: Math.sin(c * 12.9 + r * 78.2) });
-    }
-    const maxD = Math.max(...cells.map((k) => k.d), 1);
-    cells.forEach((k) => { k.d /= maxD; });
-    mosaic.forEach((m) => { m.count = 0; });
-    cells.forEach((k) => { k.slot = mosaic[k.style].count++; });
-  }
-  const m4 = new Matrix4(), q4 = new Quaternion(), p3 = new Vector3(), s3 = new Vector3(), e3 = new Euler();
-  function stepMosaic(time) {
-    const show = mosaicOn && scrollP > 0.002;
-    mosaic.forEach((m) => { m.visible = show; });
-    if (!show) return;
-    cells.forEach((k) => {
-      const u = clamp01((scrollP - k.d * 0.5) / 0.4);
-      e3.set(0, (1 - u) * 1.6 * Math.sign(k.seed || 1), 0);
-      q4.setFromEuler(e3);
-      p3.set(k.x, k.y + Math.sin(time * 1.1 + k.seed * 6) * 0.06, (1 - u) * -2);
-      s3.setScalar(Math.max(0.0001, easeOutBack(u)));
-      m4.compose(p3, q4, s3);
-      mosaic[k.style].setMatrixAt(k.slot, m4);
-    });
-    mosaic.forEach((m) => { m.instanceMatrix.needsUpdate = true; });
-  }
-  if (mosaicOn) {
+  const scrollOn = !reduced && !!pin;
+  if (scrollOn) {
     pin.classList.add('is-pinned');
     window.addEventListener('scroll', () => {
       const r = pin.getBoundingClientRect();
       scrollP = clamp01(-r.top / Math.max(1, r.height - window.innerHeight));
       root.style.setProperty('--scroll-p', scrollP.toFixed(3));
+      root.style.setProperty('--card', clamp01((scrollP - 0.3) / 0.7).toFixed(3));
       applyCamera();
       requestRender();
     }, { passive: true });
@@ -374,7 +317,6 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
     else if (frozen && trans) stepScenes(trans.t ?? 0);
     live().forEach((s) => { if (s.root.visible || s.key === 'chrome') s.tick?.(now / 1000, now, dt); });
     stepPointer(now, dt);
-    stepMosaic(now / 1000);
     updateWorldCam(now);
     renderer.setRenderTarget(bgTarget);
     renderer.render(bgScene, worldCam);
@@ -421,7 +363,6 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
     styles.forEach((s) => s.materials.forEach((m) => warm.add(new Mesh(quad, m))));
     styles.forEach((s) => { [0, 1].forEach((slot) => warm.add(new Mesh(quad, bgMat(s.bg, slot)))); });
     warm.add(new Mesh(quad, post.material));
-    if (mosaicOn) mosaic.forEach((m) => { const w = new InstancedMesh(lowGeo, m.material, 1); warm.add(w); });
     warm.traverse((o) => { o.frustumCulled = false; });
     await renderer.compileAsync(warm, camera, scene).catch(() => {});
     warmed = true;

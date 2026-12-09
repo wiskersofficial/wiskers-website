@@ -14,9 +14,9 @@ body.home-v7 :where(a, button):focus-visible { outline: 2px solid currentColor; 
 .skip-link:focus { transform: none; }
 
 /* Hero: pinned while the visitor scrolls through the pull-back. */
-.hero-pin.is-pinned { height: 210svh; }
+.hero-pin.is-pinned { height: 150svh; }
 .hero-pin:has(.is-fallback) { height: auto; }
-.hero { --fg: var(--ink); --scroll-p: 0; position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; color: var(--fg); background: var(--paper); transition: color .5s ease; isolation: isolate; }
+.hero { --fg: var(--ink); --scroll-p: 0; --card: 0; position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; color: var(--fg); background: var(--paper); transition: color .5s ease; isolation: isolate; }
 .hero[data-tone="light"] { --fg: var(--paper); }
 .hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .6s ease; touch-action: pan-y; cursor: pointer; }
 .hero.is-live .hero-canvas { opacity: 1; }
@@ -38,6 +38,8 @@ body.home-v7 .hero[data-tone="light"] .hero-cta { color: var(--ink); }
 .hero-title { position: absolute; inset: 0; z-index: 1; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 20px 14vh; text-align: center; font-size: clamp(46px, 10.5vw, 150px); font-weight: 700; line-height: .98; letter-spacing: -.035em; transition: opacity .5s ease; pointer-events: none; }
 .hero-title em { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 400; letter-spacing: -.02em; font-size: 1.12em; }
 .hero.is-live .hero-title { opacity: 0; }
+/* Scrolling on: the hero becomes a card that shrinks a little, rounds its corners and lifts away with the page. */
+.hero-pin.is-pinned .hero { transform-origin: 50% 0; transform: translateY(calc(var(--card) * -3svh)) scale(calc(1 - var(--card) * .1)); border-radius: calc(var(--card) * 28px); box-shadow: 0 calc(var(--card) * 30px) calc(var(--card) * 70px) rgba(9, 21, 64, calc(var(--card) * .22)); }
 /* While the 3D hero loads, show the glass room's empty pink wall instead of the plain headline, so the first
    thing seen is the glass pouring in. If the 3D never arrives, the headline fades in after a few seconds. */
 .js .hero:not(.is-live):not(.is-fallback) { background: linear-gradient(to bottom, #f7e3de, #f2d9d4); }
