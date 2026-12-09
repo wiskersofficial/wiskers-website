@@ -63,7 +63,6 @@ body.home-v7 .hero[data-tone="light"] .hero-cta { color: var(--ink); }
 /* Below the hero: space for the use-case carousel, then sections to fill later. */
 .slot { min-height: 70vh; display: grid; place-items: center; margin: 12px clamp(20px, 5vw, 64px); border: 1.5px dashed rgba(9, 21, 64, .14); border-radius: 18px; background: rgba(9, 21, 64, .018); }
 .slot-label { margin: 0; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: rgba(9, 21, 64, .38); }
-.slot-carousel { min-height: 80vh; margin-top: 24px; }
 .site-foot { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; padding: 28px clamp(20px, 5vw, 64px); font-size: 13px; border-top: 1px solid rgba(9, 21, 64, .15); }
 .site-foot nav { display: flex; gap: 20px; margin-left: auto; }
 

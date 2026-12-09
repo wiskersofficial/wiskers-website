@@ -68,3 +68,17 @@ if (hasWebGL2()) {
 } else {
   hero.classList.add('is-fallback');
 }
+
+// Use-case carousel: loads (with GSAP) only when the visitor is close to it, so the hero stays light.
+const useCases = document.querySelector('[data-uc]');
+if (useCases) {
+  const mountUseCases = () => import('../use-cases-carousel/carousel.js')
+    .then((m) => m.mountUseCases(useCases))
+    .catch((error) => console.warn('Use-case carousel did not load:', error));
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); mountUseCases(); }
+    }, { rootMargin: '900px 0px' });
+    io.observe(useCases);
+  } else mountUseCases();
+}
