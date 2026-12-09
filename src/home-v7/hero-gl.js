@@ -23,8 +23,7 @@ const HOLD = 1800;
 const TRANS = 4800;
 const INTRO = 2600;
 const MORPH = 0.42; // how much of a change one letter's own morph takes
-// The loop opens on the blueprint, the easiest to read, and draws it in with the pen.
-const NAMES = ['Blueprint', 'Glass', 'Chrome', 'Laser cut', 'Hologram'];
+const NAMES = ['Glass', 'Chrome', 'Laser cut', 'Hologram', 'Blueprint'];
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const easeOutBack = (t) => { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 
@@ -94,8 +93,8 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
 
   const group = new Object3D();
   scene.add(group);
-  // The blueprint is built first so the intro can start; the other styles are built in the background while it plays.
-  const FACTORIES = [createPrint, createGlass, createChrome, createLaser, createHolo];
+  // Glass is built first so the intro can start; the other styles are built in the background while it plays.
+  const FACTORIES = [createGlass, createChrome, createLaser, createHolo, createPrint];
   const styles = new Array(FACTORIES.length);
   const live = () => styles.filter(Boolean);
   const buildMs = [];

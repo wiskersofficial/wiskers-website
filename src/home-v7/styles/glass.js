@@ -134,9 +134,10 @@ const PALETTE = [[0.96, 0.86, 0.56], [0.56, 0.77, 0.86], [0.94, 0.62, 0.62], [0.
 // x, y, z, size: big, and allowed to overlap and drift through each other.
 // Mostly around the headline, with one or two far behind it for the glass to bend.
 // On a tall phone screen the headline fills the width, so the objects sit above and below it instead.
-const SPOTS_NARROW = [[-2.4, 5.6, -6, 3.6], [2.6, -3.6, -6, 3.4], [1.8, 6.4, -10, 4.2], [-2.6, -4.2, -5, 3.4], [0.4, 8.4, -9, 3.0], [3.4, 4.2, -9, 3.2], [-2.2, 8.0, -14, 4.6], [0.6, -5.6, -6, 2.8]];
-// Pulled in around the middle so the objects crowd the headline and are seen bent through the glass.
-const SPOTS = [[-5.2, 0.8, -6, 4.6], [5.4, -1.0, -6, 4.4], [3.2, 4.6, -12, 4.6], [-6.2, -2.4, -5, 4.2], [-3.4, 3.8, -9, 3.6], [6.4, 2.6, -9, 4.4], [-9.0, 4.6, -14, 5.6], [1.6, -4.3, -7, 3.4]];
+const SPOTS_NARROW = [[0.0, 0.4, -9, 4.0], [2.6, -3.6, -6, 3.4], [1.8, 6.4, -10, 4.2], [-2.6, -4.2, -5, 3.4], [0.4, 8.4, -9, 3.0], [3.4, 4.2, -9, 3.2], [-2.2, 8.0, -14, 4.6], [0.6, -5.6, -6, 2.8]];
+// Pulled in around the middle so the objects crowd the headline and are seen bent through the glass; the light bulb
+// sits right in the centre.
+const SPOTS = [[0.2, 0.4, -8, 5.0], [5.4, -1.0, -6, 4.4], [3.2, 4.6, -12, 4.6], [-6.2, -2.4, -5, 4.2], [-3.4, 3.8, -9, 3.6], [6.4, 2.6, -9, 4.4], [-9.0, 4.6, -14, 5.6], [1.6, -4.3, -7, 3.4]];
 
 async function loadDrawnObjects(ctx, backdrop, lineMats) {
   let list = [];

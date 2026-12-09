@@ -480,8 +480,8 @@ export async function createLaser(ctx) {
     const mark = narrow ? 0.09 : 0.06, gap = narrow ? 0.2 : 0.13, hgt = narrow ? 0.42 : 0.32;
     const groups = Math.ceil(ls.length / 5);
     const width = groups * (mark * 4 + gap);
-    // Desktop: in the open space left of "at scale". Phone: above the headline.
-    const ox = narrow ? -width / 2 : Math.max(x0 + 0.1, l3x0 - width - 0.7), oy = narrow ? y1 + 0.75 : l3y + 0.05;
+    // Desktop: out to the left of "at scale", towards the edge. Phone: above the headline, left of centre.
+    const ox = narrow ? -width / 2 - 0.6 : x0 - 0.85, oy = narrow ? y1 + 0.75 : l3y + 0.05;
     const seg = [];
     tallyPts = [];
     const tr = rng(41);
