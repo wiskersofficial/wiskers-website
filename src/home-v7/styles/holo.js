@@ -1,10 +1,10 @@
 // Hologram: the headline is projected light, 3D and a little translucent, rising in a faint beam from a smoked-glass
-// interface table. Strips of it flicker now and then, half a word at a time. Behind it, a glass plinth holds a
+// interface table. Strips of it flicker once in a while, half a word at a time. Behind it, a glass plinth holds a
 // living miniature world that is rebuilt whenever a choice is made at the table: the lit button sinks, the old
 // world flickers out in strips and dissolves (and the letters flicker with it), tiles flicker on, the ground
 // sweeps across, trees grow, then sun, clouds and weather arrive. Each choice ticks the "choices logged"
 // counter: what a visitor explores becomes the signal. Worlds: tropical, alpine, storm. While the scene holds,
-// the letters come loose twice (stacking back into their words, then a wave in depth) and return in time.
+// the three lines move apart in depth (front, middle, back) for a moment and return well before the change.
 // Arrives in place: the workshop lights dim and the letters print upward out of the plywood's cuts, then the
 // board dissolves into the table as the camera rises. Leaves by flickering to its wireframe tile grid while the
 // camera dives straight down onto it, zoomed so the tiles line up with the blueprint's grid, which takes over.
@@ -78,10 +78,10 @@ void main() {
   c *= mix(vec3(1.0), uKey, 0.45) * (1.0 + uGlow[i] * 0.55);
   // Strips of the projection flicker: a band across half a word drops out or flares for a few frames.
   vec2 cell = vec2(floor(vG.x * 0.42 + 0.5), floor(vG.y * 4.2));
-  float slot = floor(uTime * 11.0);
+  float slot = floor(uTime * 9.0);
   float h = hash(vec3(cell, slot));
-  float drop = step(0.982 - uGlitch * 0.3, h);
-  float flare = step(0.993 - uGlitch * 0.1, hash(vec3(cell + 7.0, slot)));
+  float drop = step(0.9975 - uGlitch * 0.3, h);
+  float flare = step(0.9992 - uGlitch * 0.1, hash(vec3(cell + 7.0, slot)));
   c *= 1.0 - 0.75 * drop;
   c += vec3(0.6, 0.9, 1.0) * flare * 0.5;
   // The print head: a bright slice at the top of what has been printed so far, red-hot cooling to light.
@@ -1021,11 +1021,10 @@ export async function createHolo(ctx) {
   }
 
   let sceneAt = -1e9, holdStart = 0, debug = null;
-  // While the scene holds, the letters come loose twice, timed with the two choices, and are back in place
-  // before the scene changes: first each word fans its letters back into a stack, then a wave rolls through
-  // them, dropping letters back behind their neighbours.
-  const chor = { a: 0, b: 0, t: 0 };
-  const win = (x, a, b) => ease(clamp01((x - a) / 0.8)) * (1 - ease(clamp01((x - (b - 0.9)) / 0.9)));
+  // While the scene holds, the three lines move apart in depth, one to the front, one to the middle and one to
+  // the back, hold there for a moment, and are back in place well before the scene changes.
+  const depth = { k: 0 };
+  const LINE_Z = [-2.6, -0.8, 1.1];
   function camHold(now) {
     ctx.camFx.pitch = PITCH;
     ctx.camFx.lift = Math.sin(now / 1000 * 0.2) * 0.04 * L.unit;
@@ -1049,7 +1048,7 @@ export async function createHolo(ctx) {
       // The scene holds on the world that built during the arrival, then makes two more choices.
       st.base = st.world; st.baseCount = st.count;
     },
-    debug(k, u, wire = 0, ca = 0, cb = 0) { debug = { k, u, wire, ca, cb }; },
+    debug(k, u, wire = 0, ca = 0) { debug = { k, u, wire, ca }; },
     scene(role, t, other) {
       sceneAt = performance.now();
       debug = null;
@@ -1096,9 +1095,7 @@ export async function createHolo(ctx) {
         camHold(now);
       }
       const sec = (now - holdStart) / 1000;
-      chor.a = inScene ? 0 : debug ? debug.ca : win(sec, 0.3, 3.1);
-      chor.b = inScene ? 0 : debug ? debug.cb : win(sec, 3.8, 6.8);
-      chor.t = time;
+      depth.k = inScene ? 0 : debug ? debug.ca : ease(clamp01((sec - 1.0) / 1.1)) * (1 - ease(clamp01((sec - 4.4) / 1.2)));
       if (!inScene) beamU.uAmt.value = 1;
       if (WORLDS[st.world].rain) {
         if (now > flash.next) { flash.v = 1; flash.next = now + 1400 + Math.random() * 2600; }
@@ -1109,20 +1106,9 @@ export async function createHolo(ctx) {
     hover(it, near, dx, dy, mo) {
       it.glow += (Math.max(near, Math.max(0, mo.lift) * 0.25) - it.glow) * 0.2;
       LU.uGlow.value[it.letter.index] = it.glow;
-      const i = it.letter.index, w = it.letter.word, rel = it.pivot[0] - wordCx[w];
-      let x = 0, y = 0, z = 0, rx = 0, ry = 0;
-      // The stack: letters slide in towards their word's centre and step back, the outer ones furthest.
-      x -= rel * 0.22 * chor.a;
-      z -= chor.a * ((w === 1 ? 0.5 : 1.5) + Math.abs(rel) * 0.4);
-      ry += chor.a * rel * 0.07;
-      // The wave: each letter drops back in turn, overlapping its neighbours, and rises again.
-      const ph = Math.sin(chor.t * 1.6 - i * 0.45);
-      z -= chor.b * (1.1 + 0.9 * ph);
-      x += chor.b * ph * 0.22 * (w === 1 ? -1 : 1);
-      y += chor.b * 0.12 * Math.cos(chor.t * 1.6 - i * 0.45);
-      rx += chor.b * 0.22 * ph;
-      it.holder.position.set(it.pivot[0] + x, it.pivot[1] + y, it.pivot[2] + z + near * 0.25 + mo.lift * 0.06);
-      it.holder.rotation.set(-dy * near * 0.35 + mo.twist + rx, dx * near * 0.4 + ry, 0);
+      const z = LINE_Z[it.letter.word] * depth.k;
+      it.holder.position.set(it.pivot[0], it.pivot[1], it.pivot[2] + z + near * 0.25 + mo.lift * 0.06);
+      it.holder.rotation.set(-dy * near * 0.35 + mo.twist, dx * near * 0.4, 0);
     },
     // Printed upward in light, slice by slice.
     morphIn(i, m) {
