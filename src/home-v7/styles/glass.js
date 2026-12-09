@@ -132,8 +132,8 @@ const PALETTE = [[0.96, 0.86, 0.56], [0.56, 0.77, 0.86], [0.94, 0.62, 0.62], [0.
 // x, y, z, size: big, and allowed to overlap and drift through each other.
 // Mostly around the headline, with one or two far behind it for the glass to bend.
 // On a tall phone screen the headline fills the width, so the objects sit above and below it instead.
-const SPOTS_NARROW = [[-3.2, 6.8, -6, 3.6], [3.6, -5.0, -6, 3.6], [2.6, 7.6, -10, 4.4], [-3.4, -6.2, -5, 3.6], [0.4, 10.2, -9, 3.0], [4.6, 4.8, -9, 3.2], [-5.6, 3.2, -10, 5.0], [0.8, -8.8, -6, 3.2]];
-const SPOTS = [[-8.4, 1.0, -6, 4.8], [8.6, -1.2, -6, 4.6], [3.6, 2.8, -12, 6.2], [-6.6, -3.6, -5, 4.6], [-2.2, 4.6, -9, 4.0], [10.6, 3.2, -9, 4.6], [-12.2, 0.6, -10, 6.6], [2.6, -4.8, -6, 4.0]];
+const SPOTS_NARROW = [[-3.2, 6.8, -6, 3.6], [3.6, -4.2, -6, 3.4], [2.6, 7.6, -10, 4.4], [-3.4, -4.8, -5, 3.4], [0.4, 10.2, -9, 3.0], [4.6, 5.0, -9, 3.2], [-6.2, 6.4, -10, 5.0], [0.6, -6.8, -6, 2.8]];
+const SPOTS = [[-8.4, 1.0, -6, 4.8], [8.6, -1.2, -6, 4.6], [1.2, 5.3, -12, 5.0], [-10.4, -2.6, -5, 4.6], [-5.8, 5.0, -9, 3.6], [10.6, 3.2, -9, 4.6], [-12.6, 2.4, -10, 6.6], [0.8, -5.9, -6, 3.6]];
 
 async function loadDrawnObjects(ctx, backdrop, lineMats) {
   let list = [];
@@ -331,6 +331,8 @@ export async function createGlass(ctx) {
       if (role === 'out') {
         // The storm arrives: the room rushes in around the letters (a slow vertigo) as it darkens.
         ctx.camFx.dolly = -0.35 * ease(clamp01((t - 0.05) / 0.8));
+        // The floor drops away beneath the letters instead of fading over the storm.
+        hinge.rotation.x = -0.9 * Math.pow(clamp01((t - 0.08) / 0.45), 2);
       }
     },
     tick(t) {
