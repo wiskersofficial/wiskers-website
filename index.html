@@ -18,6 +18,7 @@
   <link rel="preload" href="/hero/serif.json" as="fetch" crossorigin>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/src/home-v7/home.css">
+  <link rel="stylesheet" href="/src/use-cases-carousel/carousel.css">
 </head>
 <body class="home-v7">
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -49,7 +50,15 @@
   </div>
 
   <main id="main-content">
-    <section class="slot slot-carousel" id="use-cases" aria-label="Use cases"><p class="slot-label">Section 2 · Use-case carousel (to come)</p></section>
+    <section class="uc" id="use-cases" aria-labelledby="uc-title" data-uc>
+      <div class="uc-head">
+        <p class="uc-overline">Use cases</p>
+        <h2 id="uc-title">Same engine, <em>different jobs.</em></h2>
+        <p class="uc-sub">Seven ways we use it, or are building it. Spin the ring, then open one.</p>
+      </div>
+      <div data-uc-mount><p class="uc-fallback"><a href="/use-cases/">See the seven use cases</a></p></div>
+      <a class="uc-all" href="/use-cases/">All seven use cases ↗</a>
+    </section>
     <section class="slot" aria-label="Section 3"><p class="slot-label">Section 3 (blank)</p></section>
     <section class="slot" aria-label="Section 4"><p class="slot-label">Section 4 (blank)</p></section>
     <section class="slot" aria-label="Section 5"><p class="slot-label">Section 5 (blank)</p></section>

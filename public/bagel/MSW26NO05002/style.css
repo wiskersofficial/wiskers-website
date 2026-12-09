@@ -1,0 +1,145 @@
+/* MSW26NO05002, "the seam". Palette from style-lock.json only; ink lives on the warm pane, never on the ground. */
+:root {
+  --bg: #14172A;          /* ground, agents ink, the dark pane */
+  --text: #F5EFE6;        /* light text on the dark */
+  --muted: #A8ADC4;       /* sources and attributions */
+  --people: #F2A65A;      /* warm people tone, accent text */
+  --agents: #6CB4E6;      /* cool agents tone, the agent pane rule */
+  --people-pane: #E9C9A0; /* fill only: the warm pane */
+  --ink: #2A1D14;         /* text on the warm pane only */
+  --hairline: #6CB4E6;    /* fill only: seam and backdrop lines */
+
+  --display: 'Poppins', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --body: 'Be Vietnam Pro', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --s-display: 64px; --s-title: 32px; --s-body: 17px; --s-small: 13px;
+  --edge: 24px;           /* side margin */
+  --top: 48px;            /* top-stack words start here */
+  --band: 224px;          /* height of the text band; the art band fills the rest */
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg); color: var(--text); font-family: var(--body); -webkit-font-smoothing: antialiased; }
+
+/* Sticky split stage: the scroller gives the scroll length, the stage pins. 7 shares (peak counts twice). */
+#scroller { height: 770svh; position: relative; }
+#stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--bg); }
+
+/* Text band on top, art band below (rolled placement: top stack) */
+.tg { position: relative; height: 100%; display: grid; grid-template-rows: var(--band) 1fr; }
+.pan { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.pan svg { position: absolute; left: 0; top: 0; display: block; will-change: transform; }
+.top { position: relative; z-index: 2; }
+.art { position: relative; z-index: 1; overflow: hidden; }
+
+/* ---------- words (kinetic lines) ---------- */
+.say { position: absolute; top: var(--top); left: var(--edge); right: var(--edge); }
+.say.l { text-align: left; } .say.r { text-align: right; } .say.c { text-align: center; }
+.say > * { display: block; opacity: 0; visibility: hidden; will-change: transform, opacity; }
+.say .t { font-family: var(--display); font-weight: 700; font-size: var(--s-title); line-height: 1.15; letter-spacing: -0.01em; color: var(--text); }
+.say .t + .t { margin-top: 12px; }   /* Poppins' glyph boxes run past its 1.15 line box; 12 px keeps two title lines clear of each other */
+.say .b { font-family: var(--body); font-weight: 400; font-size: var(--s-body); line-height: 1.55; color: var(--text); margin-top: 8px; }
+.say .s { font-family: var(--body); font-weight: 400; font-size: var(--s-small); line-height: 1.5; color: var(--muted); margin-top: 8px; }
+.say.r .b, .say.r .s { margin-left: auto; max-width: 300px; }
+
+/* ---------- the split (beat 4, the peak) ---------- */
+.rig { position: absolute; inset: 0; visibility: hidden; opacity: 0; }
+/* each pane box is two screens wide, so its local centre is the fold and the fold can move off-centre by transform alone */
+.pane { position: absolute; top: 0; bottom: 0; left: -50%; width: 200%; will-change: transform; }
+.pane.left { clip-path: inset(0 50% 0 0); }
+.pane.right { clip-path: inset(0 0 0 50%); }
+.fill { position: absolute; inset: 0; }
+.fill.warm { background: var(--people-pane); }
+/* the lit agents' pane: ground with the agents tone laid over at 36 percent (a cool slate, about 2:1 against the ground; light text on it about 7:1) */
+.fill.cool { background: var(--bg); opacity: 0; visibility: hidden; will-change: opacity; }
+.fill.cool::after { content: ''; position: absolute; inset: 0; background: var(--agents); opacity: 0.36; }
+.crease, .rule { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; }
+.crease { background: var(--ink); opacity: 0.6; transform-origin: 50% 0; transform: scaleY(0); will-change: transform; }
+.rule { background: var(--agents); opacity: 0; visibility: hidden; will-change: opacity; }
+
+/* DROPBOX across the fold: DROP ends at the fold, BOX starts there, so the tear splits the word cleanly; the hero sits in the upper third */
+.word { position: absolute; left: 0; right: 0; top: calc(32% - 34px); height: 68px; font-family: var(--display); font-weight: 700; font-size: var(--s-display); line-height: 1.05; letter-spacing: -0.02em; color: var(--ink); }
+.word span { position: absolute; top: 0; white-space: nowrap; }
+.word .drop { right: 50%; }   /* an 8 px inner padding per pane is a transform on the span, written by split.js as the tear opens (0 at the hook) */
+.word .box { left: 50%; }
+.word.lit { color: var(--text); opacity: 0; visibility: hidden; will-change: opacity; }
+
+/* the people's words, in the middle of the warm pane (centred in its visible width by transform); the echo block starts 96 px below the pane's vertical centre (5d round 3) */
+.people { position: absolute; left: 0; width: 50%; top: calc(50% + 96px); text-align: center; color: var(--ink); will-change: transform; }
+.people > * { display: block; opacity: 0; visibility: hidden; will-change: transform, opacity; }
+.people .p { font-family: var(--display); font-weight: 700; font-size: var(--s-title); line-height: 1.15; letter-spacing: -0.01em; }
+.people .f { font-family: var(--body); font-weight: 400; font-size: var(--s-small); line-height: 1.5; margin-top: 8px; }
+.people .f { font-weight: 500; }   /* 'framing': 13 px at full ink, weight 500, so the label reads (5d) */
+.people.sm .p { font-family: var(--body); font-weight: 500; font-size: var(--s-body); line-height: 1.55; letter-spacing: 0; }
+
+/* the agents' echo, at the cool pane's left edge (light text on the slate) */
+.agents { position: absolute; left: 50%; top: calc(50% + 96px); padding-left: 16px; color: var(--text); will-change: transform; }
+.agents > * { display: block; opacity: 0; visibility: hidden; will-change: transform, opacity; }
+.agents .p { width: max-content; font-family: var(--display); font-weight: 700; font-size: var(--s-title); line-height: 1.15; letter-spacing: -0.01em; }
+.agents .f { font-family: var(--body); font-weight: 400; font-size: var(--s-small); line-height: 1.5; margin-top: 8px; }
+.agents .f { font-weight: 500; }
+.agents.sm .p { font-family: var(--body); font-weight: 500; font-size: var(--s-body); line-height: 1.55; letter-spacing: 0; }
+
+/* depth 0.6: the perforation the file tore along, in the gap */
+.strip { position: absolute; left: 50%; top: 0; width: 24px; margin-left: -12px; opacity: 0; will-change: transform, opacity; }
+.strip svg { display: block; }
+
+/* ---------- beats 1, 2, 3, 5, 6: the seam layer (seam.js). Sizes arrive as custom properties; only transform and opacity change per frame ---------- */
+.sl { position: absolute; inset: 0; }
+/* the seam: a 2 px dashed perforation (8 on, 8 off, the same dash as the peak's strip), 8 px off the slab's edge on the ground */
+.hl { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; opacity: 0; visibility: hidden; will-change: transform, opacity; }
+.hl svg { display: block; }
+.obj { position: absolute; left: 0; top: 0; height: 100%; width: var(--xs, 342px); transform-origin: 0 0; will-change: transform; }
+.sheet { position: absolute; inset: 0; background: var(--people-pane); }
+
+/* the peel: a square at the sheet's top-right corner; the fold is its diagonal from top-left to bottom-right */
+.peel { position: absolute; right: 0; top: 0; width: var(--d, 300px); height: var(--d, 300px); perspective: 900px; }
+.hole, .face, .flap { position: absolute; inset: 0; }
+.hole { background: var(--bg); clip-path: polygon(0 0, 100% 0, 100% 100%); opacity: 0; visibility: hidden; }
+.flap { transform-style: preserve-3d; transform-origin: 50% 50%; will-change: transform; visibility: hidden; }
+.face { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.front { background: var(--people-pane); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+/* the underside: the darker warm tone, the other triangle, turned about the same fold so it faces away until the flap is over */
+.back { background: var(--people); clip-path: polygon(0 0, 0 100%, 100% 100%); transform: rotate(45deg) rotateX(180deg) rotate(-45deg); }
+/* 5d round 3: the B2 peel's underside fill at 0.9 (the people tone, #F2A65A), so the fold is not muddy over the orange; static, the founders' ink line stays at full strength */
+.peel .back { background: rgba(242, 166, 90, 0.9); }
+/* the founders' line fills the widest part of the triangle: 'Spark Capital' is the 32 px name, the rest 17 px */
+.under { position: absolute; left: 8px; bottom: 8px; white-space: nowrap; color: var(--ink); opacity: 0; visibility: hidden; }
+.under span { display: block; }
+.under .u1 { font-family: var(--body); font-weight: 400; font-size: var(--s-body); line-height: 24px; opacity: 0.8; }   /* prefix and suffix: body size, regular weight, quieter ink; the name leads */
+.under .u2 { font-family: var(--display); font-weight: 700; font-size: var(--s-title); line-height: 37px; letter-spacing: -0.02em; margin: 4px 0; }
+.fold { position: absolute; left: 0; top: 0; width: calc(var(--d, 300px) * 1.41421); height: 2px; margin-top: -1px; background: var(--agents); transform-origin: 0 50%; transform: rotate(45deg); opacity: 0; visibility: hidden; will-change: opacity; }
+
+/* the card's dog-ear: a 32 px peel on the card's top-right, and the cool diagonal that turns upright into the peak's crease */
+.dog { position: absolute; left: 0; top: 0; width: 32px; height: 32px; perspective: 200px; opacity: 0; visibility: hidden; will-change: transform, opacity; }
+.dgl { position: absolute; left: 0; top: 0; width: 2px; height: var(--ha, 620px); margin-left: -1px; background: var(--agents); transform-origin: 50% 0; opacity: 0; visibility: hidden; will-change: transform, opacity; }
+
+/* "$350M" sits at the slab's vertical centre, inset 24 px from the left edge */
+.big { position: absolute; left: 24px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; color: var(--ink); opacity: 0; visibility: hidden; will-change: transform, opacity; }
+.big > * { display: block; }
+.big .ab { font-family: var(--body); font-weight: 400; font-size: var(--s-small); line-height: 20px; margin-bottom: 16px; opacity: 0; visibility: hidden; }
+.big .num { font-family: var(--display); font-weight: 700; font-size: var(--s-display); line-height: 64px; letter-spacing: -0.02em; opacity: 0; visibility: hidden; }
+
+/* the file card's words, on the card: the name at 32, Tigris's own line at 17, the source at 13 */
+.ctext { position: absolute; left: var(--cl, 24px); top: var(--ct, 140px); width: var(--cwid, 294px); color: var(--ink); }
+.ctext > * { display: block; opacity: 0; visibility: hidden; will-change: transform, opacity; }
+.ctext .ct { font-family: var(--display); font-weight: 700; font-size: var(--s-title); line-height: 1.15; letter-spacing: -0.01em; }
+.ctext .cb { font-family: var(--body); font-weight: 500; font-size: var(--s-body); line-height: 1.5; margin-top: 8px; }
+.ctext .cs { font-family: var(--body); font-weight: 400; font-size: var(--s-small); line-height: 1.5; margin-top: 8px; }
+.ctext .cs i, .hc i, .sa i { font-style: normal; opacity: 0.8; }   /* quieter ink, about 7:1 on the pane */
+
+/* beat 5: the cool pane (lit slate: ground with the agents tone at 36 percent, as in the peak), its rule and the chips (5d round 2: no corner dog-ear on B5 or B6) */
+.cp { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 100% 0; background: var(--bg); opacity: 0; visibility: hidden; will-change: transform, opacity; }
+.cp::after { content: ''; position: absolute; inset: 0; background: var(--agents); opacity: 0.36; }
+.rl { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--agents); opacity: 0; visibility: hidden; will-change: transform, opacity; }
+.chips { position: absolute; inset: 0; opacity: 0; visibility: hidden; pointer-events: none; will-change: transform, opacity; }
+.chip { position: absolute; left: 0; top: 0; width: var(--chw, 168px); height: 64px; padding: 0 16px; display: flex; align-items: center; opacity: 0; visibility: hidden; will-change: transform, opacity; }
+.chip svg { position: absolute; left: 0; top: 0; display: block; }
+.chip span { position: relative; font-family: var(--body); font-weight: 500; font-size: var(--s-small); line-height: 1.5; color: var(--text); }
+
+/* beat 6: 'Not closed.', the date and the headcount line, one column on the slab; 'Expected Q4 2026' sits at the slab's vertical centre (--sgt, set at layout) */
+.sg { position: absolute; left: 24px; top: var(--sgt, 160px); width: calc(var(--xs, 342px) - 48px); display: flex; flex-direction: column; align-items: flex-start; color: var(--ink); }
+.sg > * { will-change: transform, opacity; }
+.sb { position: relative; margin-bottom: 32px; }
+.sn { position: relative; display: block; will-change: transform, opacity; font-family: var(--display); font-weight: 700; font-size: var(--s-display); line-height: 1.05; letter-spacing: -0.02em; opacity: 0; visibility: hidden; }
+.sq { display: block; font-family: var(--display); font-weight: 700; font-size: var(--s-title); line-height: 1.15; letter-spacing: -0.01em; opacity: 0; visibility: hidden; }
+.sa { display: block; font-family: var(--body); font-weight: 400; font-size: var(--s-small); line-height: 1.5; margin-top: 8px; opacity: 0; visibility: hidden; }
+.hc { display: block; font-family: var(--body); font-weight: 400; font-size: var(--s-small); line-height: 1.5; margin-top: 32px; opacity: 0; visibility: hidden; }
