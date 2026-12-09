@@ -36,7 +36,7 @@
 /* ----- the ring ----- */
 .uc-stage {
   --w: min(58vw, 1000px);
-  --h: calc(var(--w) * .6);
+  --h: calc(var(--w) * .62);
   --k: 1.16; /* ring radius in tile widths; the script uses the same number */
   position: relative;
   height: calc(var(--h) + 80px);
@@ -97,21 +97,29 @@
 .uc-play { display: none; width: max-content; margin-top: 6px; align-items: center; gap: 9px; padding: 10px 18px 10px 15px; border-radius: 999px; font-size: clamp(14px, calc(var(--w) * .018), 18px); font-weight: 700; color: var(--uc-paper); background: var(--uc-ink); transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
 .uc-play i { width: 0; height: 0; border-style: solid; border-width: 5px 0 5px 8px; border-color: transparent transparent transparent currentColor; }
 .uc-card.is-front .uc-play { display: inline-flex; }
+.uc-card:has(.is-desktop) .uc-text { width: 41%; }
 
-/* the phone: the real wisker, peeking up from the bottom edge of the tile */
-.uc-phone {
-  position: absolute; right: calc(var(--w) * .06); top: calc(var(--w) * .04); width: calc(var(--w) * .37); padding: calc(var(--w) * .009);
-  border-radius: calc(var(--w) * .055); background: linear-gradient(160deg, #26346a, #0b1645 60%);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 36px 60px -26px rgba(0, 0, 0, .8);
-}
-.uc-island { position: absolute; z-index: 2; top: calc(var(--w) * .02); left: 50%; width: 26%; height: calc(var(--w) * .016); margin-left: -13%; border-radius: 99px; background: #050a1f; }
-.uc-screen { position: relative; aspect-ratio: 390 / 844; border-radius: calc(var(--w) * .046); overflow: hidden; background: #050a1f; }
+/* the device the wisker plays on: a whole phone, or a browser window (not everything we make is phone content) */
+.uc-device { position: absolute; z-index: 1; background: linear-gradient(160deg, #26346a, #0b1645 60%); box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 36px 60px -26px rgba(0, 0, 0, .8); }
+.uc-screen { position: relative; overflow: hidden; background: #050a1f; }
 .uc-poster, .uc-clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .uc-clip { opacity: 0; transition: opacity .5s ease; }
 .uc-clip.is-playing { opacity: 1; }
 
+.uc-device.is-phone { right: calc(var(--w) * .1); top: 50%; transform: translateY(-50%); height: calc(var(--h) * .9); aspect-ratio: 9 / 19.2; padding: calc(var(--w) * .009); border-radius: calc(var(--w) * .052); }
+.uc-device.is-phone .uc-screen { width: 100%; height: 100%; border-radius: calc(var(--w) * .043); }
+.uc-island { position: absolute; z-index: 2; top: calc(var(--w) * .0185); left: 50%; width: 26%; height: calc(var(--w) * .014); margin-left: -13%; border-radius: 99px; background: #050a1f; }
+
+.uc-device.is-desktop { right: calc(var(--w) * .04); top: 50%; transform: translateY(-50%); width: calc(var(--w) * .53); border-radius: calc(var(--w) * .016); overflow: hidden; }
+.uc-chrome { display: flex; align-items: center; gap: calc(var(--w) * .006); height: calc(var(--w) * .03); padding-left: calc(var(--w) * .012); }
+.uc-chrome i { width: calc(var(--w) * .0085); height: calc(var(--w) * .0085); border-radius: 50%; background: rgba(243, 240, 233, .45); }
+.uc-chrome i:nth-child(1) { background: #ef767a; }
+.uc-chrome i:nth-child(2) { background: #e9c46a; }
+.uc-chrome i:nth-child(3) { background: #25a583; }
+.uc-device.is-desktop .uc-screen { aspect-ratio: 16 / 10; }
+
 /* Events: a QR sign beside the phone (a decorative code, not a real one) */
-.uc-sign { position: absolute; left: calc(var(--w) * -.12); top: 27%; width: calc(var(--w) * .17); padding: 8px 8px 7px; text-align: center; border-radius: 12px; color: var(--uc-ink); background: var(--uc-paper); transform: rotate(-6deg); box-shadow: 0 18px 30px -12px rgba(0, 0, 0, .5); }
+.uc-sign { position: absolute; left: calc(var(--w) * -.115); top: 26%; width: calc(var(--w) * .165); padding: 8px 8px 7px; text-align: center; border-radius: 12px; color: var(--uc-ink); background: var(--uc-paper); transform: rotate(-6deg); box-shadow: 0 18px 30px -12px rgba(0, 0, 0, .5); }
 .uc-qr { padding: 5px; border-radius: 7px; background: #fff; line-height: 0; }
 .uc-qr svg { width: 100%; height: auto; display: block; }
 .uc-sign b { display: block; margin-top: 6px; font-size: clamp(9px, .9vw, 13px); }
@@ -140,8 +148,13 @@
   .uc-stage::after { width: calc(var(--w) * 1.6); }
   .uc-face { background: #0b1645; color: var(--uc-paper); }
   .uc-face::before, .uc-island, .uc-sign { display: none; }
-  .uc-phone { inset: 0; right: auto; top: 0; width: 100%; height: 100%; padding: 0; border-radius: 0; background: none; box-shadow: none; }
-  .uc-screen { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; }
+  .uc-device { transform: none; }
+  .uc-device.is-phone { inset: 0; right: auto; top: 0; width: 100%; height: 100%; aspect-ratio: auto; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  .uc-device.is-phone .uc-screen { position: absolute; inset: 0; border-radius: 0; }
+  .uc-device.is-desktop { left: 12px; right: 12px; top: 13%; width: auto; border-radius: 10px; }
+  .uc-chrome { height: 18px; gap: 4px; padding-left: 8px; }
+  .uc-chrome i { width: 6px; height: 6px; }
+  .uc-card:has(.is-desktop) .uc-text { width: auto; }
   .uc-text { inset: auto 0 0 0; top: auto; width: auto; z-index: 2; padding: 56px 16px 16px; gap: 6px; justify-content: flex-end; background: linear-gradient(to bottom, transparent, rgba(9, 21, 64, .94) 60%); }
   .uc-eyebrow { color: rgba(243, 240, 233, .78); font-size: 10.5px; }
   .uc-card-name { font-size: clamp(28px, 8vw, 36px); }
