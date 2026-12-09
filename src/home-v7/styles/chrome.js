@@ -122,6 +122,11 @@ export async function createChrome(ctx) {
     b.t0 = now; b.life = 280 + rand() * 160; b.strength = strength;
   }
 
+  // Other scenes can call down one more bolt (the laser's first cut on each word is struck by it).
+  ctx.bolt = (worldPos, now) => {
+    const it = { strike: root.worldToLocal(worldPos.clone()), pivot: [0, 0, 0] };
+    strike(it, now, 1.2);
+  };
   const u = uniforms;
   const struck = new Array(MAX_LETTERS).fill(false);
   let lastAmbient = 0;
