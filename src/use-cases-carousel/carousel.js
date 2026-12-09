@@ -1,22 +1,16 @@
-// Use-case carousel: seven tiles on a 3D ring, each one the real wisker (a poster that plays a short clip of it).
-// Drag or flick the ring (GSAP Draggable with inertia, snapping to a tile). Click a side tile to bring it round;
-// click the front tile to open the wisker and play it. The use cases come from the same data as /use-cases/.
+// Use-case carousel: seven tiles on a 3D ring. On wide screens each tile is a landscape card (title and what it
+// does on one side, a phone playing the real wisker on the other, like the Meet Bagel slide in the deck); on
+// narrow screens the phone fills a portrait tile. Drag or flick the ring (GSAP Draggable with inertia, snapping to
+// a tile). Click a side tile to bring it round; click the front tile to open the wisker and play it.
 import gsap from 'gsap';
 import { Draggable } from 'gsap/Draggable';
 import { InertiaPlugin } from 'gsap/InertiaPlugin';
-import data from '../stack/stack-data.json';
+import { CASES } from './cases.js';
 
 gsap.registerPlugin(Draggable, InertiaPlugin);
 
 const MEDIA = '/use-case-wiskers';
-// Where each tile and its panel button go. Anything not listed uses its first example in stack-data.json.
-const DEMOS = {
-  // Dogfood 1 (Square Lead Vibe), our own "find your lead moment" game, stands in until there is a call-specific demo.
-  'live-call': { label: 'Try the lead-moment game', href: '/leadgen/#v6-examples' },
-  // The tile plays the slice (a different one from Stories, swiped); the panel button explains how stalls work.
-  events: { label: 'See how stalls work', href: '/events/', internal: true, play: '/bagel/MSW26NO05002/index.html' },
-};
-const TONES = ['coral', 'blue', 'green', 'paper', 'coral', 'blue', 'green'];
+const RING_K = 1.16; // ring radius in tile widths (CSS uses the same number)
 const AUTO_MS = 6500;
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -24,33 +18,56 @@ const mod = (a, b) => ((a % b) + b) % b;
 const wrap180 = (d) => mod(d + 180, 360) - 180;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+// A decorative code, not a real one (same idea as on /events/). Shown on the Events tile.
+function qrSvg() {
+  const n = 21;
+  let seed = 11;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  const finder = (x, y) => {
+    for (const [ox, oy] of [[0, 0], [n - 7, 0], [0, n - 7]]) {
+      const dx = x - ox, dy = y - oy;
+      if (dx >= 0 && dx < 7 && dy >= 0 && dy < 7) {
+        const edge = dx === 0 || dx === 6 || dy === 0 || dy === 6;
+        const core = dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4;
+        return edge || core ? 1 : 0;
+      }
+      if (dx >= -1 && dx <= 7 && dy >= -1 && dy <= 7) return 0;
+    }
+    return null;
+  };
+  let cells = '';
+  for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) {
+    const f = finder(x, y);
+    if (f === null ? rnd() > 0.5 : f === 1) cells += `<rect x="${x}" y="${y}" width="1.03" height="1.03"/>`;
+  }
+  return `<svg viewBox="0 0 ${n} ${n}" fill="#091540" shape-rendering="crispEdges" aria-hidden="true">${cells}</svg>`;
+}
+
 export function mountUseCases(section) {
   const mount = section.querySelector('[data-uc-mount]');
   if (!mount) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const cases = data.cases;
-  const learnName = Object.fromEntries(data.learns.map((l) => [l.id, l.name]));
-  const n = cases.length;
+  const n = CASES.length;
   const step = 360 / n;
-
-  const demoFor = (c) => {
-    const d = DEMOS[c.id] || c.examples?.[0];
-    return d ? { label: d.label, href: d.href, internal: Boolean(d.internal), play: d.play || d.href } : null;
-  };
 
   mount.innerHTML = `
     <div class="uc-stage" data-uc-stage tabindex="0" role="group" aria-roledescription="carousel" aria-label="Use cases. Drag the ring, or use the left and right arrow keys. Press Enter to open the one in front.">
-      <div class="uc-ring-pos"><ol class="uc-ring" data-uc-ring>${cases.map((c, i) => `
-        <li class="uc-card" data-i="${i}" data-tone="${TONES[i % TONES.length]}" style="--i:${i}" aria-roledescription="slide" aria-label="${i + 1} of ${n}: ${esc(c.name)}">
+      <div class="uc-ring-pos"><ol class="uc-ring" data-uc-ring>${CASES.map((c, i) => `
+        <li class="uc-card" data-i="${i}" data-tone="${c.tone}" style="--i:${i}" aria-roledescription="slide" aria-label="${i + 1} of ${n}: ${esc(c.title)}">
           <div class="uc-face">
-            <img class="uc-poster" src="${MEDIA}/${c.id}.webp" width="390" height="586" alt="The ${esc(c.name)} wisker, on a phone" decoding="async" draggable="false">
-            <video class="uc-clip" data-src="${MEDIA}/${c.id}.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
-            <span class="uc-shade" aria-hidden="true"></span>
-            <span class="uc-num">${pad(i + 1)}</span>
-            <span class="uc-play" aria-hidden="true"><i></i>Play</span>
-            <div class="uc-card-text">
-              <p class="uc-card-tag">${esc(c.tag)}</p>
-              <h3 class="uc-card-name">${esc(c.name)}</h3>
+            <div class="uc-text">
+              <p class="uc-eyebrow"><span class="uc-num">${pad(i + 1)}</span>${esc(c.eyebrow)}</p>
+              <h3 class="uc-card-name">${esc(c.title)}</h3>
+              <p class="uc-card-desc">${esc(c.desc)}</p>
+              <span class="uc-play" aria-hidden="true"><i></i>Play it</span>
+            </div>
+            <div class="uc-phone">
+              <span class="uc-island" aria-hidden="true"></span>
+              <div class="uc-screen">
+                <img class="uc-poster" src="${MEDIA}/${c.id}.webp" width="390" height="844" alt="The ${esc(c.title)} wisker, on a phone" decoding="async" draggable="false">
+                <video class="uc-clip" data-src="${MEDIA}/${c.id}.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+              </div>
+              ${c.id === 'events' ? `<div class="uc-sign" aria-hidden="true"><div class="uc-qr">${qrSvg()}</div><b>Scan to explore</b><small>Illustrative code</small></div>` : ''}
             </div>
           </div>
         </li>`).join('')}
@@ -63,10 +80,7 @@ export function mountUseCases(section) {
       <button class="uc-arrow" type="button" data-uc-next aria-label="Next use case"><span aria-hidden="true">→</span></button>
       <button class="uc-pause" type="button" data-uc-pause aria-pressed="false">Pause</button>
     </div>
-    <div class="uc-panel" data-uc-panel aria-live="off">
-      <div class="uc-main" data-uc-main></div>
-      <div class="uc-notes" data-uc-notes></div>
-    </div>`;
+    <p class="uc-sr" data-uc-live aria-live="off"></p>`;
 
   const stage = mount.querySelector('[data-uc-stage]');
   const ring = mount.querySelector('[data-uc-ring]');
@@ -75,39 +89,33 @@ export function mountUseCases(section) {
   const hint = mount.querySelector('[data-uc-hint]');
   const dotsBox = mount.querySelector('[data-uc-dots]');
   const pauseBtn = mount.querySelector('[data-uc-pause]');
-  const panel = mount.querySelector('[data-uc-panel]');
-  const main = mount.querySelector('[data-uc-main]');
-  const notes = mount.querySelector('[data-uc-notes]');
+  const live = mount.querySelector('[data-uc-live]');
 
   clips.forEach((v) => v.addEventListener('playing', () => v.classList.add('is-playing')));
 
-  const dots = cases.map((c, i) => {
+  const dots = CASES.map((c, i) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'uc-dot';
-    b.setAttribute('aria-label', `Show ${c.name}`);
+    b.setAttribute('aria-label', `Show ${c.title}`);
     b.setAttribute('aria-pressed', 'false');
     b.addEventListener('click', () => { userTookOver(); goTo(i); });
     dotsBox.append(b);
     return b;
   });
 
-  /* ---------- opening a wisker ---------- */
-  function open(c) {
-    const demo = demoFor(c);
-    if (demo) window.open(demo.play, '_blank', 'noopener');
-  }
+  const open = (c) => window.open(c.href, '_blank', 'noopener');
 
   /* ---------- geometry: one pixel of drag turns the ring so the tile under the finger keeps pace ---------- */
   const proxy = document.createElement('div');
-  let degPerPx = 0.17;
+  let degPerPx = 0.1;
   let stepPx = step / degPerPx;
   let heldX = 0;
   let active = -1;
 
   function measure() {
     const before = gsap.getProperty(proxy, 'x') * degPerPx;
-    const radius = cards[0].offsetWidth * 1.2;
+    const radius = cards[0].offsetWidth * RING_K;
     degPerPx = (180 / Math.PI / radius) * 1.15;
     stepPx = step / degPerPx;
     gsap.set(proxy, { x: before / degPerPx });
@@ -120,7 +128,7 @@ export function mountUseCases(section) {
     cards.forEach((el, i) => {
       const f = Math.cos((wrap180(i * step + rot) * Math.PI) / 180);
       const o = Math.min(1, Math.max(0, (f + 0.35) / 1.35));
-      el.style.opacity = (0.18 + 0.82 * o ** 1.5).toFixed(3);
+      el.style.opacity = (0.2 + 0.8 * o ** 1.5).toFixed(3);
       el.style.pointerEvents = f > 0.2 ? 'auto' : 'none';
     });
     const idx = mod(Math.round(-rot / step), n);
@@ -153,27 +161,11 @@ export function mountUseCases(section) {
     });
   }
 
-  /* ---------- the panel under the ring ---------- */
-  function paintPanel(c, i) {
-    const demo = demoFor(c);
-    main.innerHTML = `
-      <p class="uc-kicker"><span>${pad(i + 1)}</span> ${esc(c.tag)}</p>
-      <h3 class="uc-title">${esc(c.name)}</h3>
-      <p class="uc-line">${esc(c.line)}</p>
-      <ul class="uc-chips" aria-label="What you learn">${c.learns.map((id) => `<li>${esc(learnName[id] || id)}</li>`).join('')}</ul>
-      ${demo ? `<a class="uc-demo" href="${esc(demo.href)}"${demo.internal ? '' : ' target="_blank" rel="noopener"'}>${esc(demo.label)}<span aria-hidden="true">${demo.internal ? '→' : '↗'}</span></a>` : ''}`;
-    notes.innerHTML = `
-      <div><h4>A visitor</h4><p>${esc(c.buyer)}</p></div>
-      <div><h4>You learn</h4><p>${esc(c.learn)}</p></div>`;
-  }
-
   function setActive(idx) {
-    const first = active === -1;
     active = idx;
     dots.forEach((d, j) => { d.setAttribute('aria-pressed', String(j === idx)); });
     cards.forEach((el, j) => { el.classList.toggle('is-front', j === idx); });
-    paintPanel(cases[idx], idx);
-    if (!first && !reduced.matches) gsap.fromTo(panel.children, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out', stagger: 0.04, overwrite: true, clearProps: 'transform,opacity' });
+    live.textContent = `${idx + 1} of ${n}: ${CASES[idx].title}. ${CASES[idx].desc}`;
     syncClips();
     arm();
   }
@@ -186,7 +178,7 @@ export function mountUseCases(section) {
     const stopped = paused || tookOver || reduced.matches;
     pauseBtn.textContent = stopped ? 'Play' : 'Pause';
     pauseBtn.setAttribute('aria-pressed', String(stopped));
-    panel.setAttribute('aria-live', stopped ? 'polite' : 'off');
+    live.setAttribute('aria-live', stopped ? 'polite' : 'off');
     pauseBtn.hidden = reduced.matches;
   }
   function arm() {
@@ -220,7 +212,7 @@ export function mountUseCases(section) {
       if (!card) return;
       userTookOver();
       const i = Number(card.dataset.i);
-      if (i === active) open(cases[i]); else goTo(i);
+      if (i === active) open(CASES[i]); else goTo(i);
     },
   })[0];
 
@@ -232,7 +224,7 @@ export function mountUseCases(section) {
     else if (k === 'ArrowRight') next(1);
     else if (k === 'Home') goTo(0);
     else if (k === 'End') goTo(n - 1);
-    else if (k === 'Enter' || k === ' ') open(cases[active]);
+    else if (k === 'Enter' || k === ' ') open(CASES[active]);
     else return;
     e.preventDefault();
     userTookOver();
