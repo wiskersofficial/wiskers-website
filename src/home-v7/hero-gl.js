@@ -376,6 +376,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
       names: NAMES,
       buildMs,
       bgScene,
+      worldCam,
       at(from, t, seed = 1) {
         frozen = false;
         live().forEach((s) => { s.root.visible = false; s.reset(); s.setBackdrop?.(0); s.setActive?.(false); });
