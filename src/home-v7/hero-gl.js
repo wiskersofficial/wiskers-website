@@ -1,4 +1,4 @@
-// The home hero: "Interactive content at scale", morphing in place through five made-by-hand styles.
+// The home hero: "interactive content at scale", morphing in place through five made-by-hand styles.
 // Every style uses the same letters in the same places, and each change moves letter by letter in a scattered
 // order, so the words stay put while their material changes: glass is electroplated into chrome by lightning,
 // chrome's last bolt becomes the laser cutting the letters out of a plywood board, the workshop lights go down
@@ -104,9 +104,9 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
   const words = styles[0].items.map((it) => it.letter.word);
   const N = words.length;
 
-  // Fit the headline to the screen, leaving room for the bar at the bottom.
+  // Fit the headline to the screen, centred between the bar at the top and the one at the bottom.
   let width = 1, height = 1, baseDist = 10, scrollP = 0;
-  const span = { w: TARGET_WIDTH + 0.9, h: 3.95 };
+  const span = { w: TARGET_WIDTH + 0.9, h: 4.35 };
   function resize() {
     width = root.clientWidth; height = root.clientHeight;
     renderer.setSize(width, height, false);
@@ -122,7 +122,7 @@ export async function startHero({ root, canvas, pin, reduced, onStyle, onReady }
     const narrow = width < 720;
     const marginW = narrow ? 1.04 : 1.3;
     baseDist = Math.max((span.w * marginW) / 2 / (tanV * camera.aspect), (span.h * 1.5) / 2 / tanV);
-    group.position.y = baseDist * tanV * (narrow ? 0.1 : 0.06);
+    group.position.y = narrow ? baseDist * tanV * 0.04 : 0; // the headline block is centred on y = 0 (see placeLetters)
     Object.assign(view, { dist: baseDist, tanV, aspect: camera.aspect, gy: group.position.y, narrow });
     applyCamera();
   }
