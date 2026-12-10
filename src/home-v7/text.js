@@ -2,7 +2,7 @@
 import { Font } from 'three/addons/loaders/FontLoader.js';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 
-export const LINES = ['Interactive', 'content', 'at scale'];
+export const LINES = ['interactive', 'content', 'at scale'];
 export const TARGET_WIDTH = 10;
 export const MAX_LETTERS = 32;
 
@@ -14,9 +14,13 @@ export function loadFont(name) {
   return cache.get(name);
 }
 
-// Lay the three lines out at a common width. `fonts` and `sizes` are per line.
+// Tallest letter of each line (i-dot, l, t), as a fraction of the font size, measured from the font files.
+const TOP = [1.007, 0.858, 1.0];
+
+// Lay the three lines out so the widest one spans `width`, with `pad` clear space between lines (no overlap, however
+// large the middle word is), then centre the whole block on y = 0. `fonts` and `sizes` are per line.
 // Returns one record per letter: character, word index, glyph origin (x, baseline y) and size.
-export function placeLetters(fonts, sizes, { width = TARGET_WIDTH, gap = 1.25, space = 0.3 } = {}) {
+export function placeLetters(fonts, sizes, { width = TARGET_WIDTH, pad = 0.5, space = 0.3 } = {}) {
   const lines = LINES.map((text, li) => {
     const { font, kern, res } = fonts[li];
     const size = sizes[li];
@@ -32,15 +36,19 @@ export function placeLetters(fonts, sizes, { width = TARGET_WIDTH, gap = 1.25, s
     return { glyphs, width: pen, size, font };
   });
   const scale = width / Math.max(...lines.map((l) => l.width));
-  const lineGap = gap * lines[0].size * scale;
-  const baselines = [lineGap, 0, -lineGap * 0.98];
+  const eff = lines.map((l) => l.size * scale);
+  // The middle word sits on y = 0; the other two clear it by `pad`; then shift so the block's middle is y = 0.
+  const base = [eff[1] * TOP[1] + pad, 0, -(pad + eff[2] * TOP[2])];
+  const top = base[0] + eff[0] * TOP[0];
+  const mid = (top + base[2]) / 2;
+  const baselines = base.map((y) => y - mid);
   const letters = [];
   lines.forEach((line, li) => {
     line.glyphs.forEach((g) => {
-      letters.push({ ch: g.ch, word: li, font: line.font, size: line.size * scale, x: (g.pen - line.width / 2) * scale, y: baselines[li], index: letters.length });
+      letters.push({ ch: g.ch, word: li, font: line.font, size: eff[li], x: (g.pen - line.width / 2) * scale, y: baselines[li], index: letters.length });
     });
   });
-  return { letters, scale };
+  return { letters, scale, height: top - base[2] };
 }
 
 // Extrude one letter, centre it on its bounding box, and return the pivot in headline space.
@@ -67,7 +75,7 @@ export function getBase() {
   if (!baseCache) baseCache = (async () => {
     const { ShapeUtils } = await import('three');
     const [sans, serif] = await Promise.all([loadFont('sans'), loadFont('serif')]);
-    const { letters } = placeLetters([sans, serif, sans], [1, 1.2, 1]);
+    const { letters } = placeLetters([sans, serif, sans], [0.85, 1.9, 0.85]);
     return letters.map((l) => {
       const shapes = l.font.generateShapes(l.ch, l.size);
       let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;

@@ -35,8 +35,9 @@ body.home-v7 .hero-cta { font-size: 13px; font-weight: 700; padding: 9px 16px; b
 body.home-v7 .hero[data-tone="light"] .hero-cta { color: var(--ink); }
 
 /* The real headline: big and readable without JavaScript, kept for screen readers once the 3D is live. */
-.hero-title { position: absolute; inset: 0; z-index: 1; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 20px 14vh; text-align: center; font-size: clamp(46px, 10.5vw, 150px); font-weight: 700; line-height: .98; letter-spacing: -.035em; transition: opacity .5s ease; pointer-events: none; }
-.hero-title em { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 400; letter-spacing: -.02em; font-size: 1.12em; }
+.hero-title { position: absolute; inset: 0; z-index: 1; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 20px; text-align: center; font-size: clamp(46px, 10.5vw, 150px); font-weight: 700; line-height: .98; letter-spacing: -.035em; transition: opacity .5s ease; pointer-events: none; }
+.hero-title span { font-size: .6em; }
+.hero-title em { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 400; letter-spacing: -.02em; font-size: 1.55em; line-height: 1; }
 .hero.is-live .hero-title { opacity: 0; }
 /* Scrolling on: the hero becomes a card that shrinks a little, rounds its corners and lifts away with the page. */
 .hero-pin.is-pinned .hero { transform-origin: 50% 0; transform: translateY(calc(var(--card) * -3svh)) scale(calc(1 - var(--card) * .1)); border-radius: calc(var(--card) * 28px); box-shadow: 0 calc(var(--card) * 30px) calc(var(--card) * 70px) rgba(9, 21, 64, calc(var(--card) * .22)); }
@@ -70,7 +71,6 @@ body.home-v7 .hero[data-tone="light"] .hero-cta { color: var(--ink); }
   .hero-nav { display: none; }
   body.home-v7 .hero-cta { margin-left: auto; }
   .hero-foot { flex-direction: column; align-items: flex-start; gap: 14px; }
-  .hero-title { padding-bottom: 20vh; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-pin { height: auto; }
