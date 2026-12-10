@@ -1020,14 +1020,16 @@ export async function createHolo(ctx) {
     st.world = world; st.build = build; st.brk = brk; st.press = press; st.count = count;
   }
 
-  let sceneAt = -1e9, holdStart = 0, debug = null;
+  // scene() runs before tick() in the same frame, so this flag says whether a change is driving this frame.
+  let sceneNow = false, holdStart = 0, debug = null;
   // While the scene holds, the three lines move apart in depth, one to the front, one to the middle and one to
   // the back, hold there for a moment, and are back in place well before the scene changes.
   const depth = { k: 0 };
   const LINE_Z = [-2.6, -0.8, 1.1];
+  const holdLift = (now) => Math.sin(now / 1000 * 0.2) * 0.04 * L.unit;
   function camHold(now) {
     ctx.camFx.pitch = PITCH;
-    ctx.camFx.lift = Math.sin(now / 1000 * 0.2) * 0.04 * L.unit;
+    ctx.camFx.lift = holdLift(now);
   }
   layout();
   st.base = 0; st.baseCount = 2; st.world = 0;
@@ -1045,18 +1047,21 @@ export async function createHolo(ctx) {
       W.uWire.value = 0; W.uFade.value = 1; blueU.value = 0; LU.uWarm.value = 0; st.outGlitch = 0; groundU.uBlueLine.value = 0;
       worldObjs.forEach((w) => { w.hideAt = false; });
       holdStart = performance.now();
+      sceneNow = false;
       // The scene holds on the world that built during the arrival, then makes two more choices.
       st.base = st.world; st.baseCount = st.count;
     },
     debug(k, u, wire = 0, ca = 0) { debug = { k, u, wire, ca }; },
     scene(role, t, other) {
-      sceneAt = performance.now();
+      sceneNow = true;
       debug = null;
+      const now = performance.now();
       if (role === 'in') {
         // The plywood tips back into the desk; the camera rises to look down on the table.
         // The camera rises to look down on the table once the board has dissolved.
         const u = ease(clamp01((t - 0.46) / 0.44));
         ctx.camFx.pitch = PITCH * u;
+        ctx.camFx.lift = holdLift(now) * u;
         LU.uWarm.value = other === 'laser' ? 1 - clamp01((t - 0.2) / 0.5) : 0;
         W.uWire.value = 0; W.uFade.value = 1; blueU.value = 0; st.outGlitch = 0; groundU.uBlueLine.value = 0;
         beamU.uAmt.value = clamp01((t - 0.18) / 0.3);
@@ -1073,7 +1078,7 @@ export async function createHolo(ctx) {
         const top = L.ty + L.ph + L.pd * 0.035;
         ctx.camFx.pitch = lerp(PITCH, 1.55, e);
         ctx.camFx.dz = L.cz * e;
-        ctx.camFx.lift = top * e;
+        ctx.camFx.lift = lerp(holdLift(now), top, e);
         const halfTarget = (L.pw / COLS) * ctx.lineRes.x / (2 * 120);
         const halfNow = ctx.view.dist * ctx.view.tanV * ctx.view.aspect;
         ctx.camFx.zoom = (halfNow / halfTarget - 1) * e;
@@ -1087,7 +1092,8 @@ export async function createHolo(ctx) {
       }
     },
     tick(time, now) {
-      const inScene = now - sceneAt < 80;
+      const inScene = sceneNow;
+      sceneNow = false;
       if (!inScene) {
         if (debug) {
           st.world = debug.k; st.build = debug.u; st.brk = 0; st.press = 0; W.uWire.value = debug.wire;
