@@ -2,7 +2,7 @@
 import { Font } from 'three/addons/loaders/FontLoader.js';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 
-export const LINES = ['Interactive', 'experiences', 'at scale'];
+export const LINES = ['Interactive', 'content', 'at scale'];
 export const TARGET_WIDTH = 10;
 export const MAX_LETTERS = 32;
 
@@ -94,6 +94,6 @@ function shiftCurve(c, dx, dy) {
 
 // The same random order is never used twice in a row: each change picks a fresh one.
 export function letterDelays(count, words, rand = Math.random) {
-  // Most letters change in a scattered order; "experiences" starts later and gets the longer, bigger moment.
+  // Most letters change in a scattered order; "content" starts later and gets the longer, bigger moment.
   return Array.from({ length: count }, (_, i) => (words[i] === 1 ? 0.28 + rand() * 0.3 : rand() * 0.42));
 }

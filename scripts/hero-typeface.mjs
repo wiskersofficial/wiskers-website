@@ -11,7 +11,7 @@ const opentype = (await import(pathToFileURL(resolve(process.argv[2])).href)).de
 
 // Each style of the hero has its own typeface. Fonts come from @fontsource packages (all SIL OFL):
 // found in node_modules, or unpacked under FONTSOURCE_DIR/<name>/package (npm pack @fontsource/<name>).
-const WORDS = ['Interactive', 'experiences', 'at', 'scale'];
+const WORDS = ['Interactive', 'content', 'at', 'scale'];
 const font = (name, file) => {
   const local = resolve(root, 'node_modules/@fontsource', name, 'files', file);
   return process.env.FONTSOURCE_DIR ? resolve(process.env.FONTSOURCE_DIR, name, 'package/files', file) : local;

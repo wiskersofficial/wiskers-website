@@ -1,4 +1,4 @@
-// The home hero: "Interactive experiences at scale", morphing in place through five made-by-hand styles.
+// The home hero: "Interactive content at scale", morphing in place through five made-by-hand styles.
 // Every style uses the same letters in the same places, and each change moves letter by letter in a scattered
 // order, so the words stay put while their material changes: glass is electroplated into chrome by lightning,
 // chrome's last bolt becomes the laser cutting the letters out of a plywood board, the workshop lights go down
