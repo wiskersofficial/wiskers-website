@@ -250,7 +250,7 @@ export async function createPrint(ctx) {
       lb.position.set(end[0] + (dir > 0 ? 0.6 : -2.1), end[1], 0);
       add(lb, 4 + k);
     });
-    // A dimension line under "experiences".
+    // A dimension line under "content".
     const yb = bounds[1].y - 0.85;
     add(mkOverlayLine([[bounds[1].x0, yb + 0.12], [bounds[1].x0, yb - 0.12], [bounds[1].x0, yb], [bounds[1].x1, yb], [bounds[1].x1, yb + 0.12], [bounds[1].x1, yb - 0.12]], 1.1, 0.6), 7);
   }
