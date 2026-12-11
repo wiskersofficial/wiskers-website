@@ -12,7 +12,7 @@
 <style>
   :root { --ground:#FFF1EA; --clay:#FFE4D6; --clay2:#FBD3C0; --ink:#3A2748; --ink2:#7B6A86; --lemon:#FFD84D; --pink:#FF9EC0;
     --display:"Syne",system-ui,sans-serif; --body:"Manrope",system-ui,sans-serif; --hand:"Caveat","Bradley Hand",cursive;
-    --ease:cubic-bezier(.32,.72,0,1); --u:4px; }
+    --ease:cubic-bezier(.32,.72,0,1); --u:calc(min(100vw, 100svh * .5) / 97.5); }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html{background:var(--ground)}
   body{margin:0;color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
@@ -72,11 +72,14 @@
   .dot.sel::before{background:var(--ink);box-shadow:0 0 0 3px var(--lemon)}
   @keyframes br{50%{transform:scale(1.35);box-shadow:0 0 0 1px rgba(58,39,72,.35),0 0 22px rgba(255,216,77,.95)}}
   /* kitchen */
-  #kit{position:absolute;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 18px);padding:14px 16px;border-radius:20px;background:rgba(58,39,72,.88);color:var(--ground);opacity:0;visibility:hidden}
-  #kit h2{font:800 calc(var(--u)*8)/1.05 var(--display);letter-spacing:-.02em}
-  #kit p{margin-top:6px;font:500 calc(var(--u)*3.6)/1.45 var(--body);color:#F1DCD0;text-wrap:pretty}
+  #kit{position:absolute;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 14px);padding:12px 16px 13px;border-radius:18px;background:rgba(58,39,72,.9);color:var(--ground);opacity:0;visibility:hidden}
+  #kit h2{font:800 calc(var(--u)*6.2)/1.08 var(--display);letter-spacing:-.02em}
+  #kit p{margin-top:5px;font:500 calc(var(--u)*3.3)/1.4 var(--body);color:#F1DCD0;text-wrap:pretty}
   #kit .hl{background:var(--lemon);animation:none;color:var(--ink);padding:1px 6px;border-radius:6px;font-weight:700}
   #foot{position:absolute;left:24px;right:24px;bottom:calc(env(safe-area-inset-bottom) + 132px);text-align:center;font:500 calc(var(--u)*3.5)/1.4 var(--body);color:var(--ink2);opacity:0;visibility:hidden}
+  .bagel-px{display:none!important}
+  html,body{scrollbar-width:none;-ms-overflow-style:none}
+  html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
   @media (prefers-reduced-motion:reduce){.dot::before{animation:none}}
 </style>
 </head>
