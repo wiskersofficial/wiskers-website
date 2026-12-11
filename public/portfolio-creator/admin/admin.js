@@ -1,4 +1,4 @@
-/* Responses viewer for the portfolio creator. Wiskers owners only: it needs the admin key (a Worker secret). */
+/* Responses viewer for the portfolio creator. wiskers owners only: it needs the admin key (a Worker secret). */
 (() => {
   'use strict';
   const API = '/api/portfolio/admin', app = document.getElementById('app');
@@ -29,8 +29,8 @@
     const items = data.items;
     app.innerHTML = `<h2 style="margin:30px 0 6px">Responses <small class="meta">${items.length}</small></h2>
       <p class="step-p">Newest first. Drafts are people who uploaded something but did not press send.</p>
-      <table><thead><tr><th>Who</th><th>Status</th><th>Sent</th><th>Answers</th><th>Photos</th><th>Voice</th><th>CV</th></tr></thead><tbody>
-      ${items.map((i) => `<tr class="row" data-id="${i.id}"><td><b>${esc(i.name || '(no name yet)')}</b><br><span class="meta">${esc(i.email || '')}</span></td><td><span class="pill ${i.status}">${i.status}</span></td><td class="meta">${when(i.submitted_at || i.created_at)}</td><td>${i.answerCount}</td><td>${i.photos}</td><td>${i.voices}</td><td>${i.cvs}</td></tr>`).join('') || '<tr><td colspan="7">Nothing yet.</td></tr>'}
+      <table><thead><tr><th>Who</th><th>Status</th><th>Sent</th><th>Answers</th><th>Photos</th><th>CV</th></tr></thead><tbody>
+      ${items.map((i) => `<tr class="row" data-id="${i.id}"><td><b>${esc(i.name || '(no name yet)')}</b><br><span class="meta">${esc(i.email || '')}</span></td><td><span class="pill ${i.status}">${i.status}</span></td><td class="meta">${when(i.submitted_at || i.created_at)}</td><td>${i.answerCount}</td><td>${i.photos}</td><td>${i.cvs}</td></tr>`).join('') || '<tr><td colspan="6">Nothing yet.</td></tr>'}
       </tbody></table>`;
     app.querySelectorAll('tr.row').forEach((r) => r.addEventListener('click', () => detail(r.dataset.id)));
   }
@@ -57,8 +57,9 @@
       <p class="meta">${esc(JSON.stringify(s.prefs))}</p>
       <h3 style="margin-top:28px">Photos</h3><div class="gal" id="gal-photo"></div>
       <h3>Pictures of their work</h3><div class="gal" id="gal-work"></div>
-      <h3>Voice notes</h3><ul class="voices" id="voices" style="color:var(--navy)"></ul>
       <h3>CV</h3><ul class="filelist" id="cvs"></ul>
+      <h3>Logos</h3><ul class="filelist" id="logos"></ul>
+      <h3>Other files</h3><ul class="filelist" id="others"></ul>
       <h3 style="margin-top:28px">Answers</h3>
       ${sections.map((x) => `<h4 class="meta" style="text-transform:uppercase;margin:22px 0 8px">${esc(x.title)}</h4><dl class="qa">${x.qs.map((q) => `<dt>${esc(q.label)}</dt><dd>${esc(s.answers[q.id])}</dd>`).join('')}</dl>`).join('') || '<p>No written answers.</p>'}
       ${other.length ? `<h4>Other</h4><dl class="qa">${other.map((k) => `<dt>${esc(k)}</dt><dd>${esc(s.answers[k])}</dd>`).join('')}</dl>` : ''}`;
@@ -70,7 +71,11 @@
     for (const f of files) {
       const url = await blobUrl(id, f);
       if (f.kind === 'photo' || f.kind === 'work') app.querySelector(`#gal-${f.kind}`).insertAdjacentHTML('beforeend', `<a href="${url}" target="_blank" title="${esc(f.name)}"><img src="${url}" alt="${esc(f.name)}"></a>`);
-      else if (f.kind === 'voice') app.querySelector('#voices').insertAdjacentHTML('beforeend', `<li><span class="meta">${esc(f.q ? (labels[f.q] || f.q) : 'Free talk')}</span><audio controls src="${url}"></audio></li>`);
+      else if (f.kind === 'file') {
+        // never open an uploaded SVG in a tab: show it as an image and offer a download
+        const pic = /^image\/(png|jpeg|webp|gif|svg\+xml)/.test(f.mime);
+        app.querySelector(f.q === 'logo' ? '#logos' : '#others').insertAdjacentHTML('beforeend', `<li>${pic ? `<img alt="" width="56" height="56" style="object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:3px" src="${url}">` : ''}<a href="${url}" download="${esc(f.name)}">${esc(f.name)}</a> <small>${Math.round(f.size / 1000)} KB · ${esc(f.mime)}</small></li>`);
+      }
       else if (f.kind === 'cv') app.querySelector('#cvs').insertAdjacentHTML('beforeend', `<li><a href="${url}" download="${esc(f.name)}">${esc(f.name)}</a> <small>${Math.round(f.size / 1000)} KB</small></li>`);
     }
   }

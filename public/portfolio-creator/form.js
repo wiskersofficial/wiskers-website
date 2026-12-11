@@ -146,60 +146,32 @@
     const f = S.files.find((x) => x.id === d.dataset.del); if (f) { await removeFile(f); renderCv(); }
   });
 
-  // ---------- voice notes (recording we keep) ----------
-  const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
-  function makeRecorder({ onFinish, onTick, onState, max = 300 }) {
-    let rec, stream, chunks = [], t0, timer;
-    return {
-      get live() { return !!rec && rec.state === 'recording'; },
-      async start() {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find((m) => MediaRecorder.isTypeSupported(m)) || '';
-        rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
-        chunks = [];
-        rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-        rec.onstop = () => {
-          stream.getTracks().forEach((t) => t.stop()); clearInterval(timer); onState(false);
-          const secs = Math.round((Date.now() - t0) / 1000);
-          if (secs >= 1) onFinish(new Blob(chunks, { type: rec.mimeType || mime || 'audio/webm' }), secs);
-        };
-        rec.start(1000); t0 = Date.now(); onState(true); onTick(0);
-        timer = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); onTick(s); if (s >= max) this.stop(); }, 500);
-      },
-      stop() { if (rec && rec.state !== 'inactive') rec.stop(); }
-    };
+  // ---------- logo and other files ----------
+  const isPic = (f) => /^image\/(png|jpeg|webp|gif|svg\+xml)/.test(f.mime || '');
+  function renderFiles(q) {
+    const ul = $(`#list-${q}`);
+    ul.innerHTML = S.files.filter((f) => f.kind === 'file' && (f.q || 'other') === q).map((f) => `<li>${isPic(f) ? `<img alt="" width="44" height="44" style="object-fit:contain;background:#fff;border-radius:3px;border:1px solid var(--line)" src="${local.get(f.id) || fileUrl(f)}">` : ''}<span>${esc(f.name)} <small>${fmtSize(f.size)}</small></span><button type="button" class="del" data-fdel="${f.id}">Remove</button></li>`).join('') + (pendingFiles[q] || []).map((p) => `<li class="${p.error ? 'err' : ''}">${esc(p.name)} ${p.error ? esc(p.error) : '<small>uploading…</small>'}</li>`).join('');
   }
-  const voicesFor = (q) => S.files.filter((f) => f.kind === 'voice' && (f.q || 'free') === q);
-  function renderVoices(q) {
-    const ul = q === 'free' ? $('#voices-free') : $(`#qv-${q}`); if (!ul) return;
-    ul.innerHTML = voicesFor(q).map((f) => `<li><audio controls preload="none" src="${local.get(f.id) || fileUrl(f)}"></audio><button type="button" class="del" data-vdel="${f.id}">Remove</button></li>`).join('');
+  const pendingFiles = { logo: [], other: [] };
+  async function handleFiles(files, q) {
+    for (const file of files) {
+      const p = { name: file.name, error: '' };
+      pendingFiles[q].push(p); renderFiles(q);
+      try {
+        const f = await upload(file, { kind: 'file', name: file.name, q });
+        if (isPic(f)) local.set(f.id, URL.createObjectURL(file));
+      } catch (e) { p.error = e.message || 'Upload failed'; renderFiles(q); continue; }
+      pendingFiles[q] = pendingFiles[q].filter((x) => x !== p);
+    }
+    renderFiles(q); refreshBar();
   }
-  async function saveVoice(blob, q) {
-    const ext = /mp4/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm';
-    const f = await upload(blob, { kind: 'voice', name: `voice-${q}.${ext}`, q: q === 'free' ? '' : q });
-    local.set(f.id, URL.createObjectURL(blob)); renderVoices(q); refreshBar();
-  }
-  document.addEventListener('click', async (e) => {
-    const d = e.target.closest('[data-vdel]'); if (!d) return;
-    const f = S.files.find((x) => x.id === d.dataset.vdel); if (!f) return;
-    await removeFile(f); renderVoices(f.q || 'free'); refreshBar();
+  ['logo', 'other'].forEach((q) => {
+    wireDrop(q, 'file', (files) => handleFiles(files, q));
+    $(`#list-${q}`).addEventListener('click', async (e) => {
+      const d = e.target.closest('[data-fdel]'); if (!d) return;
+      const f = S.files.find((x) => x.id === d.dataset.fdel); if (f) { await removeFile(f); renderFiles(q); refreshBar(); }
+    });
   });
-  // main "talk it through" recorder
-  (() => {
-    const btn = $('#rec-main'), label = $('.rec-label', btn), time = $('.rec-time', btn), note = $('#rec-note');
-    if (!canRecord) { btn.disabled = true; note.textContent = 'Recording is not available in this browser. You can type instead, or try Chrome or Safari.'; return; }
-    const r = makeRecorder({
-      max: 300,
-      onTick: (s) => { time.textContent = mmss(s); },
-      onState: (live) => { btn.classList.toggle('live', live); label.textContent = live ? 'Stop' : 'Record'; btn.setAttribute('aria-label', live ? 'Stop recording' : 'Start recording'); if (!live) time.textContent = '0:00'; },
-      onFinish: async (blob) => { note.textContent = 'Uploading your recording…'; try { await saveVoice(blob, 'free'); note.textContent = 'Saved. Record another if you like.'; } catch (e) { note.textContent = `Could not save that: ${e.message}`; } }
-    });
-    btn.addEventListener('click', async () => {
-      if (r.live) return r.stop();
-      note.textContent = '';
-      try { await r.start(); } catch (e) { note.textContent = e && e.name === 'NotAllowedError' ? 'The microphone is blocked. Allow it in the address bar and try again.' : 'Could not start the microphone.'; }
-    });
-  })();
 
   // ---------- questions ----------
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -211,9 +183,8 @@
         <div class="q" data-q="${q.id}">
           <label for="q-${q.id}">${esc(q.label)}${q.help ? `<span class="help">${esc(q.help)}</span>` : ''}</label>
           <textarea id="q-${q.id}" rows="${q.rows || 3}" maxlength="6000" placeholder="${esc(q.example || 'Type, or tap the mic and talk')}"></textarea>
-          <button type="button" class="mic" aria-pressed="false" aria-label="${SR ? 'Dictate your answer' : 'Record a voice answer'}: ${esc(q.label)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+          <button type="button" class="mic" aria-pressed="false" aria-label="Dictate your answer: ${esc(q.label)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
           <div class="interim" aria-live="off"></div>
-          <ul class="voices qvoices" id="qv-${q.id}"></ul>
         </div>`).join('')}</div>
     </details>`).join('');
 
@@ -247,14 +218,6 @@
         btn.classList.add('live'); btn.setAttribute('aria-pressed', 'true'); ta.classList.add('live'); say('');
         try { rec.start(); } catch { say('Could not start dictation. Try again.'); }
       });
-    } else if (canRecord) {
-      // No live dictation in this browser (Firefox, for one): the mic records a voice note we transcribe later.
-      const r = makeRecorder({
-        max: 180, onTick: () => {},
-        onState: (live) => { btn.classList.toggle('live', live); btn.setAttribute('aria-pressed', String(live)); },
-        onFinish: async (blob) => { say('Uploading your voice note…'); try { await saveVoice(blob, q.id); say('Voice note saved for that question. We will transcribe it.'); } catch (e) { say(`Could not save that: ${e.message}`); } }
-      });
-      btn.addEventListener('click', async () => { if (r.live) return r.stop(); try { await r.start(); say('Recording. Tap the mic again to stop.'); } catch { say('The microphone is blocked or unavailable.'); } });
     } else { btn.hidden = true; }
   }
   window.PC_SECTIONS.forEach((sec) => sec.questions.forEach((q) => {
@@ -263,7 +226,7 @@
     ta.addEventListener('input', () => { S.answers[q.id] = ta.value; save(); refreshBar(); });
     setupMic(el, q);
   }));
-  $('#dict-note').textContent = SR ? '' : (canRecord ? 'Your browser cannot type what you say, so the mic next to each question records a voice note instead. We transcribe it.' : '');
+  $('#dict-note').textContent = SR ? '' : 'This browser cannot take dictation, so please type your answers. For the mic, open this page in Chrome or Safari.';
 
   // ---------- look and feel ----------
   $('#styles').innerHTML = window.PC_STYLES.map((s) => `
@@ -287,15 +250,15 @@
   // ---------- progress ----------
   function refreshBar() {
     const answered = Object.values(S.answers).filter((v) => v && v.trim()).length;
-    const photos = S.files.filter((f) => f.kind === 'photo').length, voices = S.files.filter((f) => f.kind === 'voice').length;
+    const photos = S.files.filter((f) => f.kind === 'photo').length, others = S.files.filter((f) => f.kind === 'file').length;
     window.PC_SECTIONS.forEach((sec) => {
-      const n = sec.questions.filter((q) => (S.answers[q.id] || '').trim() || voicesFor(q.id).length).length;
+      const n = sec.questions.filter((q) => (S.answers[q.id] || '').trim()).length;
       const c = $(`[data-count="${sec.id}"]`); c.textContent = n ? `${n} answered` : 'skip'; c.classList.toggle('has', n > 0);
     });
     const bits = [];
     if (answered) bits.push(`${answered} answered`);
     if (photos) bits.push(`${photos} photo${photos === 1 ? '' : 's'}`);
-    if (voices) bits.push(`${voices} recording${voices === 1 ? '' : 's'}`);
+    if (others) bits.push(`${others} file${others === 1 ? '' : 's'}`);
     const bar = $('#bar'); bar.hidden = !bits.length || !$('#done').hidden; $('#bar-text').textContent = bits.join(' · ');
   }
 
@@ -318,7 +281,7 @@
       form.hidden = true; $('.hero').hidden = true; $('#done').hidden = false; $('#bar').hidden = true;
       $('#done').focus(); window.scrollTo({ top: 0 });
     } catch (e2) { errEl.textContent = e2.message; }
-    btn.disabled = false; btn.firstChild.textContent = 'Send it to Wiskers ';
+    btn.disabled = false; btn.firstChild.textContent = 'Send it to wiskers ';
   });
   $('#again').addEventListener('click', () => { form.hidden = false; $('.hero').hidden = false; $('#done').hidden = true; refreshBar(); window.scrollTo({ top: $('#send').offsetTop - 20 }); });
   $('#download').addEventListener('click', () => {
@@ -339,8 +302,7 @@
         else if (r.ok) { S.files = (await r.json()).files || []; save(); }
       } catch { /* offline: show what we have */ }
     }
-    ['photo', 'work'].forEach(renderThumbs); renderCv(); renderVoices('free');
-    window.PC_SECTIONS.forEach((sec) => sec.questions.forEach((q) => renderVoices(q.id)));
+    ['photo', 'work'].forEach(renderThumbs); renderCv(); renderFiles('logo'); renderFiles('other');
     refreshBar();
   })();
 })();
