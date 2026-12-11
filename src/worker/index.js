@@ -2,10 +2,13 @@
  * running this code. Only /api/* reaches it (run_worker_first in wrangler.jsonc).
  *
  *   POST /api/events-enquiry   the booking form on /events: two answers, emailed to hello@wiskers.click
+ *   /api/portfolio/*           the portfolio creator form on /portfolio-creator (see portfolio.js)
  *
  * Email goes out through the send_email binding (Cloudflare Email Service). Docs:
  * https://developers.cloudflare.com/email-service/api/send-emails/workers-api/
  */
+import { handlePortfolio } from './portfolio.js';
+
 const TO = 'hello@wiskers.click';
 const FROM = { email: 'events@wiskers.click', name: 'Wiskers events page' };
 const LIMITS = { who: 400, want: 1500 };
@@ -60,6 +63,7 @@ export default {
       if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: { Allow: 'POST' } });
       return handleEnquiry(request, env);
     }
+    if (url.pathname.startsWith('/api/portfolio/')) return handlePortfolio(request, env, url);
     return env.ASSETS.fetch(request);
   },
 };
