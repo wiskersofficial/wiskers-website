@@ -8,6 +8,7 @@
 <title>Frontline - Use case: trainer results</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%232a1b14'/%3E%3Cpath d='M16 6c4.6 0 8 4.3 8 10s-3.4 10-8 10-8-4.3-8-10 3.4-10 8-10z' fill='%23f4ecdd'/%3E%3Cpath d='M16 7.5c-2.2 3.2 2.2 5.6 0 8.8s2.2 5.6 0 8.2' fill='none' stroke='%23b4622d' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
+  html[data-embed] .bar a, html[data-embed] #toggle { display: none; }
   /* Tarnwick Coffee Co. is a fictional company used for this demonstration. Same palette as the practice page. */
   :root { color-scheme: light; --ink: #2a1b14; --muted: #6b5a4e; --bg: #f4ecdd; --card: #fcf9f3; --line: #e4d8c5; --accent: #b4622d; --accent-deep: #8f4a1f; --good: #3f7a5e; --warn: #9a3f12; --bar: #2a1b14; --bar-ink: #f4ecdd; --r: 14px;
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; }
@@ -66,6 +67,7 @@
   <div id="body"></div>
 </main>
 <script>
+if (new URLSearchParams(location.search).has('embed')) document.documentElement.dataset.embed = '1'
 const STEPS = [['dock', 'Lock the portafilter in'], ['cup', 'Put the cup under the head'], ['brew', 'Press the brew button'], ['steam', 'Steam the milk'], ['pour', 'Pour the milk']]
 const KEY = 'wiskers.coffee.runs', EX = new URLSearchParams(location.search).has('example') || localStorage.getItem('wiskers.coffee.example') === '1'
 const $ = (id) => document.getElementById(id)
@@ -93,8 +95,11 @@ function example() {
 function load() { try { return JSON.parse(localStorage.getItem(KEY) || '[]') } catch { return [] } }
 
 function render() {
-  const runs = EX ? example() : load()
+  const mine = load()
+  // In example mode, add any runs made on this device, marked as yours, so a person can see themselves in a team.
+  const runs = EX ? [...example(), ...mine.map((r) => ({ ...r, you: true }))] : mine
   $('tag').hidden = !EX
+  $('tag').textContent = mine.length && EX ? 'Example team (made up), plus your run' + (mine.length > 1 ? 's' : '') + ' from this device' : 'Example data, not real trainees'
   $('toggle').textContent = EX ? 'Show my runs on this device' : 'Show example team data'
   $('toggle').onclick = () => { localStorage.setItem('wiskers.coffee.example', EX ? '0' : '1'); location.search = ''; location.reload() }
   const scored = runs.filter((r) => r.mode === 'scenario')
@@ -121,7 +126,7 @@ function render() {
   ]
   const maxH = Math.max(1, ...per.map((p) => p.hes))
   const stepRows = per.map((p) => `<tr><td>${esc(p.name)}</td><td class="n">${fmt(p.med)}</td><td class="n">${p.mist}</td><td class="n">${p.miss}</td><td style="width:26%"><div class="meter"><i style="width:${(p.hes / maxH) * 100}%"></i></div></td></tr>`).join('')
-  const runRows = [...runs].reverse().map((r) => `<tr><td>${new Date(r.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</td><td>${r.mode === 'scenario' ? 'The order' : 'Guided'}</td><td class="n">${r.score == null ? '-' : r.score}</td><td class="n">${fmt(r.ms || 0)}</td><td class="n">${(r.mistakes || []).length}</td><td class="n">${r.asks || 0}</td><td>${esc((r.mistakes || []).map((m) => m.label).join('; ') || '-')}</td></tr>`).join('')
+  const runRows = [...runs].reverse().map((r) => `<tr${r.you ? ' style="background:rgba(180,98,45,.12)"' : ''}><td>${r.you ? '<b>You</b> · ' : ''}${new Date(r.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</td><td>${r.mode === 'scenario' ? 'The order' : 'Guided'}</td><td class="n">${r.score == null ? '-' : r.score}</td><td class="n">${fmt(r.ms || 0)}</td><td class="n">${(r.mistakes || []).length}</td><td class="n">${r.asks || 0}</td><td>${esc((r.mistakes || []).map((m) => m.label).join('; ') || '-')}</td></tr>`).join('')
   $('body').innerHTML = `<h2>The signals that matter</h2><div class="hi">${cards.join('')}</div>
     <h2>Every step</h2><div class="wrap"><table><thead><tr><th>Step</th><th class="n">Median time</th><th class="n">Runs with a mistake</th><th class="n">Runs that missed the spot</th><th>Hesitation</th></tr></thead><tbody>${stepRows}</tbody></table></div>
     <h2>Every run</h2><div class="wrap"><table><thead><tr><th>When</th><th>Mode</th><th class="n">Score</th><th class="n">Time</th><th class="n">Mistakes</th><th class="n">Coach asks</th><th>What went wrong</th></tr></thead><tbody>${runRows}</tbody></table></div>`

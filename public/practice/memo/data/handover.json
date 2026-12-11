@@ -1,0 +1,108 @@
+{
+  "title": "From January, every handover gets a written note",
+  "kicker": "Team memo",
+  "date": "11 December 2026",
+  "from": "Head of Operations",
+  "to": "Sales, support and customer success",
+  "starts": "Monday 5 January",
+  "parts": [
+    {
+      "title": "Why this, and why now",
+      "lede": "Three customers this quarter had to repeat their whole story to a new person.",
+      "text": ["When a deal closes, what was promised lives in the seller's head and a few emails. The next team starts from scratch. A short written note fixes that, and it takes ten minutes."]
+    },
+    {
+      "title": "What changes",
+      "text": ["Every closed deal gets a **handover note** before the kickoff call. The seller writes it, and the customer success lead signs it off."],
+      "flow": ["Deal closes", "Seller writes the note", "Success lead signs it off", "Kickoff within 48 hours", "First check-in"],
+      "flowHighlight": 1,
+      "after": ["No note, no kickoff. The call is not booked until the note is signed off."]
+    },
+    { "title": "What it means for you", "roles": true },
+    {
+      "title": "What does not change",
+      "pair": [
+        { "title": "Deals and commission", "text": "How deals are counted and paid stays exactly as it is." },
+        { "title": "Customer contracts", "text": "Nothing in any contract or its terms changes." }
+      ]
+    },
+    {
+      "title": "What is not done yet",
+      "bullets": [
+        "The template is still a draft. The final version is shared on Wednesday.",
+        "Existing customers are not covered yet. Dates for them come in the new year."
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "id": "sales", "label": "Sales", "blurb": "You close the deals",
+      "for": "Write the note the day the deal closes. Use the template: what was promised, who matters, what worries them.",
+      "q": {
+        "question": "A deal closes on Monday morning. What do you do?",
+        "options": [
+          { "text": "Wait for the kickoff call, then write the note.", "correct": false, "claim": "when-note", "why": "The note comes first. The kickoff call is not booked until it is signed off.", "reveals": "thought the note could wait until after the kickoff", "resend": "Write the note the day the deal closes. No note, no kickoff." },
+          { "text": "Write the note today, using the template.", "correct": true, "why": "You know what was promised, so you write it, the day the deal closes." },
+          { "text": "Ask customer success to write it.", "correct": false, "claim": "who-writes", "why": "Customer success signs the note off. The seller writes it.", "reveals": "thought customer success writes the note", "resend": "The seller writes the note, the day the deal closes. Customer success signs it off." }
+        ]
+      }
+    },
+    {
+      "id": "support", "label": "Support", "blurb": "You answer customers",
+      "for": "You can read every note. Check it before your first call with a new customer.",
+      "q": {
+        "question": "A new customer is about to get their first call from you. What do you do first?",
+        "options": [
+          { "text": "Write the handover note for them.", "correct": false, "claim": "who-writes", "why": "Support does not write the notes. The seller does, and support can read every one.", "reveals": "thought support writes the note", "resend": "The seller writes the note. You read it before your first call with the customer." },
+          { "text": "Wait for customer success to brief you.", "correct": false, "claim": "support-reads", "why": "You do not need a briefing. The note is there for you to read before the call.", "reveals": "thought they had to wait to be briefed", "resend": "You can read every note. Check it before your first call with a new customer." },
+          { "text": "Read the handover note for that customer.", "correct": true, "why": "Support can read every note, so you start the call already knowing the story." }
+        ]
+      }
+    },
+    {
+      "id": "success", "label": "Customer success", "blurb": "You look after them after the sale",
+      "for": "Read it before kickoff, and sign it off or send it back within one working day.",
+      "q": {
+        "question": "A seller sends you a note at 9am. When do you need to sign it off or send it back?",
+        "options": [
+          { "text": "Within one working day.", "correct": true, "why": "One working day keeps the kickoff on track. The call is not booked until the note is signed off." },
+          { "text": "Whenever suits, as long as it is before the kickoff.", "correct": false, "claim": "signoff-time", "why": "Sign-off has its own deadline: one working day.", "reveals": "thought sign-off had no deadline of its own", "resend": "Sign the note off, or send it back, within one working day." },
+          { "text": "By the end of the week.", "correct": false, "claim": "signoff-time", "why": "A week is too long. The kickoff happens within 48 hours, and it waits for your sign-off.", "reveals": "thought sign-off could wait a week", "resend": "Sign the note off, or send it back, within one working day." }
+        ]
+      }
+    }
+  ],
+  "claims": {
+    "who-writes": { "part": 2, "text": "The seller writes it, and the customer success lead signs it off." },
+    "when-note": { "part": 3, "text": "Write the note the day the deal closes." },
+    "support-reads": { "part": 3, "text": "You can read every note. Check it before your first call with a new customer." },
+    "signoff-time": { "part": 3, "text": "Sign it off or send it back within one working day." }
+  },
+  "blockers": [
+    { "id": "none", "label": "Nothing. I'm ready to start" },
+    { "id": "template", "label": "The template isn't ready yet" },
+    { "id": "time", "label": "I don't have the time" },
+    { "id": "how", "label": "I'm not sure how to do it" },
+    { "id": "disagree", "label": "I disagree with part of this" }
+  ],
+  "sample": {
+    "note": "An invented team of 40: you, plus 39 people made up for this demo.",
+    "teams": [
+      { "id": "sales", "label": "Sales" },
+      { "id": "support", "label": "Support" },
+      { "id": "success", "label": "Customer success" }
+    ],
+    "people": [
+      ["Maya C.", "sales", "ready"], ["Tom A.", "sales", "misread", "who-writes", "thinks customer success writes the note"], ["Priya N.", "sales", "ready"], ["Jonas W.", "sales", "blocked", "template", "waiting on the template"],
+      ["Hannah O.", "sales", "ready"], ["Luis M.", "sales", "ready"], ["Sofia R.", "sales", "disagree", "", "disagrees with part of it"], ["Ben C.", "sales", "ready"],
+      ["Aisha K.", "sales", "misread", "who-writes", "thinks customer success writes the note"], ["Dan F.", "sales", "ready"], ["Elena P.", "sales", "blocked", "time", "no time for it this month"], ["Marcus R.", "sales", "ready"],
+      ["Nora L.", "sales", "unfinished", "", "stopped at part 3"], ["Sam P.", "sales", "ready"], ["Chloe D.", "sales", "ready"], ["Kofi M.", "sales", "blocked", "template", "waiting on the template"], ["Ruth A.", "sales", "ready"],
+      ["Ivy T.", "support", "ready"], ["Omar H.", "support", "misread", "who-writes", "thinks support writes the note"], ["Grace L.", "support", "ready"], ["Felix N.", "support", "unfinished", "", "never reached the question"],
+      ["Zara A.", "support", "ready"], ["Leo B.", "support", "disagree", "", "disagrees with part of it"], ["Mei I.", "support", "ready"], ["Callum B.", "support", "misread", "who-writes", "thinks support writes the note"],
+      ["Ana S.", "support", "blocked", "template", "waiting on the template"], ["Yusuf D.", "support", "ready"], ["Rosa D.", "support", "unfinished", "", "opened it, didn't finish"], ["Theo L.", "support", "ready"],
+      ["Isla M.", "success", "ready"], ["Rahul M.", "success", "misread", "signoff-time", "thinks sign-off had no deadline"], ["Eva K.", "success", "ready"], ["Noah B.", "success", "blocked", "template", "waiting on the template"],
+      ["Lina V.", "success", "ready"], ["Gabe O.", "success", "misread", "signoff-time", "thinks sign-off can wait a week"], ["Maren H.", "success", "ready"], ["Idris B.", "success", "unfinished", "", "stopped at part 3"],
+      ["Tess Q.", "success", "ready"], ["Pavel H.", "success", "ready"]
+    ]
+  }
+}

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>A team memo you can answer</title>
+<meta name="description" content="A sample team memo that reports back what its readers understood.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/practice/brand/wk-title.css">
+<style>
+@font-face { font-family: 'Inter'; font-weight: 100 900; font-display: swap; src: url('/pitchdeck-assets/fonts/inter-latin-wght-normal.woff2') format('woff2'); }
+:root {
+  --bg: #f3f0e9; --card: #fffdf8; --ink: #091540; --muted: rgba(9,21,64,.74); --faint: rgba(9,21,64,.52); --line: rgba(9,21,64,.12);
+  --blue: #2f97c1; --kick: #1f7396; --good: #1b8670; --bad: #c8434a; --signal: #e0545a; --chip: rgba(47,151,193,.12);
+  --body: 'Inter', 'Helvetica Neue', Arial, sans-serif; --ease: cubic-bezier(.2,.7,.2,1);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+body { margin: 0; min-height: 100vh; color: var(--ink); font: 15.5px/1.6 var(--body); -webkit-font-smoothing: antialiased; overflow-x: hidden;
+  background: radial-gradient(60% 40% at 8% 0%, rgba(47,151,193,.16), transparent 70%), radial-gradient(50% 36% at 100% 12%, rgba(239,118,122,.14), transparent 70%), var(--bg); background-attachment: fixed; }
+button { font: inherit; color: inherit; }
+button:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+
+/* progress: four steps that fill in as the reader goes */
+.steps { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.steps ol { display: flex; max-width: 640px; margin: 0 auto; padding: 9px 16px; list-style: none; gap: 6px; }
+.steps li { flex: 1 1 0; display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--faint); font: 600 12px/1 var(--body); letter-spacing: .02em; transition: color .3s; }
+.steps li i { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line); font-style: normal; font-size: 11px; transition: background .3s var(--ease), border-color .3s, color .3s, transform .4s var(--ease); }
+.steps li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.steps li::after { content: ""; flex: 1 1 8px; height: 1.5px; min-width: 6px; background: var(--line); border-radius: 2px; }
+.steps li:last-child::after { display: none; }
+.steps li.is-now { color: var(--ink); }
+.steps li.is-now i { border-color: var(--ink); }
+.steps li.is-done { color: var(--ink); }
+.steps li.is-done i { background: var(--good); border-color: var(--good); color: #fff; transform: scale(1.05); }
+.steps li.is-done::after { background: var(--good); }
+@media (max-width: 420px) { .steps li span { display: none; } .steps li.is-now span { display: inline; } .steps li.is-now { flex: 2 1 0; } }
+
+main { max-width: 640px; margin: 0 auto; padding: 22px 16px 90px; }
+.kicker { display: inline-flex; align-items: center; gap: 10px; margin: 8px 0 12px; color: var(--kick); font: 700 11.5px/1 var(--body); letter-spacing: .2em; text-transform: uppercase; }
+.kicker::before { content: ""; width: 26px; height: 2px; border-radius: 2px; background: var(--signal); }
+h1 { margin: 0 0 18px; font-size: clamp(29px, 7.4vw, 42px); line-height: 1.06; text-wrap: balance; }
+h1 .wk-w, h2 .wk-w { color: var(--ink); }
+h1 > .wk-word:first-child > .wk-w:first-child { color: var(--signal); }
+.meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; margin: 0 0 16px; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.meta div { min-width: 0; }
+.meta dt { margin: 0 0 2px; color: var(--faint); font: 700 10px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; }
+.meta dd { margin: 0; font-size: 14px; line-height: 1.35; }
+.assure { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.assure li { padding: 7px 12px; border-radius: 999px; background: var(--chip); color: var(--ink); font: 600 12.5px/1.1 var(--body); }
+
+.card { margin-top: 14px; padding: 22px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 1px 0 #fff inset, 0 18px 40px -28px rgba(9,21,64,.3); }
+.rise { opacity: 0; transform: translateY(14px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.rise.in { opacity: 1; transform: none; }
+h2 { margin: 0; font-size: 20px; line-height: 1.2; text-wrap: balance; }
+.sub { margin: 6px 0 0; color: var(--muted); font-size: 14.5px; }
+
+/* role */
+.roles { display: grid; gap: 10px; margin-top: 16px; }
+.role-opt { display: grid; grid-template-columns: 44px 1fr 22px; gap: 14px; align-items: center; padding: 13px 14px; border-radius: 16px; border: 1.5px solid var(--line); background: transparent; text-align: left; cursor: pointer; transition: border-color .2s, background .2s, transform .15s; }
+.role-opt:hover { border-color: var(--kick); background: var(--chip); }
+.role-opt:active { transform: scale(.99); }
+.role-opt .mono { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--chip); color: var(--kick); font: 700 18px/1 'Wiskers Title', 'Montserrat Alternates', sans-serif; transition: background .2s, color .2s; }
+.role-opt b { display: block; font-size: 16px; line-height: 1.2; }
+.role-opt small { display: block; margin-top: 1px; color: var(--muted); font-size: 13.5px; }
+.role-opt .tick { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; transition: background .2s, border-color .2s; }
+.role-opt[aria-pressed="true"] { border-color: var(--ink); background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.role-opt[aria-pressed="true"] .mono { background: var(--ink); color: var(--bg); }
+.role-opt[aria-pressed="true"] .tick { background: var(--good); border-color: var(--good); }
+.role-opt[aria-pressed="true"] .tick::after { content: ""; width: 9px; height: 5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: translateY(-1px) rotate(-45deg); }
+.role-note { display: flex; gap: 8px; margin: 14px 0 0; color: var(--faint); font-size: 13px; line-height: 1.45; }
+.role-note::before { content: "i"; flex: none; display: grid; place-items: center; width: 16px; height: 16px; margin-top: 1px; border-radius: 50%; border: 1.5px solid var(--faint); font: 700 10px/1 var(--body); }
+
+/* the reading blocks */
+.block { scroll-margin-top: 62px; }
+.block > header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.num { color: var(--kick); font: 600 19px/1 'Wiskers Title', 'Montserrat Alternates', sans-serif; letter-spacing: -.02em; }
+.block p { margin: 0 0 11px; color: var(--muted); }
+.block p:last-child { margin-bottom: 0; }
+.block b { color: var(--ink); font-weight: 650; }
+.lede { font-size: 17px; line-height: 1.45; color: var(--ink) !important; font-weight: 500; }
+.flow { list-style: none; margin: 18px 0 14px; padding: 0; position: relative; }
+.flow li { position: relative; display: flex; align-items: center; gap: 12px; padding: 0 0 16px 0; color: var(--muted); font-size: 14.5px; line-height: 1.3; }
+.flow li:last-child { padding-bottom: 0; }
+.flow li::before { content: ""; flex: none; width: 12px; height: 12px; margin: 0 3px; border-radius: 50%; background: var(--bg); border: 2px solid var(--line); z-index: 1; transition: background .3s, border-color .3s; }
+.flow li:not(:last-child)::after { content: ""; position: absolute; left: 8.5px; top: 12px; bottom: -1px; width: 2px; background: var(--line); }
+.flow li.hl { color: var(--ink); font-weight: 650; }
+.flow li.hl::before { background: var(--ink); border-color: var(--ink); }
+.flow li.you { color: var(--ink); font-weight: 650; }
+.flow li.you::before { background: var(--signal); border-color: var(--signal); box-shadow: 0 0 0 4px color-mix(in srgb, var(--signal) 22%, transparent); }
+.flow .tag { margin-left: auto; padding: 4px 9px; border-radius: 999px; background: var(--signal); color: #fff; font: 700 10.5px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; animation: pop .5s var(--ease) both; }
+@keyframes pop { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+.mine { display: grid; gap: 10px; margin-top: 4px; }
+.mine > div { padding: 14px 16px; border-radius: 16px; border: 1.5px solid var(--line); transition: opacity .35s, border-color .35s, background .35s; }
+.mine h3 { margin: 0 0 4px; font: 700 11px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--kick); }
+.mine p { margin: 0; font-size: 14.5px; }
+.mine.picked > div { opacity: .5; }
+.mine.picked > div.is-you { opacity: 1; border-color: var(--signal); background: color-mix(in srgb, var(--signal) 6%, transparent); }
+.mine.picked > div.is-you h3 { color: var(--signal); }
+.mine-ask { margin: 12px 0 0; }
+.link { border: 0; background: none; padding: 0; color: var(--kick); font: 650 14px/1.3 var(--body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pair div { padding: 14px 15px; border-radius: 16px; border: 1.5px solid var(--line); }
+.pair h3 { margin: 0 0 6px; font: 700 11px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--kick); }
+.pair p { margin: 0 !important; font-size: 14px; }
+@media (max-width: 460px) { .pair { grid-template-columns: 1fr; } }
+ul.open { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+ul.open li { position: relative; padding-left: 28px; color: var(--muted); }
+ul.open li::before { content: ""; position: absolute; left: 2px; top: .38em; width: 13px; height: 13px; border-radius: 50%; border: 2px dashed var(--signal); }
+
+/* the two things the reader does */
+.act { border: 1.5px solid var(--ink); background: linear-gradient(180deg, #fffdf8, #fbf6ea); }
+.act .kicker { margin-top: 0; }
+.q { margin: 10px 0 14px; font-size: 17.5px; line-height: 1.38; font-weight: 600; text-wrap: balance; }
+.opts { display: grid; gap: 9px; }
+.opt { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; width: 100%; text-align: left; cursor: pointer; padding: 13px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); font: 500 14.5px/1.42 var(--body); transition: border-color .2s, background .2s, transform .15s, opacity .2s; }
+.opt:hover:not(:disabled) { border-color: var(--kick); background: var(--chip); }
+.opt:active:not(:disabled) { transform: scale(.99); }
+.opt b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--line); color: var(--kick); font: 600 12.5px/1 'Wiskers Title', 'Montserrat Alternates', sans-serif; }
+.opt:disabled { cursor: default; }
+.opt.wrong { border-color: var(--bad); opacity: .6; }
+.opt.wrong b { border-color: var(--bad); color: var(--bad); }
+.opt.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 12%, transparent); }
+.opt.right b { background: var(--good); border-color: var(--good); color: #fff; }
+.lock { margin: 12px 0 0; padding: 14px 16px; border-radius: 14px; border: 1.5px dashed var(--line); color: var(--muted); font-size: 14.5px; }
+.fb { margin: 14px 0 0; padding: 14px 16px; border-radius: 14px; font-size: 14.5px; line-height: 1.5; animation: pop .35s var(--ease) both; }
+.fb.no { background: color-mix(in srgb, var(--bad) 9%, transparent); color: var(--ink); }
+.fb.ok { background: color-mix(in srgb, var(--good) 11%, transparent); }
+.fb strong { font-weight: 700; }
+.fb.no strong { color: var(--bad); } .fb.ok strong { color: var(--good); }
+.fb blockquote { margin: 10px 0 0; padding: 8px 0 2px 14px; border-left: 3px solid var(--bad); }
+.fb blockquote small { display: block; margin-bottom: 4px; color: var(--faint); font: 700 10.5px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; }
+.fb blockquote span { font-size: 15px; font-weight: 550; }
+.fb .try { display: block; margin-top: 10px; color: var(--faint); font-size: 13px; }
+.record { margin-top: 12px; padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--good); background: color-mix(in srgb, var(--good) 7%, transparent); animation: pop .4s var(--ease) both; }
+.record .stamp { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font: 600 17px/1.1 'Wiskers Title', 'Montserrat Alternates', sans-serif; }
+.record .stamp i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--good); color: #fff; font-style: normal; font-size: 14px; }
+.record dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 0; font-size: 13px; }
+.record dt { color: var(--faint); } .record dd { margin: 0; font-weight: 550; }
+.record p { margin: 10px 0 0; color: var(--faint); font-size: 12.5px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.chip { padding: 11px 15px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); cursor: pointer; font: 600 14px/1.1 var(--body); transition: border-color .2s, background .2s, color .2s, transform .15s; }
+.chip:hover { border-color: var(--kick); }
+.chip:active { transform: scale(.97); }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 16px; padding: 15px 18px; border: 0; border-radius: 14px; background: var(--ink); color: var(--bg); font: 650 15px/1 var(--body); cursor: pointer; transition: transform .15s, opacity .2s, filter .2s; }
+.btn:hover:not(:disabled) { filter: brightness(1.15); }
+.btn:active:not(:disabled) { transform: scale(.985); }
+.btn:disabled { opacity: .35; cursor: not-allowed; }
+.end { text-align: center; padding: 30px 22px; }
+.end .big { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 50%; background: var(--good); color: #fff; font-size: 28px; animation: pop .5s var(--ease) both; }
+.end h2 { font-size: 24px; }
+.end p { margin: 8px auto 0; max-width: 40ch; color: var(--muted); }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } .rise { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<nav class="steps" aria-label="Progress"><ol id="steps"></ol></nav>
+<main><article id="memo" aria-live="polite"><p>Loading the memo.</p></article></main>
+
+<script src="/practice/brand/wk-title.js"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var embed = !!q.get("embed");
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var memo = null;
+
+  /* ---- helpers: every word of the memo goes in as text, never as markup ---- */
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function rich(parent, text) {
+    String(text).split(/(\*\*[^*]+\*\*)/).forEach(function (p) {
+      if (!p) return;
+      if (p.slice(0, 2) === "**") parent.appendChild(el("b", null, p.slice(2, -2))); else parent.appendChild(document.createTextNode(p));
+    });
+    return parent;
+  }
+  function para(t, c) { return rich(el("p", c), t); }
+  function title(tag, text) { var h = el(tag, "wk-title", text); window.wkTitle(h, text); return h; }
+  function post(kind, id, value) { try { if (parent !== window) parent.postMessage({ type: "bagel:signal", kind: kind, id: id, value: value }, location.origin); } catch (e) { /* standalone */ } }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+  /* ---- what the reader did. The page that hosts this can read it with __memo.snapshot(). ---- */
+  var S = { role: null, roleChanges: 0, dwell: {}, seen: {}, answers: [], qShownAt: 0, roleAt: 0, firstAnswerMs: 0, correct: false, blockers: [], sent: false, t0: Date.now() };
+  window.__memo = { snapshot: function () { return JSON.parse(JSON.stringify(S)); } };
+
+  /* ---- progress ---- */
+  var STEPS = [["role", "Your role"], ["read", "Read"], ["try", "Try it"], ["send", "Send"]];
+  var stepEls = {};
+  function drawSteps() {
+    var seenN = Object.keys(S.seen).length, total = memo.parts.length;
+    var done = { role: !!S.role, read: seenN >= total, try: S.correct, send: S.sent };
+    var cur = null;
+    STEPS.forEach(function (s) { if (!cur && !done[s[0]]) cur = s[0]; });
+    STEPS.forEach(function (s) {
+      var li = stepEls[s[0]], d = done[s[0]];
+      li.className = d ? "is-done" : s[0] === cur ? "is-now" : "";
+      li.firstChild.textContent = d ? "✓" : String(STEPS.indexOf(s) + 1);
+      li.lastChild.textContent = s[0] === "read" && !d && seenN ? "Read " + seenN + "/" + total : s[1];
+    });
+  }
+
+  /* ---- reading time: a part counts while at least half of it is on screen and the tab is in front ---- */
+  var visible = {}, parts = {};
+  function watch(node, id) {
+    parts[id] = node;
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var vh = e.rootBounds ? e.rootBounds.height : innerHeight;
+        visible[id] = e.isIntersecting && (e.intersectionRatio >= 0.45 || e.intersectionRect.height >= vh * 0.5);
+      });
+    }, { threshold: [0, .15, .3, .45, .6, .8, 1] }).observe(node);
+  }
+  setInterval(function () {
+    if (document.hidden || !memo) return;
+    var dirty = false;
+    Object.keys(visible).forEach(function (id) {
+      if (!visible[id]) return;
+      S.dwell[id] = (S.dwell[id] || 0) + 250;
+      if (S.dwell[id] >= 900 && !S.seen[id] && /^p\d+$/.test(id)) { S.seen[id] = true; dirty = true; post("look", "read-" + id.slice(1), S.dwell[id]); }
+    });
+    if (S.qShown !== true && visible.try) { S.qShown = true; S.qShownAt = Date.now(); }
+    if (dirty) drawSteps();
+  }, 250);
+
+  /* ---- the memo ---- */
+  var wayReset = function () {}, roleBtns = {}, mine = null, flowLis = [], tryBox = null, wayCard = null, endCard = null, roleCard = null;
+
+  // fixed, hand-drawn icons (constants, not memo text)
+  var ICONS = {
+    sales: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+    support: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.2-4.4A8 8 0 1 1 21 12z"/></svg>',
+    success: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1l1.7 1.7L12 21.5l7.1-7.1 1.7-1.7a5 5 0 0 0 0-7.1z"/></svg>'
+  };
+  function roleById(id) { return memo.roles.filter(function (r) { return r.id === id; })[0]; }
+  function pickRole(id, byClick) {
+    if (S.role === id) return;
+    if (S.role) S.roleChanges++;
+    S.role = id; S.roleAt = Date.now(); S.qShown = false; S.firstAnswerMs = 0;
+    var r = roleById(id);
+    memo.roles.forEach(function (x) { roleBtns[x.id].setAttribute("aria-pressed", String(x.id === id)); });
+    // part 3: your part lights up; the path shows where you come in
+    mine.classList.add("picked");
+    [].slice.call(mine.children).forEach(function (d) { d.classList.toggle("is-you", d.dataset.role === id); });
+    var ask = document.getElementById("mine-ask"); if (ask) ask.hidden = true;
+    var at = { sales: 1, success: 2, support: 3 }[id];
+    flowLis.forEach(function (li, i) { li.classList.toggle("you", i === at); var t = li.querySelector(".tag"); if (t) t.remove(); if (i === at) li.appendChild(el("span", "tag", "You")); });
+    drawQuestion();
+    post("choice", "role", id);
+    drawSteps();
+    if (byClick && !reduce) setTimeout(function () { var p1 = document.getElementById("p1"); if (p1) p1.scrollIntoView({ behavior: "smooth", block: "start" }); }, 380);
+  }
+
+  function renderRole() {
+    var c = el("section", "card rise"); c.id = "role";
+    c.appendChild(title("h2", "First, who are you in this?"));
+    c.appendChild(el("p", "sub", "Pick one and we'll show you your part."));
+    var g = el("div", "roles"); g.setAttribute("role", "group"); g.setAttribute("aria-label", "Your role");
+    memo.roles.forEach(function (r) {
+      var b = el("button", "role-opt"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      var mono = el("span", "mono"); mono.innerHTML = ICONS[r.id] || r.label.charAt(0); b.appendChild(mono);
+      var t = el("span"); t.appendChild(el("b", null, r.label)); t.appendChild(el("small", null, r.blurb)); b.appendChild(t);
+      b.appendChild(el("span", "tick"));
+      b.addEventListener("click", function () { pickRole(r.id, true); });
+      g.appendChild(b); roleBtns[r.id] = b;
+    });
+    c.appendChild(g);
+    c.appendChild(el("p", "role-note", "This only changes what we show you. For this demo, your real job doesn't matter: pick any."));
+    return c;
+  }
+
+  function renderPart(p, n) {
+    var c = el("section", "card block rise"); c.id = "p" + n;
+    var h = el("header"); h.appendChild(el("span", "num", pad(n))); h.appendChild(title("h2", p.title)); c.appendChild(h);
+    if (p.lede) c.appendChild(para(p.lede, "lede"));
+    (p.text || []).forEach(function (t) { c.appendChild(para(t)); });
+    if (p.flow) {
+      var ol = el("ol", "flow");
+      p.flow.forEach(function (s, i) { var li = el("li", i === p.flowHighlight ? "hl" : "", s); ol.appendChild(li); flowLis.push(li); });
+      c.appendChild(ol);
+    }
+    (p.after || []).forEach(function (t) { c.appendChild(para(t)); });
+    if (p.roles) {
+      mine = el("div", "mine");
+      memo.roles.forEach(function (r) { var d = el("div"); d.dataset.role = r.id; d.appendChild(el("h3", null, r.label)); d.appendChild(para(r.for)); mine.appendChild(d); });
+      c.appendChild(mine);
+      var ask = el("p", "mine-ask"); ask.id = "mine-ask";
+      var lk = el("button", "link", "Pick your role to light up yours"); lk.type = "button";
+      lk.addEventListener("click", function () { document.getElementById("role").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); });
+      ask.appendChild(lk); c.appendChild(ask);
+    }
+    if (p.pair) { var pr = el("div", "pair"); p.pair.forEach(function (x) { var d = el("div"); d.appendChild(el("h3", null, x.title)); d.appendChild(para(x.text)); pr.appendChild(d); }); c.appendChild(pr); }
+    if (p.bullets) { var ul = el("ul", "open"); p.bullets.forEach(function (t) { ul.appendChild(rich(el("li"), t)); }); c.appendChild(ul); }
+    return c;
+  }
+
+  /* ---- try it: one question about your own part ---- */
+  function renderTry() {
+    var c = el("section", "card act rise"); c.id = "try";
+    c.appendChild(el("p", "kicker", "Try it · nothing is graded"));
+    tryBox = el("div"); c.appendChild(tryBox);
+    return c;
+  }
+  function drawQuestion() {
+    tryBox.textContent = "";
+    S.answers = []; S.correct = false; wayReset();
+    wayCard.hidden = true; if (endCard) endCard.hidden = true;
+    var r = S.role && roleById(S.role);
+    if (!r) {
+      var l = el("div", "lock"); l.appendChild(document.createTextNode("Pick your role at the top and we'll ask something about your part. "));
+      var lk = el("button", "link", "Pick a role"); lk.type = "button";
+      lk.addEventListener("click", function () { document.getElementById("role").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); });
+      l.appendChild(lk); tryBox.appendChild(l); return;
+    }
+    tryBox.appendChild(el("p", "q", r.q.question));
+    var opts = el("div", "opts"); opts.setAttribute("role", "group"); opts.setAttribute("aria-label", "Answers");
+    var fb = el("div"); fb.setAttribute("aria-live", "polite");
+    var btns = r.q.options.map(function (o, i) {
+      var b = el("button", "opt"); b.type = "button";
+      b.appendChild(el("b", null, String.fromCharCode(65 + i))); b.appendChild(el("span", null, o.text));
+      b.addEventListener("click", function () { answer(o, b, btns, fb); });
+      opts.appendChild(b); return b;
+    });
+    tryBox.appendChild(opts); tryBox.appendChild(fb);
+  }
+  function answer(o, b, btns, fb) {
+    if (!S.answers.length) S.firstAnswerMs = Date.now() - (S.qShownAt || S.roleAt || S.t0);
+    S.answers.push({ text: o.text, correct: !!o.correct, claim: o.claim || "", reveals: o.reveals || "", resend: o.resend || "" });
+    post("choice", "answer", (o.correct ? "right" : "wrong") + (o.claim ? ":" + o.claim : ""));
+    fb.textContent = "";
+    var box = el("div", "fb " + (o.correct ? "ok" : "no"));
+    var s = el("strong", null, o.correct ? "Right. " : "Not quite. "); box.appendChild(s); box.appendChild(document.createTextNode(o.why || ""));
+    if (!o.correct) {
+      var cl = memo.claims[o.claim];
+      if (cl) { var bq = el("blockquote"); bq.appendChild(el("small", null, "What the memo says · part " + pad(cl.part))); bq.appendChild(el("span", null, cl.text)); box.appendChild(bq); }
+      box.appendChild(el("span", "try", "Have another go."));
+      b.classList.add("wrong"); b.disabled = true;
+    } else {
+      b.classList.add("right"); btns.forEach(function (x) { x.disabled = true; });
+      S.correct = true;
+      var n = S.answers.length, secs = Math.max(1, Math.round((Date.now() - S.t0) / 1000));
+      var rec = el("div", "record"); var st = el("p", "stamp"); st.appendChild(el("i", null, "✓")); st.appendChild(document.createTextNode("Understood")); rec.appendChild(st);
+      var dl = el("dl");
+      [["Memo", memo.title], ["Understood", n === 1 ? "First time" : "On attempt " + n], ["When", new Date().toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })]].forEach(function (r) { dl.appendChild(el("dt", null, r[0])); dl.appendChild(el("dd", null, r[1])); });
+      rec.appendChild(dl); rec.appendChild(el("p", null, "In a real send, this is the record your sender can keep: not just that you opened it, but that you understood it."));
+      fb.textContent = ""; fb.appendChild(box); fb.appendChild(rec);
+      wayCard.hidden = false;
+      if (!reduce) setTimeout(function () { wayCard.scrollIntoView({ behavior: "smooth", block: "center" }); }, 700);
+      drawSteps(); return;
+    }
+    fb.appendChild(box);
+  }
+
+  /* ---- what would get in your way ---- */
+  function renderWay() {
+    var c = el("section", "card act"); c.id = "way"; c.hidden = true;
+    c.appendChild(el("p", "kicker", "One more thing"));
+    c.appendChild(title("h2", "What would get in your way?"));
+    c.appendChild(el("p", "sub", "Pick any that apply. An honest answer helps most, and none of them count against you."));
+    var chips = el("div", "chips"); chips.setAttribute("role", "group");
+    var send = el("button", "btn", "Send my answers"); send.type = "button"; send.disabled = true;
+    var bs = {};
+    memo.blockers.forEach(function (b) {
+      var x = el("button", "chip", b.label); x.type = "button"; x.setAttribute("aria-pressed", "false"); bs[b.id] = x;
+      x.addEventListener("click", function () {
+        var on = x.getAttribute("aria-pressed") !== "true";
+        if (b.id === "none" && on) memo.blockers.forEach(function (o) { if (o.id !== "none") bs[o.id].setAttribute("aria-pressed", "false"); });
+        if (b.id !== "none" && on) bs.none.setAttribute("aria-pressed", "false");
+        x.setAttribute("aria-pressed", String(on));
+        S.blockers = memo.blockers.filter(function (o) { return bs[o.id].getAttribute("aria-pressed") === "true"; }).map(function (o) { return o.id; });
+        send.disabled = !S.blockers.length;
+        post("choice", "in-the-way", S.blockers.join(","));
+      });
+      chips.appendChild(x);
+    });
+    c.appendChild(chips); c.appendChild(send);
+    // a new role starts the question, and what is in the way, again
+    wayReset = function () { S.blockers = []; S.sent = false; send.disabled = true; memo.blockers.forEach(function (o) { bs[o.id].setAttribute("aria-pressed", "false"); }); };
+    send.addEventListener("click", function () {
+      S.sent = true; post("step", "sent", S.blockers.join(","));
+      c.hidden = true; endCard.hidden = false; drawSteps();
+      if (!reduce) setTimeout(function () { endCard.scrollIntoView({ behavior: "smooth", block: "center" }); }, 120);
+    });
+    return c;
+  }
+  function renderEnd() {
+    var c = el("section", "card end"); c.hidden = true;
+    c.appendChild(el("div", "big", "✓"));
+    c.appendChild(title("h2", "That's everything. Thank you."));
+    c.appendChild(el("p", null, "Your sender now knows you understood it, and what's in your way." + (embed ? " Tap “See what we saw” at the top to see what they would see." : "")));
+    return c;
+  }
+
+  function render() {
+    var root = document.getElementById("memo"); root.textContent = "";
+    document.title = memo.title;
+    root.appendChild(el("p", "kicker", memo.kicker));
+    root.appendChild(title("h1", memo.title));
+    var dl = el("dl", "meta");
+    [["From", memo.from], ["To", memo.to], ["Date", memo.date], ["Starts", memo.starts]].forEach(function (m) { var d = el("div"); d.appendChild(el("dt", null, m[0])); d.appendChild(el("dd", null, m[1])); dl.appendChild(d); });
+    root.appendChild(dl);
+    var as = el("ul", "assure"); ["About a minute", "Not a test", "Nothing is graded"].forEach(function (t) { as.appendChild(el("li", null, t)); }); root.appendChild(as);
+    var rc = renderRole(); root.appendChild(rc); watch(rc, "role");
+    memo.parts.forEach(function (p, i) { var c = renderPart(p, i + 1); root.appendChild(c); watch(c, "p" + (i + 1)); });
+    var t = renderTry(); root.appendChild(t); watch(t, "try");
+    wayCard = renderWay(); root.appendChild(wayCard);
+    endCard = renderEnd(); root.appendChild(endCard);
+    drawQuestion();
+    // soft entrance as each card arrives
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { threshold: 0.08 });
+    [].slice.call(document.querySelectorAll(".rise")).forEach(function (n) { io.observe(n); });
+    drawSteps();
+  }
+
+  // the progress steps exist before the memo loads
+  var ol = document.getElementById("steps");
+  STEPS.forEach(function (s, i) { var li = el("li"); li.appendChild(el("i", null, String(i + 1))); li.appendChild(el("span", null, s[1])); ol.appendChild(li); stepEls[s[0]] = li; });
+
+  fetch("data/" + (/^[a-z0-9-]+$/.test(q.get("m") || "") ? q.get("m") : "handover") + ".json").then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (m) { memo = m; render(); })
+    .catch(function () { document.getElementById("memo").textContent = "This memo could not be loaded."; });
+})();
+</script>
+</body>
+</html>
