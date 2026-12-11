@@ -99,6 +99,7 @@ details.sec:not([open]) .sec-p::before{content:"+"}
 .q textarea{width:100%;display:block;border:1px solid var(--line2);background:var(--paper);border-radius:4px;padding:14px 56px 14px 14px;font:400 17px/1.5 var(--sans);color:var(--navy);resize:vertical;min-height:84px;transition:border-color .2s,background .2s}
 .q textarea:focus{outline:none;border-color:var(--navy);background:#fff}
 .q textarea.live{border-color:var(--coral);background:#fff8f7}
+.mic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
 .mic{position:absolute;right:8px;bottom:8px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line2);background:var(--cream);cursor:pointer;display:grid;place-items:center;transition:background .2s,color .2s}
 .mic:hover{background:var(--navy);color:#fff}
 .mic.live{background:var(--coral);border-color:var(--coral);color:#fff;animation:pulse 1.4s ease-in-out infinite}
