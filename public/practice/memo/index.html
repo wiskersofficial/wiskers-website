@@ -227,7 +227,7 @@ ul.open li::before { content: ""; position: absolute; left: 2px; top: .38em; wid
   }, 250);
 
   /* ---- the memo ---- */
-  var roleBtns = {}, mine = null, flowLis = [], tryBox = null, wayCard = null, endCard = null, roleCard = null;
+  var wayReset = function () {}, roleBtns = {}, mine = null, flowLis = [], tryBox = null, wayCard = null, endCard = null, roleCard = null;
 
   // fixed, hand-drawn icons (constants, not memo text)
   var ICONS = {
@@ -306,7 +306,7 @@ ul.open li::before { content: ""; position: absolute; left: 2px; top: .38em; wid
   }
   function drawQuestion() {
     tryBox.textContent = "";
-    S.answers = []; S.correct = false;
+    S.answers = []; S.correct = false; wayReset();
     wayCard.hidden = true; if (endCard) endCard.hidden = true;
     var r = S.role && roleById(S.role);
     if (!r) {
@@ -377,6 +377,8 @@ ul.open li::before { content: ""; position: absolute; left: 2px; top: .38em; wid
       chips.appendChild(x);
     });
     c.appendChild(chips); c.appendChild(send);
+    // a new role starts the question, and what is in the way, again
+    wayReset = function () { S.blockers = []; S.sent = false; send.disabled = true; memo.blockers.forEach(function (o) { bs[o.id].setAttribute("aria-pressed", "false"); }); };
     send.addEventListener("click", function () {
       S.sent = true; post("step", "sent", S.blockers.join(","));
       c.hidden = true; endCard.hidden = false; drawSteps();

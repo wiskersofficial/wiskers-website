@@ -53,6 +53,8 @@
 .stage.is-closing { transition-duration: .45s; }
 .stage-bar { display: flex; align-items: center; gap: 16px; padding: 14px clamp(16px, 3vw, 32px); }
 .stage-close { font: inherit; font-size: 14px; font-weight: 700; padding: 11px 20px; border: 0; border-radius: 999px; background: var(--paper); color: var(--ink); cursor: pointer; transition: transform .15s ease; }
+.has-stage .wiskers-consent { visibility: hidden; } /* the consent notice would cover the bottom of the experience; it comes back when the stage closes */
+.stage[data-passive="1"] .stage-seen, .stage[data-passive="1"] .stage-rail { display: none; }
 .stage-close:active { transform: scale(.96); }
 .stage-close:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
 .stage-name { margin: 0; font-size: 14px; font-weight: 700; opacity: .8; white-space: nowrap; }

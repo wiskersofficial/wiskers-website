@@ -339,7 +339,7 @@ export function trainingAdapter(api) {
         learn,
         next,
         email: `Training: ${keys.length} of 5 steps in ${fmtSecs(secs)}${score !== null ? `, score ${score}/100` : ''}${hardName ? `, struggled on “${hardName}”` : ''}, asked for help ${plural(asks.length, 'time')}.`,
-        extra: { label: newRun ? 'See your run in a team of 12' : 'See a trainer’s view of a team of 12', src: '/practice/espresso/results.html?example', shape: 'wide', name: 'the trainer’s view' },
+        extra: { label: newRun ? 'Find your run in the full trainer’s view' : 'Open the full trainer’s view', src: '/practice/espresso/results.html?example&embed=1', shape: 'wide', name: 'the trainer’s view' },
       };
     },
   };

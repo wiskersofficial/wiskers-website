@@ -42,7 +42,10 @@ function init() {
   const talkWith = $('[data-talk-with]');
   const behind = [$('.hero-pin'), $('#main-content'), $('.site-foot')].filter(Boolean);
 
+  const closeBtn = $('[data-stage-close]', stage);
+  const stageNote = $('.stage-note', stage);
   const visits = [];
+  let closeTimer = 0;
   let cur = null;
   let timer = 0;
   let lastCard = null;
@@ -55,10 +58,23 @@ function init() {
     if (hit) { void stageSeen.offsetWidth; stageSeen.classList.add('is-hit'); }
   }
 
+  // The button says what it does: for a live experience it opens the read-out, for a plain view it just goes back.
+  function setCloseLabel(passive) {
+    const arrow = document.createElement('span');
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = passive ? '←' : '→';
+    if (passive) closeBtn.replaceChildren(arrow, ' Back to the read-out');
+    else closeBtn.replaceChildren('See what we saw ', arrow);
+    stageNote.textContent = passive
+      ? 'An invented team, shown so you can see the page. Press Esc or “Back to the read-out” when you are done.'
+      : 'Listening here, in this browser only. Nothing is sent. Press Esc or “See what we saw” when you are done.';
+  }
+
   const specOf = (card) => ({ exp: card.dataset.exp, name: card.dataset.name, src: card.dataset.src, shape: card.dataset.shape });
 
   function open(spec, from, passive = false) {
     if (cur) return;
+    clearTimeout(closeTimer);
     const r = (from || lastCard || cards[0]).getBoundingClientRect();
     // The iris opens from the tapped card, kept inside the viewport, and grows just far enough to cover the farthest corner.
     const ox = Math.min(Math.max(r.left + r.width / 2, 0), innerWidth);
@@ -67,6 +83,11 @@ function init() {
     stage.style.setProperty('--oy', `${Math.round(oy)}px`);
     stage.style.setProperty('--rad', `${Math.ceil(Math.hypot(Math.max(ox, innerWidth - ox), Math.max(oy, innerHeight - oy))) + 40}px`);
     stage.dataset.shape = spec.shape;
+    stage.dataset.passive = passive ? '1' : '';
+    setCloseLabel(passive);
+    document.documentElement.classList.add('has-stage');
+    // One history entry per open stage, so the browser's Back button closes the stage instead of leaving the page.
+    history.pushState({ wkStage: spec.exp }, '');
     nameEl.textContent = `Using ${spec.name}`;
     // What an experience-specific adapter reports goes into the same timeline as the generic taps.
     const api = { now: () => (cur ? now() : 0), emit(kind, label) { if (!cur) return; cur.events.push({ k: kind, t: now(), label }); setSeen(); } };
@@ -81,12 +102,18 @@ function init() {
     stage.classList.add('is-open');
     document.documentElement.style.overflow = 'hidden';
     behind.forEach((el) => { el.inert = true; });
-    frame.src = spec.src;
-    $('[data-stage-close]', stage).focus({ preventScroll: true });
+    // replace, not assign: a frame load would otherwise add a browser-history entry, and Back would step the frame instead of closing the stage
+    frame.contentWindow.location.replace(spec.src);
+    closeBtn.focus({ preventScroll: true });
     timer = setInterval(tickRail, 250);
   }
 
   function close() {
+    if (!cur) return;
+    if (history.state && history.state.wkStage) { history.back(); setTimeout(() => { if (cur) closeNow(); }, 400); } else closeNow();
+  }
+
+  function closeNow() {
     if (!cur) return;
     let visit = null;
     if (!cur.passive) {
@@ -99,12 +126,14 @@ function init() {
     stage.classList.add('is-closing');
     stage.classList.remove('is-open');
     const wait = reduce ? 220 : 480;
-    setTimeout(() => {
+    closeTimer = setTimeout(() => {
+      if (cur) return; // opened again before this finished
       stage.hidden = true;
       stage.classList.remove('is-closing');
-      frame.src = 'about:blank';
+      frame.contentWindow.location.replace('about:blank');
       document.documentElement.style.overflow = '';
       behind.forEach((el) => { el.inert = false; });
+      document.documentElement.classList.remove('has-stage');
       saw.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
       sawCard.setAttribute('tabindex', '-1');
       sawCard.focus({ preventScroll: true });
@@ -113,7 +142,13 @@ function init() {
   }
 
   cards.forEach((c) => c.addEventListener('click', () => { lastCard = c; open(specOf(c), c); }));
-  $('[data-stage-close]', stage).addEventListener('click', close);
+  closeBtn.addEventListener('click', close);
+  addEventListener('popstate', () => {
+    if (cur) closeNow();
+    else if (history.state && history.state.wkStage) history.replaceState(null, ''); // Forward onto an old entry: nothing to show, so clean it
+  });
+  // A reload or a Forward onto an old entry must not leave a stage state behind.
+  if (history.state && history.state.wkStage) history.replaceState(null, '');
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cur) close(); });
 
   // ---------- listening ----------
@@ -147,6 +182,7 @@ function init() {
       const d = frame.contentDocument;
       if (!d) return;
       if (cur.ad) cur.ad.attach(frame.contentWindow, d);
+      d.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
       d.addEventListener('pointerdown', (e) => {
         if (!cur) return;
         const label = labelOf(e.target);
