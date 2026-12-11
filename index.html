@@ -18,6 +18,7 @@
   <link rel="preload" href="/hero/serif.json" as="fetch" crossorigin>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/src/home-v7/home.css">
+  <link rel="stylesheet" href="/src/home-v7/open.css">
   <link rel="stylesheet" href="/src/use-cases-carousel/carousel.css">
 </head>
 <body class="home-v7">
@@ -57,9 +58,93 @@
       <div data-uc-mount><p class="uc-fallback"><a href="/use-cases/">See the seven use cases</a></p></div>
       <a class="uc-all" href="/use-cases/">All seven use cases ↗</a>
     </section>
-    <section class="slot" aria-label="Section 3"><p class="slot-label">Section 3 (blank)</p></section>
-    <section class="slot" aria-label="Section 4"><p class="slot-label">Section 4 (blank)</p></section>
-    <section class="slot" aria-label="Section 5"><p class="slot-label">Section 5 (blank)</p></section>
+
+    <section class="open" id="open" aria-labelledby="open-title" data-open>
+      <header class="open-head">
+        <p class="kicker">Three things we made</p>
+        <h2 id="open-title">Open one.<br><em>We’ll watch.</em></h2>
+        <p class="lede">These are real. Use one the way a buyer would: tap, scroll, wander. This page reads what you do, here in your browser only, and shows you what a client’s team would see.</p>
+      </header>
+      <ul class="open-row">
+        <li><button type="button" class="open-card" data-exp="memo" data-tone="blue" data-name="the memo" data-src="/practice/memo/index.html?embed=1" data-shape="doc" aria-haspopup="dialog">
+          <span class="oc-top"><span class="oc-kind">Team memo</span><span class="open-chip"><i></i>Live</span></span>
+          <span class="oc-name">Memos that report back</span>
+          <span class="oc-shot"><img src="/home/memo.jpg" alt="" loading="lazy" width="390" height="844"></span>
+          <span class="oc-go">Open it <b aria-hidden="true">↗</b></span>
+        </button></li>
+        <li><button type="button" class="open-card" data-exp="training" data-tone="coral" data-name="the training" data-src="/practice/espresso/index.html" data-shape="wide" aria-haspopup="dialog">
+          <span class="oc-top"><span class="oc-kind">Staff training</span><span class="open-chip"><i></i>Live</span></span>
+          <span class="oc-name">Training people finish</span>
+          <span class="oc-shot"><img src="/use-case-wiskers/training.webp" alt="" loading="lazy" width="800" height="500"></span>
+          <span class="oc-go">Open it <b aria-hidden="true">↗</b></span>
+        </button></li>
+        <li><button type="button" class="open-card" data-exp="ad" data-tone="ink" data-name="the ad" data-src="/bagel/5SAD26NO18001/index.html" data-shape="portrait" aria-haspopup="dialog">
+          <span class="oc-top"><span class="oc-kind">A product ad</span><span class="open-chip"><i></i>Live</span></span>
+          <span class="oc-name">Six little machines. Pick one up.</span>
+          <span class="oc-shot"><img src="/home/ad.jpg" alt="" loading="lazy" width="390" height="844"></span>
+          <span class="oc-go">Open it <b aria-hidden="true">↗</b></span>
+        </button></li>
+      </ul>
+    </section>
+
+    <section class="saw" id="saw" aria-labelledby="saw-title" data-saw>
+      <p class="kicker">What it saw</p>
+      <h2 id="saw-title" data-saw-title>Open one, and <em>this fills in</em>.</h2>
+      <article class="saw-card" data-saw-card data-empty="true" data-phase="empty" aria-live="polite">
+        <header class="saw-top">
+          <p class="saw-from" data-saw-from>Read-out · waiting for you</p>
+          <p class="saw-local"><i aria-hidden="true"></i>Stays in your browser</p>
+        </header>
+        <div class="saw-pane saw-ordinary"><div class="saw-pane-in">
+          <p class="ord-k">The usual report, for the same visit</p>
+          <p class="ord-t" data-saw-ord-text></p>
+          <p class="ord-n">No name. No reason. No idea what you cared about.</p>
+        </div></div>
+        <div class="saw-pane saw-reveal"><div class="saw-pane-in">
+          <div class="saw-body" data-stg="1">
+            <ol class="saw-lines" data-saw-lines>
+              <li>Open one of the three above, use it for a moment, then press “See what we saw”.</li>
+            </ol>
+            <dl class="saw-stats">
+              <div><dt>—</dt><dd data-stat="a">—</dd></div>
+              <div><dt>—</dt><dd data-stat="b">—</dd></div>
+              <div><dt>—</dt><dd data-stat="c">—</dd></div>
+            </dl>
+          </div>
+          <figure class="saw-viz" data-saw-viz data-stg="2" hidden></figure>
+          <div class="saw-two" data-stg="3">
+            <div class="saw-learn"><p class="saw-learn-k">What your team would know</p><p class="saw-learn-t" data-saw-learn-text></p></div>
+            <div class="saw-learn saw-move"><p class="saw-learn-k">Their next move</p><p class="saw-learn-t" data-saw-move-text></p></div>
+          </div>
+          <div class="saw-track" data-saw-track aria-hidden="true" data-stg="4"></div>
+          <ul class="saw-legend" aria-hidden="true" data-stg="4"><li class="tap">Taps</li><li class="scroll">Scrolling</li><li class="choice">Things the experience reported</li></ul>
+          <p class="saw-end" data-stg="4">No form. No name. <em>Just what you chose.</em></p>
+        </div></div>
+        <footer class="saw-foot">
+          <p>We show what you did. We don’t guess what you meant. For a client this goes to their team, and contact details are shared by choice.</p>
+          <div class="saw-next" data-saw-next hidden></div>
+          <button type="button" class="saw-replay" data-saw-replay>Watch the reveal again</button>
+        </footer>
+      </article>
+    </section>
+
+    <section class="talk" id="talk" aria-labelledby="talk-title">
+      <div class="talk-inner">
+        <p class="kicker">Now yours</p>
+        <h2 id="talk-title">What do you need <em>to learn</em>?</h2>
+        <p class="lede">That was a Wiskers experience, and that read-out is what your team gets. Tell us what you want to find out, in one line.</p>
+        <p class="talk-echo" data-talk-echo hidden><span>From your visit</span><b data-talk-echo-text></b><span class="te2">Their next move</span><b data-talk-echo-next></b></p>
+        <form class="talk-form" data-talk action="mailto:hello@wiskers.click" method="get">
+          <label class="sr-only" for="talk-input">What do you need to learn?</label>
+          <input id="talk-input" name="body" type="text" maxlength="240" autocomplete="off" placeholder="For example: which of our offers do buyers look at first?">
+          <input type="hidden" name="subject" value="What we need to learn">
+          <button class="talk-btn" type="submit">Email it to us <span aria-hidden="true">↗</span></button>
+        </form>
+        <label class="talk-opt" data-talk-opt hidden><input type="checkbox" data-talk-with> Include what I just did on this page</label>
+        <p class="fine">This opens your email app. Nothing is sent from this page.</p>
+        <a class="talk-link" href="/leadgen/">Or place your lead moment ↗</a>
+      </div>
+    </section>
   </main>
 
   <footer class="site-foot">
@@ -67,6 +152,18 @@
     <a href="mailto:hello@wiskers.click">hello@wiskers.click</a>
     <nav aria-label="Legal"><a href="/privacy/index.html">Privacy &amp; cookies</a><a href="/terms/index.html">Website terms</a><a href="/credits/">Credits</a></nav>
   </footer>
+
+  <div class="stage" role="dialog" aria-modal="true" aria-labelledby="stage-name" hidden data-stage>
+    <div class="stage-bar">
+      <button type="button" class="stage-close" data-stage-close>See what we saw <span aria-hidden="true">→</span></button>
+      <p class="stage-name" id="stage-name" data-stage-name></p>
+      <p class="stage-seen" data-stage-seen aria-hidden="true"><i></i><span>Listening</span></p>
+      <p class="stage-rail"><span data-rail-time>0 s</span><span aria-hidden="true"> · </span><span data-rail-taps>0 taps</span></p>
+    </div>
+    <div class="stage-frame is-loading" data-stage-frame-wrap><p class="stage-loading">Loading the real thing…</p><iframe title="Live Wiskers experience" data-stage-frame allow="fullscreen"></iframe></div>
+    <p class="stage-note">Listening here, in this browser only. Nothing is sent. Press Esc or “See what we saw” when you are done.</p>
+  </div>
   <script type="module" src="/src/home-v7/index.js"></script>
+  <script type="module" src="/src/home-v7/open.js"></script>
 </body>
 </html>
