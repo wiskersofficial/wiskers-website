@@ -291,6 +291,8 @@ function init() {
         row.append(col);
       });
       sawViz.append(row);
+    } else if (viz.kind === 'readiness') {
+      sawViz.append(readiness(viz.data));
     } else if (viz.kind === 'shelf') {
       const grid = el('div', 'shelf');
       viz.items.forEach((it, i) => {
@@ -304,6 +306,110 @@ function init() {
       sawViz.append(grid);
     }
     sawViz.append(el('figcaption', 'viz-c', viz.caption));
+  }
+
+  // The memo's picture: how ready a whole team is, by team or by name, and the sentence that caused the misreads.
+  const STATE = { ready: ['Ready', '#25a583'], misread: ['Read it differently', '#ef767a'], blocked: ['Waiting on something', '#e8c26a'], disagree: ['Disagree', '#2f97c1'], unfinished: ['Didn’t finish', 'rgba(243, 240, 233, .34)'] };
+  function segs(counts, total, states) {
+    const bar = el('span', 'seg-bar');
+    states.forEach((k, i) => {
+      if (!counts[k]) return;
+      const s = el('i', 'seg');
+      s.style.setProperty('--w', `${(counts[k] / total) * 100}%`);
+      s.style.setProperty('--c', STATE[k][1]);
+      s.style.setProperty('--i', i);
+      s.title = `${counts[k]} · ${STATE[k][0]}`;
+      bar.append(s);
+    });
+    return bar;
+  }
+  function readiness(d) {
+    const wrap = el('div', 'rd');
+    const all = Object.fromEntries(d.states.map((k) => [k, d.people.filter((x) => x.state === k).length]));
+    const head = el('div', 'rd-head');
+    const big = el('p', 'rd-big');
+    big.append(el('b', null, String(all.ready)), ` of ${d.total} ready for ${d.starts}`);
+    const tog = el('div', 'rd-tog');
+    tog.setAttribute('role', 'group');
+    tog.setAttribute('aria-label', 'How to group the results');
+    const views = {};
+    const panes = {};
+    [['team', 'By team'], ['name', 'By name']].forEach(([k, label], i) => {
+      const bt = el('button', null, label);
+      bt.type = 'button';
+      bt.setAttribute('aria-pressed', String(i === 0));
+      bt.addEventListener('click', () => { Object.keys(views).forEach((x) => { views[x].setAttribute('aria-pressed', String(x === k)); panes[x].hidden = x !== k; }); });
+      views[k] = bt;
+      tog.append(bt);
+    });
+    head.append(big, tog);
+    wrap.append(head, segs(all, d.total, d.states));
+    const legend = el('ul', 'rd-leg');
+    d.states.forEach((k) => { const li = el('li'); const dot = el('i'); dot.style.background = STATE[k][1]; li.append(dot, `${all[k]} ${STATE[k][0].toLowerCase()}`); legend.append(li); });
+    wrap.append(legend);
+
+    // by team
+    const team = el('div', 'rd-pane');
+    d.teams.forEach((t) => {
+      const row = el('div', 'rd-team');
+      const top = el('div', 'rd-team-top');
+      top.append(el('b', null, t.label), el('span', null, `${t.counts.ready} of ${t.n} ready`));
+      if (t.you) top.querySelector('b').append(el('em', 'rd-you', 'you'));
+      row.append(top, segs(t.counts, t.n, d.states));
+      team.append(row);
+    });
+    panes.team = team;
+
+    // by name: the people who need something first, the ready ones folded into one line
+    const name = el('div', 'rd-pane');
+    name.hidden = true;
+    const need = d.people.filter((x) => x.state !== 'ready').sort((a, b) => d.states.indexOf(a.state) - d.states.indexOf(b.state));
+    const ul = el('ul', 'rd-names');
+    need.concat(d.people.filter((x) => x.you && x.state === 'ready')).forEach((x) => {
+      const li = el('li', x.you ? 'is-you' : '');
+      const dot = el('i');
+      dot.style.background = STATE[x.state][1];
+      const who = el('span', 'rd-who');
+      who.append(el('b', null, x.name), el('small', null, d.teams.find((t) => t.id === x.team).label));
+      li.append(dot, who, el('span', 'rd-why', x.why));
+      ul.append(li);
+    });
+    name.append(ul);
+    const fine = d.people.filter((x) => x.state === 'ready' && !x.you).length;
+    name.append(el('p', 'rd-rest', `+ ${fine} more understood it first time and have nothing in the way.`));
+    panes.name = name;
+    wrap.append(team, name);
+
+    // the sentence to fix
+    if (d.claims.length) {
+      wrap.append(el('p', 'rd-k', d.claims.length > 1 ? 'The sentences to fix' : 'The sentence to fix'));
+      const fix = el('div', 'rd-fix');
+      d.claims.forEach((c) => {
+        const card = el('div', 'rd-claim');
+        card.append(el('q', null, c.text));
+        const meta = el('p', 'rd-meta');
+        meta.append(el('b', null, `${c.n} of ${d.total}`), ` read this differently · part ${String(c.part).padStart(2, '0')}`);
+        const th = el('p', 'rd-thought', c.thought.join('; '));
+        const act = el('button', 'rd-act', `Resend this line to ${c.n}`);
+        act.type = 'button';
+        act.addEventListener('click', () => { act.textContent = `✓ Queued for ${c.n}`; act.disabled = true; });
+        card.append(meta, th, act);
+        if (c.you) card.classList.add('has-you');
+        fix.append(card);
+      });
+      wrap.append(fix);
+    }
+    const w = Object.entries(d.wait);
+    if (w.length) {
+      const n = w.reduce((a, [, v]) => a + v, 0);
+      const box = el('p', 'rd-wait');
+      box.append(el('b', null, `${n} ${n === 1 ? 'is' : 'are'} waiting on something, not on wording.`), ` ${w.map(([k, v]) => `${v} on ${k}`).join(', ')}. Rewriting the memo would not help ${n === 1 ? 'them' : 'them'}.`);
+      wrap.append(box);
+    }
+    const rec = el('p', 'rd-rec');
+    rec.append(el('b', null, `${d.total - all.unfinished} of ${d.total}`), ` have an answer on file, ${all.unfinished} outstanding. It is also the record that people understood, not only that they opened it.`);
+    wrap.append(rec);
+    return wrap;
   }
 
   function setPhase(p) { sawCard.dataset.phase = p; }

@@ -1,7 +1,7 @@
 // What each demo can honestly tell the person who ran it. One adapter per experience.
 //
 // The generic listener in open.js only knows taps and scrolling. These adapters know what the experience itself means:
-//   memo      reads the memo's own state (points opened, how long on each, the check, which wrong answer, how long to decide)
+//   memo      reads the memo's own state (role, time on each part, the answers, what is in the reader's way) and sets it in a team of 40
 //   training  reads the signals the training reports (steps with times, slips, coach questions)
 //   ad        reads the signals the product ad reports (which machine was picked up, which detail was tapped)
 // Each result() returns the same shape:
@@ -23,138 +23,137 @@ const b = (t) => ({ b: t });
 const secsOf = (ms) => Math.round(ms / 1000);
 
 // ---------------------------------------------------------------- memo
+// The memo page keeps what the reader did in window.__memo (role, time on each part, answers, what is in their way).
+// The picture around it is an invented team of 40: the reader's own row is real, the other 39 are made up and labelled as such.
+const STATE_ORDER = ['ready', 'misread', 'blocked', 'disagree', 'unfinished'];
+const BLOCK_WHY = { template: 'waiting on the template', time: 'no time for it', how: 'not sure how to do it', disagree: 'disagrees with part of it' };
+const BLOCK_SHORT = { none: 'Nothing', template: 'The template', time: 'Time', how: 'Not sure how', disagree: 'Disagree' };
+const thinks = (s) => String(s || '').replace(/^thought\b/, 'thinks');
+
 export function memoAdapter(api) {
-  let tiles = [];
-  let titles = [];
-  let dwell = [];
-  let timer = 0;
-  let last = 0;
-  let current = -1;
-  const read = new Set();
-  const expandedBefore = [];
-  const closedOnce = new Set();
-  let reopens = 0;
-  let wrong = 0;
-  let rightOn = 0;
-  const wrongTexts = [];
-  let checkOpenedAt = 0;
-  let firstAnswerAt = 0;
-  let tests = null;
-  let options = [];
-
-  fetch('/practice/memo-internal/data/handover.json').then((r) => r.json()).then((j) => {
-    tests = typeof j.tests === 'number' ? j.tests : null;
-    options = (j.check && j.check.options) || [];
-  }).catch(() => {});
-
-  const titleOf = (t) => (t.querySelector('.tile-head')?.getAttribute('aria-label') || '').replace(/^\d+\.\s*/, '').replace(/,\s*(locked.*|read|not opened yet)$/i, '').trim();
-  const optText = (el) => (el.querySelector('span')?.textContent || el.textContent || '').trim();
-
-  function tick(doc) {
-    // The memo builds its points after the page loads, so look again until they are there.
-    if (!tiles.length) {
-      tiles = [...doc.querySelectorAll('.tile')];
-      if (!tiles.length) return;
-      titles = tiles.map(titleOf);
-      dwell = tiles.map(() => 0);
-      last = performance.now();
-    }
-    const now = performance.now();
-    const dt = now - last;
-    last = now;
-    const total = tiles.length - 1;
-    tiles.forEach((t, i) => {
-      const expanded = t.querySelector('.tile-head')?.getAttribute('aria-expanded') === 'true';
-      if (expandedBefore[i] && !expanded) closedOnce.add(i);
-      if (!expandedBefore[i] && expanded && closedOnce.has(i)) { reopens += 1; api.emit('choice', `went back to ${titles[i]}`); }
-      expandedBefore[i] = expanded;
-      if (t.dataset.state === 'read' && !read.has(i)) {
-        read.add(i);
-        current = i;
-        if (i === total) checkOpenedAt = api.now();
-        else api.emit('choice', `read ${titles[i]}`);
-      }
-    });
-    // Time counts for the point the reader has most recently opened, until they open the next one (points stay open behind them).
-    if (current >= 0 && current < total) dwell[current] += dt;
-    doc.querySelectorAll('.is-check .opt.wrong').forEach((el) => {
-      const t = optText(el);
-      if (!wrongTexts.includes(t)) {
-        wrongTexts.push(t);
-        wrong = wrongTexts.length;
-        if (!firstAnswerAt) firstAnswerAt = api.now();
-        api.emit('choice', 'answered the check wrong');
-      }
-    });
-    if (!rightOn && doc.querySelector('.is-check .opt.right')) {
-      rightOn = wrongTexts.length + 1;
-      if (!firstAnswerAt) firstAnswerAt = api.now();
-      api.emit('choice', 'answered the check right');
-    }
-  }
+  let win = null;
+  let snap = null;
+  let memo = null;
+  fetch('/practice/memo/data/handover.json').then((r) => r.json()).then((j) => { memo = j; }).catch(() => {});
+  const read = () => { try { return win.__memo.snapshot(); } catch { return null; } };
 
   return {
-    attach(win, doc) {
-      last = performance.now();
-      clearInterval(timer);
-      timer = setInterval(() => tick(doc), 300);
+    attach(w) { win = w; },
+    stop() { snap = read() || snap; },
+    // Only the timeline and the pulse: the meaning is kept back for the read-out.
+    signal(m) {
+      const id = String(m.id || '');
+      const val = String(m.value ?? '');
+      if (m.kind === 'choice' && id === 'role') api.emit('choice', `picked ${val}`);
+      else if (m.kind === 'choice' && id === 'answer') api.emit('choice', val.startsWith('right') ? 'answered right' : 'answered wrong');
+      else if (m.kind === 'choice' && id === 'in-the-way') api.emit('choice', 'said what is in the way');
+      else if (m.kind === 'look') api.emit('choice', `read part ${id.replace('read-', '')}`);
+      else if (m.kind === 'step') api.emit('choice', 'sent the answers');
     },
-    stop(doc) { clearInterval(timer); if (doc) { try { tick(doc); } catch { /* frame already gone */ } } },
-    signal() {},
     result(v) {
-      if (!tiles.length) return null;
-      const total = tiles.length - 1; // the last tile is the check
-      const readN = [...read].filter((i) => i < total).length;
+      const S = snap || read();
+      if (!S || !memo) return null;
+      const total = memo.parts.length;
+      const seenN = Object.keys(S.seen).length;
+      const stopped = memo.parts.findIndex((_, i) => !S.seen['p' + (i + 1)]);
+      const first = S.answers[0];
+      const answered = !!first;
+      const firstRight = !!(first && first.correct);
+      const fixed = S.answers.some((x) => x.correct);
+      const blockers = S.sent ? S.blockers : [];
+      const real = blockers.filter((x) => x !== 'none');
       const secs = secsOf(v.ms);
-      const stopped = tiles.findIndex((t, i) => i < total && t.dataset.state !== 'read');
-      const status = rightOn === 1 ? 'aligned' : rightOn > 1 ? 'nudge' : 'not';
-      const first = options.find((o) => o.text === wrongTexts[0]);
-      const reveal = first && first.reveals ? first.reveals.replace(/^thinks\b/, 'thought') : '';
-      const latency = firstAnswerAt && checkOpenedAt ? Math.max(0, firstAnswerAt - checkOpenedAt) : 0;
-      let top = -1;
-      dwell.forEach((d, i) => { if (i < total && d > 2500 && (top < 0 || d > dwell[top])) top = i; });
-      const flag = tests !== null && wrong > 0 ? tests : -1;
 
+      if (!S.role && !answered) {
+        return {
+          sentences: [['You opened the memo and ', b('went no further'), '.'], ['A click report would call that a visit. Your sender would know the memo ', b('did not land'), '.']],
+          stats: [{ label: 'Understood', value: 'Not yet' }, { label: 'Parts read', value: String(seenN), unit: ` of ${total}` }, { label: 'In your way', value: '—' }],
+          viz: null,
+          learn: 'This reader opened it and went no further. Your team would know the memo did not land, instead of assuming it did.',
+          next: 'Follow up with this reader directly, and put the one thing they must do at the very top.',
+          email: `Memo: opened it, went no further, ${fmtSecs(secs)}.`,
+          extra: null,
+        };
+      }
+
+      // where this reader sits, among 39 invented people
+      let state = 'unfinished';
+      if (answered) state = !firstRight ? 'misread' : real.includes('disagree') ? 'disagree' : real.some((x) => x !== 'disagree') ? 'blocked' : 'ready';
+      const reveal = first && first.reveals ? first.reveals : '';
+      const why = state === 'misread' ? thinks(reveal)
+        : state === 'disagree' ? BLOCK_WHY.disagree
+        : state === 'blocked' ? BLOCK_WHY[real[0]]
+        : state === 'ready' ? 'understood first time'
+        : stopped >= 0 && seenN < total ? `stopped at part ${stopped + 1}` : 'never reached the question';
+      const you = { name: 'You', team: S.role, state, claim: state === 'misread' ? first.claim : '', why, you: true };
+      const people = memo.sample.people.map((p) => ({ name: p[0], team: p[1], state: p[2], claim: p[3] || '', why: p[4] || '' })).concat(you);
+      const count = (arr) => Object.fromEntries(STATE_ORDER.map((k) => [k, arr.filter((x) => x.state === k).length]));
+      const teams = memo.sample.teams.map((t) => { const m = people.filter((x) => x.team === t.id); return { id: t.id, label: t.label, n: m.length, counts: count(m), you: m.some((x) => x.you) }; });
+      const counts = count(people);
+
+      // the sentences people read differently, most-missed first
+      const byClaim = {};
+      people.filter((x) => x.state === 'misread' && x.claim).forEach((x) => { (byClaim[x.claim] ||= []).push(x); });
+      const claims = Object.entries(byClaim).map(([id, who]) => {
+        const c = memo.claims[id];
+        const resend = (memo.roles.flatMap((r) => r.q.options).find((o) => o.claim === id && o.resend) || {}).resend || '';
+        return { id, text: c.text, part: c.part, n: who.length, who: who.map((x) => x.name), thought: [...new Set(who.map((x) => x.why))].slice(0, 2), resend, you: who.some((x) => x.you) };
+      }).sort((x, y) => y.n - x.n || (y.you ? 1 : 0) - (x.you ? 1 : 0));
+      // always show the sentence this reader misread, even when others tripped on it more
+      const shown = claims.slice(0, 2);
+      const yours = claims.find((c) => c.you);
+      if (yours && !shown.includes(yours)) shown[1] = yours;
+      const waiting = people.filter((x) => x.state === 'blocked');
+      const wait = {};
+      waiting.forEach((x) => { const k = /template/.test(x.why) ? 'the template' : /time/.test(x.why) ? 'time' : 'knowing how'; wait[k] = (wait[k] || 0) + 1; });
+
+      // what to say about this reader
       const sentences = [];
-      if (readN === 0) sentences.push(['You opened the memo and ', b('went no further'), '.']);
-      else if (!rightOn && wrong === 0) sentences.push(['You ', b(`stopped at point ${stopped + 1}`), ' and never reached the check.']);
-      else if (status === 'aligned') sentences.push(['You’re ', b('aligned'), '. First time.']);
-      else if (status === 'nudge') sentences.push(['You got there, but ', b('needed a second go'), '.']);
-      else sentences.push(['You’re ', b('not aligned yet'), '.']);
-      if (reveal) sentences.push(['You ', b(reveal), '.']);
-      if (latency > 0) sentences.push(latency > 5000 ? ['You paused ', b(`${secsOf(latency)} seconds`), ' before answering.'] : ['You answered in ', b(`${secsOf(latency) || 1} seconds`), '.']);
-      if (reopens > 0) sentences.push(['You went back and ', b('re-read a point'), '.']);
-      else if (top >= 0 && sentences.length < 4) sentences.push(['You spent longest on ', b(`“${titles[top]}”`), '.']);
+      const attempts = S.answers.length;
+      if (firstRight) sentences.push(['You understood it ', b('first time'), '.']);
+      else if (fixed) sentences.push(['You ', b(reveal), ', then fixed it on ', `attempt ${attempts}.`]);
+      else if (answered) sentences.push(['You ', b(reveal), ' and left it there.']);
+      else if (seenN >= total) sentences.push(['You read all of it but ', b('didn’t answer'), '.']);
+      else sentences.push(['You ', b(`stopped at part ${stopped + 1}`), ` of ${total}.`]);
+      const fa = Math.round((S.firstAnswerMs || 0) / 1000);
+      if (answered && fa >= 9) sentences.push(['You paused ', b(`${fa} seconds`), ' before answering.']);
+      else if (answered && fa > 0) sentences.push(['You answered ', b(`in ${plural(fa, 'second')}`), '.']);
+      let top = -1;
+      memo.parts.forEach((_, i) => { const d = S.dwell['p' + (i + 1)] || 0; if (d > 2500 && (top < 0 || d > (S.dwell['p' + (top + 1)] || 0))) top = i; });
+      if (top >= 0 && sentences.length < 4) sentences.push(['You spent longest on ', b(`“${memo.parts[top].title}”`), '.']);
+      if (S.sent && sentences.length < 4) sentences.push(real.length ? ['In your way: ', b(list(real.map((x) => (BLOCK_WHY[x] || x)))), '.'] : ['Nothing is ', b('in your way'), '.']);
+      else if (answered && sentences.length < 4) sentences.push(['You ', b('didn’t say'), ' what is in your way.']);
 
+      const ready = counts.ready;
+      const lead = claims[0];
       let learn;
-      if (readN === 0) learn = 'This reader opened it and went no further. Your team would know the memo did not land, instead of assuming it did.';
-      else if (!rightOn && wrong === 0) learn = `This reader stopped at point ${stopped + 1}, “${titles[stopped]}”. Your team would know exactly where it lost them.`;
-      else if (status === 'aligned') learn = 'This reader understood it first time. Your team would see a clear “understood” and have nothing to chase.';
-      else if (reveal) learn = `This reader read everything and still ${reveal}. Your team would see what they got wrong, not just that they did.`;
-      else learn = 'Your team would see who read it, who understood it, and which point needs saying again.';
+      if (state === 'misread') learn = `A tick-box would have said “read”. This shows you ${reveal}, and which sentence caused it: one line to fix, not a memo to resend.`;
+      else if (state === 'blocked' || state === 'disagree') learn = 'You understood it, and something else is in the way. Your sender would know the memo is not the problem, and what is.';
+      else if (state === 'ready') learn = 'A tick-box would say you opened it. This says you understood it and nothing is in your way: someone to leave alone.';
+      else learn = `This reader stopped at part ${stopped + 1}, “${memo.parts[Math.max(0, stopped)].title}”. Your team would know exactly where it lost them.`;
 
       let next;
-      if (status === 'aligned') next = 'Nothing to chase. Move on to the next reader.';
-      else if (first && first.resend && flag >= 0) next = `Resend point ${flag + 1}, “${titles[flag]}”, to this reader. Lead with: ${first.resend}`;
-      else if (stopped >= 0 && readN > 0) next = `Nudge them to finish. They stopped at point ${stopped + 1}, “${titles[stopped]}”.`;
-      else next = 'Resend the memo with a one-line summary at the top.';
+      if (state === 'misread' && first.resend) next = `Resend just the sentence you misread, with: “${first.resend}” Everyone who read it differently gets the same line.`;
+      else if (lead) next = `Rewrite “${lead.text}” and send only that line to the ${plural(lead.n, 'person')} who read it differently. ${Object.keys(wait).length ? 'Then ship what the others are waiting on.' : ''}`.trim();
+      else next = 'Nothing to rewrite. Follow up with the people still waiting.';
 
+      const mine = state === 'ready' ? 'understood first time' : state === 'misread' ? reveal : state === 'unfinished' ? 'did not finish' : why;
       return {
         sentences: sentences.slice(0, 4),
         stats: [
-          { label: 'Alignment', value: status === 'aligned' ? 'Aligned' : status === 'nudge' ? 'After a nudge' : 'Not yet' },
-          { label: 'Points read', value: String(readN), unit: ` of ${total}` },
-          { label: 'Time to answer', value: latency ? String(secsOf(latency) || 1) : '—', unit: latency ? ' s' : '' },
+          { label: 'Understood', value: firstRight ? 'First time' : fixed ? `Attempt ${attempts}` : 'Not yet' },
+          { label: 'Parts read', value: String(seenN), unit: ` of ${total}` },
+          { label: 'In your way', value: !S.sent ? '—' : real.length === 0 ? 'Nothing' : real.length === 1 ? BLOCK_SHORT[real[0]] : `${real.length} things` },
         ],
         viz: {
-          kind: 'bars',
-          title: 'Time on each point',
-          items: titles.slice(0, total).map((t, i) => ({ label: String(i + 1), name: t, value: dwell[i] / 1000, text: `${secsOf(dwell[i])} s`, flag: i === flag })),
-          caption: flag >= 0 ? `Point ${flag + 1} is flagged: this is the one the answer missed.` : 'Longer bars are where the reader stayed.',
+          kind: 'readiness',
+          title: 'If this went to a team of 40',
+          caption: `${memo.sample.note} Your row is real. In a real send, the sender picks what they see, by team or by name, and everyone is told before they start.`,
+          data: { total: people.length, ready, starts: memo.starts, teams, people, claims: shown, wait, states: STATE_ORDER },
         },
         learn,
         next,
-        email: `Memo: ${status === 'aligned' ? 'aligned first time' : status === 'nudge' ? 'aligned after a second go' : 'not aligned yet'}; read ${readN} of ${total} points in ${fmtSecs(secs)}${reveal ? `; ${reveal}` : ''}.`,
+        email: `Memo: ${mine}${S.sent ? (real.length ? `; in the way: ${real.map((x) => BLOCK_WHY[x]).join(', ')}` : '; nothing in the way') : ''}; read ${seenN} of ${total} parts in ${fmtSecs(secs)}.`,
         extra: null,
       };
     },
