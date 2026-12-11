@@ -80,25 +80,6 @@ h3 small,.lab small{font:400 12px/1 var(--mono);color:var(--ink2);letter-spacing
 .check input{margin-top:5px;width:20px;height:20px;accent-color:var(--navy);flex:none}
 .nophoto{padding:14px 16px;border:1px solid var(--line);border-radius:4px;background:var(--paper)}
 
-/* talk */
-.talk{display:grid;grid-template-columns:1fr auto;gap:18px 24px;align-items:center;background:var(--navy);color:var(--cream);border-radius:6px;padding:26px}
-.talk h3{color:#fff;font-size:22px}
-.talk p{margin:0;color:rgba(243,240,233,.82)}
-.talk .voices,.talk .note{grid-column:1/-1}
-.talk .note{color:rgba(243,240,233,.7)}
-.rec{display:flex;align-items:center;gap:10px;border:1.5px solid var(--cream);background:transparent;color:var(--cream);border-radius:999px;padding:12px 20px;cursor:pointer;font-weight:500;transition:background .2s,color .2s}
-.rec svg,.mic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.rec:hover{background:var(--cream);color:var(--navy)}
-.rec.live{background:var(--coral);border-color:var(--coral);color:#fff;animation:pulse 1.4s ease-in-out infinite}
-.rec-time{font:400 13px/1 var(--mono);min-width:3ch}
-@keyframes pulse{50%{box-shadow:0 0 0 9px rgba(239,118,122,.25)}}
-.voices{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.voices li,.filelist li{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.voices audio{height:36px;max-width:100%}
-.voices .del,.filelist .del{background:none;border:1px solid currentColor;border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer}
-.filelist{list-style:none;padding:0;margin:12px 0 0}
-.filelist li{padding:10px 12px;background:var(--paper);border:1px solid var(--line);border-radius:4px;margin-bottom:8px}
-
 /* questions */
 details.sec{border-top:1px solid var(--line2)}
 details.sec:last-of-type{border-bottom:1px solid var(--line2)}
@@ -122,8 +103,6 @@ details.sec:not([open]) .sec-p::before{content:"+"}
 .mic:hover{background:var(--navy);color:#fff}
 .mic.live{background:var(--coral);border-color:var(--coral);color:#fff;animation:pulse 1.4s ease-in-out infinite}
 .mic-inline{font:700 11px/1 var(--mono);border:1px solid var(--line2);border-radius:99px;padding:3px 8px;text-transform:uppercase}
-.q .qvoices{margin-top:8px;color:var(--navy)}
-.q .qvoices .del{color:var(--rose)}
 .q .interim{font:italic 400 14px/1.3 var(--sans);color:var(--rose);min-height:0;margin-top:4px}
 .q .interim:empty{display:none}
 

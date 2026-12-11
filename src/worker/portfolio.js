@@ -1,7 +1,7 @@
 /* Portfolio creator: the API behind wiskers.click/portfolio-creator.
  *
  *   POST   /api/portfolio/start            begin a draft; returns { id, token }
- *   PUT    /api/portfolio/file             upload one file (photo, work image, CV, voice note); body is the raw bytes
+ *   PUT    /api/portfolio/file             upload one file (photo, work image, CV, logo or other file); body is the raw bytes
  *   GET    /api/portfolio/file             the person's own file back (for thumbnails after a reload)
  *   DELETE /api/portfolio/file             remove one of their files
  *   GET    /api/portfolio/files            list the person's files
@@ -20,7 +20,7 @@ const NOTIFY_TO = 'hello@wiskers.click';
 const NOTIFY_FROM = { email: 'portfolio@wiskers.click', name: 'wiskers portfolio creator' };
 
 const MAX_BYTES = 8 * 1024 * 1024;
-const MAX_FILES = { photo: 12, work: 10, cv: 1, voice: 25, file: 10 };
+const MAX_FILES = { photo: 12, work: 10, cv: 1, file: 10 };
 const MAX_SVG = 2 * 1024 * 1024;
 const MAX_ANSWER = 6000;
 const MAX_TOTAL = 90000;
@@ -55,7 +55,6 @@ function sniff(buf, name = '') {
   if (ascii(4, 8) === 'ftyp') {
     const brand = ascii(8, 12);
     if (/^(heic|heix|hevc|hevx|mif1|msf1)$/.test(brand)) return { mime: 'image/heic', ext: 'heic', group: 'image' };
-    if (/^(M4A |M4B |mp41|mp42|isom|iso2|iso4|iso5|iso6|dash|MSNV|avc1|f4a )$/.test(brand)) return { mime: 'audio/mp4', ext: 'm4a', group: 'audio' };
   }
   if (ascii(0, 4) === '%PDF') return { mime: 'application/pdf', ext: 'pdf', group: 'doc' };
   if (ascii(0, 4) === 'GIF8') return { mime: 'image/gif', ext: 'gif', group: 'image' };
@@ -76,9 +75,6 @@ function sniff(buf, name = '') {
     const sample = new Uint8Array(buf.slice(0, 4096));
     if (!sample.includes(0)) { try { new TextDecoder('utf-8', { fatal: true }).decode(sample.length < 4096 ? sample : sample.slice(0, sample.lastIndexOf(10) > 0 ? sample.lastIndexOf(10) : sample.length)); return { mime: 'text/plain', ext, group: 'text' }; } catch { /* not text */ } }
   }
-  if (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return { mime: 'audio/webm', ext: 'webm', group: 'audio' };
-  if (ascii(0, 4) === 'OggS') return { mime: 'audio/ogg', ext: 'ogg', group: 'audio' };
-  if (ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WAVE') return { mime: 'audio/wav', ext: 'wav', group: 'audio' };
   return null;
 }
 // What each kind of upload may be. Photos are the raster formats a cut-out can be made from; logos and files may also be SVG.
@@ -87,7 +83,6 @@ const ACCEPT = {
   photo: (t) => RASTER.includes(t.mime),
   work: (t) => t.group === 'image' || t.group === 'svg',
   cv: (t) => t.group === 'doc',
-  voice: (t) => t.group === 'audio',
   file: (t) => ['image', 'svg', 'doc', 'text', 'zip'].includes(t.group)
 };
 // An SVG can carry scripts. We refuse any that look like they do, and we never serve one in a way that can run (see streamFile).
@@ -172,9 +167,9 @@ async function streamFile(env, submissionId, fileId) {
   if (!row) return fail(404, 'no such file');
   const obj = await env.PORTFOLIO_FILES.get(`f:${submissionId}:${fileId}`, 'stream');
   if (!obj) return fail(404, 'file bytes missing');
-  // Only plain pictures and audio may open in the browser. Everything else (SVG, PDF, Office files, zips) is a download, and
+  // Only plain pictures may open in the browser. Everything else (SVG, PDF, Office files, zips) is a download, and
   // every file response is sandboxed, so an SVG that slipped past the check still cannot run script on wiskers.click.
-  const inline = /^(image\/(jpeg|png|webp|gif|heic)|audio\/)/.test(row.mime);
+  const inline = /^image\/(jpeg|png|webp|gif|heic)/.test(row.mime);
   return new Response(obj, { headers: { 'Content-Type': row.mime, 'Content-Disposition': `${inline ? 'inline' : 'attachment'}; filename="${row.name}"`, 'Content-Security-Policy': "sandbox; default-src 'none'; img-src data:; style-src 'unsafe-inline'", 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
 }
 async function removeFile(env, submissionId, fileId) {
@@ -229,7 +224,7 @@ async function submit(request, env, url) {
         to: NOTIFY_TO,
         from: NOTIFY_FROM,
         subject: `New portfolio form: ${name.replace(/[\r\n]+/g, ' ').slice(0, 60)}`,
-        text: `${name}${fullName ? ` (${fullName})` : ''} <${email}> filled in the portfolio creator.\n\n${Object.keys(answers).length} answers, ${photos} photos, ${files.filter((f) => f.kind === 'voice').length} voice notes, ${files.filter((f) => f.kind === 'cv').length} CV, ${files.filter((f) => f.kind === 'file').length} other files.\n\nRead it at https://wiskers.click/portfolio-creator/admin/ (submission ${sub.id}).\n`
+        text: `${name}${fullName ? ` (${fullName})` : ''} <${email}> filled in the portfolio creator.\n\n${Object.keys(answers).length} answers, ${photos} photos, ${files.filter((f) => f.kind === 'cv').length} CV, ${files.filter((f) => f.kind === 'file').length} other files.\n\nRead it at https://wiskers.click/portfolio-creator/admin/ (submission ${sub.id}).\n`
       });
     } catch (error) {
       console.error('portfolio notify failed', error?.code, error?.message);
@@ -256,7 +251,6 @@ async function admin(request, env, url, action) {
     const { results } = await env.PORTFOLIO_DB.prepare(
       `SELECT s.id, s.status, s.name, s.full_name, s.email, s.created_at, s.submitted_at,
         (SELECT COUNT(*) FROM files f WHERE f.submission_id = s.id AND f.kind = 'photo') AS photos,
-        (SELECT COUNT(*) FROM files f WHERE f.submission_id = s.id AND f.kind = 'voice') AS voices,
         (SELECT COUNT(*) FROM files f WHERE f.submission_id = s.id AND f.kind = 'cv') AS cvs,
         s.answers
        FROM submissions s ORDER BY s.created_at DESC LIMIT 300`).all();

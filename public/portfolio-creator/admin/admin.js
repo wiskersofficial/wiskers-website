@@ -29,8 +29,8 @@
     const items = data.items;
     app.innerHTML = `<h2 style="margin:30px 0 6px">Responses <small class="meta">${items.length}</small></h2>
       <p class="step-p">Newest first. Drafts are people who uploaded something but did not press send.</p>
-      <table><thead><tr><th>Who</th><th>Status</th><th>Sent</th><th>Answers</th><th>Photos</th><th>Voice</th><th>CV</th></tr></thead><tbody>
-      ${items.map((i) => `<tr class="row" data-id="${i.id}"><td><b>${esc(i.name || '(no name yet)')}</b><br><span class="meta">${esc(i.email || '')}</span></td><td><span class="pill ${i.status}">${i.status}</span></td><td class="meta">${when(i.submitted_at || i.created_at)}</td><td>${i.answerCount}</td><td>${i.photos}</td><td>${i.voices}</td><td>${i.cvs}</td></tr>`).join('') || '<tr><td colspan="7">Nothing yet.</td></tr>'}
+      <table><thead><tr><th>Who</th><th>Status</th><th>Sent</th><th>Answers</th><th>Photos</th><th>CV</th></tr></thead><tbody>
+      ${items.map((i) => `<tr class="row" data-id="${i.id}"><td><b>${esc(i.name || '(no name yet)')}</b><br><span class="meta">${esc(i.email || '')}</span></td><td><span class="pill ${i.status}">${i.status}</span></td><td class="meta">${when(i.submitted_at || i.created_at)}</td><td>${i.answerCount}</td><td>${i.photos}</td><td>${i.cvs}</td></tr>`).join('') || '<tr><td colspan="6">Nothing yet.</td></tr>'}
       </tbody></table>`;
     app.querySelectorAll('tr.row').forEach((r) => r.addEventListener('click', () => detail(r.dataset.id)));
   }
@@ -57,7 +57,6 @@
       <p class="meta">${esc(JSON.stringify(s.prefs))}</p>
       <h3 style="margin-top:28px">Photos</h3><div class="gal" id="gal-photo"></div>
       <h3>Pictures of their work</h3><div class="gal" id="gal-work"></div>
-      <h3>Voice notes</h3><ul class="voices" id="voices" style="color:var(--navy)"></ul>
       <h3>CV</h3><ul class="filelist" id="cvs"></ul>
       <h3>Logos</h3><ul class="filelist" id="logos"></ul>
       <h3>Other files</h3><ul class="filelist" id="others"></ul>
@@ -72,7 +71,6 @@
     for (const f of files) {
       const url = await blobUrl(id, f);
       if (f.kind === 'photo' || f.kind === 'work') app.querySelector(`#gal-${f.kind}`).insertAdjacentHTML('beforeend', `<a href="${url}" target="_blank" title="${esc(f.name)}"><img src="${url}" alt="${esc(f.name)}"></a>`);
-      else if (f.kind === 'voice') app.querySelector('#voices').insertAdjacentHTML('beforeend', `<li><span class="meta">${esc(f.q ? (labels[f.q] || f.q) : 'Free talk')}</span><audio controls src="${url}"></audio></li>`);
       else if (f.kind === 'file') {
         // never open an uploaded SVG in a tab: show it as an image and offer a download
         const pic = /^image\/(png|jpeg|webp|gif|svg\+xml)/.test(f.mime);
