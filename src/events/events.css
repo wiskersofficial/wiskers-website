@@ -7,6 +7,8 @@
 .ev-hero-grid { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr); align-items: center; gap: clamp(24px, 4vw, 64px); }
 .ev-hero .v6-overline { margin-bottom: 28px; }
 .ev-hero h1 { font-size: clamp(46px, 5.5vw, 90px); line-height: .92; letter-spacing: -.082em; }
+/* home-v6/layout.css loads later and sets .v6-hero h1 to 12vw, which pushes the second line under the phone. Win on specificity, desktop only, sized so "in every hand." stays inside the copy column. */
+@media (min-width: 1001px) { .events-page .ev-hero h1 { font-size: clamp(46px, 8vw, 128px); } }
 .ev-hero h1 [data-glyph-wave] { display: inline; }
 .ev-hero .v6-hero-line-last { margin-left: 6%; }
 .ev-hero .v6-hero [data-glyph-wave], .ev-hero [data-glyph-wave] { --glyph-wave-serif-color: var(--v6-coral-ink); }
