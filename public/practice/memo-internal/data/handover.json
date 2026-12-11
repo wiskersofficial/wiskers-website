@@ -1,0 +1,88 @@
+{
+  "slug": "handover",
+  "title": "From January, every handover gets a written note",
+  "date": "11 December 2026",
+  "from": "Head of Operations",
+  "to": "Sales, support and customer success",
+  "status": "Starts Monday 5 January",
+  "theme": "paper",
+  "tests": 2,
+  "parts": [
+    {
+      "title": "Why this, and why now",
+      "lede": "Three customers this quarter had to repeat their whole story to a new person.",
+      "text": [
+        "When a deal closes, what was promised lives in the seller's head and a few emails. The next team starts from scratch. A short written note fixes that, and it takes ten minutes."
+      ]
+    },
+    {
+      "title": "What changes",
+      "text": [
+        "Every closed deal gets a **handover note** before the kickoff call. The seller writes it, and the customer success lead signs it off."
+      ],
+      "flow": [
+        "Deal closes",
+        "Seller writes the note",
+        "Success lead signs it off",
+        "Kickoff within 48 hours",
+        "First check-in"
+      ],
+      "flowHighlight": 1,
+      "after": [
+        "No note, no kickoff. The call is not booked until the note is signed off."
+      ]
+    },
+    {
+      "title": "What it means for you",
+      "bullets": [
+        "**Sales:** write the note the day the deal closes. Use the template: what was promised, who matters, what worries them.",
+        "**Customer success:** read it before kickoff, and sign it off or send it back within one working day.",
+        "**Support:** you can read every note. Check it before your first call with a new customer."
+      ]
+    },
+    {
+      "title": "What does not change",
+      "pair": [
+        {
+          "title": "Deals and commission",
+          "text": "How deals are counted and paid stays exactly as it is."
+        },
+        {
+          "title": "Customer contracts",
+          "text": "Nothing in any contract or its terms changes."
+        }
+      ]
+    },
+    {
+      "title": "What is not done yet",
+      "bullets": [
+        "The template is still a draft. The final version is shared on Wednesday.",
+        "Existing customers are not covered yet. Dates for them come in the new year."
+      ]
+    }
+  ],
+  "check": {
+    "question": "A deal closes on Monday. Who writes the handover note, and when?",
+    "options": [
+      {
+        "text": "Customer success, after the kickoff call.",
+        "correct": false,
+        "why": "Customer success signs the note off before the kickoff. They do not write it.",
+        "reveals": "thinks customer success writes the note, after the kickoff call",
+        "resend": "The seller writes the note, the day the deal closes. Customer success signs it off before the kickoff."
+      },
+      {
+        "text": "The seller, the day the deal closes.",
+        "correct": true,
+        "why": "The seller knows what was promised, so they write it. Customer success then signs it off."
+      },
+      {
+        "text": "Support, within a week.",
+        "correct": false,
+        "why": "Support can read every note, but it does not write them.",
+        "reveals": "thinks support writes the note, and that it can wait a week",
+        "resend": "Support only reads the notes. The seller writes theirs the day the deal closes."
+      }
+    ]
+  }
+}
