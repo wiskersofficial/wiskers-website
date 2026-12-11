@@ -1,0 +1,53 @@
+/* Proposed homepage (/proposed/). Loaded after home.css and open.css; changes nothing on the live homepage.
+   Rule for the hero: the 3D lettering is the headline and stays alone. Words sit small, bottom-left, in the slot the old
+   engine line already used, so the picture keeps the room. Everything that needs more words lives one screen down. */
+
+/* Hero: one short line and one small button, in the slot the old line used. */
+.hero-say { display: grid; gap: 14px; justify-items: start; }
+.hero-try { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--fg); color: var(--paper); transition: background .5s ease, color .5s ease, transform .2s var(--ease-arrive); }
+.hero[data-tone="light"] .hero-try { color: var(--ink); }
+.hero-try span { display: inline-block; transition: transform .2s var(--ease-arrive); }
+.hero-try:hover span { transform: translateY(3px); }
+.hero-try:active { transform: scale(.97); }
+
+/* Shared rhythm for the new sections. */
+.works, .how, .doors { padding: clamp(56px, 8vw, 120px) clamp(20px, 5vw, 64px) 0; }
+.works h2, .doors h2 { margin: 0; font-size: clamp(40px, 6.5vw, 96px); font-weight: 700; letter-spacing: -.045em; line-height: .98; text-wrap: balance; }
+.works h2 em, .doors h2 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.025em; color: var(--coral); }
+
+/* Works for: a row of links, each a pill. */
+.works-row { list-style: none; margin: clamp(24px, 3vw, 40px) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.works-row a { display: inline-block; padding: 12px 22px; border-radius: 999px; font-size: clamp(15px, 1.3vw, 18px); font-weight: 700; box-shadow: inset 0 0 0 1.5px rgba(9, 21, 64, .22); transition: background .2s ease, color .2s ease, transform .2s var(--ease-arrive); }
+.works-row a:hover { background: var(--ink); color: var(--paper); transform: translateY(-2px); }
+.works-row a:active { transform: scale(.97); }
+
+/* How it works: three short steps. */
+.how-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 3vw, 48px); }
+.how-steps li { padding-top: 18px; border-top: 1.5px solid rgba(9, 21, 64, .2); }
+.how-n { display: block; font-size: 12px; font-weight: 700; letter-spacing: .09em; color: var(--coral); }
+.how-steps b { display: block; margin-top: 10px; font-family: "DM Serif Display", var(--serif); font-weight: 400; font-size: clamp(26px, 2.6vw, 38px); line-height: 1.05; letter-spacing: -.01em; }
+.how-steps p { margin: 10px 0 0; max-width: 28ch; font-size: clamp(15px, 1.2vw, 18px); line-height: 1.45; color: rgba(9, 21, 64, .78); }
+
+/* Two doors. */
+.doors { padding-bottom: clamp(56px, 8vw, 120px); }
+.doors-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2.4vw, 34px); margin-top: clamp(28px, 4vw, 56px); }
+.door { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(24px, 3vw, 44px); border-radius: clamp(22px, 2.4vw, 34px); background: #dcedf5; box-shadow: var(--ring); }
+.door-custom { background: var(--ink); color: var(--paper); background-image: radial-gradient(70% 55% at 100% 0%, rgba(239, 118, 122, .32), transparent 70%); }
+.door-k { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--blue); }
+.door-custom .door-k { color: var(--green); }
+.door h3 { margin: 14px 0 0; font-family: "DM Serif Display", var(--serif); font-weight: 400; font-size: clamp(34px, 3.6vw, 56px); line-height: 1; letter-spacing: -.015em; }
+.door p:not(.door-k):not(.door-note) { margin: 14px 0 0; max-width: 34ch; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.5; }
+.door-go { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding: 14px 24px; border-radius: 999px; background: var(--ink); color: var(--paper) !important; font-weight: 700; transition: transform .2s var(--ease-arrive); }
+.door-plug .door-go { margin-top: clamp(28px, 4vw, 56px); }
+.door-custom .door-go { margin-top: clamp(28px, 4vw, 56px); background: var(--coral); color: var(--ink) !important; }
+.door-go:hover { transform: translateY(-2px); }
+.door-go:active { transform: scale(.97); }
+.door-note { margin: 12px 0 0; font-size: 12px; opacity: .65; }
+
+@media (max-width: 720px) {
+  .how-steps, .doors-row { grid-template-columns: minmax(0, 1fr); }
+  .hero-say { gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-try, .hero-try span, .works-row a, .door-go { transition: none; }
+}
