@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#f3f0e9">
-  <title>Portfolio creator · Wiskers</title>
-  <meta name="description" content="Answer a few questions, add some photos, and Wiskers turns it into a one-of-a-kind scrolling page about you.">
+  <title>Portfolio creator · wiskers</title>
+  <meta name="description" content="Answer a few questions, add some photos, and wiskers turns it into a one-of-a-kind scrolling page about you.">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,13 +17,13 @@
 <a class="skip" href="#form">Skip to the form</a>
 
 <header class="top">
-  <a class="brand" href="/" aria-label="Wiskers home"><img src="/assets/brand-v2/wiskers-v2-wordmark-dark.svg" alt="Wiskers" width="760" height="184"></a>
+  <a class="brand" href="/" aria-label="wiskers home"><img src="/assets/brand-v2/wiskers-v2-wordmark-dark.svg" alt="wiskers" width="760" height="184"></a>
   <span class="tag">Portfolio creator</span>
 </header>
 
 <main>
   <section class="hero" aria-labelledby="h1">
-    <p class="kick">Wiskers portfolio creator</p>
+    <p class="kick">wiskers portfolio creator</p>
     <h1 id="h1">Tell us about you.<br><em>We make the page.</em></h1>
     <p class="lede">Add a few photos, answer whatever you feel like, and we turn it into a scrolling page that is properly yours. Every question is optional. Type, or tap the mic and just talk.</p>
     <ul class="facts">
@@ -93,6 +93,26 @@
         </div>
         <ul class="filelist" id="list-cv"></ul>
       </div>
+
+      <div class="sub">
+        <h3>Your logo <small>optional</small></h3>
+        <p class="step-p">A logo, a brand mark, a signature, artwork you want on the page. SVG or PNG is best. A PDF is fine too.</p>
+        <div class="drop small" id="drop-logo" data-kind="file" tabindex="0" role="button" aria-label="Add your logo">
+          <input type="file" id="file-logo" accept=".svg,image/*,.pdf" multiple hidden>
+          <p class="drop-big">Add your logo</p>
+        </div>
+        <ul class="filelist" id="list-logo"></ul>
+      </div>
+
+      <div class="sub">
+        <h3>Anything else we should see? <small>optional</small></h3>
+        <p class="step-p">A portfolio PDF, slides, brand guidelines, a spreadsheet, a zip of your work. Up to 10 files in total, 8 MB each.</p>
+        <div class="drop small" id="drop-other" data-kind="file" tabindex="0" role="button" aria-label="Add other files">
+          <input type="file" id="file-other" accept=".svg,image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.md,.csv,.rtf,.zip" multiple hidden>
+          <p class="drop-big">Add files</p>
+        </div>
+        <ul class="filelist" id="list-other"></ul>
+      </div>
     </section>
 
     <section class="step" id="questions" aria-labelledby="t-questions">
@@ -142,17 +162,17 @@
       <div class="privacy">
         <h3>What happens to this</h3>
         <ul>
-          <li>Your photos, answers and any recordings are used to make your page. People at Wiskers read them, and software cuts you out of your photos.</li>
+          <li>Your photos, answers, files and any recordings are used to make your page. People at wiskers read them, and software cuts you out of your photos.</li>
           <li>A private AI model reads your written answers to help draft the page. A person checks the page before anyone else sees it.</li>
           <li>Your finished page is public to anyone with the link, but search engines are asked to skip it.</li>
-          <li>Dictation (the small mic next to a question) uses your browser's own speech service. In Chrome that is Google's, in Safari it is Apple's. Wiskers never receives that audio. A recording you send us is different: we do keep that.</li>
+          <li>Dictation (the small mic next to a question) uses your browser's own speech service. In Chrome that is Google's, in Safari it is Apple's. wiskers never receives that audio. A recording you send us is different: we do keep that.</li>
           <li>Want something removed or deleted? Email <a href="mailto:hello@wiskers.click">hello@wiskers.click</a> and we will do it.</li>
         </ul>
-        <label class="check"><input type="checkbox" id="consent"><span>I am happy for Wiskers to use my answers and photos like this. <b class="req">needed</b></span></label>
+        <label class="check"><input type="checkbox" id="consent"><span>I am happy for wiskers to use my answers and photos like this. <b class="req">needed</b></span></label>
       </div>
 
       <p class="err" id="err" role="alert"></p>
-      <button type="submit" class="send" id="send-btn">Send it to Wiskers <span aria-hidden="true">↗</span></button>
+      <button type="submit" class="send" id="send-btn">Send it to wiskers <span aria-hidden="true">↗</span></button>
       <p class="note">You can come back and press send again to add more. Your answers are saved on this device as you go.</p>
     </section>
   </form>
@@ -160,7 +180,7 @@
   <section class="done" id="done" hidden aria-live="polite" tabindex="-1">
     <span class="star" aria-hidden="true">✳</span>
     <h2>Got it, <em id="done-name">thanks</em>.</h2>
-    <p>Your answers and photos are with us. A person at Wiskers will read them, build your page, and email it to <b id="done-email"></b>.</p>
+    <p>Your answers and photos are with us. A person at wiskers will read them, build your page, and email it to <b id="done-email"></b>.</p>
     <p>Remembered something? <button type="button" class="link" id="again">Go back and add it</button>, then send again.</p>
     <p><button type="button" class="ghost" id="download">Download a copy of my answers</button></p>
   </section>
@@ -171,7 +191,7 @@
   <a href="#send" class="bar-go">Jump to send</a>
 </div>
 
-<footer class="foot"><span>© Wiskers</span><a href="/privacy/">Privacy</a><a href="mailto:hello@wiskers.click">hello@wiskers.click</a></footer>
+<footer class="foot"><span>© wiskers</span><a href="/privacy/">Privacy</a><a href="mailto:hello@wiskers.click">hello@wiskers.click</a></footer>
 
 <script src="questions.js"></script>
 <script src="form.js"></script>

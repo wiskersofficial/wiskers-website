@@ -146,6 +146,33 @@
     const f = S.files.find((x) => x.id === d.dataset.del); if (f) { await removeFile(f); renderCv(); }
   });
 
+  // ---------- logo and other files ----------
+  const isPic = (f) => /^image\/(png|jpeg|webp|gif|svg\+xml)/.test(f.mime || '');
+  function renderFiles(q) {
+    const ul = $(`#list-${q}`);
+    ul.innerHTML = S.files.filter((f) => f.kind === 'file' && (f.q || 'other') === q).map((f) => `<li>${isPic(f) ? `<img alt="" width="44" height="44" style="object-fit:contain;background:#fff;border-radius:3px;border:1px solid var(--line)" src="${local.get(f.id) || fileUrl(f)}">` : ''}<span>${esc(f.name)} <small>${fmtSize(f.size)}</small></span><button type="button" class="del" data-fdel="${f.id}">Remove</button></li>`).join('') + (pendingFiles[q] || []).map((p) => `<li class="${p.error ? 'err' : ''}">${esc(p.name)} ${p.error ? esc(p.error) : '<small>uploading…</small>'}</li>`).join('');
+  }
+  const pendingFiles = { logo: [], other: [] };
+  async function handleFiles(files, q) {
+    for (const file of files) {
+      const p = { name: file.name, error: '' };
+      pendingFiles[q].push(p); renderFiles(q);
+      try {
+        const f = await upload(file, { kind: 'file', name: file.name, q });
+        if (isPic(f)) local.set(f.id, URL.createObjectURL(file));
+      } catch (e) { p.error = e.message || 'Upload failed'; renderFiles(q); continue; }
+      pendingFiles[q] = pendingFiles[q].filter((x) => x !== p);
+    }
+    renderFiles(q); refreshBar();
+  }
+  ['logo', 'other'].forEach((q) => {
+    wireDrop(q, 'file', (files) => handleFiles(files, q));
+    $(`#list-${q}`).addEventListener('click', async (e) => {
+      const d = e.target.closest('[data-fdel]'); if (!d) return;
+      const f = S.files.find((x) => x.id === d.dataset.fdel); if (f) { await removeFile(f); renderFiles(q); refreshBar(); }
+    });
+  });
+
   // ---------- voice notes (recording we keep) ----------
   const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
   function makeRecorder({ onFinish, onTick, onState, max = 300 }) {
@@ -287,7 +314,7 @@
   // ---------- progress ----------
   function refreshBar() {
     const answered = Object.values(S.answers).filter((v) => v && v.trim()).length;
-    const photos = S.files.filter((f) => f.kind === 'photo').length, voices = S.files.filter((f) => f.kind === 'voice').length;
+    const photos = S.files.filter((f) => f.kind === 'photo').length, voices = S.files.filter((f) => f.kind === 'voice').length, others = S.files.filter((f) => f.kind === 'file').length;
     window.PC_SECTIONS.forEach((sec) => {
       const n = sec.questions.filter((q) => (S.answers[q.id] || '').trim() || voicesFor(q.id).length).length;
       const c = $(`[data-count="${sec.id}"]`); c.textContent = n ? `${n} answered` : 'skip'; c.classList.toggle('has', n > 0);
@@ -296,6 +323,7 @@
     if (answered) bits.push(`${answered} answered`);
     if (photos) bits.push(`${photos} photo${photos === 1 ? '' : 's'}`);
     if (voices) bits.push(`${voices} recording${voices === 1 ? '' : 's'}`);
+    if (others) bits.push(`${others} file${others === 1 ? '' : 's'}`);
     const bar = $('#bar'); bar.hidden = !bits.length || !$('#done').hidden; $('#bar-text').textContent = bits.join(' · ');
   }
 
@@ -318,7 +346,7 @@
       form.hidden = true; $('.hero').hidden = true; $('#done').hidden = false; $('#bar').hidden = true;
       $('#done').focus(); window.scrollTo({ top: 0 });
     } catch (e2) { errEl.textContent = e2.message; }
-    btn.disabled = false; btn.firstChild.textContent = 'Send it to Wiskers ';
+    btn.disabled = false; btn.firstChild.textContent = 'Send it to wiskers ';
   });
   $('#again').addEventListener('click', () => { form.hidden = false; $('.hero').hidden = false; $('#done').hidden = true; refreshBar(); window.scrollTo({ top: $('#send').offsetTop - 20 }); });
   $('#download').addEventListener('click', () => {
@@ -339,7 +367,7 @@
         else if (r.ok) { S.files = (await r.json()).files || []; save(); }
       } catch { /* offline: show what we have */ }
     }
-    ['photo', 'work'].forEach(renderThumbs); renderCv(); renderVoices('free');
+    ['photo', 'work'].forEach(renderThumbs); renderCv(); renderFiles('logo'); renderFiles('other'); renderVoices('free');
     window.PC_SECTIONS.forEach((sec) => sec.questions.forEach((q) => renderVoices(q.id)));
     refreshBar();
   })();

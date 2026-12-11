@@ -24,7 +24,7 @@ main{max-width:900px;margin:0 auto;padding:0 22px 140px}
 
 /* hero */
 .hero{position:relative;padding:clamp(40px,9vw,96px) 0 clamp(24px,5vw,48px)}
-.kick{font:400 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin:0 0 20px}
+.kick{font:400 12px/1 var(--mono);letter-spacing:.08em;color:var(--ink2);margin:0 0 20px}
 h1{font:500 clamp(44px,9vw,92px)/.96 var(--sans);letter-spacing:-.045em;margin:0 0 26px}
 h1 em,.step-h em,.done em{font:italic 400 1em/1 var(--serif);letter-spacing:-.02em;color:var(--rose)}
 .lede{font-size:clamp(18px,2.4vw,22px);line-height:1.45;color:var(--ink2);max-width:36em;margin:0 0 26px}
