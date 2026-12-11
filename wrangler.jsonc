@@ -8,6 +8,17 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
   },
+  "d1_databases": [
+    {
+      "binding": "PORTFOLIO_DB",
+      "database_name": "portfolio-intake",
+      "database_id": "3787307a-cbc0-4cb1-b7db-28a59af3f08f",
+      "migrations_dir": "migrations/portfolio"
+    }
+  ],
+  "kv_namespaces": [
+    { "binding": "PORTFOLIO_FILES", "id": "fd237418288f42ce86682d84961315f8" }
+  ],
   "send_email": [
     {
       "name": "EMAIL",

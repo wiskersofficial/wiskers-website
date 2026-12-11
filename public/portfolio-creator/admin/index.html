@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Portfolio creator: responses · Wiskers</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap">
+  <link rel="stylesheet" href="../form.css">
+  <style>
+    main,.top{max-width:1100px}
+    .lock{max-width:420px;margin:80px auto}
+    .lock input{margin:12px 0}
+    table{width:100%;border-collapse:collapse;font-size:15px}
+    th{font:400 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink2);text-align:left;padding:8px 10px;border-bottom:1.5px solid var(--navy)}
+    td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+    tr.row{cursor:pointer}
+    tr.row:hover{background:var(--paper)}
+    .pill{font:400 11px/1 var(--mono);text-transform:uppercase;border:1px solid var(--line2);border-radius:99px;padding:4px 8px}
+    .pill.new{background:var(--green);border-color:var(--green);color:#fff}
+    .pill.draft{opacity:.55}
+    .bk{margin:18px 0}
+    .qa{margin:0 0 18px}
+    .qa dt{font-weight:700;font-size:15px;color:var(--ink2)}
+    .qa dd{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px}
+    td{overflow-wrap:anywhere}
+    main{overflow-x:hidden}
+    .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin:12px 0}
+    .gal a{display:block}
+    .gal img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:3px;border:1px solid var(--line);background:#e3dfd4}
+    .meta{font:400 13px/1.6 var(--mono);color:var(--ink2)}
+    .acts{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+    select,textarea.n{font:inherit;padding:8px;border:1px solid var(--line2);border-radius:3px;background:var(--paper)}
+    textarea.n{width:100%;min-height:70px}
+    .danger{color:#9d2b36;border-color:#9d2b36}
+  </style>
+</head>
+<body>
+<header class="top"><a class="brand" href="/" aria-label="Wiskers home"><img src="/assets/brand-v2/wiskers-v2-wordmark-dark.svg" alt="Wiskers" width="760" height="184"></a><span class="tag">Portfolio creator · responses</span></header>
+<main id="app"></main>
+<script src="../questions.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
