@@ -34,7 +34,7 @@ export function memoAdapter(api) {
   let win = null;
   let snap = null;
   let memo = null;
-  fetch('/practice/memo/data/handover.json').then((r) => r.json()).then((j) => { memo = j; }).catch(() => {});
+  fetch('/practice/team-memo/data/handover.json').then((r) => r.json()).then((j) => { memo = j; }).catch(() => {});
   const read = () => { try { return win.__memo.snapshot(); } catch { return null; } };
 
   return {
