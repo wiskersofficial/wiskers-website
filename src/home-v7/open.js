@@ -291,6 +291,8 @@ function init() {
         row.append(col);
       });
       sawViz.append(row);
+    } else if (viz.kind === 'training') {
+      sawViz.append(trainingTeam(viz.data));
     } else if (viz.kind === 'readiness') {
       sawViz.append(readiness(viz.data));
     } else if (viz.kind === 'shelf') {
@@ -409,6 +411,110 @@ function init() {
     const rec = el('p', 'rd-rec');
     rec.append(el('b', null, `${d.total - all.unfinished} of ${d.total}`), ` have an answer on file, ${all.unfinished} outstanding. It is also the record that people understood, not only that they opened it.`);
     wrap.append(rec);
+    return wrap;
+  }
+
+  // The training's picture: how many of a team can do the job, where the training itself fails, and who needs what.
+  const TSTATE = { ready: ['Ready for a shift', '#25a583'], nearly: ['One more go', '#e8c26a'], coaching: ['Needs coaching', '#ef767a'], unfinished: ['Didn’t finish', 'rgba(243, 240, 233, .34)'] };
+  function trainingTeam(d) {
+    const wrap = el('div', 'tt');
+    const counts = { ready: 0, nearly: 0, coaching: 0 };
+    d.people.filter((p) => !p.you).forEach((p) => { counts[p.state] += 1; });
+    const head = el('div', 'rd-head');
+    const big = el('p', 'rd-big');
+    big.append(el('b', null, String(d.ready)), ` of ${d.n} ready for a shift`);
+    const tog = el('div', 'rd-tog');
+    tog.setAttribute('role', 'group');
+    tog.setAttribute('aria-label', 'How to group the results');
+    const views = {};
+    const panes = {};
+    [['step', 'Where it fails'], ['who', 'Who needs what']].forEach(([k, label], i) => {
+      const bt = el('button', null, label);
+      bt.type = 'button';
+      bt.setAttribute('aria-pressed', String(i === 0));
+      bt.addEventListener('click', () => { Object.keys(views).forEach((x) => { views[x].setAttribute('aria-pressed', String(x === k)); panes[x].hidden = x !== k; }); });
+      views[k] = bt;
+      tog.append(bt);
+    });
+    head.append(big, tog);
+    const bar = el('span', 'seg-bar');
+    ['ready', 'nearly', 'coaching'].forEach((k, i) => {
+      if (!counts[k]) return;
+      const sg = el('i', 'seg');
+      sg.style.setProperty('--w', `${(counts[k] / d.n) * 100}%`);
+      sg.style.setProperty('--c', TSTATE[k][1]);
+      sg.style.setProperty('--i', i);
+      bar.append(sg);
+    });
+    const legend = el('ul', 'rd-leg');
+    ['ready', 'nearly', 'coaching'].forEach((k) => { const li = el('li'); const dot = el('i'); dot.style.background = TSTATE[k][1]; li.append(dot, `${counts[k]} ${TSTATE[k][0].toLowerCase()}`); legend.append(li); });
+    // what a completion report would have said, set against what was seen
+    const vs = el('div', 'tt-vs');
+    const l = el('p');
+    l.append(el('small', null, 'A completion report would say'), el('b', null, `${d.n} of ${d.n} done ✓`));
+    const r = el('p', 'is-real');
+    r.append(el('small', null, 'What we saw'), el('b', null, `${d.ready} of ${d.n} can make the drink`));
+    vs.append(l, r);
+    wrap.append(head, bar, legend, vs);
+
+    // where the training fails
+    const stepPane = el('div', 'rd-pane');
+    d.steps.forEach((st) => {
+      const row = el('div', `tt-step${st.id === d.worst ? ' is-worst' : ''}`);
+      const top = el('div', 'tt-top');
+      const nm = el('b', null, st.name);
+      if (st.id === d.worst) nm.append(el('em', 'rd-you', 'fix this first'));
+      top.append(nm, el('span', null, `${st.hes} of ${d.n} stumbled`));
+      const meter = el('span', 'tt-meter');
+      const fill = el('i');
+      fill.style.setProperty('--w', `${Math.max(3, (st.hes / d.n) * 100)}%`);
+      meter.append(fill);
+      const meta = el('div', 'tt-meta');
+      meta.append(el('span', null, `${(st.med / 1000).toFixed(1)} s median`));
+      if (st.you) {
+        const diff = (st.you.ms - st.med) / 1000;
+        const slow = diff > Math.max(2, st.med / 1000 * 0.3) || st.you.slips > 0;
+        meta.append(el('span', `tt-you ${slow ? 'is-slow' : 'is-ok'}`, `You ${(st.you.ms / 1000).toFixed(1)} s${st.you.slips ? ` · ${st.you.slips} slip${st.you.slips > 1 ? 's' : ''}` : ''}`));
+      }
+      row.append(top, meter, meta);
+      if (st.id === d.worst) {
+        const bits = [];
+        if (st.slip) bits.push(`Most common slip: ${st.slip.label.toLowerCase()} (${st.slip.n} of ${d.n}).`);
+        if (st.ask) bits.push(`Most asked here: “${st.ask.label}” (${st.ask.n}).`);
+        if (bits.length) row.append(el('p', 'tt-detail', bits.join(' ')));
+      }
+      stepPane.append(row);
+    });
+    panes.step = stepPane;
+
+    // who needs what
+    const who = el('div', 'rd-pane');
+    who.hidden = true;
+    const ul = el('ul', 'rd-names tt-names');
+    d.people.forEach((p) => {
+      const li = el('li', p.you ? 'is-you' : '');
+      const dot = el('i');
+      dot.style.background = TSTATE[p.state][1];
+      const nameEl = el('span', 'rd-who');
+      nameEl.append(el('b', null, p.name), el('small', null, p.score === null ? '—' : `${p.score}/100`));
+      li.append(dot, nameEl, el('span', 'rd-why', p.why.charAt(0).toUpperCase() + p.why.slice(1)), el('span', 'tt-act', p.action));
+      ul.append(li);
+    });
+    who.append(ul);
+    panes.who = who;
+    wrap.append(stepPane, who);
+
+    // the fix, and what people asked
+    const notes = el('div', 'tt-notes');
+    const fixN = el('p', 'rd-wait');
+    fixN.append(el('b', null, 'Fix the training, not the people. '), d.fix);
+    notes.append(fixN);
+    if (d.ask) {
+      const q = el('p', 'rd-rec');
+      q.append(el('b', null, `${d.ask.total} questions to the coach. `), `“${d.ask.label}” was asked most (${d.ask.n}).${d.ask.atWorst ? ` ${d.ask.atWorst.n} of them at “${d.steps.find((x) => x.id === d.worst).name}”, where the training does not say why it matters.` : ''}`);
+      notes.append(q);
+    }
+    wrap.append(notes);
     return wrap;
   }
 

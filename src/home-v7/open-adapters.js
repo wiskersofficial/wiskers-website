@@ -170,6 +170,38 @@ const askLabel = (id) => { const k = Object.keys(ASK).find((x) => String(id).toL
 const RUNS = 'wiskers.coffee.runs';
 const savedRuns = () => { try { return JSON.parse(localStorage.getItem(RUNS) || '[]').length; } catch { return 0; } };
 
+// The invented team of 12. The base runs come from the same fixed-seed generator as practice/espresso/results.html
+// ("a trainer's view"), so the numbers here match that page. Names and coach questions use their own generator and
+// never change the base runs.
+const FIX = {
+  'steam-air': 'Add a “jug under the wand” prompt before the steam step.',
+  'cold-milk': 'Show the milk temperature before the pour, so people know when it is ready.',
+  'no-pf': 'Hold the brew button until the portafilter is locked in.',
+  'no-cup': 'Add a cup check before the brew button.',
+  'other-group': 'Light up the right group so the wrong button is obvious.',
+};
+const MISTAKE_NOUN = { 'no-pf': 'Brewed with no portafilter', 'no-cup': 'Brewed with no cup', 'other-group': 'Pressed the right-group button', 'steam-air': 'Steamed with no jug', 'cold-milk': 'Poured cold milk' };
+const TEAM_NAMES = ['Amira K.', 'Jonas P.', 'Lucy T.', 'Diego R.', 'Hana S.', 'Owen B.', 'Fatima Z.', 'Callum D.', 'Nia O.', 'Mateo G.', 'Elise V.', 'Raj N.'];
+function exampleTeam() {
+  let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const where = { 'no-pf': 'brew', 'no-cup': 'brew', 'other-group': 'brew', 'steam-air': 'steam', 'cold-milk': 'pour' };
+  const out = [];
+  for (let i = 0; i < 12; i++) {
+    const stepMs = { dock: 2500 + r() * 6000, cup: 1500 + r() * 3000, brew: 3500 + r() * 4000, steam: 6500 + r() * 9000, pour: 8000 + r() * 5000 };
+    const mistakes = []; const misses = [];
+    for (const k of Object.keys(where)) if (r() < (k === 'steam-air' ? 0.42 : k === 'other-group' ? 0.25 : 0.12)) mistakes.push({ why: k, step: where[k] });
+    for (const st of ['dock', 'dock', 'steam', 'steam', 'steam']) if (r() < 0.3) misses.push({ step: st });
+    const asks = r() < 0.4 ? 1 + Math.floor(r() * 2) : 0;
+    const score = Math.max(0, 100 - mistakes.length * 10 - asks * 5);
+    out.push({ name: TEAM_NAMES[i], stepMs, mistakes, misses, asks, score });
+  }
+  // what each person asked the coach, and where (invented, steam-heavy because that is where people stall)
+  let q = 11; const rr = () => ((q = (q * 16807) % 2147483647) / 2147483647);
+  out.forEach((p) => { p.questions = Array.from({ length: p.asks }, () => ({ step: rr() < 0.55 ? 'steam' : rr() < 0.5 ? 'brew' : 'dock', label: rr() < 0.4 ? 'What’s next?' : rr() < 0.58 ? 'Why does this matter?' : 'I’m stuck' })); });
+  return out;
+}
+const medianOf = (a) => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+
 export function trainingAdapter(api) {
   const done = {};
   const slips = [];
@@ -220,39 +252,92 @@ export function trainingAdapter(api) {
       const score = all ? Math.max(0, 100 - 10 * slips.length - 5 * asks.length) : null;
       const ready = score !== null && score >= 90;
       // The step that gave the most trouble: most slips, then most questions, then the slowest.
-      const hard = (keys.length ? keys : ORDER.filter((k) => slipsBy(k) || asksBy(k))).reduce((a, k) => {
+      let hard = (keys.length ? keys : ORDER.filter((k) => slipsBy(k) || asksBy(k))).reduce((a, k) => {
         if (!a) return k;
         const sa = slipsBy(a) * 1000 + asksBy(a) * 100 + (done[a] || 0) / 100;
         const sk = slipsBy(k) * 1000 + asksBy(k) * 100 + (done[k] || 0) / 100;
         return sk > sa ? k : a;
       }, '');
+      // No slip and no question at that step? Then only call it a struggle if it took clearly longer than the team's median.
+      if (hard && !slipsBy(hard) && !asksBy(hard)) {
+        const ex = exampleTeam();
+        const slow = keys.map((k) => [k, done[k] / medianOf(ex.map((p) => p.stepMs[k]))]).sort((x, y) => y[1] - x[1])[0];
+        hard = slow && slow[1] > 1.3 ? slow[0] : '';
+      }
+      const trouble = !!hard && (slipsBy(hard) > 0 || asksBy(hard) > 0);
       const stuck = asks.filter((x) => x.label === ASK.stuck).length;
       const sentences = [];
       if (all) sentences.push(['You made the ', b('whole latte'), ` in ${fmtSecs(secs)}: `, b(ready ? 'ready for a shift' : 'not ready for a shift yet'), '.']);
       else if (keys.length) sentences.push(['You finished ', b(`${keys.length} of 5`), ' steps.']);
       else sentences.push(['You didn’t finish a step in ', b(fmtSecs(secs)), '.']);
-      if (hard) sentences.push(['You struggled most with ', b(`“${STEP[hard]}”`), done[hard] ? `: ${(done[hard] / 1000).toFixed(1)} s${slipsBy(hard) ? ` and ${plural(slipsBy(hard), 'slip')}` : ''}.` : '.']);
+      if (hard && trouble) sentences.push(['You struggled most with ', b(`“${STEP[hard]}”`), done[hard] ? `: ${(done[hard] / 1000).toFixed(1)} s${slipsBy(hard) ? ` and ${plural(slipsBy(hard), 'slip')}` : ''}.` : '.']);
+      else if (hard) sentences.push(['Your slowest step was ', b(`“${STEP[hard]}”`), `: ${(done[hard] / 1000).toFixed(1)} s, against a team median of ${(medianOf(exampleTeam().map((p) => p.stepMs[hard])) / 1000).toFixed(1)} s.`]);
       if (asks.length) { const at = asks[0].step; sentences.push(['You asked for help ', b(plural(asks.length, 'time')), `, first at “${STEP[at]}”${stuck ? `, and said “I’m stuck”` : ''}.`]); }
       else if (keys.length) sentences.push(['You didn’t ask for help ', b('once'), '.']);
       if (firstMove > 5000) sentences.push(['You looked around for ', b(`${secsOf(firstMove)} seconds`), ' before your first move.']);
 
       const hardName = hard ? STEP[hard] : '';
       const newRun = savedRuns() > baseline;
+
+      // the invented team, and where this run sits beside it
+      const team = exampleTeam();
+      const stateOf = (sc) => (sc >= 90 ? 'ready' : sc >= 75 ? 'nearly' : 'coaching');
+      const stepsData = ORDER.map((k) => {
+        const hit = (p) => p.mistakes.some((m) => m.step === k) || p.misses.some((m) => m.step === k);
+        const slips = {};
+        team.forEach((p) => p.mistakes.filter((m) => m.step === k).forEach((m) => { slips[m.why] = (slips[m.why] || 0) + 1; }));
+        const top = Object.entries(slips).sort((x, y) => y[1] - x[1])[0];
+        const asked = {};
+        team.forEach((p) => p.questions.filter((x) => x.step === k).forEach((x) => { asked[x.label] = (asked[x.label] || 0) + 1; }));
+        const topAsk = Object.entries(asked).sort((x, y) => y[1] - x[1])[0];
+        const med = medianOf(team.map((p) => p.stepMs[k]));
+        return {
+          id: k, name: STEP[k], short: SHORT[k], med, hes: team.filter(hit).length,
+          slip: top ? { why: top[0], label: MISTAKE_NOUN[top[0]], n: top[1] } : null,
+          ask: topAsk ? { label: topAsk[0], n: topAsk[1] } : null,
+          asks: Object.values(asked).reduce((q, v) => q + v, 0),
+          you: k in done ? { ms: done[k], slips: slipsBy(k), asks: asksBy(k) } : null,
+        };
+      });
+      const worst = [...stepsData].sort((x, y) => y.hes - x.hes)[0];
+      const people = team.map((p) => {
+        const trouble = ORDER.map((k) => [k, p.mistakes.filter((m) => m.step === k).length * 2 + p.misses.filter((m) => m.step === k).length]).sort((x, y) => y[1] - x[1])[0];
+        const st = stateOf(p.score);
+        const slipText = [...new Set(p.mistakes.map((m) => MISTAKE_NOUN[m.why].toLowerCase()))].join(', ');
+        return { name: p.name, score: p.score, state: st, step: trouble[1] ? trouble[0] : '', why: slipText || (st === 'ready' ? 'clean run' : 'slow and hesitant'), action: st === 'ready' ? 'Put on the rota' : `30 seconds on ${trouble[1] ? SHORT[trouble[0]].toLowerCase() : 'the whole drink'}` };
+      });
+      const teamReady = people.filter((p) => p.state === 'ready').length;
+      const youState = score === null ? 'unfinished' : stateOf(score);
+      const you = { name: 'You', score, state: youState, step: hard || '', why: slips.length ? [...new Set(slips.map((x) => x.why))].join(', ') : score === null ? 'did not finish' : 'clean run', action: youState === 'ready' ? 'Put on the rota' : score === null ? 'Finish the drink' : hard ? `30 seconds on ${SHORT[hard].toLowerCase()}` : '30 seconds on the whole drink', you: true };
+      const allAsks = team.flatMap((p) => p.questions);
+      const askCount = {};
+      allAsks.forEach((x) => { askCount[x.label] = (askCount[x.label] || 0) + 1; });
+      const askTop = Object.entries(askCount).sort((x, y) => y[1] - x[1])[0];
+      const askAtWorst = worst.ask;
+      const fix = worst.slip ? FIX[worst.slip.why] : 'Add a prompt before this step.';
+
+      const notReady = 12 - teamReady;
+      const learn = `A completion report would say all 12 finished. It would not tell you that only ${teamReady} can make the drink, or that ${worst.hes} of 12 stumble on “${worst.name}”, which is a fault in the training.`;
+      let next;
+      if (youState === 'ready') next = `Put this person on the rota. Give the ${notReady} who are not ready 30 seconds on “${worst.name}”, then check them again before their next shift.`;
+      else if (score === null) next = 'Let them finish the drink, then read where they slowed down. The 6 who are not ready on the team need 30 seconds on “' + worst.name + '”.';
+      else next = `Give this person 30 more seconds on “${hardName || 'the whole drink'}”, along with the ${notReady} others who are not ready. Then check again before the next shift.`;
+
       return {
         sentences: sentences.slice(0, 4),
         stats: [
-          { label: 'Steps done', value: String(keys.length), unit: ' of 5' },
-          { label: 'Struggled on', value: hard ? SHORT[hard] : '—' },
+          { label: 'Ready for a shift', value: score === null ? 'Not finished' : ready ? 'Yes' : 'Not yet' },
+          { label: trouble || !hard ? 'Struggled on' : 'Slowest step', value: hard ? SHORT[hard] : all ? 'Nothing' : '—' },
           { label: 'Score', value: score !== null ? String(score) : '—', unit: score !== null ? ' / 100' : '' },
         ],
         viz: {
-          kind: 'bars',
-          title: 'Time on each step',
-          items: ORDER.map((k) => ({ label: SHORT[k], name: STEP[k], value: (done[k] || 0) / 1000, text: k in done ? `${(done[k] / 1000).toFixed(1)} s` : '', flag: k === hard && (slipsBy(k) || asksBy(k) || keys.length > 1), marks: { slips: slipsBy(k), asks: asksBy(k) } })),
-          caption: 'Coral dots are slips. Blue dots are questions to the coach. The flagged step gave the most trouble.',
+          kind: 'training',
+          title: 'If this were your team of 12',
+          caption: `An invented team of 12, the same one as in the trainer’s view. Your run is set beside it. Coach questions are invented too. In a real team, this is what the trainer sees without reading a single run.`,
+          data: { n: 12, ready: teamReady, steps: stepsData, worst: worst.id, people: [you, ...people.sort((x, y) => ['coaching', 'nearly', 'ready'].indexOf(x.state) - ['coaching', 'nearly', 'ready'].indexOf(y.state))], youState, ask: askTop ? { label: askTop[0], n: askTop[1], total: allAsks.length, atWorst: askAtWorst } : null, fix, slipTop: worst.slip },
         },
-        learn: hardName ? `For you it was “${hardName}”. A trainer sees this for a whole team at once: where people struggle, the most common slip, and who is ready for a shift.` : 'A trainer sees this for a whole team at once: where people struggle, the most common slip, and who is ready for a shift.',
-        next: ready ? 'Put them on the rota. They made the whole drink with almost no help.' : hardName ? `Give them 30 more seconds of practice on “${hardName}” before their next shift.` : 'Let them finish the drink, then read where they slowed down.',
+        learn,
+        next,
         email: `Training: ${keys.length} of 5 steps in ${fmtSecs(secs)}${score !== null ? `, score ${score}/100` : ''}${hardName ? `, struggled on “${hardName}”` : ''}, asked for help ${plural(asks.length, 'time')}.`,
         extra: { label: newRun ? 'See your run in a team of 12' : 'See a trainer’s view of a team of 12', src: '/practice/espresso/results.html?example', shape: 'wide', name: 'the trainer’s view' },
       };

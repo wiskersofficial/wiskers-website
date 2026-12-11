@@ -183,7 +183,7 @@
 .rd-team-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; }
 .rd-team-top b { font-weight: 700; }
 .rd-team-top span { font-size: 12.5px; font-variant-numeric: tabular-nums; color: rgba(243, 240, 233, .62); }
-.rd-you { margin-left: 8px; padding: 2px 7px; border-radius: 999px; background: var(--coral); color: #fff; font: 700 10px/1.4 inherit; font-style: normal; letter-spacing: .08em; text-transform: uppercase; }
+.rd-you { white-space: nowrap; margin-left: 8px; padding: 2px 7px; border-radius: 999px; background: var(--coral); color: #fff; font: 700 10px/1.4 inherit; font-style: normal; letter-spacing: .08em; text-transform: uppercase; }
 .rd-names { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .rd-names li { display: grid; grid-template-columns: 10px minmax(0, 1.1fr) minmax(0, 1.6fr); gap: 12px; align-items: center; padding: 8px 10px; border-radius: 10px; font-size: 13.5px; }
 .rd-names li:nth-child(odd) { background: rgba(243, 240, 233, .035); }
@@ -211,6 +211,34 @@
 .rd-rec b { color: var(--paper); }
 @media (max-width: 560px) { .rd-names li { grid-template-columns: 10px 1fr; } .rd-why { grid-column: 2; margin-top: -4px; font-size: 12.5px; } }
 @media (prefers-reduced-motion: reduce) { .seg { transition: none; } }
+/* ---------- the training's team picture ---------- */
+.tt { display: grid; gap: 14px; }
+.tt-vs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tt-vs p { margin: 0; display: grid; gap: 4px; padding: 14px 16px; border-radius: 14px; background: rgba(243, 240, 233, .05); box-shadow: inset 0 0 0 1px rgba(243, 240, 233, .14); }
+.tt-vs small { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: rgba(243, 240, 233, .55); }
+.tt-vs b { font-family: "DM Serif Display", var(--serif); font-weight: 400; font-size: clamp(18px, 2vw, 24px); line-height: 1.15; color: rgba(243, 240, 233, .8); text-decoration: line-through; text-decoration-color: rgba(243, 240, 233, .3); }
+.tt-vs .is-real { background: rgba(239, 118, 122, .12); box-shadow: inset 0 0 0 1px rgba(239, 118, 122, .5); }
+.tt-vs .is-real b { color: var(--paper); text-decoration: none; }
+.tt-vs .is-real small { color: var(--coral); }
+.tt-step { display: grid; gap: 7px; padding: 14px 16px; border-radius: 14px; background: rgba(243, 240, 233, .035); }
+.tt-step.is-worst { background: rgba(239, 118, 122, .1); box-shadow: inset 0 0 0 1px rgba(239, 118, 122, .45); }
+.tt-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; }
+.tt-top b { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 0; font-weight: 700; }
+.tt-top span { font-size: 12.5px; font-variant-numeric: tabular-nums; color: rgba(243, 240, 233, .66); white-space: nowrap; }
+.tt-meter { display: block; height: 10px; border-radius: 6px; background: rgba(243, 240, 233, .08); overflow: hidden; }
+.tt-meter i { display: block; width: 0; height: 100%; border-radius: 6px; background: linear-gradient(90deg, rgba(47, 151, 193, .9), rgba(47, 151, 193, .6)); transition: width .9s var(--ease-arrive) .15s; }
+.tt-step.is-worst .tt-meter i { background: linear-gradient(90deg, #ef767a, rgba(239, 118, 122, .65)); }
+.saw-viz.is-on .tt-meter i { width: var(--w); }
+.tt-meta { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: rgba(243, 240, 233, .62); }
+.tt-you { padding: 2px 9px; border-radius: 999px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tt-you.is-ok { background: rgba(37, 165, 131, .22); color: #8fe3c8; }
+.tt-you.is-slow { background: rgba(239, 118, 122, .25); color: #ffb3b5; }
+.tt-detail { margin: 2px 0 0; font-size: 13px; line-height: 1.5; color: rgba(243, 240, 233, .85); }
+.tt-names li { grid-template-columns: 10px minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.2fr); }
+.tt-act { font-weight: 700; color: var(--paper); }
+.tt-notes { display: grid; gap: 10px; }
+@media (max-width: 560px) { .tt-vs { grid-template-columns: 1fr; } .tt-names li { grid-template-columns: 10px 1fr; } .tt-names .rd-why, .tt-names .tt-act { grid-column: 2; margin-top: -4px; font-size: 12.5px; } }
+@media (prefers-reduced-motion: reduce) { .tt-meter i { transition: none; } }
 @media (prefers-reduced-motion: reduce) {
   .stage { transition: opacity .2s linear; clip-path: none; opacity: 0; }
   .stage.is-open { opacity: 1; }
