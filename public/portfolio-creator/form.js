@@ -174,7 +174,11 @@
   });
 
   // ---------- questions ----------
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  // Chrome and Safari have built-in dictation. Firefox does not (or has one that never starts), so it, and anything else without it,
+  // uses on-device speech to text instead: see dictate-worker.js. Nothing is uploaded either way.
+  const SR_RAW = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const SR = SR_RAW && !/Firefox\//.test(navigator.userAgent) ? SR_RAW : null;
+  const canLocalDictate = !SR && typeof Worker !== 'undefined' && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder && (window.AudioContext || window.webkitAudioContext));
   const sectionsEl = $('#sections');
   sectionsEl.innerHTML = window.PC_SECTIONS.map((sec, i) => `
     <details class="sec" data-sec="${sec.id}" ${i === 0 ? 'open' : ''}>
@@ -187,6 +191,49 @@
           <div class="interim" aria-live="off"></div>
         </div>`).join('')}</div>
     </details>`).join('');
+
+  // ---- on-device dictation ----
+  const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
+  let dw = null, dwReady = null, dwSeq = 0; const dwWaiters = new Map();
+  function localWorker(say) {
+    if (dw) return dw;
+    dw = new Worker('dictate-worker.js', { type: 'module' });
+    dw.onmessage = (e) => {
+      const m = e.data;
+      if (m.type === 'progress') say(`Getting the speech model, once only (${m.mb} MB): ${m.pct}%`);
+      else if (m.type === 'ready') dwReady.resolve();
+      else if (m.type === 'text') { const w = dwWaiters.get(m.id); if (w) { dwWaiters.delete(m.id); w.resolve(m.text); } }
+      else if (m.type === 'error') { const w = m.id && dwWaiters.get(m.id); if (w) { dwWaiters.delete(m.id); w.reject(new Error(m.message)); } else if (dwReady) dwReady.reject(new Error(m.message)); }
+    };
+    dw.onerror = (e) => { if (dwReady) dwReady.reject(new Error(e.message || 'The speech engine could not start.')); };
+    return dw;
+  }
+  function loadModel(say) {
+    if (dwReady) return dwReady.promise;
+    dwReady = deferred();
+    const english = (navigator.language || 'en').toLowerCase().startsWith('en');
+    localWorker(say).postMessage({ type: 'load', english });
+    dwReady.promise.catch(() => { dwReady = null; if (dw) { dw.terminate(); dw = null; } });
+    return dwReady.promise;
+  }
+  async function toPcm(blob) {
+    const Ctx = window.AudioContext || window.webkitAudioContext, ctx = new Ctx({ sampleRate: 16000 });
+    try { return new Float32Array((await ctx.decodeAudioData(await blob.arrayBuffer())).getChannelData(0)); } finally { ctx.close(); }
+  }
+  const WHISPER_LANG = { fr: 'french', de: 'german', es: 'spanish', it: 'italian', pt: 'portuguese', nl: 'dutch', pl: 'polish', tr: 'turkish', ru: 'russian', ar: 'arabic', hi: 'hindi', ja: 'japanese', zh: 'chinese' };
+  async function transcribe(blob, say) {
+    await loadModel(say);
+    const pcm = await toPcm(blob), id = ++dwSeq, w = deferred();
+    dwWaiters.set(id, w);
+    const code = (navigator.language || 'en').slice(0, 2).toLowerCase();
+    dw.postMessage({ type: 'transcribe', id, audio: pcm, language: code === 'en' ? null : (WHISPER_LANG[code] || null) }, [pcm.buffer]);
+    return w.promise;
+  }
+  function insertText(ta, text) {
+    const first = !ta.value.trim() || /[.!?]\s*$/.test(ta.value);
+    ta.value += (ta.value && !/\s$/.test(ta.value) ? ' ' : '') + (first ? text.charAt(0).toUpperCase() + text.slice(1) : text);
+    ta.dispatchEvent(new Event('input'));
+  }
 
   let activeDict = null;
   function stopDictation() { if (activeDict) { activeDict.stop(); } }
@@ -218,6 +265,40 @@
         btn.classList.add('live'); btn.setAttribute('aria-pressed', 'true'); ta.classList.add('live'); say('');
         try { rec.start(); } catch { say('Could not start dictation. Try again.'); }
       });
+    } else if (canLocalDictate) {
+      let rec = null, stream = null, chunks = [], timer = null, busy = false;
+      const state = (s) => {
+        btn.classList.toggle('live', s === 'rec'); btn.classList.toggle('busy', s === 'busy'); btn.setAttribute('aria-pressed', String(s === 'rec')); ta.classList.toggle('live', s === 'rec');
+        interim.textContent = s === 'rec' ? 'Listening. Tap the mic again when you have finished.' : s === 'busy' ? 'Writing it down…' : '';
+      };
+      const stop = () => { if (rec && rec.state === 'recording') rec.stop(); };
+      btn.addEventListener('click', async () => {
+        if (busy) return;
+        if (rec && rec.state === 'recording') return stop();
+        stopDictation();
+        try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+        catch (e) { say(e && e.name === 'NotAllowedError' ? 'The microphone is blocked. Allow it in the address bar, or just type.' : 'No microphone found.'); return; }
+        const mime = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/webm', 'audio/mp4'].find((m) => MediaRecorder.isTypeSupported(m)) || '';
+        rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); chunks = [];
+        rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+        rec.onstop = async () => {
+          clearTimeout(timer); stream.getTracks().forEach((t) => t.stop()); if (activeDict && activeDict.ta === ta) activeDict = null;
+          const blob = new Blob(chunks, { type: rec.mimeType || mime });
+          if (blob.size < 2000) { state('idle'); return; }
+          busy = true; state('busy');
+          try {
+            const text = await transcribe(blob, say);
+            say('');
+            if (text) { insertText(ta, text); S.answers[q.id] = ta.value; save(); refreshBar(); }
+            else say('We did not catch anything. Try again, a little closer to the microphone.');
+          } catch (err) { say(`Dictation did not work in this browser (${err.message}). Please type your answer.`); }
+          busy = false; state('idle');
+        };
+        rec.start(); state('rec'); say('');
+        loadModel(say).then(() => say('')).catch(() => {});   // start fetching the model while they talk
+        activeDict = { ta, stop };
+        timer = setTimeout(stop, 120000);
+      });
     } else { btn.hidden = true; }
   }
   window.PC_SECTIONS.forEach((sec) => sec.questions.forEach((q) => {
@@ -226,7 +307,7 @@
     ta.addEventListener('input', () => { S.answers[q.id] = ta.value; save(); refreshBar(); });
     setupMic(el, q);
   }));
-  $('#dict-note').textContent = SR ? '' : 'This browser cannot take dictation, so please type your answers. For the mic, open this page in Chrome or Safari.';
+  $('#dict-note').textContent = SR ? '' : canLocalDictate ? 'This browser has no built-in dictation, so the mic works on your own device: the first time it fetches a small speech model (about 40 MB). Your voice is never uploaded.' : 'This browser cannot take dictation, so please type your answers.';
 
   // ---------- look and feel ----------
   $('#styles').innerHTML = window.PC_STYLES.map((s) => `
