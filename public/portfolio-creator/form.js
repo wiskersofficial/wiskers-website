@@ -183,7 +183,7 @@
         <div class="q" data-q="${q.id}">
           <label for="q-${q.id}">${esc(q.label)}${q.help ? `<span class="help">${esc(q.help)}</span>` : ''}</label>
           <textarea id="q-${q.id}" rows="${q.rows || 3}" maxlength="6000" placeholder="${esc(q.example || 'Type, or tap the mic and talk')}"></textarea>
-          <button type="button" class="mic" aria-pressed="false" aria-label="Dictate your answer: ${esc(q.label)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+          <button type="button" class="mic" aria-pressed="false" aria-label="Dictate your answer: ${esc(q.label)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a3.2 3.2 0 0 0-3.2 3.2v6.1a3.2 3.2 0 0 0 6.4 0V5.7A3.2 3.2 0 0 0 12 2.5z"/><path d="M5.5 10.8v1a6.5 6.5 0 0 0 13 0v-1"/><path d="M12 18.3v3.2M8.3 21.5h7.4"/></svg></button>
           <div class="interim" aria-live="off"></div>
         </div>`).join('')}</div>
     </details>`).join('');
