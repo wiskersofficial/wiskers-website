@@ -307,7 +307,7 @@
     ta.addEventListener('input', () => { S.answers[q.id] = ta.value; save(); refreshBar(); });
     setupMic(el, q);
   }));
-  $('#dict-note').textContent = SR ? '' : canLocalDictate ? 'This browser has no built-in dictation, so the mic works on your own device: the first time it fetches a small speech model (about 40 MB). Your voice is never uploaded.' : 'This browser cannot take dictation, so please type your answers.';
+  $('#dict-note').textContent = SR ? '' : canLocalDictate ? 'This browser has no built-in dictation, so the mic works on your own device: the first time it fetches a speech model (about 80 MB, once). Your voice is never uploaded.' : 'This browser cannot take dictation, so please type your answers.';
 
   // ---------- look and feel ----------
   $('#styles').innerHTML = window.PC_STYLES.map((s) => `
