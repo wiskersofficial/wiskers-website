@@ -1,5 +1,5 @@
 /* On-device speech to text for browsers without built-in dictation (Firefox, for example).
-   Runs Whisper (tiny, quantised, about 41 MB, cached by the browser after the first use) through Transformers.js in a worker,
+   Runs Whisper (base, quantised, about 77 MB, cached by the browser after the first use; tiny was 41 MB but misheard names) through Transformers.js in a worker,
    so nothing is uploaded and the page does not freeze. The library and model are fetched from public CDNs only when someone taps
    a mic in such a browser. Docs: https://huggingface.co/docs/transformers.js */
 import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/+esm';
@@ -12,7 +12,7 @@ self.onmessage = async (e) => {
   const m = e.data;
   try {
     if (m.type === 'load') {
-      const want = m.english ? 'Xenova/whisper-tiny.en' : 'Xenova/whisper-tiny';
+      const want = m.english ? 'Xenova/whisper-base.en' : 'Xenova/whisper-base';
       if (!asr || model !== want) {
         model = want;
         const files = {};
