@@ -19,6 +19,9 @@ const NOTIFY_FROM = { email: 'portfolio@wiskers.click', name: 'wiskers portfolio
 
 const MAX_BYTES = 8 * 1024 * 1024;
 const MAX_FILES = { photo: 12, work: 10, cv: 1, file: 10 };
+const MAX_SUBMISSION_BYTES = 50 * 1024 * 1024; // all of one person's files together; the free file store holds 1 GB in all
+const STALE_DRAFT_DAYS = 14; // a draft never sent is deleted after this long (the page says so)
+const PURGE_FILE_BUDGET = 20; // files removed per new start, to stay inside the free plan's 50 outside calls per request
 const MAX_SVG = 2 * 1024 * 1024;
 const MAX_ANSWER = 6000;
 const MAX_TOTAL = 90000;
@@ -42,8 +45,20 @@ function safeEqual(a, b) {
   return diff === 0;
 }
 
+// The three modern Office kinds. `dir` is the folder every file of that kind holds inside its zip.
+const OFFICE = {
+  docx: { mime: 'wordprocessingml.document', dir: 'word/' },
+  pptx: { mime: 'presentationml.presentation', dir: 'ppt/' },
+  xlsx: { mime: 'spreadsheetml.sheet', dir: 'xl/' }
+};
+// A zip lists every file name again in a table at its very end, so reading the last 64 KB is enough to see what is inside.
+function looksLikeOffice(buf, dir) {
+  const tail = new TextDecoder('latin1').decode(buf.slice(Math.max(0, buf.byteLength - 65536)));
+  return tail.includes('[Content_Types].xml') && tail.includes(dir);
+}
+
 // What a file really is, from its first bytes (the browser's claimed type is not trusted).
-function sniff(buf, name = '') {
+export function sniff(buf, name = '') {
   const ext = (name.split('.').pop() || '').toLowerCase();
   const b = new Uint8Array(buf.slice(0, 16));
   const ascii = (from, to) => String.fromCharCode(...b.slice(from, to));
@@ -57,15 +72,15 @@ function sniff(buf, name = '') {
   if (ascii(0, 4) === '%PDF') return { mime: 'application/pdf', ext: 'pdf', group: 'doc' };
   if (ascii(0, 4) === 'GIF8') return { mime: 'image/gif', ext: 'gif', group: 'image' };
   if (b[0] === 0x50 && b[1] === 0x4b && b[2] === 0x03 && b[3] === 0x04) {
-    // docx, pptx, xlsx and zip are all zip files: the file name says which
-    const office = { docx: 'wordprocessingml.document', pptx: 'presentationml.presentation', xlsx: 'spreadsheetml.sheet' }[ext];
-    if (office) return { mime: `application/vnd.openxmlformats-officedocument.${office}`, ext, group: 'doc' };
-    return ext === 'zip' ? { mime: 'application/zip', ext: 'zip', group: 'zip' } : { mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', ext: 'docx', group: 'doc' };
+    // docx, pptx, xlsx and zip are all zip files. Only a real Office file is accepted: the name must say which kind AND the
+    // zip's own file list must hold the folder that kind always has. Every other zip comes back as group 'zip', which no upload takes.
+    const office = OFFICE[ext];
+    if (office && looksLikeOffice(buf, office.dir)) return { mime: `application/vnd.openxmlformats-officedocument.${office.mime}`, ext, group: 'doc' };
+    return { mime: 'application/zip', ext: 'zip', group: 'zip' };
   }
-  if (b[0] === 0xd0 && b[1] === 0xcf && b[2] === 0x11 && b[3] === 0xe0) {
-    const m = { xls: 'application/vnd.ms-excel', ppt: 'application/vnd.ms-powerpoint' }[ext] || 'application/msword';
-    return { mime: m, ext: ext in { xls: 1, ppt: 1 } ? ext : 'doc', group: 'doc' };
-  }
+  // Old binary Office files (.doc, .xls, .ppt) can carry macros that run when an owner opens them, so they are refused.
+  // To allow them again, return their mime here with group 'doc'.
+  if (b[0] === 0xd0 && b[1] === 0xcf && b[2] === 0x11 && b[3] === 0xe0) return { mime: 'application/x-ole-storage', ext: 'ole', group: 'legacy' };
   // SVG is text. Looks like one if it opens with an XML prolog or <svg.
   const text = new TextDecoder().decode(buf.slice(0, 1024)).replace(/^\uFEFF/, '').trimStart();
   if (/^(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*(<!doctype\s+svg[^>]*>\s*)?<svg[\s>]/i.test(text)) return { mime: 'image/svg+xml', ext: 'svg', group: 'svg' };
@@ -77,15 +92,20 @@ function sniff(buf, name = '') {
 }
 // What each kind of upload may be. Photos are the raster formats a cut-out can be made from; logos and files may also be SVG.
 const RASTER = ['image/jpeg', 'image/png', 'image/webp', 'image/heic'];
-const ACCEPT = {
+export const ACCEPT = {
   photo: (t) => RASTER.includes(t.mime),
   work: (t) => t.group === 'image' || t.group === 'svg',
-  cv: (t) => t.group === 'doc',
-  file: (t) => ['image', 'svg', 'doc', 'text', 'zip'].includes(t.group)
+  cv: (t) => t.mime === 'application/pdf' || t.ext === 'docx',
+  file: (t) => ['image', 'svg', 'doc', 'text'].includes(t.group) // no zips, no old Office files
+};
+// Said to the visitor when a file is a kind we deliberately refuse.
+const REFUSED = {
+  zip: 'We cannot take zip files. Please add the files one by one, or put the best ones in a PDF.',
+  legacy: 'Old Word, Excel and PowerPoint files (.doc, .xls, .ppt) are not accepted. Please save it as .docx, .xlsx, .pptx or a PDF.'
 };
 // An SVG can carry scripts. We refuse any that look like they do, and we never serve one in a way that can run (see streamFile).
 const SVG_BAD = /<script|<foreignobject|<iframe|<embed|<object|<audio|<video|javascript:|vbscript:|data:text\/html|\son[a-z]+\s*=|<!entity|<!doctype[^>]*\[/i;
-const svgIsSafe = (bytes) => !SVG_BAD.test(new TextDecoder().decode(bytes));
+export const svgIsSafe = (bytes) => !SVG_BAD.test(new TextDecoder().decode(bytes));
 
 async function ipHash(request) {
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
@@ -123,7 +143,26 @@ async function start(request, env) {
   const id = randomId(9), token = randomId(24), t = now();
   await env.PORTFOLIO_DB.prepare('INSERT INTO submissions (id, token_hash, created_at, updated_at, status, user_agent) VALUES (?1, ?2, ?3, ?3, ?4, ?5)')
     .bind(id, await sha256Hex(token), t, 'draft', (request.headers.get('User-Agent') || '').slice(0, 200)).run();
+  try { await purgeStaleDrafts(env); } catch (error) { console.error('portfolio purge failed', error?.message); } // housekeeping never blocks a visitor
   return json({ ok: true, id, token });
+}
+
+// Drafts nobody ever sent (status 'draft') are deleted after STALE_DRAFT_DAYS, with their files, so abandoned uploads do not fill the
+// free 1 GB of file storage. Sent forms (any other status) are never touched here. It runs a little on each new start, no schedule needed.
+// The free plan allows 50 outside calls per request, so each run deletes at most PURGE_FILE_BUDGET files and carries on next time.
+async function purgeStaleDrafts(env) {
+  const cutoff = new Date(Date.now() - STALE_DRAFT_DAYS * 86400000).toISOString();
+  const { results } = await env.PORTFOLIO_DB.prepare("SELECT id FROM submissions WHERE status = 'draft' AND updated_at < ?1 ORDER BY updated_at LIMIT 3").bind(cutoff).all();
+  let budget = PURGE_FILE_BUDGET;
+  for (const { id } of results) {
+    if (budget <= 0) break;
+    const files = await listFiles(env, id);
+    const now_ = files.slice(0, budget);
+    for (const f of now_) await removeFile(env, id, f.id);
+    budget -= now_.length;
+    // Remove the draft itself only once every one of its files is gone.
+    if (now_.length === files.length) await env.PORTFOLIO_DB.prepare("DELETE FROM submissions WHERE id = ?1 AND status = 'draft'").bind(id).run();
+  }
 }
 
 async function upload(request, env, url) {
@@ -133,14 +172,19 @@ async function upload(request, env, url) {
   const kind = url.searchParams.get('kind') || '';
   if (!ACCEPT[kind]) return fail(400, 'bad kind');
   if (!(await allow(env, request, 'upload'))) return fail(429, 'slow down');
-  const declared = Number(request.headers.get('Content-Length') || 0);
+  // The size must be declared up front, so an oversized body is turned away before any of it is read into memory.
+  const declared = Number(request.headers.get('Content-Length'));
+  if (!Number.isFinite(declared) || declared <= 0) return fail(411, 'length required');
   if (declared > MAX_BYTES) return fail(413, 'file too big');
   const count = await env.PORTFOLIO_DB.prepare('SELECT COUNT(*) AS n FROM files WHERE submission_id = ?1 AND kind = ?2').bind(sub.id, kind).first();
   if ((count?.n ?? 0) >= MAX_FILES[kind]) return fail(409, 'too many files');
+  const used = await env.PORTFOLIO_DB.prepare('SELECT COALESCE(SUM(size), 0) AS n FROM files WHERE submission_id = ?1').bind(sub.id).first();
+  if ((used?.n ?? 0) + declared > MAX_SUBMISSION_BYTES) return fail(413, `That is more than one page can hold (${MAX_SUBMISSION_BYTES / 1048576} MB in all). Please remove a file first.`);
   const bytes = await request.arrayBuffer();
   if (!bytes.byteLength || bytes.byteLength > MAX_BYTES) return fail(413, 'file too big');
   const rawName = (url.searchParams.get('name') || '').replace(/[^\w.\- ]+/g, '').slice(0, 80);
   const type = sniff(bytes, rawName);
+  if (type && REFUSED[type.group]) return fail(415, REFUSED[type.group]);
   if (!type || !ACCEPT[kind](type)) return fail(415, 'That kind of file is not accepted here.');
   if (type.group === 'svg') {
     if (bytes.byteLength > MAX_SVG) return fail(413, 'That SVG is too big. Please export a smaller one.');
