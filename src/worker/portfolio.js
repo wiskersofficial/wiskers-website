@@ -6,11 +6,9 @@
  *   DELETE /api/portfolio/file             remove one of their files
  *   GET    /api/portfolio/files            list the person's files
  *   POST   /api/portfolio/submit           save the answers (can be re-sent: it updates)
- *   GET    /api/portfolio/admin/list       }
- *   GET    /api/portfolio/admin/get        }  wiskers owners only: Authorization: Bearer <PORTFOLIO_ADMIN_KEY>
- *   GET    /api/portfolio/admin/file       }  (a Worker secret; until it is set the admin API answers 503)
- *   POST   /api/portfolio/admin/update     }
- *   DELETE /api/portfolio/admin/delete     }
+ *
+ * Reading what people sent is not done here: the wiskers console (console.wiskers.click, Portfolio tab, Responses; repo wiskers-console)
+ * reads the same database and files behind Cloudflare Access. This Worker has no admin routes and no admin key.
  *
  * Answers live in D1 (portfolio-intake, Western Europe). File bytes live in KV (PORTFOLIO_FILES), keyed by submission and file id.
  * Personal data kept: what the person typed, their files, name, email, and a short hash of their IP for rate limiting
@@ -25,7 +23,7 @@ const MAX_SVG = 2 * 1024 * 1024;
 const MAX_ANSWER = 6000;
 const MAX_TOTAL = 90000;
 const PREF_KEYS = ['style', 'audience', 'noPhoto', 'calm', 'bigText', 'mainPhoto', 'showContact', 'lang'];
-const RATE = { start: 12, upload: 80, submit: 12, admin: 30 }; // per IP per hour
+const RATE = { start: 12, upload: 80, submit: 12 }; // per IP per hour
 
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 const fail = (status, error) => json({ ok: false, error }, status);
@@ -224,7 +222,7 @@ async function submit(request, env, url) {
         to: NOTIFY_TO,
         from: NOTIFY_FROM,
         subject: `New portfolio form: ${name.replace(/[\r\n]+/g, ' ').slice(0, 60)}`,
-        text: `${name}${fullName ? ` (${fullName})` : ''} <${email}> filled in the portfolio creator.\n\n${Object.keys(answers).length} answers, ${photos} photos, ${files.filter((f) => f.kind === 'cv').length} CV, ${files.filter((f) => f.kind === 'file').length} other files.\n\nRead it at https://wiskers.click/portfolio-creator/admin/ (submission ${sub.id}).\n`
+        text: `${name}${fullName ? ` (${fullName})` : ''} <${email}> filled in the portfolio creator.\n\n${Object.keys(answers).length} answers, ${photos} photos, ${files.filter((f) => f.kind === 'cv').length} CV, ${files.filter((f) => f.kind === 'file').length} other files.\n\nRead it at https://console.wiskers.click/ (Portfolio tab, Responses; submission ${sub.id}).\n`
       });
     } catch (error) {
       console.error('portfolio notify failed', error?.code, error?.message);
@@ -233,56 +231,11 @@ async function submit(request, env, url) {
   return json({ ok: true });
 }
 
-// ---- admin (wiskers owners) ----
-async function adminGate(request, env) {
-  const key = env.PORTFOLIO_ADMIN_KEY;
-  if (!key) return fail(503, 'The admin key has not been set yet (wrangler secret put PORTFOLIO_ADMIN_KEY).');
-  if (!(await allow(env, request, 'admin'))) return fail(429, 'slow down');
-  const given = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
-  if (!given || !safeEqual(await sha256Hex(given), await sha256Hex(key))) return fail(401, 'wrong key');
-  return null;
-}
-
-async function admin(request, env, url, action) {
-  const denied = await adminGate(request, env);
-  if (denied) return denied;
-  const id = url.searchParams.get('id') || '';
-  if (action === 'list') {
-    const { results } = await env.PORTFOLIO_DB.prepare(
-      `SELECT s.id, s.status, s.name, s.full_name, s.email, s.created_at, s.submitted_at,
-        (SELECT COUNT(*) FROM files f WHERE f.submission_id = s.id AND f.kind = 'photo') AS photos,
-        (SELECT COUNT(*) FROM files f WHERE f.submission_id = s.id AND f.kind = 'cv') AS cvs,
-        s.answers
-       FROM submissions s ORDER BY s.created_at DESC LIMIT 300`).all();
-    return json({ ok: true, items: results.map(({ answers, ...r }) => ({ ...r, answerCount: answers ? Object.keys(JSON.parse(answers)).length : 0 })) });
-  }
-  if (!/^[\w-]{8,40}$/.test(id)) return fail(400, 'bad id');
-  const row = await env.PORTFOLIO_DB.prepare('SELECT id, status, name, full_name, email, answers, prefs, created_at, submitted_at, consent_at, notes FROM submissions WHERE id = ?1').bind(id).first();
-  if (!row) return fail(404, 'no such submission');
-  if (action === 'get') {
-    return json({ ok: true, submission: { ...row, answers: JSON.parse(row.answers || '{}'), prefs: JSON.parse(row.prefs || '{}') }, files: await listFiles(env, id) });
-  }
-  if (action === 'file') return streamFile(env, id, url.searchParams.get('f') || '');
-  if (action === 'update' && request.method === 'POST') {
-    const body = await request.json().catch(() => ({}));
-    const status = ['draft', 'new', 'reviewing', 'built', 'sent', 'archived'].includes(body.status) ? body.status : row.status;
-    await env.PORTFOLIO_DB.prepare('UPDATE submissions SET status = ?1, notes = ?2, updated_at = ?3 WHERE id = ?4').bind(status, clean(body.notes, 4000), now(), id).run();
-    return json({ ok: true });
-  }
-  if (action === 'delete' && request.method === 'DELETE') {
-    for (const f of await listFiles(env, id)) await removeFile(env, id, f.id);
-    await env.PORTFOLIO_DB.prepare('DELETE FROM submissions WHERE id = ?1').bind(id).run();
-    return json({ ok: true });
-  }
-  return fail(404, 'unknown action');
-}
-
 export async function handlePortfolio(request, env, url) {
   if (!env.PORTFOLIO_DB || !env.PORTFOLIO_FILES) return fail(503, 'not configured');
   const route = url.pathname.replace(/^\/api\/portfolio\/?/, '');
   const method = request.method;
   try {
-    if (route.startsWith('admin/')) return await admin(request, env, url, route.slice(6));
     if (method !== 'GET' && !sameOrigin(request, url)) return fail(403, 'forbidden');
     if (route === 'start' && method === 'POST') return await start(request, env);
     if (route === 'submit' && method === 'POST') return await submit(request, env, url);
