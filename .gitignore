@@ -17,3 +17,6 @@ dist/
 /playwright-report/
 /.wrangler/
 /practice/memo/e2e/shots/
+
+# generated test CVs (scripts/cv-test/make.mjs)
+/scripts/cv-test/out/

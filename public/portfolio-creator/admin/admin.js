@@ -29,10 +29,29 @@
     const items = data.items;
     app.innerHTML = `<h2 style="margin:30px 0 6px">Responses <small class="meta">${items.length}</small></h2>
       <p class="step-p">Newest first. Drafts are people who uploaded something but did not press send.</p>
-      <table><thead><tr><th>Who</th><th>Status</th><th>Sent</th><th>Answers</th><th>Photos</th><th>CV</th></tr></thead><tbody>
-      ${items.map((i) => `<tr class="row" data-id="${i.id}"><td><b>${esc(i.name || '(no name yet)')}</b><br><span class="meta">${esc(i.email || '')}</span></td><td><span class="pill ${i.status}">${i.status}</span></td><td class="meta">${when(i.submitted_at || i.created_at)}</td><td>${i.answerCount}</td><td>${i.photos}</td><td>${i.cvs}</td></tr>`).join('') || '<tr><td colspan="6">Nothing yet.</td></tr>'}
-      </tbody></table>`;
+      <table><thead><tr><th>Who</th><th>Status</th><th>Sent</th><th>Last added to</th><th>Answers</th><th>Photos</th><th>CV</th></tr></thead><tbody>
+      ${items.map((i) => `<tr class="row" data-id="${i.id}"><td><b>${esc(i.name || '(no name yet)')}</b><br><span class="meta">${esc(i.email || '')}</span></td><td><span class="pill ${i.status}">${i.status}</span></td><td class="meta">${when(i.submitted_at || i.created_at)}</td><td class="meta">${i.submitted_at && i.updated_at > i.submitted_at ? when(i.updated_at) : ''}</td><td>${i.answerCount}</td><td>${i.photos}</td><td>${i.cvs}</td></tr>`).join('') || '<tr><td colspan="7">Nothing yet.</td></tr>'}
+      </tbody></table>
+      <div id="stats"></div>`;
     app.querySelectorAll('tr.row').forEach((r) => r.addEventListener('click', () => detail(r.dataset.id)));
+    stats();
+  }
+
+  // Where visitors stop (how many reached each screen, last 14 days, counts only) and how much of the daily CV-reading budget was used.
+  const STEP_ORDER = [['landed', 'Opened the form'], ['you', 'Reached: who you are'], ['stuff', 'Reached: your stuff'], ['found', 'Saw: what we found in the CV'], ['look', 'Reached: style'], ['send', 'Reached: send'], ['sent', 'Sent'], ['resumed', 'Came back by link'], ['r_story', 'Round: story'], ['r_work', 'Round: work and study'], ['r_proof', 'Round: proof'], ['r_life', 'Round: off duty'], ['r_links', 'Round: links and page']];
+  async function stats() {
+    const box = document.getElementById('stats'); if (!box) return;
+    try {
+      const s = await json('stats');
+      const total = {}; s.steps.forEach((r) => { total[r.step] = (total[r.step] || 0) + r.n; });
+      const base = total.landed || 0;
+      const rows = STEP_ORDER.filter(([k]) => total[k]).map(([k, label]) => `<tr><td>${esc(label)}</td><td>${total[k]}</td><td class="meta">${base && k !== 'landed' ? Math.round((100 * total[k]) / base) + '%' : ''}</td></tr>`).join('');
+      const today = new Date().toISOString().slice(0, 10), used = (s.ai.find((r) => r.day === today) || {}).neurons || 0;
+      box.innerHTML = `<h3 style="margin:34px 0 6px">Where people stop <small class="meta">last 14 days, counts only</small></h3>
+        <table><thead><tr><th>Step</th><th>Visitors</th><th>Of those who opened it</th></tr></thead><tbody>${rows || '<tr><td colspan="3">No visits counted yet.</td></tr>'}</tbody></table>
+        <h3 style="margin:26px 0 6px">CV reading <small class="meta">${s.cv ? 'on' : 'off'}</small></h3>
+        <p class="step-p">${s.cv ? `Used today: <b>${Math.round(used)}</b> of ${s.budget} neurons (the share of the free daily allowance reserved for CVs; Parley uses the rest).` : 'Switched off. The form asks the questions by hand.'}</p>`;
+    } catch { box.innerHTML = ''; }
   }
 
   async function blobUrl(id, f) { const r = await api(`file?id=${id}&f=${f.id}`); return URL.createObjectURL(await r.blob()); }

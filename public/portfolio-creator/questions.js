@@ -77,3 +77,14 @@ window.PC_CONTACT_SHOW = [
   ['links', 'Only the links I gave'],
   ['none', 'Nothing, just my name']
 ];
+
+/* The "make it richer" rounds shown after the first send. Same questions as PC_SECTIONS, regrouped so each round is 4 or 5 prompts.
+   `ids` are question ids from PC_SECTIONS; nothing here changes what is stored. A round's id also names its step counter (r_<id>). */
+window.PC_ROUNDS = [
+  { id: 'story', title: 'Your story', blurb: 'Who you are, in your own words. Rough is fine; we tidy it up.', ids: ['intro', 'known_for', 'right_now', 'where', 'languages'] },
+  { id: 'work', title: 'Your work and study', blurb: 'Skip anything that does not fit you.', ids: ['role', 'past_roles', 'skills', 'education', 'learning'] },
+  { id: 'proof', title: 'Proof', blurb: 'What you have done, and what people say about it. Numbers help.', ids: ['proud', 'projects', 'vouch', 'recognition'] },
+  { id: 'life', title: 'Off duty', blurb: 'This is the fun part. Name actual things: titles, artists, teams, dishes.', ids: ['hobbies', 'favourites', 'creative', 'surprise', 'cause'] },
+  { id: 'links', title: 'Links, contact and the page', blurb: 'Where people can find you, and anything to leave off.', ids: ['links', 'contact_ok', 'leave_out', 'extra'] }
+];
+window.PC_QUESTION = (id) => { for (const s of window.PC_SECTIONS) { const q = s.questions.find((x) => x.id === id); if (q) return q; } return null; };

@@ -1,22 +1,37 @@
 /* Portfolio creator form. Plain JS, no libraries. Talks to /api/portfolio/* (src/worker/portfolio.js).
-   Everything is optional except a name, an email and the consent box. Answers autosave on this device. */
+   Stage 1 is five screens: who you are, your stuff, (what we found in your CV), the style, send. Stage 2 is five optional "rounds" of
+   questions after sending. Everything is optional except a name, an email and the consent box. Answers autosave on this device,
+   and on our side once the form has been sent. */
 (() => {
   'use strict';
   const API = '/api/portfolio', KEY = 'wiskers-portfolio-draft-v1';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   // ---------- state (saved on this device) ----------
-  const blank = () => ({ id: null, token: null, name: '', fullName: '', email: '', answers: {}, files: [],
-    prefs: { style: 'surprise', audience: [], showContact: ['email', 'links'], noPhoto: false, calm: false, bigText: false, mainPhoto: '' } });
+  const blank = () => ({
+    id: null, token: null, name: '', fullName: '', email: '', answers: {}, files: [], sent: false,
+    cv: null, cvDone: false, fromCv: {}, feature: { cv: false },
+    prefs: { style: 'surprise', audience: [], showContact: ['email', 'links'], noPhoto: false, calm: reducedMotion, bigText: false, mainPhoto: '' }
+  });
   const load = () => {
-    try { const d = JSON.parse(localStorage.getItem(KEY) || 'null') || {}; const b = blank(); return { ...b, ...d, prefs: { ...b.prefs, ...(d.prefs || {}) } }; }
+    try { const d = JSON.parse(localStorage.getItem(KEY) || 'null') || {}; const b = blank(); return { ...b, ...d, feature: { ...b.feature, ...(d.feature || {}) }, prefs: { ...b.prefs, ...(d.prefs || {}) } }; }
     catch { return blank(); }
   };
-  let S = load(), saveTimer;
+  let S = load(), saveTimer, syncTimer;
   const save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }, 250); };
+
+  // ---------- counting which screens people reach (a number per screen per day, nothing about the person) ----------
+  const COUNTED = new Set(['you', 'stuff', 'found', 'look', 'send', 'done']);
+  const counted = new Set();
+  function count(step) {
+    if (step === 'done') step = 'sent_view';
+    if (!['you', 'stuff', 'found', 'look', 'send', 'landed', 'sent', 'resumed'].includes(step) && !/^r_/.test(step)) return;
+    if (counted.has(step)) return; counted.add(step);
+    try { fetch(`${API}/step`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ s: step }), keepalive: true }).catch(() => {}); } catch {}
+  }
 
   // ---------- api ----------
   let starting = null;
@@ -25,12 +40,14 @@
     if (!starting) {
       starting = fetch(`${API}/start`, { method: 'POST' }).then((r) => r.json()).then((j) => {
         if (!j.ok) throw new Error(j.error || 'could not start');
-        S.id = j.id; S.token = j.token; S.files = []; save();
+        S.id = j.id; S.token = j.token; S.files = []; S.feature.cv = !!j.cv; save();
       }).finally(() => { starting = null; });
     }
     await starting;
   }
   const fileUrl = (f) => `${API}/file?id=${S.id}&f=${f.id}&t=${encodeURIComponent(S.token)}`;
+  const NICE = { 'file too big': 'That file is bigger than 8 MB.', 'too many files': 'That is the most of that kind you can add.', 'length required': 'Your browser did not say how big that file is. Try another browser.', locked: 'This page has been handed over, so it cannot change.' };
+  const nice = (m) => NICE[m] || m || 'Upload failed';
   function put(blob, { kind, name, q }, onProgress) {
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
@@ -40,7 +57,7 @@
       xhr.onload = () => {
         let j = {}; try { j = JSON.parse(xhr.responseText); } catch {}
         if (xhr.status === 200 && j.ok) resolve(j.file);
-        else { const err = new Error(j.error || `error ${xhr.status}`); err.status = xhr.status; reject(err); }
+        else { const err = new Error(nice(j.error || `error ${xhr.status}`)); err.status = xhr.status; reject(err); }
       };
       xhr.onerror = () => reject(new Error('Could not reach the server. Check your connection.'));
       xhr.send(blob);
@@ -58,13 +75,16 @@
     return file;
   }
   async function removeFile(f) {
-    S.files = S.files.filter((x) => x.id !== f.id); save();
+    S.files = S.files.filter((x) => x.id !== f.id);
+    if (S.cv && S.cv.fileId === f.id) { S.cv = null; S.cvDone = false; setCvNote(); }
+    save();
     try { await fetch(`${API}/file?id=${S.id}&f=${f.id}`, { method: 'DELETE', headers: { 'X-Portfolio-Token': S.token } }); } catch {}
   }
 
-  // ---------- photos ----------
-  const local = new Map();            // file id -> object URL for things uploaded in this visit
-  const pending = { photo: [], work: [] };
+  // ---------- your stuff: one drop zone, each file gets a "this is..." chooser ----------
+  const local = new Map();            // file id -> object URL, for things added in this visit
+  const localFiles = new Map();       // file id -> the File itself (to read a CV without downloading it again)
+  let pending = [];
   const MAX_EDGE = 2000;
   async function prepImage(file) {
     const isPng = /png$/i.test(file.type);
@@ -83,114 +103,343 @@
     } catch { /* fall through and send the original */ }
     return file;
   }
-  function renderThumbs(kind) {
-    const box = $(`#thumbs-${kind}`);
-    const done = S.files.filter((f) => f.kind === kind);
-    const main = S.prefs.mainPhoto && done.some((f) => f.id === S.prefs.mainPhoto) ? S.prefs.mainPhoto : (done[0] && done[0].id);
-    box.innerHTML = done.map((f) => `<div class="th ${kind === 'photo' && f.id === main ? 'main' : ''}" data-id="${f.id}">
-        <img alt="${esc(f.name)}" src="${local.get(f.id) || fileUrl(f)}">
-        ${kind === 'photo' ? `<button type="button" class="star-b" data-star="${f.id}" aria-pressed="${f.id === main}" aria-label="Use as my main photo">★</button>` : ''}
-        <button type="button" class="x" data-del="${f.id}" aria-label="Remove this photo">×</button></div>`).join('') +
-      pending[kind].map((p) => `<div class="th ${p.error ? 'err' : ''}"><img alt="" src="${p.url}">${p.error ? `<span class="msg">${esc(p.error)}</span>` : `<span class="bar2"><i style="width:${Math.round(p.progress * 100)}%"></i></span>`}<button type="button" class="x" data-drop="${p.key}" aria-label="Dismiss">×</button></div>`).join('');
-    refreshBar();
-  }
-  async function handleImages(files, kind) {
-    for (const file of files) {
-      const isHeic = /\.(heic|heif)$/i.test(file.name);
-      if (!file.type.startsWith('image/') && !isHeic) continue;
-      const p = { key: Math.random().toString(36).slice(2), url: URL.createObjectURL(file), progress: 0, error: '' };
-      pending[kind].push(p); renderThumbs(kind);
-      try {
-        const blob = await prepImage(file);
-        const f = await upload(blob, { kind, name: file.name.replace(/\.\w+$/, '') + (blob.type === 'image/png' ? '.png' : blob.type === 'image/jpeg' ? '.jpg' : '.' + (file.name.split('.').pop() || 'img')) }, (x) => { p.progress = x; renderThumbs(kind); });
-        local.set(f.id, p.url);
-        pending[kind] = pending[kind].filter((x) => x !== p);
-      } catch (e) { p.error = e.message || 'Upload failed'; }
-      renderThumbs(kind);
-    }
-  }
-  function wireDrop(name, kind, onFiles) {
-    const drop = $(`#drop-${name}`), input = $(`#file-${name}`);
-    drop.addEventListener('click', () => input.click());
-    drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
-    ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
-    ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
-    drop.addEventListener('drop', (e) => onFiles([...e.dataTransfer.files]));
-    input.addEventListener('change', () => { onFiles([...input.files]); input.value = ''; });
-  }
-  ['photo', 'work'].forEach((kind) => {
-    wireDrop(kind, kind, (files) => handleImages(files, kind));
-    $(`#thumbs-${kind}`).addEventListener('click', async (e) => {
-      const del = e.target.closest('[data-del]'), star = e.target.closest('[data-star]'), drop = e.target.closest('[data-drop]');
-      if (del) { const f = S.files.find((x) => x.id === del.dataset.del); if (f) { await removeFile(f); renderThumbs(kind); } }
-      if (star) { S.prefs.mainPhoto = star.dataset.star; save(); renderThumbs(kind); }
-      if (drop) { pending[kind] = pending[kind].filter((p) => p.key !== drop.dataset.drop); renderThumbs(kind); }
-    });
-  });
-
-  // ---------- CV ----------
   const fmtSize = (n) => n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`;
-  function renderCv() {
-    const list = S.files.filter((f) => f.kind === 'cv');
-    $('#list-cv').innerHTML = list.map((f) => `<li><span>${esc(f.name)} <small>${fmtSize(f.size)}</small></span><button type="button" class="del" data-del="${f.id}">Remove</button></li>`).join('');
-  }
-  wireDrop('cv', 'cv', async (files) => {
-    const file = files[0]; if (!file) return;
-    const old = S.files.find((f) => f.kind === 'cv'); if (old) await removeFile(old);
-    $('#list-cv').innerHTML = `<li>Uploading ${esc(file.name)}…</li>`;
-    try { await upload(file, { kind: 'cv', name: file.name }); } catch (e) { $('#list-cv').innerHTML = `<li class="err">${esc(e.message)}</li>`; return; }
-    renderCv(); refreshBar();
-  });
-  $('#list-cv').addEventListener('click', async (e) => {
-    const d = e.target.closest('[data-del]'); if (!d) return;
-    const f = S.files.find((x) => x.id === d.dataset.del); if (f) { await removeFile(f); renderCv(); }
-  });
+  const extOf = (name) => (name.split('.').pop() || '').toLowerCase();
+  const CVISH = /(^|[^a-z])(cv|resume|résumé|curriculum)/i;
+  const hasCv = () => S.files.some((f) => f.kind === 'cv');
 
-  // ---------- logo and other files ----------
-  const isPic = (f) => /^image\/(png|jpeg|webp|gif|svg\+xml)/.test(f.mime || '');
-  function renderFiles(q) {
-    const ul = $(`#list-${q}`);
-    ul.innerHTML = S.files.filter((f) => f.kind === 'file' && (f.q || 'other') === q).map((f) => `<li>${isPic(f) ? `<img alt="" width="44" height="44" style="object-fit:contain;background:#fff;border-radius:3px;border:1px solid var(--line)" src="${local.get(f.id) || fileUrl(f)}">` : ''}<span>${esc(f.name)} <small>${fmtSize(f.size)}</small></span><button type="button" class="del" data-fdel="${f.id}">Remove</button></li>`).join('') + (pendingFiles[q] || []).map((p) => `<li class="${p.error ? 'err' : ''}">${esc(p.name)} ${p.error ? esc(p.error) : '<small>uploading…</small>'}</li>`).join('');
+  // What a file is by default. The visitor can change it on its card.
+  function guess(file) {
+    const ext = extOf(file.name);
+    if (ext === 'svg' || file.type === 'image/svg+xml') return { kind: 'file', q: 'logo' };
+    if (file.type.startsWith('image/') || /^(heic|heif)$/.test(ext)) return { kind: 'photo', image: true };
+    if (ext === 'pdf' || ext === 'docx') return !hasCv() && (CVISH.test(file.name) || ext === 'docx') ? { kind: 'cv' } : { kind: 'file', q: 'other' };
+    if (['pptx', 'xlsx', 'txt', 'md', 'csv', 'rtf'].includes(ext)) return { kind: 'file', q: 'other' };
+    return null;
   }
-  const pendingFiles = { logo: [], other: [] };
-  async function handleFiles(files, q) {
+  const LABEL_BODY = { me: { kind: 'photo' }, work: { kind: 'work' }, logo: { kind: 'file', q: 'logo' }, cv: { kind: 'cv' }, other: { kind: 'file', q: 'other' } };
+  const labelOf = (f) => f.kind === 'photo' ? 'me' : f.kind === 'work' ? 'work' : f.kind === 'cv' ? 'cv' : f.q === 'logo' ? 'logo' : 'other';
+  const typeOf = (f) => { const m = f.mime || ''; return m === 'image/svg+xml' ? 'svg' : /^image\//.test(m) ? 'image' : m === 'application/pdf' ? 'pdf' : /wordprocessingml/.test(m) ? 'docx' : 'other'; };
+  const OPTIONS = {
+    image: [['me', 'Me'], ['work', 'My work'], ['logo', 'My logo'], ['other', 'Something else']],
+    svg: [['logo', 'My logo'], ['work', 'My work'], ['other', 'Something else']],
+    pdf: [['cv', 'My CV'], ['other', 'Something I made'], ['logo', 'My logo']],
+    docx: [['cv', 'My CV'], ['other', 'Something I made']],
+    other: [['other', 'Something I made']]
+  };
+  const BADGE = { pdf: 'PDF', docx: 'DOC', other: 'FILE' };
+
+  function cardHtml(f) {
+    const t = typeOf(f), label = labelOf(f), pic = t === 'image' || t === 'svg';
+    const main = S.prefs.mainPhoto && S.files.some((x) => x.id === S.prefs.mainPhoto && x.kind === 'photo') ? S.prefs.mainPhoto : (S.files.find((x) => x.kind === 'photo') || {}).id;
+    const opts = OPTIONS[t].map(([v, l]) => `<option value="${v}" ${v === label ? 'selected' : ''}>${l}</option>`).join('');
+    const askCv = (t === 'pdf' || t === 'docx') && !hasCv() && label === 'other';
+    return `<div class="card" data-id="${f.id}">
+      ${pic ? `<img class="pic" alt="${esc(f.name)}" src="${esc(local.get(f.id) || fileUrl(f))}">` : `<div class="pic">${BADGE[t] || 'FILE'}</div>`}
+      ${label === 'me' ? `<button type="button" class="star-b" data-star="${f.id}" aria-pressed="${f.id === main}" aria-label="Use as my main photo">★</button>` : ''}
+      ${label === 'me' && f.id === main ? '<span class="tagmain">main</span>' : ''}
+      <button type="button" class="x" data-del="${f.id}" aria-label="Remove ${esc(f.name)}">×</button>
+      <div class="meta"><span class="nm">${esc(f.name)}</span>${fmtSize(f.size)}
+        <select data-label="${f.id}" aria-label="What is ${esc(f.name)}?" ${OPTIONS[t].length < 2 ? 'disabled' : ''}>${opts}</select>
+        ${askCv ? `<span class="ask"><button type="button" data-cv="${f.id}">Is this your CV? Yes</button></span>` : ''}
+        ${f.err ? `<span class="msg">${esc(f.err)}</span>` : ''}</div></div>`;
+  }
+  function renderCards() {
+    $('#cards').innerHTML = S.files.map(cardHtml).join('') + pending.map((p) => `<div class="card ${p.error ? 'err' : ''}">
+        ${p.url ? `<img class="pic" alt="" src="${esc(p.url)}">` : '<div class="pic">…</div>'}
+        ${p.error ? '' : `<span class="bar2"><i style="width:${Math.round(p.progress * 100)}%"></i></span>`}
+        <button type="button" class="x" data-drop="${p.key}" aria-label="Dismiss">×</button>
+        <div class="meta"><span class="nm">${esc(p.name)}</span>${p.error ? `<span class="msg">${esc(p.error)}</span>` : 'uploading…'}</div></div>`).join('');
+  }
+  async function handleFiles(files) {
     for (const file of files) {
-      const p = { name: file.name, error: '' };
-      pendingFiles[q].push(p); renderFiles(q);
+      const g = guess(file);
+      if (!g) { pending.push({ key: Math.random().toString(36).slice(2), name: file.name, url: '', progress: 0, error: file.name.toLowerCase().endsWith('.zip') ? 'We cannot take zip files. Add the files one by one.' : 'We cannot take that kind of file.' }); renderCards(); continue; }
+      const p = { key: Math.random().toString(36).slice(2), name: file.name, url: g.image ? URL.createObjectURL(file) : '', progress: 0, error: '' };
+      pending.push(p); renderCards();
       try {
-        const f = await upload(file, { kind: 'file', name: file.name, q });
-        if (isPic(f)) local.set(f.id, URL.createObjectURL(file));
-      } catch (e) { p.error = e.message || 'Upload failed'; renderFiles(q); continue; }
-      pendingFiles[q] = pendingFiles[q].filter((x) => x !== p);
+        let blob = file, name = file.name;
+        if (g.image) { blob = await prepImage(file); name = file.name.replace(/\.\w+$/, '') + (blob.type === 'image/png' ? '.png' : blob.type === 'image/jpeg' ? '.jpg' : '.' + (extOf(file.name) || 'img')); }
+        const f = await upload(blob, { kind: g.kind, q: g.q, name }, (x) => { p.progress = x; renderCards(); });
+        if (p.url) local.set(f.id, p.url);
+        localFiles.set(f.id, file);
+        pending = pending.filter((x) => x !== p);
+        if (f.kind === 'cv') readCv(f);
+      } catch (e) { p.error = e.message || 'Upload failed'; }
+      renderCards();
     }
-    renderFiles(q); refreshBar();
   }
-  ['logo', 'other'].forEach((q) => {
-    wireDrop(q, 'file', (files) => handleFiles(files, q));
-    $(`#list-${q}`).addEventListener('click', async (e) => {
-      const d = e.target.closest('[data-fdel]'); if (!d) return;
-      const f = S.files.find((x) => x.id === d.dataset.fdel); if (f) { await removeFile(f); renderFiles(q); refreshBar(); }
-    });
+  const drop = $('#drop'), anyInput = $('#file-any');
+  drop.addEventListener('click', () => anyInput.click());
+  drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); anyInput.click(); } });
+  ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', (e) => handleFiles([...e.dataTransfer.files]));
+  anyInput.addEventListener('change', () => { handleFiles([...anyInput.files]); anyInput.value = ''; });
+
+  async function relabel(f, label) {
+    const body = { f: f.id, ...LABEL_BODY[label] };
+    const r = await fetch(`${API}/file/relabel?id=${S.id}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Portfolio-Token': S.token }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(j.error || 'Could not change that.');
+    f.kind = body.kind; f.q = body.q || null; delete f.err; save();
+    if (S.cv && S.cv.fileId === f.id && f.kind !== 'cv') { S.cv = null; S.cvDone = false; setCvNote(); }
+    if (f.kind === 'cv') readCv(f);
+  }
+  $('#cards').addEventListener('click', async (e) => {
+    const del = e.target.closest('[data-del]'), star = e.target.closest('[data-star]'), dismiss = e.target.closest('[data-drop]'), cv = e.target.closest('[data-cv]');
+    if (del) { const f = S.files.find((x) => x.id === del.dataset.del); if (f) { await removeFile(f); renderCards(); } }
+    if (star) { S.prefs.mainPhoto = star.dataset.star; save(); renderCards(); }
+    if (dismiss) { pending = pending.filter((p) => p.key !== dismiss.dataset.drop); renderCards(); }
+    if (cv) { const f = S.files.find((x) => x.id === cv.dataset.cv); if (f) { try { await relabel(f, 'cv'); } catch (er) { f.err = er.message; } renderCards(); } }
+  });
+  $('#cards').addEventListener('change', async (e) => {
+    const sel = e.target.closest('[data-label]'); if (!sel) return;
+    const f = S.files.find((x) => x.id === sel.dataset.label); if (!f) return;
+    try { await relabel(f, sel.value); } catch (er) { f.err = er.message; }
+    renderCards();
   });
 
-  // ---------- questions ----------
+  // ---------- reading the CV (the text is read in this browser; only the text is sent, and only if reading is switched on) ----------
+  let cvPromise = null;
+  function setCvNote() {
+    const c = S.cv, el = $('#cv-status');
+    el.textContent = !c ? '' : c.status === 'reading' ? 'Reading your CV…' : c.status === 'ready' ? 'We found some things in your CV. You will check them on the next screen.' : c.status === 'none' ? 'We could not read much from that CV, so we will ask the questions by hand.' : '';
+  }
+  function readCv(f) {
+    if (!S.feature.cv) return Promise.resolve();
+    S.cv = { status: 'reading', fileId: f.id }; S.cvDone = false; save(); setCvNote(); renderProgress();
+    cvPromise = (async () => {
+      let next = { status: 'none', fileId: f.id };
+      try {
+        const blob = localFiles.get(f.id) || await (await fetch(fileUrl(f))).blob();
+        const { cvText } = await import('./cv-extract.js');
+        const text = await cvText(blob instanceof File ? blob : new File([blob], f.name, { type: f.mime }));
+        if (text.length >= 80) {
+          const r = await fetch(`${API}/cv/read?id=${S.id}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Portfolio-Token': S.token }, body: JSON.stringify({ text, name: S.name, fullName: S.fullName }) });
+          const j = await r.json().catch(() => ({}));
+          if (r.ok && j.ok && j.available && j.found) next = { status: 'ready', fileId: f.id, found: j.found };
+          else if (r.ok && j.ok && !j.available) next = { status: 'off', fileId: f.id };
+        }
+      } catch { /* leave it as "none": the questions are asked by hand */ }
+      if (S.cv && S.cv.fileId === f.id) { S.cv = next; save(); setCvNote(); renderProgress(); }
+    })();
+    return cvPromise;
+  }
+
+  // What the CV said, turned into answers. Only boxes that are still empty are filled, and the visitor ticks what to use.
+  const role = (r) => `${r.title}${r.org ? `, ${r.org}` : ''}${r.from || r.to ? ` (${r.from || ''}${r.to ? ` to ${r.to}` : ''})` : ''}${r.summary ? `. ${r.summary}` : ''}`;
+  function cvItems(f) {
+    const items = [];
+    if (f.fullName) items.push({ id: 'fullName', label: 'Your full name', text: f.fullName, apply: () => { if (!S.fullName) S.fullName = f.fullName; } });
+    if (f.location) items.push({ id: 'where', label: 'Where you are based', text: f.location, qid: 'where', value: f.location });
+    if (f.languages.length) items.push({ id: 'languages', label: 'Languages', text: f.languages.join(', '), qid: 'languages', value: f.languages.join(', ') });
+    if (f.roles.length) items.push({ id: 'role', label: 'What you do now', text: role(f.roles[0]), qid: 'role', value: role(f.roles[0]) });
+    if (f.roles.length > 1) items.push({ id: 'past', label: 'Earlier roles', text: f.roles.slice(1).map(role).join('\n'), qid: 'past_roles', value: f.roles.slice(1).map(role).join('\n') });
+    if (f.education.length) { const t = f.education.map((e) => [e.what, e.where, e.when].filter(Boolean).join(', ')).join('\n'); items.push({ id: 'education', label: 'Study', text: t, qid: 'education', value: t }); }
+    if (f.skills.length) items.push({ id: 'skills', label: 'Skills', text: f.skills.join(', '), qid: 'skills', value: f.skills.join(', ') });
+    if (f.links.length) items.push({ id: 'links', label: 'Links', text: f.links.join('\n'), qid: 'links', value: f.links.join('\n') });
+    return items;
+  }
+  function renderFound() {
+    const c = S.cv, box = $('#found-list');
+    if (!c || c.status !== 'ready') { box.innerHTML = ''; $('#found-state').textContent = c && c.status === 'reading' ? 'Still reading your CV…' : ''; return; }
+    $('#found-state').textContent = '';
+    box.innerHTML = cvItems(c.found).map((it) => `<label class="found"><input type="checkbox" data-item="${it.id}" checked><div><b>${esc(it.label)}</b><span>${esc(it.text)}</span></div></label>`).join('');
+  }
+  function useFound() {
+    const c = S.cv; if (!c || c.status !== 'ready') return;
+    const ticked = new Set($$('#found-list [data-item]:checked').map((i) => i.dataset.item));
+    for (const it of cvItems(c.found)) {
+      if (!ticked.has(it.id)) continue;
+      if (it.apply) it.apply(); else if (!(S.answers[it.qid] || '').trim()) { S.answers[it.qid] = it.value; S.fromCv[it.qid] = true; }
+    }
+    $('#fullName').value = S.fullName || '';
+    S.cvDone = true; save();
+  }
+
+  // ---------- look and feel ----------
+  $('#styles').innerHTML = window.PC_STYLES.map((s) => `
+    <label class="style"><input type="radio" name="style" value="${s.id}" ${S.prefs.style === s.id ? 'checked' : ''}>
+      <div class="pic ${s.id === 'surprise' ? 'surprise' : ''}" ${s.id === 'surprise' ? '' : `style="background-image:url(img/style-${s.id}.jpg)"`}>${s.id === 'surprise' ? '?' : ''}</div>
+      <div class="cap"><b>${esc(s.name)}</b><span>${esc(s.mood)}</span>${s.href ? `<a href="${s.href}" target="_blank" rel="noopener">See an example ↗</a>` : ''}</div></label>`).join('');
+  $('#styles').addEventListener('change', (e) => { if (e.target.name === 'style') { S.prefs.style = e.target.value; touch(); } });
+  const chipGroup = (el, items, key) => {
+    el.innerHTML = items.map(([id, label]) => `<label class="chip"><input type="checkbox" value="${id}" ${S.prefs[key].includes(id) ? 'checked' : ''}><span>${esc(label)}</span></label>`).join('');
+    el.addEventListener('change', () => { S.prefs[key] = $$('input:checked', el).map((i) => i.value); touch(); });
+  };
+  chipGroup($('#audience'), window.PC_AUDIENCE, 'audience');
+  chipGroup($('#showContact'), window.PC_CONTACT_SHOW, 'showContact');
+  const applyDisplay = () => { document.body.classList.toggle('big', !!S.prefs.bigText); document.body.classList.toggle('calm', !!S.prefs.calm); };
+  [['noPhoto', 'noPhoto'], ['calm', 'calm'], ['bigText', 'bigText']].forEach(([id, key]) => {
+    const el = $('#' + id); el.checked = !!S.prefs[key];
+    el.addEventListener('change', () => { S.prefs[key] = el.checked; applyDisplay(); touch(); });
+  });
+  applyDisplay();
+  ['name', 'fullName', 'email'].forEach((id) => { const el = $('#' + id); el.value = S[id] || ''; el.addEventListener('input', () => { S[id] = el.value; el.classList.remove('bad'); touch(); }); });
+
+  // ---------- screens ----------
+  // The "check your CV" screen is in the flow only while there is a CV result nobody has dealt with yet.
+  const flow = () => ['you', 'stuff', ...(S.cv && S.cv.status === 'ready' && !S.cvDone ? ['found'] : []), 'look', 'send'];
+  const TITLES = { you: 'You', stuff: 'Your stuff', found: 'Check', look: 'Style', send: 'Send' };
+  function renderProgress(name) {
+    name = name || current;
+    const nav = $('#progress'), f = flow(), i = f.indexOf(name);
+    nav.hidden = i < 0;
+    $('#progress-list').innerHTML = f.map((s, k) => `<li class="${k < i ? 'done' : k === i ? 'now' : ''}" ${k === i ? 'aria-current="step"' : ''}>${TITLES[s]}</li>`).join('');
+  }
+  let current = 'you';
+  function go(name, push = true) {
+    current = name;
+    $$('.screen').forEach((s) => { s.hidden = s.dataset.screen !== name; });
+    $('#hero').hidden = name !== 'you';
+    renderProgress(name);
+    if (name === 'stuff') { renderCards(); setCvNote(); }
+    if (name === 'found') renderFound();
+    if (name === 'send') renderSummary();
+    if (name === 'done') renderDone();
+    if (COUNTED.has(name)) count(name);
+    if (push) history.pushState({ s: name }, '', '#' + name);
+    window.scrollTo({ top: 0 });
+    const h = $(`#s-${name} h2`); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }
+  window.addEventListener('popstate', (e) => {
+    const s = e.state && e.state.s;
+    go(s && $(`#s-${s}`) && !(s === 'round' && !openRoundId) ? s : (S.sent ? 'done' : 'you'), false);
+  });
+  const timeout = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function next(from) {
+    const err = $(`#err-${from}`);
+    if (err) err.textContent = '';
+    if (from === 'you') {
+      const name = $('#name').value.trim(), email = $('#email').value.trim();
+      if (!name) { $('#name').classList.add('bad'); $('#name').focus(); err.textContent = 'Please tell us what to call you.'; return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $('#email').classList.add('bad'); $('#email').focus(); err.textContent = 'Please add an email address so we can send you your page.'; return; }
+    }
+    if (from === 'stuff') {
+      if (pending.some((p) => !p.error)) { err.textContent = 'Your files are still uploading. Give them a moment, then continue.'; return; }
+      if (S.cv && S.cv.status === 'reading' && cvPromise) { $('#cv-status').textContent = 'Reading your CV, one moment…'; await Promise.race([cvPromise, timeout(25000)]); }
+    }
+    const f = flow(); const i = f.indexOf(from);
+    go(f[Math.min(i + 1, f.length - 1)]);
+  }
+  // Enter in a text box moves on to the next screen. It must never send the whole form from an early screen.
+  $('#form').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || !e.target.matches('input[type=text],input[type=email]')) return;
+    if (current !== 'send') { e.preventDefault(); if (current === 'you') next('you'); }
+  });
+  function back(from) { const f = flow(); const i = f.indexOf(from); go(f[Math.max(0, i - 1)]); }
+  $$('[data-next]').forEach((b) => b.addEventListener('click', () => next(b.dataset.next)));
+  $$('[data-back]').forEach((b) => b.addEventListener('click', () => back(b.dataset.back)));
+  $('#found-use').addEventListener('click', () => { useFound(); go('look'); });
+  $('#found-skip').addEventListener('click', () => { S.cvDone = true; save(); go('look'); });
+
+  function renderSummary() {
+    const n = (k) => S.files.filter((f) => f.kind === k).length;
+    const answered = Object.values(S.answers).filter((v) => v && v.trim()).length;
+    const style = (window.PC_STYLES.find((s) => s.id === S.prefs.style) || {}).name || 'Surprise me';
+    const bits = [`<li><b>${n('photo')}</b> photo${n('photo') === 1 ? '' : 's'} of you</li>`];
+    if (n('work')) bits.push(`<li><b>${n('work')}</b> of your work</li>`);
+    if (n('cv')) bits.push(`<li><b>CV</b> added${S.cv && S.cv.status === 'ready' ? ' and read' : ''}</li>`);
+    const other = n('file'); if (other) bits.push(`<li><b>${other}</b> other file${other === 1 ? '' : 's'}</li>`);
+    if (answered) bits.push(`<li><b>${answered}</b> answer${answered === 1 ? '' : 's'}${Object.keys(S.fromCv).length ? ' (some from your CV)' : ''}</li>`);
+    bits.push(`<li>Style: <b>${esc(style)}</b></li>`);
+    $('#summary').innerHTML = bits.join('');
+    $('#priv-cv').hidden = !S.feature.cv;
+  }
+
+  // ---------- send ----------
+  const form = $('#form'), errEl = $('#err');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); stopDictation(); errEl.textContent = '';
+    const name = $('#name').value.trim(), email = $('#email').value.trim();
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { go('you'); $('#err-you').textContent = 'Please add your name and a valid email first.'; return; }
+    if (!$('#consent').checked) { errEl.textContent = 'Please tick the box to say you are happy for us to use your answers.'; $('#consent').focus(); return; }
+    if (pending.some((p) => !p.error)) { errEl.textContent = 'Your files are still uploading. Give them a moment, then send.'; return; }
+    const btn = $('#send-btn'); btn.disabled = true; btn.firstChild.textContent = 'Sending… ';
+    try {
+      await ensureSession();
+      const res = await fetch(`${API}/submit`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: S.id, token: S.token, name, fullName: $('#fullName').value.trim(), email, consent: true, website: $('#website').value, answers: S.answers, prefs: S.prefs }) });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || !j.ok) throw new Error(j.error || 'Something went wrong. Please try again.');
+      S.name = name; S.email = email; S.sent = true; save(); count('sent');
+      go('done');
+    } catch (e2) { errEl.textContent = e2.message; }
+    btn.disabled = false; btn.firstChild.textContent = 'Send it to wiskers ';
+  });
+
+  // keeps the server copy current once the form has been sent
+  const setSaved = (t) => { const el = $('#saved'); if (el) el.textContent = t; };
+  async function syncNow() {
+    if (!S.sent || !S.id) return;
+    try {
+      const r = await fetch(`${API}/submit`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: S.id, token: S.token, name: S.name, fullName: S.fullName, email: S.email, consent: true, website: '', answers: S.answers, prefs: S.prefs }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || 'save failed');
+      setSaved('Saved');
+    } catch { setSaved('Could not save just now. We will try again.'); }
+  }
+  function touch() { save(); if (S.sent) { setSaved('Saving…'); clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 1200); } }
+
+  // ---------- after sending: the done screen, the come-back link and the rounds ----------
+  const resumeUrl = () => `${location.origin}${location.pathname}#resume=${S.id}.${S.token}`;
+  function renderDone() {
+    $('#done-name').textContent = S.name || 'thanks'; $('#done-email').textContent = S.email;
+    $('#rounds').innerHTML = window.PC_ROUNDS.map((r) => {
+      const n = r.ids.filter((id) => (S.answers[id] || '').trim()).length, cv = r.ids.filter((id) => S.fromCv[id] && (S.answers[id] || '').trim()).length;
+      return `<li><div class="rt"><b>${esc(r.title)}</b><span>${n ? `${n} of ${r.ids.length} answered` : `${r.ids.length} short prompts`}${cv ? ' · some filled from your CV' : ''}</span></div><button type="button" class="ghost ${n ? 'has' : ''}" data-round="${r.id}">${n ? 'Add more' : 'Start'}</button></li>`;
+    }).join('');
+    if (S.id && S.token) $('#resume-link').value = resumeUrl();
+  }
+  $('#rounds').addEventListener('click', (e) => { const b = e.target.closest('[data-round]'); if (b) openRound(b.dataset.round); });
+  $('#resume-copy').addEventListener('click', async () => {
+    const input = $('#resume-link'), b = $('#resume-copy');
+    try { await navigator.clipboard.writeText(input.value); } catch { input.select(); document.execCommand && document.execCommand('copy'); }
+    b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+  });
+  $('#edit-stuff').addEventListener('click', () => go('stuff'));
+  $('#edit-look').addEventListener('click', () => go('look'));
+  $('#download').addEventListener('click', () => {
+    const lines = [`Portfolio creator answers for ${S.name}`, ''];
+    window.PC_SECTIONS.forEach((sec) => sec.questions.forEach((q) => { const a = (S.answers[q.id] || '').trim(); if (a) lines.push(q.label, a, ''); }));
+    const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/plain' }));
+    Object.assign(document.createElement('a'), { href: url, download: 'my-answers.txt' }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  });
+
+  // ---------- a round of questions ----------
   // Chrome and Safari have built-in dictation. Firefox does not (or has one that never starts), so it, and anything else without it,
   // uses on-device speech to text instead: see dictate-worker.js. Nothing is uploaded either way.
   const SR_RAW = window.SpeechRecognition || window.webkitSpeechRecognition;
   const SR = SR_RAW && !/Firefox\//.test(navigator.userAgent) ? SR_RAW : null;
   const canLocalDictate = !SR && typeof Worker !== 'undefined' && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder && (window.AudioContext || window.webkitAudioContext));
-  const sectionsEl = $('#sections');
-  sectionsEl.innerHTML = window.PC_SECTIONS.map((sec, i) => `
-    <details class="sec" data-sec="${sec.id}" ${i === 0 ? 'open' : ''}>
-      <summary><span class="sec-t">${esc(sec.title)}</span><span class="sec-c" data-count="${sec.id}">skip</span><span class="sec-p" aria-hidden="true"></span></summary>
-      <div class="sec-b">${sec.blurb ? `<p class="sec-blurb">${esc(sec.blurb)}</p>` : ''}${sec.questions.map((q) => `
-        <div class="q" data-q="${q.id}">
-          <label for="q-${q.id}">${esc(q.label)}${q.help ? `<span class="help">${esc(q.help)}</span>` : ''}</label>
-          <textarea id="q-${q.id}" rows="${q.rows || 3}" maxlength="6000" placeholder="${esc(q.example || 'Type, or tap the mic and talk')}"></textarea>
-          <button type="button" class="mic" aria-pressed="false" aria-label="Dictate your answer: ${esc(q.label)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a3.2 3.2 0 0 0-3.2 3.2v6.1a3.2 3.2 0 0 0 6.4 0V5.7A3.2 3.2 0 0 0 12 2.5z"/><path d="M5.5 10.8v1a6.5 6.5 0 0 0 13 0v-1"/><path d="M12 18.3v3.2M8.3 21.5h7.4"/></svg></button>
-          <div class="interim" aria-live="off"></div>
-        </div>`).join('')}</div>
-    </details>`).join('');
+  let openRoundId = null;
+  const MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a3.2 3.2 0 0 0-3.2 3.2v6.1a3.2 3.2 0 0 0 6.4 0V5.7A3.2 3.2 0 0 0 12 2.5z"/><path d="M5.5 10.8v1a6.5 6.5 0 0 0 13 0v-1"/><path d="M12 18.3v3.2M8.3 21.5h7.4"/></svg>';
+  function openRound(id) {
+    const round = window.PC_ROUNDS.find((r) => r.id === id); if (!round) return;
+    openRoundId = id;
+    $('#t-round').textContent = round.title; $('#round-n').textContent = String(window.PC_ROUNDS.indexOf(round) + 1).padStart(2, '0') + ' / ' + String(window.PC_ROUNDS.length).padStart(2, '0');
+    $('#round-blurb').textContent = round.blurb;
+    $('#dict-note').textContent = SR ? '' : canLocalDictate ? 'This browser has no built-in dictation, so the mic works on your own device: the first time it fetches a speech model (about 80 MB, once). Your voice is never uploaded.' : 'This browser cannot take dictation, so please type your answers.';
+    $('#round-qs').innerHTML = round.ids.map((qid) => window.PC_QUESTION(qid)).filter(Boolean).map((q) => `
+      <div class="q" data-q="${q.id}">
+        <label for="q-${q.id}">${esc(q.label)}${S.fromCv[q.id] && (S.answers[q.id] || '').trim() ? '<span class="fromcv">from your CV: check it</span>' : ''}${q.help ? `<span class="help">${esc(q.help)}</span>` : ''}</label>
+        <textarea id="q-${q.id}" rows="${q.rows || 3}" maxlength="6000" placeholder="${esc(q.example || 'Type, or tap the mic and talk')}"></textarea>
+        <button type="button" class="mic" aria-pressed="false" aria-label="Dictate your answer: ${esc(q.label)}">${MIC}</button>
+        <div class="interim" aria-live="off"></div>
+      </div>`).join('');
+    round.ids.forEach((qid) => {
+      const q = window.PC_QUESTION(qid), el = $(`.q[data-q="${qid}"]`); if (!q || !el) return;
+      const ta = $('textarea', el); ta.value = S.answers[qid] || '';
+      ta.addEventListener('input', () => { S.answers[qid] = ta.value; if (S.fromCv[qid]) { delete S.fromCv[qid]; const t = $('.fromcv', el); if (t) t.remove(); } touch(); });
+      setupMic(el, q);
+    });
+    setSaved('');
+    count('r_' + id);
+    go('round');
+  }
+  $('#round-back').addEventListener('click', () => { stopDictation(); syncNow(); go('done'); });
+  $('#round-done').addEventListener('click', () => { stopDictation(); syncNow(); go('done'); });
 
   // ---- on-device dictation ----
   const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
@@ -253,7 +502,7 @@
             const r = e.results[i], t = r[0].transcript;
             if (r.isFinal) committed += cap(t.trim()) + ' '; else live += t;
           }
-          ta.value = committed; interim.textContent = live; S.answers[q.id] = ta.value; save(); refreshBar();
+          ta.value = committed; interim.textContent = live; S.answers[q.id] = ta.value; touch();
         };
         rec.onerror = (e) => {
           if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { want = false; say('The microphone is blocked. Allow it in the address bar, or just type.'); }
@@ -289,7 +538,7 @@
           try {
             const text = await transcribe(blob, say);
             say('');
-            if (text) { insertText(ta, text); S.answers[q.id] = ta.value; save(); refreshBar(); }
+            if (text) { insertText(ta, text); S.answers[q.id] = ta.value; touch(); }
             else say('We did not catch anything. Try again, a little closer to the microphone.');
           } catch (err) { say(`Dictation did not work in this browser (${err.message}). Please type your answer.`); }
           busy = false; state('idle');
@@ -301,89 +550,45 @@
       });
     } else { btn.hidden = true; }
   }
-  window.PC_SECTIONS.forEach((sec) => sec.questions.forEach((q) => {
-    const el = $(`.q[data-q="${q.id}"]`), ta = $('textarea', el);
-    ta.value = S.answers[q.id] || '';
-    ta.addEventListener('input', () => { S.answers[q.id] = ta.value; save(); refreshBar(); });
-    setupMic(el, q);
-  }));
-  $('#dict-note').textContent = SR ? '' : canLocalDictate ? 'This browser has no built-in dictation, so the mic works on your own device: the first time it fetches a speech model (about 80 MB, once). Your voice is never uploaded.' : 'This browser cannot take dictation, so please type your answers.';
 
-  // ---------- look and feel ----------
-  $('#styles').innerHTML = window.PC_STYLES.map((s) => `
-    <label class="style"><input type="radio" name="style" value="${s.id}" ${S.prefs.style === s.id ? 'checked' : ''}>
-      <div class="pic ${s.id === 'surprise' ? 'surprise' : ''}" ${s.id === 'surprise' ? '' : `style="background-image:url(img/style-${s.id}.jpg)"`}>${s.id === 'surprise' ? '?' : ''}</div>
-      <div class="cap"><b>${esc(s.name)}</b><span>${esc(s.mood)}</span>${s.href ? `<a href="${s.href}" target="_blank" rel="noopener">See an example ↗</a>` : ''}</div></label>`).join('');
-  $('#styles').addEventListener('change', (e) => { if (e.target.name === 'style') { S.prefs.style = e.target.value; save(); } });
-  const chipGroup = (el, items, key) => {
-    el.innerHTML = items.map(([id, label]) => `<label class="chip"><input type="checkbox" value="${id}" ${S.prefs[key].includes(id) ? 'checked' : ''}><span>${esc(label)}</span></label>`).join('');
-    el.addEventListener('change', () => { S.prefs[key] = $$('input:checked', el).map((i) => i.value); save(); });
-  };
-  chipGroup($('#audience'), window.PC_AUDIENCE, 'audience');
-  chipGroup($('#showContact'), window.PC_CONTACT_SHOW, 'showContact');
-  [['noPhoto', 'noPhoto'], ['calm', 'calm'], ['bigText', 'bigText']].forEach(([id, key]) => {
-    const el = $('#' + id); el.checked = !!S.prefs[key];
-    el.addEventListener('change', () => { S.prefs[key] = el.checked; if (key === 'bigText') document.body.classList.toggle('big', el.checked); save(); });
-  });
-  document.body.classList.toggle('big', !!S.prefs.bigText);
-  ['name', 'fullName', 'email'].forEach((id) => { const el = $('#' + id); el.value = S[id] || ''; el.addEventListener('input', () => { S[id] = el.value; el.classList.remove('bad'); save(); }); });
+  window.addEventListener('beforeunload', (e) => { if (pending.some((p) => !p.error)) { e.preventDefault(); e.returnValue = ''; } });
 
-  // ---------- progress ----------
-  function refreshBar() {
-    const answered = Object.values(S.answers).filter((v) => v && v.trim()).length;
-    const photos = S.files.filter((f) => f.kind === 'photo').length, others = S.files.filter((f) => f.kind === 'file').length;
-    window.PC_SECTIONS.forEach((sec) => {
-      const n = sec.questions.filter((q) => (S.answers[q.id] || '').trim()).length;
-      const c = $(`[data-count="${sec.id}"]`); c.textContent = n ? `${n} answered` : 'skip'; c.classList.toggle('has', n > 0);
-    });
-    const bits = [];
-    if (answered) bits.push(`${answered} answered`);
-    if (photos) bits.push(`${photos} photo${photos === 1 ? '' : 's'}`);
-    if (others) bits.push(`${others} file${others === 1 ? '' : 's'}`);
-    const bar = $('#bar'); bar.hidden = !bits.length || !$('#done').hidden; $('#bar-text').textContent = bits.join(' · ');
-  }
-
-  // ---------- send ----------
-  const form = $('#form'), errEl = $('#err');
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault(); stopDictation(); errEl.textContent = '';
-    const name = $('#name').value.trim(), email = $('#email').value.trim();
-    if (!name) { $('#name').classList.add('bad'); $('#name').focus(); errEl.textContent = 'Please tell us what to call you.'; return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $('#email').classList.add('bad'); $('#email').focus(); errEl.textContent = 'Please add an email address so we can send you your page.'; return; }
-    if (!$('#consent').checked) { errEl.textContent = 'Please tick the box to say you are happy for us to use your answers.'; $('#consent').focus(); return; }
-    if (pending.photo.some((p) => !p.error) || pending.work.some((p) => !p.error)) { errEl.textContent = 'Your photos are still uploading. Give them a moment, then send.'; return; }
-    const btn = $('#send-btn'); btn.disabled = true; btn.firstChild.textContent = 'Sending… ';
+  // ---------- start up ----------
+  // A come-back link looks like  #resume=<id>.<token>. The part after # is never sent to any server. We load that draft, then clear the address.
+  async function resumeFromLink(id, token) {
+    history.replaceState(null, '', location.pathname);
     try {
-      await ensureSession();
-      const res = await fetch(`${API}/submit`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: S.id, token: S.token, name, fullName: $('#fullName').value.trim(), email, consent: true, website: $('#website').value, answers: S.answers, prefs: S.prefs }) });
-      const j = await res.json().catch(() => ({}));
-      if (!res.ok || !j.ok) throw new Error(j.error || 'Something went wrong. Please try again.');
-      $('#done-name').textContent = name; $('#done-email').textContent = email;
-      form.hidden = true; $('.hero').hidden = true; $('#done').hidden = false; $('#bar').hidden = true;
-      $('#done').focus(); window.scrollTo({ top: 0 });
-    } catch (e2) { errEl.textContent = e2.message; }
-    btn.disabled = false; btn.firstChild.textContent = 'Send it to wiskers ';
-  });
-  $('#again').addEventListener('click', () => { form.hidden = false; $('.hero').hidden = false; $('#done').hidden = true; refreshBar(); window.scrollTo({ top: $('#send').offsetTop - 20 }); });
-  $('#download').addEventListener('click', () => {
-    const lines = [`Portfolio creator answers for ${S.name}`, ''];
-    window.PC_SECTIONS.forEach((sec) => sec.questions.forEach((q) => { const a = (S.answers[q.id] || '').trim(); if (a) lines.push(q.label, a, ''); }));
-    const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/plain' }));
-    Object.assign(document.createElement('a'), { href: url, download: 'my-answers.txt' }).click();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-  });
-  window.addEventListener('beforeunload', (e) => { if (pending.photo.some((p) => !p.error) || pending.work.some((p) => !p.error)) { e.preventDefault(); e.returnValue = ''; } });
-
-  // ---------- start up: check the saved draft still exists on the server ----------
+      const r = await fetch(`${API}/draft?id=${encodeURIComponent(id)}`, { headers: { 'X-Portfolio-Token': token } });
+      if (!r.ok) throw new Error('gone');
+      const d = await r.json();
+      const b = blank();
+      S = { ...b, id, token, name: d.name, fullName: d.fullName, email: d.email, answers: d.answers || {}, files: d.files || [], sent: d.status !== 'draft' && d.consent, feature: { cv: !!d.cv }, prefs: { ...b.prefs, ...(d.prefs || {}) } };
+      save(); count('resumed');
+      ['name', 'fullName', 'email'].forEach((k) => { $('#' + k).value = S[k] || ''; });
+      ['noPhoto', 'calm', 'bigText'].forEach((k) => { $('#' + k).checked = !!S.prefs[k]; });
+      $$('#audience input').forEach((i) => { i.checked = S.prefs.audience.includes(i.value); });
+      $$('#showContact input').forEach((i) => { i.checked = S.prefs.showContact.includes(i.value); });
+      $$('#styles input').forEach((i) => { i.checked = i.value === S.prefs.style; });
+      applyDisplay();
+      return true;
+    } catch { return false; }
+  }
   (async () => {
-    if (S.id && S.token) {
+    count('landed');
+    const m = /^#resume=([\w-]+)\.([\w-]+)$/.exec(location.hash);
+    let resumed = false;
+    if (m) resumed = await resumeFromLink(m[1], m[2]);
+    else if (S.id && S.token) {
       try {
         const r = await fetch(`${API}/files?id=${S.id}`, { headers: { 'X-Portfolio-Token': S.token } });
-        if (r.status === 403) { S.id = S.token = null; S.files = []; save(); }
+        if (r.status === 403) { S.id = S.token = null; S.files = []; S.sent = false; S.cv = null; save(); }
         else if (r.ok) { S.files = (await r.json()).files || []; save(); }
       } catch { /* offline: show what we have */ }
     }
-    ['photo', 'work'].forEach(renderThumbs); renderCv(); renderFiles('logo'); renderFiles('other');
-    refreshBar();
+    const want = location.hash.slice(1);
+    const start = resumed || S.sent ? 'done' : (['you', 'stuff', 'look', 'send'].includes(want) ? want : 'you');
+    history.replaceState({ s: start }, '', '#' + start);
+    go(start, false);
+    if (m && !resumed) $('#err-you').textContent = 'That link has expired or is not right, so we have started a new page for you.';
   })();
 })();
