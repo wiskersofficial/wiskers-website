@@ -3,6 +3,11 @@ node_modules/
 dist/
 .env
 .env.*
+# Wrangler's local secrets file. This repo is public: never commit it.
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
 .DS_Store
 /.vite-cache/
 /preview-*.jpg
