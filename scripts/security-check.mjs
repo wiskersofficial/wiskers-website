@@ -147,7 +147,7 @@ if (argUrl) {
   await check('api: someone else\'s draft cannot be read or written (wrong token)', async () => { const r = await api(`/api/portfolio/files?id=${id}`, { headers: { 'X-Portfolio-Token': 'not-the-token-not-the-token' } }); return r.status === 403 ? '' : `answered ${r.status}`; });
   await check('api: a write from another website is refused (CSRF)', async () => { const r = await fetch(base + '/api/portfolio/start', { method: 'POST', headers: { Origin: 'https://evil.example' } }); return r.status === 403 ? '' : `answered ${r.status}`; });
   await check('api: admin list needs the key', async () => { const r = await api('/api/portfolio/admin/list'); return r.status === 401 || r.status === 503 ? '' : `answered ${r.status} without a key`; });
-  await check('api: admin refuses a wrong key', async () => { const r = await api('/api/portfolio/admin/list', { headers: { Authorization: 'Bearer definitely-not-the-key-definitely-not' } }); return r.status === 401 || r.status === 503 ? '' : `answered ${r.status}`; });
+  await check('api: admin refuses a wrong key', async () => { const r = await api('/api/portfolio/admin/list', { headers: { Authorization: 'Bearer definitely-not-the-key-definitely-not' } }); return r.status === 401 || r.status === 503 ? '' : `answered ${r.status}`; }); // lint-ok: a deliberately wrong key, not a secret
   await check('api: admin file and delete need the key too', async () => {
     for (const [m, p] of [['GET', `/api/portfolio/admin/file?id=${id}&f=x`], ['DELETE', `/api/portfolio/admin/delete?id=${id}`], ['POST', `/api/portfolio/admin/update?id=${id}`]]) {
       const r = await api(p, { method: m }); if (r.status !== 401 && r.status !== 503) return `${m} ${p.split('?')[0]} answered ${r.status}`;
