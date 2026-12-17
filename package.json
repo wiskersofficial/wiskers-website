@@ -9,7 +9,9 @@
     "preview": "vite preview --host 127.0.0.1",
     "pitchdeck:pdf": "node scripts/export-pitchdeck.mjs",
     "check:static": "node scripts/static-check.cjs dist",
-    "check:external": "playwright test"
+    "check:external": "playwright test",
+    "check:security": "node scripts/security-check.mjs",
+    "security:serve": "node scripts/security-serve.mjs"
   },
   "keywords": [],
   "author": "",
