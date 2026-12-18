@@ -33,7 +33,7 @@ const MAX_SVG = 2 * 1024 * 1024;
 const MAX_ANSWER = 6000;
 const MAX_TOTAL = 90000;
 const PREF_KEYS = ['style', 'audience', 'noPhoto', 'calm', 'bigText', 'mainPhoto', 'showContact', 'lang'];
-const RATE = { start: 12, upload: 120, submit: 40, admin: 60, step: 200, relabel: 120, cvread: 8 }; // per IP per hour
+const RATE = { start: 12, upload: 120, submit: 40, resave: 1200, admin: 60, step: 200, relabel: 120, cvread: 8 }; // per IP per hour
 
 // CV reading (Workers AI). The free allowance is 10,000 "neurons" a day for the whole Cloudflare account, and Parley's meeting
 // transcripts use it too (a meeting hour is about 3,150), so CV reading gets a fixed share that leaves room for a two-hour meeting.
@@ -257,7 +257,8 @@ async function submit(request, env, url) {
   fakeUrl.searchParams.set('id', clean(body.id, 40));
   const sub = await owner(env, fakeUrl, new Request(url, { headers: { 'X-Portfolio-Token': clean(body.token, 80) } }));
   if (!sub) return fail(403, 'unknown draft');
-  if (!(await allow(env, request, 'submit'))) return fail(429, 'slow down');
+  // The first send is limited tightly. Saving again after sending happens as the visitor types, so it gets a far larger allowance.
+  if (!(await allow(env, request, sub.status === 'draft' ? 'submit' : 'resave'))) return fail(429, 'slow down');
 
   const name = clean(body.name, 80), fullName = clean(body.fullName, 120), email = clean(body.email, 160);
   if (!name) return fail(400, 'Please tell us what to call you.');

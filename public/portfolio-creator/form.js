@@ -370,16 +370,27 @@
 
   // keeps the server copy current once the form has been sent
   const setSaved = (t) => { const el = $('#saved'); if (el) el.textContent = t; };
+  // Answers typed after sending are kept in S.dirty until the server confirms them. A failed save is retried, a closing tab sends what is left,
+  // and a come-back link never replaces answers the server has not seen yet.
+  let retries = 0;
+  const syncBody = () => JSON.stringify({ id: S.id, token: S.token, name: S.name, fullName: S.fullName, email: S.email, consent: true, website: '', answers: S.answers, prefs: S.prefs });
   async function syncNow() {
     if (!S.sent || !S.id) return;
+    clearTimeout(syncTimer);
     try {
-      const r = await fetch(`${API}/submit`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: S.id, token: S.token, name: S.name, fullName: S.fullName, email: S.email, consent: true, website: '', answers: S.answers, prefs: S.prefs }) });
+      const r = await fetch(`${API}/submit`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: syncBody() });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) throw new Error(j.error || 'save failed');
-      setSaved('Saved');
-    } catch { setSaved('Could not save just now. We will try again.'); }
+      retries = 0; S.dirty = false; save(); setSaved('Saved');
+    } catch {
+      setSaved('Not saved yet. We will keep trying.');
+      syncTimer = setTimeout(syncNow, Math.min(60000, 3000 * 2 ** retries++));
+    }
   }
-  function touch() { save(); if (S.sent) { setSaved('Saving…'); clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 1200); } }
+  const flushNow = () => { if (S.sent && S.id && S.dirty) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} try { fetch(`${API}/submit`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: syncBody() }).catch(() => {}); } catch {} } };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushNow(); });
+  window.addEventListener('pagehide', flushNow);
+  function touch() { save(); if (S.sent) { S.dirty = true; setSaved('Saving…'); clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 1200); } }
 
   // ---------- after sending: the done screen, the come-back link and the rounds ----------
   const resumeUrl = () => `${location.origin}${location.pathname}#resume=${S.id}.${S.token}`;
@@ -596,7 +607,7 @@
     } else { btn.hidden = true; }
   }
 
-  window.addEventListener('beforeunload', (e) => { if (pending.some((p) => !p.error)) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', (e) => { if (pending.some((p) => !p.error) || (S.sent && S.dirty)) { e.preventDefault(); e.returnValue = ''; } });
 
   // ---------- start up ----------
   // A come-back link looks like  #resume=<id>.<token>. The part after # is never sent to any server. We load that draft, then clear the address.
@@ -606,9 +617,9 @@
       const r = await fetch(`${API}/draft?id=${encodeURIComponent(id)}`, { headers: { 'X-Portfolio-Token': token } });
       if (!r.ok) throw new Error('gone');
       const d = await r.json();
-      const b = blank();
-      S = { ...b, id, token, name: d.name, fullName: d.fullName, email: d.email, answers: d.answers || {}, files: d.files || [], sent: d.status !== 'draft' && d.consent, feature: { cv: !!d.cv }, prefs: { ...b.prefs, ...(d.prefs || {}) } };
-      save(); count('resumed');
+      const b = blank(), mine = S.id === id && S.dirty ? S.answers : {};
+      S = { ...b, id, token, name: d.name, fullName: d.fullName, email: d.email, answers: { ...(d.answers || {}), ...mine }, dirty: !!Object.keys(mine).length, files: d.files || [], sent: d.status !== 'draft' && d.consent, feature: { cv: !!d.cv }, prefs: { ...b.prefs, ...(d.prefs || {}) } };
+      save(); count('resumed'); if (S.dirty) syncNow();
       ['name', 'fullName', 'email'].forEach((k) => { $('#' + k).value = S[k] || ''; });
       ['noPhoto', 'calm', 'bigText'].forEach((k) => { $('#' + k).checked = !!S.prefs[k]; });
       $$('#audience input').forEach((i) => { i.checked = S.prefs.audience.includes(i.value); });
@@ -634,6 +645,7 @@
     const start = resumed || S.sent ? 'done' : (['you', 'stuff', 'look', 'send'].includes(want) ? want : 'you');
     history.replaceState({ s: start }, '', '#' + start);
     go(start, false);
+    if (S.sent && S.dirty) syncNow();
     if (m && !resumed) $('#err-you').textContent = 'That link has expired or is not right, so we have started a new page for you.';
   })();
 })();
