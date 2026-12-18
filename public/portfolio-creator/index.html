@@ -2,6 +2,7 @@
 <html lang="en-GB">
 <head>
   <meta charset="utf-8">
+  <script src="theme.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#f3f0e9">
@@ -17,8 +18,8 @@
 <a class="skip" href="#main">Skip to the form</a>
 
 <header class="top">
-  <a class="brand" href="/" aria-label="wiskers home"><img src="/assets/brand-v2/wiskers-v2-wordmark-dark.svg" alt="wiskers" width="760" height="184"></a>
-  <span class="tag">Portfolio creator</span>
+  <a class="brand" href="/" aria-label="wiskers home"><img class="on-light" src="/assets/brand-v2/wiskers-v2-wordmark-dark.svg" alt="wiskers" width="760" height="184"><img class="on-dark" src="/assets/brand-v2/wiskers-v2-wordmark-light.svg" alt="" width="760" height="184"></a>
+  <div class="theme-switcher" role="group" aria-label="Colour theme"><button type="button" data-theme-choice="day" aria-pressed="true">Day</button><button type="button" data-theme-choice="night" aria-pressed="false">Night</button><button type="button" data-theme-choice="twilight" aria-pressed="false">Twilight</button></div>
 </header>
 
 <main id="main">
