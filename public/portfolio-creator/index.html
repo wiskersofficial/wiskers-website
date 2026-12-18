@@ -2,11 +2,12 @@
 <html lang="en-GB">
 <head>
   <meta charset="utf-8">
+  <script src="theme.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#f3f0e9">
   <title>Portfolio creator · wiskers</title>
-  <meta name="description" content="Answer a few questions, add some photos, and wiskers turns it into a one-of-a-kind scrolling page about you.">
+  <meta name="description" content="Add your name and a few photos, and wiskers turns it into a one-of-a-kind scrolling page about you. Tell us more whenever you like.">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,38 +15,55 @@
   <link rel="stylesheet" href="form.css">
 </head>
 <body>
-<a class="skip" href="#form">Skip to the form</a>
+<a class="skip" href="#main">Skip to the form</a>
 
 <header class="top">
-  <a class="brand" href="/" aria-label="wiskers home"><img src="/assets/brand-v2/wiskers-v2-wordmark-dark.svg" alt="wiskers" width="760" height="184"></a>
-  <span class="tag">Portfolio creator</span>
+  <a class="brand" href="/" aria-label="wiskers home"><img class="on-light" src="/assets/brand-v2/wiskers-v2-wordmark-dark.svg" alt="wiskers" width="760" height="184"><img class="on-dark" src="/assets/brand-v2/wiskers-v2-wordmark-light.svg" alt="" width="760" height="184"></a>
+  <div class="theme-switcher" role="group" aria-label="Colour theme"><button type="button" data-theme-choice="day" aria-pressed="true">Day</button><button type="button" data-theme-choice="night" aria-pressed="false">Night</button><button type="button" data-theme-choice="twilight" aria-pressed="false">Twilight</button></div>
 </header>
 
-<main>
-  <section class="hero" aria-labelledby="h1">
+<main id="main">
+  <nav class="progress" id="progress" aria-label="Progress" hidden><ol id="progress-list"></ol></nav>
+
+  <section class="hero" id="hero" aria-labelledby="h1">
     <p class="kick">wiskers portfolio creator</p>
     <h1 id="h1">Tell us about you.<br><em>We make the page.</em></h1>
-    <p class="lede">Add a few photos, answer whatever you feel like, and we turn it into a scrolling page that is properly yours. Every question is optional. Type, or tap the mic next to a question and just talk.</p>
+    <p class="lede">Add your name and a few photos and we start your page. Then, if you feel like it, tell us more in short rounds. Every question is optional. Type, or tap the mic next to a question and just talk.</p>
     <ul class="facts">
-      <li><b>5 to 15</b> minutes</li>
-      <li><b>Skip</b> anything</li>
+      <li><b>2</b> minutes to send</li>
+      <li><b>Add more</b> any time</li>
       <li><b>A person</b> checks your page</li>
     </ul>
-    <span class="star" aria-hidden="true">✳</span>
   </section>
 
   <form id="form" novalidate autocomplete="on">
 
-    <section class="step" id="photos" aria-labelledby="t-photos">
-      <header class="step-h"><span class="n">01</span><h2 id="t-photos">Photos <em>of you</em></h2></header>
-      <p class="step-p">Start here. We cut you out of the background while you do the rest.</p>
-
-      <div class="drop" id="drop-photo" data-kind="photo" tabindex="0" role="button" aria-label="Add photos of you">
-        <input type="file" id="file-photo" accept="image/*" multiple hidden>
-        <p class="drop-big">Drop photos here, or <span class="link">choose from your device</span></p>
-        <p class="drop-small">Up to 12. Phone photos are fine.</p>
+    <!-- 1. who you are -->
+    <section class="step screen" id="s-you" data-screen="you" aria-labelledby="t-you">
+      <header class="step-h"><span class="n">01</span><h2 id="t-you">First, <em>who you are</em></h2></header>
+      <div class="grid2">
+        <label class="field"><span class="lab">What should we call you? <b class="req">needed</b></span><input type="text" id="name" name="given-name" autocomplete="given-name" maxlength="80" placeholder="First name or nickname"></label>
+        <label class="field"><span class="lab">Full name <small>optional</small></span><input type="text" id="fullName" name="name" autocomplete="name" maxlength="120" placeholder="As you would like it written"></label>
       </div>
-      <div class="thumbs" id="thumbs-photo" aria-live="polite"></div>
+      <label class="field"><span class="lab">Email <b class="req">needed</b></span><input type="email" id="email" name="email" autocomplete="email" maxlength="160" placeholder="Where we send your page"></label>
+      <p class="note">We use your email to send you your page, and nothing else.</p>
+      <div class="hp" aria-hidden="true"><label>Website <input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <p class="err" id="err-you" role="alert"></p>
+      <p class="nav"><button type="button" class="send" data-next="you">Continue <span aria-hidden="true">→</span></button></p>
+    </section>
+
+    <!-- 2. your stuff: photos, CV, work, logo, files, in one place -->
+    <section class="step screen" id="s-stuff" data-screen="stuff" aria-labelledby="t-stuff" hidden>
+      <header class="step-h"><span class="n">02</span><h2 id="t-stuff">Your <em>stuff</em></h2></header>
+      <p class="step-p">Drop in photos of you, your CV, pictures of your work, your logo, anything you want us to see. We sort it, and you can change what each one is. We cut you out of your photos while you carry on.</p>
+
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Add photos and files">
+        <input type="file" id="file-any" accept="image/*,.heic,.heif,.svg,.pdf,.docx,.pptx,.xlsx,.txt,.md,.csv,.rtf" multiple hidden>
+        <p class="drop-big">Drop files here, or <span class="link">choose from your device</span></p>
+        <p class="drop-small">Photos of you (up to 12, phone photos are fine), a CV as PDF or Word, work, logos. 8 MB each. We cannot take zip files.</p>
+      </div>
+      <div class="cards" id="cards" aria-live="polite"></div>
+      <p class="note" id="cv-status" aria-live="polite"></p>
 
       <details class="tips">
         <summary>What makes a good photo</summary>
@@ -59,60 +77,21 @@
       </details>
 
       <label class="check nophoto"><input type="checkbox" id="noPhoto"><span>I would rather not have a photo on my page. That is fine, we will design it without one.</span></label>
-
-      <div class="sub">
-        <h3>Pictures of your work <small>optional</small></h3>
-        <p class="step-p">A project, a dish, a design, a poster, a logo, a screenshot. Anything that shows what you do.</p>
-        <div class="drop small" id="drop-work" data-kind="work" tabindex="0" role="button" aria-label="Add pictures of your work">
-          <input type="file" id="file-work" accept="image/*" multiple hidden>
-          <p class="drop-big">Add pictures of your work</p>
-        </div>
-        <div class="thumbs" id="thumbs-work" aria-live="polite"></div>
-      </div>
+      <p class="err" id="err-stuff" role="alert"></p>
+      <p class="nav"><button type="button" class="ghost" data-back="stuff">← Back</button> <button type="button" class="send" data-next="stuff">Continue <span aria-hidden="true">→</span></button></p>
     </section>
 
-    <section class="step" id="extras" aria-labelledby="t-extras">
-      <header class="step-h"><span class="n">02</span><h2 id="t-extras">Send what you <em>already have</em></h2></header>
-
-      <div class="sub">
-        <h3>Got a CV? <small>optional</small></h3>
-        <p class="step-p">PDF or Word. We read it so you do not have to retype it.</p>
-        <div class="drop small" id="drop-cv" data-kind="cv" tabindex="0" role="button" aria-label="Add your CV">
-          <input type="file" id="file-cv" accept=".pdf,.docx,application/pdf" hidden>
-          <p class="drop-big">Add your CV</p>
-        </div>
-        <ul class="filelist" id="list-cv"></ul>
-      </div>
-
-      <div class="sub">
-        <h3>Your logo <small>optional</small></h3>
-        <p class="step-p">A logo, a brand mark, a signature, artwork you want on the page. SVG or PNG is best. A PDF is fine too.</p>
-        <div class="drop small" id="drop-logo" data-kind="file" tabindex="0" role="button" aria-label="Add your logo">
-          <input type="file" id="file-logo" accept=".svg,image/*,.pdf" multiple hidden>
-          <p class="drop-big">Add your logo</p>
-        </div>
-        <ul class="filelist" id="list-logo"></ul>
-      </div>
-
-      <div class="sub">
-        <h3>Anything else we should see? <small>optional</small></h3>
-        <p class="step-p">A portfolio PDF, slides, brand guidelines, a spreadsheet. Please add files one by one: we cannot take zip files. Up to 10 files in total, 8 MB each.</p>
-        <div class="drop small" id="drop-other" data-kind="file" tabindex="0" role="button" aria-label="Add other files">
-          <input type="file" id="file-other" accept=".svg,image/*,.pdf,.docx,.pptx,.xlsx,.txt,.md,.csv,.rtf" multiple hidden>
-          <p class="drop-big">Add files</p>
-        </div>
-        <ul class="filelist" id="list-other"></ul>
-      </div>
+    <!-- 3. what we found in the CV (only when a CV was read) -->
+    <section class="step screen" id="s-found" data-screen="found" aria-labelledby="t-found" hidden>
+      <header class="step-h"><span class="n">03</span><h2 id="t-found">What we <em>found</em> in your CV</h2></header>
+      <p class="step-p">Tick what is right. We fill those answers in for you so you do not have to type them. Anything you untick is not used, and you can change any of it later.</p>
+      <div id="found-list"></div>
+      <p class="note" id="found-state" aria-live="polite"></p>
+      <p class="nav"><button type="button" class="ghost" data-back="found">← Back</button> <button type="button" class="ghost" id="found-skip">Skip this</button> <button type="button" class="send" id="found-use">Use what is ticked <span aria-hidden="true">→</span></button></p>
     </section>
 
-    <section class="step" id="questions" aria-labelledby="t-questions">
-      <header class="step-h"><span class="n">03</span><h2 id="t-questions">The <em>questions</em></h2></header>
-      <p class="step-p">Answer what you like and skip the rest. Open a section, then type, or tap the <span class="mic-inline" aria-hidden="true">mic</span> next to a question and talk.</p>
-      <p class="note" id="dict-note"></p>
-      <div id="sections"></div>
-    </section>
-
-    <section class="step" id="look" aria-labelledby="t-look">
+    <!-- 4. how should it feel -->
+    <section class="step screen" id="s-look" data-screen="look" aria-labelledby="t-look" hidden>
       <header class="step-h"><span class="n">04</span><h2 id="t-look">How should it <em>feel</em>?</h2></header>
 
       <fieldset class="field">
@@ -136,24 +115,20 @@
         <label class="check"><input type="checkbox" id="calm"><span>Keep it calm: no moving things</span></label>
         <label class="check"><input type="checkbox" id="bigText"><span>Bigger text please</span></label>
       </fieldset>
+      <p class="nav"><button type="button" class="ghost" data-back="look">← Back</button> <button type="button" class="send" data-next="look">Continue <span aria-hidden="true">→</span></button></p>
     </section>
 
-    <section class="step" id="send" aria-labelledby="t-send">
-      <header class="step-h"><span class="n">05</span><h2 id="t-send">Who are <em>you</em>, and send it</h2></header>
-
-      <div class="grid2">
-        <label class="field"><span class="lab">What should we call you? <b class="req">needed</b></span><input type="text" id="name" name="given-name" autocomplete="given-name" maxlength="80" placeholder="First name or nickname"></label>
-        <label class="field"><span class="lab">Full name <small>optional</small></span><input type="text" id="fullName" name="name" autocomplete="name" maxlength="120" placeholder="As you would like it written"></label>
-      </div>
-      <label class="field"><span class="lab">Email <b class="req">needed</b></span><input type="email" id="email" name="email" autocomplete="email" maxlength="160" placeholder="Where we send your page"></label>
-
-      <div class="hp" aria-hidden="true"><label>Website <input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <!-- 5. send -->
+    <section class="step screen" id="s-send" data-screen="send" aria-labelledby="t-send" hidden>
+      <header class="step-h"><span class="n">05</span><h2 id="t-send">Ready to <em>send</em>?</h2></header>
+      <ul class="summary" id="summary"></ul>
 
       <div class="privacy">
         <h3>What happens to this</h3>
         <ul>
           <li>Your photos, answers and files are used to make your page. People at wiskers read them, and software cuts you out of your photos.</li>
           <li>A private AI model reads your written answers to help draft the page. A person checks the page before anyone else sees it.</li>
+          <li id="priv-cv" hidden>If you add a CV, your browser reads its text and sends only that text to Cloudflare's AI service, which picks out your roles, education and skills. You check what it found before any of it is used.</li>
           <li>Your finished page is public to anyone with the link, but search engines are asked to skip it.</li>
           <li>If you start the form but never press send, we delete what you added after 14 days.</li>
           <li>Dictation (the small mic next to a question) uses your browser's own speech service. In Chrome that is Google's, in Safari it is Apple's. wiskers never receives your voice, only the words that appear in the box. In browsers with no built-in dictation (Firefox, for example) the first use downloads a speech model (about 80 MB, once) from public content networks, and your speech is turned into text on your own device.</li>
@@ -163,24 +138,39 @@
       </div>
 
       <p class="err" id="err" role="alert"></p>
-      <button type="submit" class="send" id="send-btn">Send it to wiskers <span aria-hidden="true">↗</span></button>
-      <p class="note">You can come back and press send again to add more. Your answers are saved on this device as you go.</p>
+      <p class="nav"><button type="button" class="ghost" data-back="send">← Back</button> <button type="submit" class="send" id="send-btn">Send it to wiskers <span aria-hidden="true">↗</span></button></p>
+      <p class="note">After this you can add more in short rounds, or stop. Nothing is lost.</p>
     </section>
   </form>
 
-  <section class="done" id="done" hidden aria-live="polite" tabindex="-1">
-    <span class="star" aria-hidden="true">✳</span>
+  <!-- after sending -->
+  <section class="done screen" id="s-done" data-screen="done" hidden aria-live="polite" tabindex="-1">
     <h2>Got it, <em id="done-name">thanks</em>.</h2>
-    <p>Your answers and photos are with us. A person at wiskers will read them, build your page, and email it to <b id="done-email"></b>.</p>
-    <p>Remembered something? <button type="button" class="link" id="again">Go back and add it</button>, then send again.</p>
-    <p><button type="button" class="ghost" id="download">Download a copy of my answers</button></p>
+    <p>Your page is started. A person at wiskers will read it, build your page, and email it to <b id="done-email"></b>.</p>
+
+    <h3 class="rounds-h">Want a page that is really you?</h3>
+    <p class="step-p">Five short rounds. Do any, in any order, or none. Each is saved as you go.</p>
+    <ul class="rounds" id="rounds"></ul>
+
+    <div class="resume">
+      <h3>Your link to come back</h3>
+      <p class="step-p">Keep this, and you can add more from any device. Anyone who has it can add to your page, so do not share it.</p>
+      <div class="copy"><input type="text" id="resume-link" readonly aria-label="Your link to come back"><button type="button" class="ghost" id="resume-copy">Copy</button></div>
+    </div>
+
+    <p class="more"><button type="button" class="link" id="edit-stuff">Change my photos or files</button> · <button type="button" class="link" id="edit-look">Change the style</button> · <button type="button" class="link" id="download">Download a copy of my answers</button></p>
+  </section>
+
+  <!-- one round of questions -->
+  <section class="step screen" id="s-round" data-screen="round" hidden aria-labelledby="t-round">
+    <p class="bk"><button type="button" class="link" id="round-back">← Back to my page</button> <span class="saved" id="saved" aria-live="polite"></span></p>
+    <header class="step-h"><span class="n" id="round-n"></span><h2 id="t-round"></h2></header>
+    <p class="step-p" id="round-blurb"></p>
+    <p class="note" id="dict-note"></p>
+    <div id="round-qs"></div>
+    <p class="nav"><button type="button" class="send" id="round-done">Done with this round <span aria-hidden="true">✓</span></button></p>
   </section>
 </main>
-
-<div class="bar" id="bar" role="status" aria-live="polite" hidden>
-  <span id="bar-text"></span>
-  <a href="#send" class="bar-go">Jump to send</a>
-</div>
 
 <footer class="foot"><span>© wiskers</span><a href="/privacy/">Privacy</a><a href="mailto:hello@wiskers.click">hello@wiskers.click</a></footer>
 
