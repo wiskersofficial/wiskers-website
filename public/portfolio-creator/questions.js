@@ -1,4 +1,4 @@
-/* The questions on the portfolio creator, in order. Used by the form (form.js) and the results viewer (admin/admin.js).
+/* The questions on the portfolio creator, in order. Used by the form (form.js). The console's Responses view (repo wiskers-console, web/src/portfolio-questions.js) keeps a copy to label answers: copy this file there again if the questions change.
    Every question is optional. `id` is what is stored with the answer, so keep ids stable once people have answered. */
 window.PC_SECTIONS = [
   {

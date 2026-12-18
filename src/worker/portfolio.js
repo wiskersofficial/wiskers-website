@@ -10,11 +10,9 @@
  *   POST   /api/portfolio/file/relabel     change what an uploaded file is (photo of me / my work / logo / CV / other)
  *   POST   /api/portfolio/cv/read          turn CV text into fields for the visitor to check (Workers AI; off unless CV_READING is "on")
  *   POST   /api/portfolio/step             count one visitor reaching one screen (a number per day, nothing about the person)
- *   GET    /api/portfolio/admin/list       }
- *   GET    /api/portfolio/admin/get        }  wiskers owners only: Authorization: Bearer <PORTFOLIO_ADMIN_KEY>
- *   GET    /api/portfolio/admin/file       }  (a Worker secret; until it is set the admin API answers 503)
- *   POST   /api/portfolio/admin/update     }
- *   DELETE /api/portfolio/admin/delete     }
+ *
+ * Reading what people sent is not done here: the wiskers console (console.wiskers.click, Portfolio tab, Responses; repo wiskers-console)
+ * reads the same database and files behind Cloudflare Access. This Worker has no admin routes and no admin key.
  *
  * Answers live in D1 (portfolio-intake, Western Europe). File bytes live in KV (PORTFOLIO_FILES), keyed by submission and file id.
  * Personal data kept: what the person typed, their files, name, email, and a short hash of their IP for rate limiting
@@ -28,12 +26,11 @@ const MAX_FILES = { photo: 12, work: 10, cv: 1, file: 10 };
 const MAX_SUBMISSION_BYTES = 50 * 1024 * 1024; // all of one person's files together; the free file store holds 1 GB in all
 const STALE_DRAFT_DAYS = 14; // a draft never sent is deleted after this long (the page says so)
 const PURGE_FILE_BUDGET = 20; // files removed per new start, to stay inside the free plan's 50 outside calls per request
-const MIN_ADMIN_KEY = 32;
 const MAX_SVG = 2 * 1024 * 1024;
 const MAX_ANSWER = 6000;
 const MAX_TOTAL = 90000;
 const PREF_KEYS = ['style', 'audience', 'noPhoto', 'calm', 'bigText', 'mainPhoto', 'showContact', 'lang'];
-const RATE = { start: 12, upload: 120, submit: 40, resave: 1200, admin: 60, step: 200, relabel: 120, cvread: 8 }; // per IP per hour
+const RATE = { start: 12, upload: 120, submit: 40, resave: 1200, step: 200, relabel: 120, cvread: 8 }; // per IP per hour
 
 // CV reading (Workers AI). The free allowance is 10,000 "neurons" a day for the whole Cloudflare account, and Parley's meeting
 // transcripts use it too (a meeting hour is about 3,150), so CV reading gets a fixed share that leaves room for a two-hour meeting.
@@ -295,66 +292,13 @@ async function submit(request, env, url) {
         to: NOTIFY_TO,
         from: NOTIFY_FROM,
         subject: `New portfolio form: ${name.replace(/[\r\n]+/g, ' ').slice(0, 60)}`,
-        text: `${name}${fullName ? ` (${fullName})` : ''} <${email}> filled in the portfolio creator.\n\n${Object.keys(answers).length} answers, ${photos} photos, ${files.filter((f) => f.kind === 'cv').length} CV, ${files.filter((f) => f.kind === 'file').length} other files.\n\nRead it at https://wiskers.click/portfolio-creator/admin/ (submission ${sub.id}).\n`
+        text: `${name}${fullName ? ` (${fullName})` : ''} <${email}> filled in the portfolio creator.\n\n${Object.keys(answers).length} answers, ${photos} photos, ${files.filter((f) => f.kind === 'cv').length} CV, ${files.filter((f) => f.kind === 'file').length} other files.\n\nRead it at https://console.wiskers.click/ (Portfolio tab, Responses; submission ${sub.id}).\n`
       });
     } catch (error) {
       console.error('portfolio notify failed', error?.code, error?.message);
     }
   }
   return json({ ok: true });
-}
-
-// ---- admin (wiskers owners) ----
-async function adminGate(request, env) {
-  const key = env.PORTFOLIO_ADMIN_KEY;
-  if (!key) return fail(503, 'The admin key has not been set yet (wrangler secret put PORTFOLIO_ADMIN_KEY).');
-  // A short key can be guessed. This only warns (in the Worker logs) so it cannot lock the owners out; rotate to 32+ random characters (see SECURITY.md).
-  if (key.length < MIN_ADMIN_KEY) console.warn('portfolio admin key is shorter than', MIN_ADMIN_KEY, 'characters: rotate it');
-  if (!(await allow(env, request, 'admin'))) return fail(429, 'slow down');
-  const given = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
-  if (!given || !safeEqual(await sha256Hex(given), await sha256Hex(key))) return fail(401, 'wrong key');
-  return null;
-}
-
-async function admin(request, env, url, action) {
-  const denied = await adminGate(request, env);
-  if (denied) return denied;
-  const id = url.searchParams.get('id') || '';
-  if (action === 'list') {
-    const { results } = await env.PORTFOLIO_DB.prepare(
-      `SELECT s.id, s.status, s.name, s.full_name, s.email, s.created_at, s.submitted_at, s.updated_at,
-        (SELECT COUNT(*) FROM files f WHERE f.submission_id = s.id AND f.kind = 'photo') AS photos,
-        (SELECT COUNT(*) FROM files f WHERE f.submission_id = s.id AND f.kind = 'cv') AS cvs,
-        s.answers
-       FROM submissions s ORDER BY s.created_at DESC LIMIT 300`).all();
-    return json({ ok: true, items: results.map(({ answers, ...r }) => ({ ...r, answerCount: answers ? Object.keys(JSON.parse(answers)).length : 0 })) });
-  }
-  if (action === 'stats') {
-    // Where visitors stop (screens reached per day, counts only) and how much of the AI budget CV reading has used.
-    const since = new Date(Date.now() - 14 * 86400000).toISOString().slice(0, 10);
-    const steps = await env.PORTFOLIO_DB.prepare('SELECT day, step, n FROM steps WHERE day >= ?1 ORDER BY day DESC').bind(since).all();
-    const ai = await env.PORTFOLIO_DB.prepare('SELECT day, neurons, reads FROM ai_budget WHERE day >= ?1 ORDER BY day DESC').bind(since).all();
-    return json({ ok: true, steps: steps.results, ai: ai.results, budget: CV_NEURON_BUDGET, cv: cvAvailable(env) });
-  }
-  if (!/^[\w-]{8,40}$/.test(id)) return fail(400, 'bad id');
-  const row = await env.PORTFOLIO_DB.prepare('SELECT id, status, name, full_name, email, answers, prefs, created_at, submitted_at, consent_at, notes FROM submissions WHERE id = ?1').bind(id).first();
-  if (!row) return fail(404, 'no such submission');
-  if (action === 'get') {
-    return json({ ok: true, submission: { ...row, answers: JSON.parse(row.answers || '{}'), prefs: JSON.parse(row.prefs || '{}') }, files: await listFiles(env, id) });
-  }
-  if (action === 'file') return streamFile(env, id, url.searchParams.get('f') || '');
-  if (action === 'update' && request.method === 'POST') {
-    const body = await request.json().catch(() => ({}));
-    const status = ['draft', 'new', 'reviewing', 'built', 'sent', 'archived'].includes(body.status) ? body.status : row.status;
-    await env.PORTFOLIO_DB.prepare('UPDATE submissions SET status = ?1, notes = ?2, updated_at = ?3 WHERE id = ?4').bind(status, clean(body.notes, 4000), now(), id).run();
-    return json({ ok: true });
-  }
-  if (action === 'delete' && request.method === 'DELETE') {
-    for (const f of await listFiles(env, id)) await removeFile(env, id, f.id);
-    await env.PORTFOLIO_DB.prepare('DELETE FROM submissions WHERE id = ?1').bind(id).run();
-    return json({ ok: true });
-  }
-  return fail(404, 'unknown action');
 }
 
 // ---- the two-stage form: come back to a draft, relabel a file, count a step, read a CV ----
@@ -540,7 +484,6 @@ export async function handlePortfolio(request, env, url) {
   const route = url.pathname.replace(/^\/api\/portfolio\/?/, '');
   const method = request.method;
   try {
-    if (route.startsWith('admin/')) return await admin(request, env, url, route.slice(6));
     if (method !== 'GET' && !sameOrigin(request, url)) return fail(403, 'forbidden');
     if (route === 'start' && method === 'POST') return await start(request, env);
     if (route === 'submit' && method === 'POST') return await submit(request, env, url);

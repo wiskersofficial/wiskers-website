@@ -41,7 +41,7 @@ function headersFor(rules, path) {
   return out;
 }
 const rules = parseHeaders(read('public/_headers'));
-const home = headersFor(rules, '/'), form = headersFor(rules, '/portfolio-creator/'), admin = headersFor(rules, '/portfolio-creator/admin/');
+const home = headersFor(rules, '/'), form = headersFor(rules, '/portfolio-creator/');
 const need = (map, key, test, label) => (map.has(key) && test(map.get(key)) ? '' : `${label} is missing or wrong`);
 
 await check('site: stops browsers guessing file types (nosniff)', () => need(home, 'x-content-type-options', (v) => v === 'nosniff', 'X-Content-Type-Options: nosniff'));
@@ -53,15 +53,6 @@ await check('form: no <base> tag tricks, no plugins', () => need(form, 'content-
 await check('form: kept out of search engines', () => need(form, 'x-robots-tag', (v) => /noindex/.test(v), 'X-Robots-Tag: noindex'));
 await check('form: microphone allowed only here, camera and location off', () => need(form, 'permissions-policy', (v) => /microphone=\(self\)/.test(v) && /camera=\(\)/.test(v) && /geolocation=\(\)/.test(v), 'Permissions-Policy'));
 await check('site: microphone is not allowed on the main site', () => need(home, 'permissions-policy', (v) => !/microphone/.test(v), 'Permissions-Policy (must not grant microphone)'));
-await check('admin viewer: only our own scripts may run (strict CSP, enforced)', () => {
-  const csp = admin.get('content-security-policy') || '';
-  const script = /script-src ([^;]*)/.exec(csp)?.[1] || '';
-  if (!script) return 'no script-src in the admin CSP';
-  if (/unsafe-inline|unsafe-eval|https?:|\*/.test(script)) return `admin script-src allows more than 'self': ${script}`;
-  if (!/connect-src 'self'(;|$)/.test(csp)) return "admin connect-src must be 'self' only, so a stolen key cannot be sent elsewhere";
-  return '';
-});
-await check('admin viewer: cannot be framed', () => need(admin, 'content-security-policy', (v) => /frame-ancestors 'none'/.test(v), "CSP frame-ancestors 'none'"));
 
 // ---------- 2. Upload rules (the code itself) ----------
 const { sniff, ACCEPT, svgIsSafe, cleanCv, sanitizeCvText, groundCv } = await import(join(root, 'src/worker/portfolio.js'));
@@ -138,7 +129,7 @@ if (argUrl) {
   const api = (path, init = {}) => fetch(base + path, { ...init, headers: { ...same, ...(init.headers || {}) } });
   const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...new Array(64).fill(0)]);
   // What the running site really sends must equal what public/_headers says it should (the build may be stale, or the file mistyped).
-  for (const [label, path, want] of [['site', '/', home], ['form', '/portfolio-creator/', form], ['admin viewer', '/portfolio-creator/admin/', admin]]) {
+  for (const [label, path, want] of [['site', '/', home], ['form', '/portfolio-creator/', form]]) {
     await check(`served: ${label} sends the headers _headers promises`, async () => {
       const got = (await fetch(base + path)).headers;
       const wrong = [...want].filter(([k, v]) => !['x-robots-tag', 'cache-control'].includes(k) && (got.get(k) || '').replace(/\s+/g, ' ') !== v.replace(/\s+/g, ' ')).map(([k]) => k);
@@ -199,11 +190,9 @@ if (argUrl) {
   });
   await check('api: someone else\'s draft cannot be read or written (wrong token)', async () => { const r = await api(`/api/portfolio/files?id=${id}`, { headers: { 'X-Portfolio-Token': 'not-the-token-not-the-token' } }); return r.status === 403 ? '' : `answered ${r.status}`; });
   await check('api: a write from another website is refused (CSRF)', async () => { const r = await fetch(base + '/api/portfolio/start', { method: 'POST', headers: { Origin: 'https://evil.example' } }); return r.status === 403 ? '' : `answered ${r.status}`; });
-  await check('api: admin list needs the key', async () => { const r = await api('/api/portfolio/admin/list'); return r.status === 401 || r.status === 503 ? '' : `answered ${r.status} without a key`; });
-  await check('api: admin refuses a wrong key', async () => { const r = await api('/api/portfolio/admin/list', { headers: { Authorization: 'Bearer definitely-not-the-key-definitely-not' } }); return r.status === 401 || r.status === 503 ? '' : `answered ${r.status}`; }); // lint-ok: a deliberately wrong key, not a secret
-  await check('api: admin file and delete need the key too', async () => {
-    for (const [m, p] of [['GET', '/api/portfolio/admin/stats'], ['GET', `/api/portfolio/admin/file?id=${id}&f=x`], ['DELETE', `/api/portfolio/admin/delete?id=${id}`], ['POST', `/api/portfolio/admin/update?id=${id}`]]) {
-      const r = await api(p, { method: m }); if (r.status !== 401 && r.status !== 503) return `${m} ${p.split('?')[0]} answered ${r.status}`;
+  await check('api: the old admin routes are gone (owners read responses in the console, behind Cloudflare Access)', async () => {
+    for (const [m, p] of [['GET', '/api/portfolio/admin/list'], ['GET', '/api/portfolio/admin/stats'], ['GET', `/api/portfolio/admin/file?id=${id}&f=x`], ['DELETE', `/api/portfolio/admin/delete?id=${id}`], ['POST', `/api/portfolio/admin/update?id=${id}`]]) {
+      const r = await api(p, { method: m }); if (r.status !== 404) return `${m} ${p.split('?')[0]} answered ${r.status}, expected 404`;
     }
     return '';
   });

@@ -27,14 +27,14 @@ npm run check:security -- --url http://127.0.0.1:8787    # terminal 2
 | A bad file is uploaded to the form | Pictures, PDF, Word, Excel, PowerPoint and plain text only. **No zip files. No old `.doc`/`.xls`/`.ppt`** (they can carry macros). SVGs with scripts are refused. A file is judged by its real bytes, never its name | `sniff` and `ACCEPT` in `src/worker/portfolio.js` |
 | Uploads fill the free file store | 8 MB a file, 50 MB a page, the size must be declared up front, abandoned drafts are deleted after 14 days | constants at the top of `portfolio.js` |
 | A stranger reads someone else's draft | Every draft has a private token; the server stores only its hash | `owner()` in `portfolio.js` |
-| A page is framed, tricked or spied on | `nosniff`, HTTPS-only for 180 days, no framing of the form or viewer, no referrer leaks from the form, microphone only on the form | `public/_headers` |
-| A stranger's text runs script in the owners' viewer | The viewer only runs our own scripts and can only talk to our own API (strict policy, enforced) | `/portfolio-creator/admin/*` in `public/_headers` |
+| A page is framed, tricked or spied on | `nosniff`, HTTPS-only for 180 days, no framing of the form, no referrer leaks from the form, microphone only on the form | `public/_headers` |
+| A stranger's text runs script in the owners' viewer | There is no viewer on this site any more: owners read responses in the wiskers console (Portfolio tab, Responses), behind Cloudflare Access, which shows text as text and serves files sandboxed | repo wiskers-console, `worker/portfolio.js` |
 | A CI job leaks our secrets | Read-only token, every action pinned to a full commit, no `pull_request_target` (it runs a stranger's code with our secrets) | `.github/workflows/` |
 
 ## When you add or change something
 
 1. **New upload type?** Add it to `sniff` and `ACCEPT`, add a case to `scripts/security-check.mjs`, and think about whether an owner opening it could be harmed (macros, scripts, zip bombs).
-2. **New API route?** Decide who may call it. Anything that changes data needs a draft token or the admin key. Add a line to the live API section of `security-check.mjs` that tries it without either.
+2. **New API route?** Decide who may call it. Anything that changes data needs a draft token. Add a line to the live API section of `security-check.mjs` that tries it without one.
 3. **New page, script or outside host?** Put the page on the strictest rule that works. The form's full policy runs in *report-only* mode: open the form with the browser console open, use the mic (try Chrome and Firefox), and if the console is silent rename `Content-Security-Policy-Report-Only` to `Content-Security-Policy` in `public/_headers`.
 4. **New action or package?** Pin actions to a commit (`uses: owner/name@<40 letters and digits> # v6`). Dependabot opens a pull request when one needs an update.
 5. Run `npm run check:security` before you push.
@@ -49,13 +49,9 @@ When a visitor adds a CV, their browser reads its text and sends only that text 
 - `CV_DEBUG` exists only for that test server. It must never be set in production.
 - The vendored PDF reader (`public/portfolio-creator/vendor/pdfjs/`) is Mozilla's PDF.js. Update it by changing the `pdfjs-dist` version in `package.json` and running `npm run vendor:pdfjs`; do not edit the files.
 
-## The admin key
+## Reading responses
 
-The viewer at `/portfolio-creator/admin/` is protected by one shared key (a Worker secret named `PORTFOLIO_ADMIN_KEY`). Anyone holding it can read every visitor's photos, CV and email, and delete them.
-
-- Keep it in Vaultwarden, never in a file, a chat or a commit. Never paste it to an assistant.
-- It should be at least **32 random characters**. The worker logs a warning if it is shorter. To rotate: `npx wrangler secret put PORTFOLIO_ADMIN_KEY`, then update Vaultwarden.
-- A key shared by two people can leak from either. The stronger fix is Cloudflare Access in front of `/portfolio-creator/admin/*` and `/api/portfolio/admin/*` (free for small teams, signs in by email). That is a Cloudflare change, so an owner decides it.
+There is no admin page or admin key on this site. The owners read what people sent in the wiskers console (`console.wiskers.click`, Portfolio tab, Responses), which sits behind Cloudflare Access (signed in by email). That Worker reads this Worker's database (`portfolio-intake`) and file store directly. If you are told to "set `PORTFOLIO_ADMIN_KEY`", that is stale: the secret is no longer used and can be deleted from the Worker.
 
 ## If a secret was committed
 
