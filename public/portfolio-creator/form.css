@@ -50,7 +50,6 @@ h1 em,.step-h em,.done em{font:italic 400 1em/1 var(--serif);letter-spacing:-.02
 .facts{list-style:none;display:flex;flex-wrap:wrap;gap:10px 14px;padding:0;margin:0}
 .facts li{font:400 13px/1 var(--mono);border:1px solid var(--line2);padding:9px 12px;border-radius:2px;background:var(--paper)}
 .facts b{font-weight:700;color:var(--green)}
-.star{position:absolute;right:2%;top:clamp(36px,8vw,90px);font-size:clamp(34px,7vw,64px);color:var(--green);line-height:1}
 
 /* steps */
 .step{border-top:1px solid var(--line2);padding:34px 0 40px}
@@ -170,7 +169,6 @@ input.bad{border-bottom-color:var(--coral)}
 .done{position:relative;padding:70px 0 40px;border-top:1px solid var(--line2)}
 .done h2{font-size:clamp(40px,8vw,76px);margin-bottom:16px}
 .done p{font-size:19px;max-width:34em}
-.done .star{top:50px}
 .done:focus{outline:none}
 
 /* sticky progress */
