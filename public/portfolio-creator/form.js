@@ -386,8 +386,8 @@
   function renderDone() {
     $('#done-name').textContent = S.name || 'thanks'; $('#done-email').textContent = S.email;
     $('#rounds').innerHTML = window.PC_ROUNDS.map((r) => {
-      const n = r.ids.filter((id) => (S.answers[id] || '').trim()).length, cv = r.ids.filter((id) => S.fromCv[id] && (S.answers[id] || '').trim()).length;
-      return `<li><div class="rt"><b>${esc(r.title)}</b><span>${n ? `${n} of ${r.ids.length} answered` : `${r.ids.length} short prompts`}${cv ? ' · some filled from your CV' : ''}</span></div><button type="button" class="ghost ${n ? 'has' : ''}" data-round="${r.id}">${n ? 'Add more' : 'Start'}</button></li>`;
+      const qs = roundQueue(r), n = qs.filter((id) => (S.answers[id] || '').trim()).length, cv = r.ids.filter((id) => S.fromCv[id] && (S.answers[id] || '').trim()).length;
+      return `<li><div class="rt"><b>${esc(r.title)}</b><span>${n ? `${n} of ${qs.length} answered` : `${qs.length} short prompts`}${cv ? ' · some filled from your CV' : ''}${hasCv() && r.id === 'work' ? ' · your CV covers the rest' : ''}</span></div><button type="button" class="ghost ${n ? 'has' : ''}" data-round="${r.id}">${n ? 'Add more' : 'Start'}</button></li>`;
     }).join('');
     if (S.id && S.token) $('#resume-link').value = resumeUrl();
   }
@@ -415,27 +415,72 @@
   const canLocalDictate = !SR && typeof Worker !== 'undefined' && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder && (window.AudioContext || window.webkitAudioContext));
   let openRoundId = null;
   const MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a3.2 3.2 0 0 0-3.2 3.2v6.1a3.2 3.2 0 0 0 6.4 0V5.7A3.2 3.2 0 0 0 12 2.5z"/><path d="M5.5 10.8v1a6.5 6.5 0 0 0 13 0v-1"/><path d="M12 18.3v3.2M8.3 21.5h7.4"/></svg>';
+  // The rounds look like a conversation: one question at a time, your answers stack up above it. It is a script, not an AI: the same
+  // questions in the same order, so nothing here reads or "understands" what you type. If a CV is attached we skip what it already says.
+  const CV_COVERS = new Set(['role', 'past_roles', 'skills', 'education', 'languages']);
+  const covered = (id) => hasCv() && CV_COVERS.has(id) && !(S.answers[id] || '').trim();
+  const roundQueue = (r) => r.ids.filter((id) => window.PC_QUESTION(id) && !covered(id)).concat(r.id === 'work' && hasCv() ? ['cv_gaps'] : []);
+  const questionOf = (id) => id === 'cv_gaps' ? window.PC_CV_GAP : window.PC_QUESTION(id);
   function openRound(id) {
     const round = window.PC_ROUNDS.find((r) => r.id === id); if (!round) return;
     openRoundId = id;
     $('#t-round').textContent = round.title; $('#round-n').textContent = String(window.PC_ROUNDS.indexOf(round) + 1).padStart(2, '0') + ' / ' + String(window.PC_ROUNDS.length).padStart(2, '0');
     $('#round-blurb').textContent = round.blurb;
     $('#dict-note').textContent = SR ? '' : canLocalDictate ? 'This browser has no built-in dictation, so the mic works on your own device: the first time it fetches a speech model (about 80 MB, once). Your voice is never uploaded.' : 'This browser cannot take dictation, so please type your answers.';
-    $('#round-qs').innerHTML = round.ids.map((qid) => window.PC_QUESTION(qid)).filter(Boolean).map((q) => `
-      <div class="q" data-q="${q.id}">
-        <label for="q-${q.id}">${esc(q.label)}${S.fromCv[q.id] && (S.answers[q.id] || '').trim() ? '<span class="fromcv">from your CV: check it</span>' : ''}${q.help ? `<span class="help">${esc(q.help)}</span>` : ''}</label>
-        <textarea id="q-${q.id}" rows="${q.rows || 3}" maxlength="6000" placeholder="${esc(q.example || 'Type, or tap the mic and talk')}"></textarea>
-        <button type="button" class="mic" aria-pressed="false" aria-label="Dictate your answer: ${esc(q.label)}">${MIC}</button>
-        <div class="interim" aria-live="off"></div>
-      </div>`).join('');
-    round.ids.forEach((qid) => {
-      const q = window.PC_QUESTION(qid), el = $(`.q[data-q="${qid}"]`); if (!q || !el) return;
-      const ta = $('textarea', el); ta.value = S.answers[qid] || '';
-      ta.addEventListener('input', () => { S.answers[qid] = ta.value; if (S.fromCv[qid]) { delete S.fromCv[qid]; const t = $('.fromcv', el); if (t) t.remove(); } touch(); });
-      setupMic(el, q);
-    });
+    const queue = roundQueue(round), skipped = new Set(); let editing = null;
+    const answered = (qid) => !!(S.answers[qid] || '').trim();
+    const bot = (t, extra = '') => `<li class="turn bot"><div class="bub">${t}${extra}</div></li>`;
+    const me = (qid) => `<li class="turn me"><div class="bub">${esc(S.answers[qid])}</div><button type="button" class="link edit" data-edit="${qid}">Edit</button></li>`;
+    function render() {
+      const cur = editing || queue.find((qid) => !answered(qid) && !skipped.has(qid));
+      const parts = [];
+      if (hasCv() && round.id === 'work') parts.push(bot('Your CV covers your jobs, study, skills and languages, so I will not ask those again.'));
+      queue.forEach((qid) => {
+        const q = questionOf(qid);
+        if (qid === cur) return;
+        if (answered(qid)) {
+          parts.push(bot(esc(q.label), S.fromCv[qid] ? '<span class="fromcv">from your CV: check it</span>' : ''), me(qid));
+        } else if (skipped.has(qid)) parts.push(bot(esc(q.label)), `<li class="turn me skipped"><div class="bub">Skipped</div><button type="button" class="link edit" data-edit="${qid}">Answer</button></li>`);
+      });
+      if (cur) {
+        const q = questionOf(cur), n = queue.indexOf(cur) + 1;
+        parts.push(bot(esc(q.label), q.help ? `<span class="help">${esc(q.help)}</span>` : '') + `<li class="turn composer-row"><div class="q" data-q="${cur}">
+            <label class="sr" for="q-${cur}">${esc(q.label)}</label>
+            <textarea id="q-${cur}" rows="${q.rows || 3}" maxlength="6000" placeholder="${esc(q.example || 'Type, or tap the mic and talk')}"></textarea>
+            <button type="button" class="mic" aria-pressed="false" aria-label="Dictate your answer: ${esc(q.label)}">${MIC}</button>
+            <div class="interim" aria-live="off"></div>
+          </div>
+          <p class="cnav"><span class="pos">${n} of ${queue.length}</span><button type="button" class="ghost" data-skip="${cur}">Skip</button><button type="button" class="send" data-send="${cur}">Send <span aria-hidden="true">→</span></button></p></li>`);
+      } else {
+        const nextRound = window.PC_ROUNDS.find((r) => r.id !== round.id && roundQueue(r).some((qid) => !(S.answers[qid] || '').trim()));
+        parts.push(bot('That is this round. Saved.' + (nextRound ? ` Want to carry on with ${esc(nextRound.title.toLowerCase())}?` : ' That is every round. Thank you.')),
+          `<li class="turn composer-row"><p class="cnav">${nextRound ? `<button type="button" class="send" data-round-go="${nextRound.id}">Yes, ${esc(nextRound.title.toLowerCase())} <span aria-hidden="true">→</span></button>` : ''}<button type="button" class="ghost" data-round-done>Back to my page</button></p></li>`);
+      }
+      $('#round-qs').innerHTML = `<ol class="thread" aria-label="${esc(round.title)}">${parts.join('')}</ol>`;
+      $('#round-done').closest('.nav').hidden = true;
+      if (cur) {
+        const el = $(`.q[data-q="${cur}"]`), ta = $('textarea', el);
+        ta.value = S.answers[cur] || '';
+        ta.addEventListener('input', () => { S.answers[cur] = ta.value; if (S.fromCv[cur]) { delete S.fromCv[cur]; } touch(); });
+        ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('[data-send]').click(); } });
+        setupMic(el, questionOf(cur));
+        if (started) ta.focus({ preventScroll: true });
+        if (started) el.scrollIntoView({ block: 'center', behavior: reducedMotion || S.prefs.calm ? 'auto' : 'smooth' });
+      }
+    }
+    let started = false;
+    const box = $('#round-qs');
+    box.onclick = (e) => {
+      const t = e.target.closest('button'); if (!t) return;
+      if (t.dataset.send) { stopDictation(); const ta = $('textarea', box); if (!(ta.value || '').trim()) skipped.add(t.dataset.send); editing = null; touch(); started = true; render(); }
+      else if (t.dataset.skip) { stopDictation(); skipped.add(t.dataset.skip); editing = null; started = true; render(); }
+      else if (t.dataset.edit) { stopDictation(); skipped.delete(t.dataset.edit); editing = t.dataset.edit; started = true; render(); }
+      else if (t.dataset.roundGo) { stopDictation(); syncNow(); openRound(t.dataset.roundGo); window.scrollTo(0, 0); }
+      else if ('roundDone' in t.dataset) { stopDictation(); syncNow(); go('done'); }
+    };
     setSaved('');
     count('r_' + id);
+    render(); started = true;
     go('round');
   }
   $('#round-back').addEventListener('click', () => { stopDictation(); syncNow(); go('done'); });

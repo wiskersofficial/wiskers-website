@@ -87,4 +87,5 @@ window.PC_ROUNDS = [
   { id: 'life', title: 'Off duty', blurb: 'This is the fun part. Name actual things: titles, artists, teams, dishes.', ids: ['hobbies', 'favourites', 'creative', 'surprise', 'cause'] },
   { id: 'links', title: 'Links, contact and the page', blurb: 'Where people can find you, and anything to leave off.', ids: ['links', 'contact_ok', 'leave_out', 'extra'] }
 ];
+window.PC_CV_GAP = { id: 'cv_gaps', label: 'Is there anything your CV leaves out?', help: 'A side project, a gap, a job you left off, a reason you changed direction. Or skip.', rows: 4 };
 window.PC_QUESTION = (id) => { for (const s of window.PC_SECTIONS) { const q = s.questions.find((x) => x.id === id); if (q) return q; } return null; };
