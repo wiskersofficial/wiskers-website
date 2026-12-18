@@ -25,6 +25,11 @@
       "allowed_destination_addresses": ["hello@wiskers.click"]
     }
   ],
+  // Workers AI reads a visitor's CV (only when CV_READING is "on"). It has no local simulation: with `remote: true`, local dev
+  // calls the real service and uses the shared free daily allowance (10,000 neurons; Parley's transcripts use it too).
+  "ai": { "binding": "AI", "remote": true },
+  // Flip to "on" only after the CV test passes and an owner has said yes (see docs/portfolio-creator-plan.md). Off = the form asks by hand.
+  "vars": { "CV_READING": "off" },
   "previews": {},
   "observability": {
     "enabled": true

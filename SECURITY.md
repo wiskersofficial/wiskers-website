@@ -39,6 +39,16 @@ npm run check:security -- --url http://127.0.0.1:8787    # terminal 2
 4. **New action or package?** Pin actions to a commit (`uses: owner/name@<40 letters and digits> # v6`). Dependabot opens a pull request when one needs an update.
 5. Run `npm run check:security` before you push.
 
+## CV reading (Workers AI)
+
+When a visitor adds a CV, their browser reads its text and sends only that text to Cloudflare's AI, which picks out roles, education and skills for the visitor to tick. It is **off** (`"CV_READING": "off"` in `wrangler.jsonc`) until an owner switches it on after testing with real CVs.
+
+- **A CV is text a stranger wrote, and so is the AI's answer.** Three guards hold whichever model is used (`sanitizeCvText`, `groundCv`, `cleanCv` in `portfolio.js`, each with checks in `security-check.mjs`): instruction-style sentences are cut out first; anything not actually written in the CV is dropped; a name that does not match the typed name is ignored. The answer only ever pre-fills boxes the visitor confirms, is shown as plain text, and is never run or sent anywhere.
+- **The free AI allowance is shared with Parley** (10,000 neurons a day for the whole account). CV reading has a fixed budget of 3,000 a day, a cap per visitor and per draft, and falls back to asking by hand when used up. Never raise the budget without looking at Parley's use in the Cloudflare dashboard.
+- **Changing the model or the prompt:** `npm run cv-test:serve`, then `node scripts/cv-test/run.mjs --url http://127.0.0.1:8788 --models <model>`. It scores ten invented CVs (including a hidden "ignore your instructions" attack) and prints the neurons spent. A model must keep 0 invented items and 0 successful attacks. The test uses the real allowance, so run it on a day without a Parley meeting.
+- `CV_DEBUG` exists only for that test server. It must never be set in production.
+- The vendored PDF reader (`public/portfolio-creator/vendor/pdfjs/`) is Mozilla's PDF.js. Update it by changing the `pdfjs-dist` version in `package.json` and running `npm run vendor:pdfjs`; do not edit the files.
+
 ## Reading responses
 
 There is no admin page or admin key on this site. The owners read what people sent in the wiskers console (`console.wiskers.click`, Portfolio tab, Responses), which sits behind Cloudflare Access (signed in by email). That Worker reads this Worker's database (`portfolio-intake`) and file store directly. If you are told to "set `PORTFOLIO_ADMIN_KEY`", that is stale: the secret is no longer used and can be deleted from the Worker.
