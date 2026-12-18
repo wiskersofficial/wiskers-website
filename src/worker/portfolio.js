@@ -265,16 +265,17 @@ async function submit(request, env, url) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail(400, 'Please give us an email address so we can send you your page.');
   if (body.consent !== true) return fail(400, 'Please tick the box to say you are happy for us to use your answers.');
 
-  const answers = {};
-  let total = 0;
+  // Merge, never replace: a tab or device that is behind sends only what it changed, so it cannot wipe what another one saved.
+  // An empty string is how the form says "this answer was cleared".
+  let answers = {};
+  try { answers = JSON.parse(sub.answers || '{}') || {}; } catch { answers = {}; }
   for (const [key, value] of Object.entries(body.answers && typeof body.answers === 'object' ? body.answers : {})) {
     if (!/^[\w-]{1,40}$/.test(key)) continue;
     const text = clean(value, MAX_ANSWER);
-    if (!text) continue;
-    total += text.length;
-    if (total > MAX_TOTAL) return fail(413, 'That is a lot of text. Please trim a little.');
-    answers[key] = text;
+    if (text) answers[key] = text; else delete answers[key];
   }
+  const total = Object.values(answers).reduce((n, v) => n + String(v).length, 0);
+  if (total > MAX_TOTAL) return fail(413, 'That is a lot of text. Please trim a little.');
   const prefs = {};
   const raw = body.prefs && typeof body.prefs === 'object' ? body.prefs : {};
   for (const key of PREF_KEYS) {
@@ -282,11 +283,11 @@ async function submit(request, env, url) {
     const v = raw[key];
     prefs[key] = Array.isArray(v) ? v.slice(0, 12).map((x) => clean(x, 60)) : typeof v === 'boolean' ? v : clean(v, 120);
   }
-  const t = now(), wasNew = sub.status === 'new';
+  const t = now(), first = sub.status === 'draft';
   await env.PORTFOLIO_DB.prepare('UPDATE submissions SET name = ?1, full_name = ?2, email = ?3, answers = ?4, prefs = ?5, status = ?6, submitted_at = COALESCE(submitted_at, ?7), updated_at = ?7, consent_at = COALESCE(consent_at, ?7) WHERE id = ?8')
-    .bind(name, fullName, email, JSON.stringify(answers), JSON.stringify(prefs), wasNew ? 'new' : 'new', t, sub.id).run();
+    .bind(name, fullName, email, JSON.stringify(answers), JSON.stringify(prefs), first ? 'new' : sub.status, t, sub.id).run();
 
-  if (!wasNew && env.EMAIL) {
+  if (first && env.EMAIL) {
     const files = await listFiles(env, sub.id);
     const photos = files.filter((f) => f.kind === 'photo').length;
     try {
