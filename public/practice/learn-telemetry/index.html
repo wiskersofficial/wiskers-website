@@ -193,7 +193,7 @@ h1 + .secs { margin-top: 16px; }
 .radar-big .num { fill: var(--faint); font-weight: 500; font-size: 8.5px; }
 .rgrid { fill: none; stroke: var(--line); stroke-width: .8; }
 .rshape { fill: color-mix(in srgb, var(--pc) 28%, transparent); stroke: var(--pc); stroke-width: 2; stroke-linejoin: round; }
-.radar-big .rshape { animation: grow .7s var(--ease) both; transform-origin: 120px 108px; }
+.radar-big .rshape { animation: grow .7s var(--ease) both; transform-origin: 150px 112px; }
 @keyframes grow { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
 .rdot { fill: var(--pc); stroke: var(--bg); stroke-width: 2; }
 .rhit { fill: transparent; cursor: help; }
@@ -208,6 +208,7 @@ h1 + .secs { margin-top: 16px; }
 .dg text { fill: var(--faint); font: 500 9px var(--body); } .dg text.k { fill: var(--muted); font-weight: 600; }
 .dg .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.4s var(--ease) .2s forwards; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
+.dg.cal { max-width: 460px; }
 .cap { margin: 6px 2px 0; color: var(--faint); font-size: 11.5px; line-height: 1.4; }
 
 /* the check */
@@ -263,6 +264,28 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
 .toast.show { transform: none; opacity: 1; }
 .toast b { color: var(--ink); }
 .toast button { margin-top: 8px; }
+/* nav: key and the tracking switch */
+.keybox { margin: 2px 0 0; }
+.keybox summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; color: var(--muted); font-size: 14px; cursor: pointer; }
+.keybox summary::-webkit-details-marker { display: none; }
+.keybox summary:hover { background: var(--heat0); color: var(--ink); }
+.keybox summary .chev { margin-left: auto; color: var(--faint); transition: transform .3s var(--ease); }
+.keybox[open] summary .chev { transform: rotate(90deg); }
+.keygrp { margin: 4px 0 8px 10px; }
+.keygrp > span { display: block; margin: 8px 0 3px; color: var(--faint); font: 600 9.5px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; }
+.krow { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 8px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 12.5px; text-align: left; cursor: help; }
+.krow:hover, .krow.on { background: var(--heat0); color: var(--ink); }
+.krow i { flex: none; width: 9px; height: 9px; border-radius: 3px; }
+.krow em { margin-left: auto; color: var(--faint); font-style: normal; font-size: 11px; }
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; background: none; color: var(--muted); font-size: 13px; cursor: pointer; }
+.toggle:hover { background: var(--heat0); color: var(--ink); }
+.toggle .sw { position: relative; flex: none; width: 32px; height: 18px; border-radius: 9px; background: var(--line); transition: background .25s; }
+.toggle .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); transition: transform .3s var(--ease); }
+.toggle[aria-checked="true"] .sw { background: var(--accent); }
+.toggle[aria-checked="true"] .sw::after { transform: translateX(14px); background: var(--on-accent); }
+html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, html.hide-track .shelfbar { display: none; }
+.pop .back { display: inline-block; margin: 0 0 6px; padding: 0; border: 0; background: none; color: var(--kick); font: 600 11.5px var(--body); cursor: pointer; }
+.pop .term { font-size: inherit; }
 .tip { position: fixed; z-index: 45; pointer-events: none; padding: 6px 9px; border-radius: 8px; background: var(--ink); color: var(--bg); font: 500 12px/1.35 var(--body); max-width: 240px; opacity: 0; transition: opacity .15s; }
 .tip.show { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .dg .draw { stroke-dashoffset: 0; } }
@@ -281,7 +304,10 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
     <div id="shelves"></div>
     <div class="navh">Reference</div>
     <a class="nl" href="#/glossary" data-r="glossary"><span class="ico">¶</span>Glossary<span class="n" id="nb-gl"></span></a>
+    <a class="nl" href="/practice/learn-telemetry/lab/"><span class="ico">⚗</span>Lab<span class="n">new</span></a>
+    <details class="keybox" id="keybox"><summary><span class="ico">⌗</span>Key<span class="chev">›</span></summary><div id="keylist"></div></details>
     <div class="navfoot">
+      <button type="button" class="toggle" id="tracktoggle" role="switch" aria-checked="true">Show reading times<span class="sw"></span></button>
       <span class="live" id="live">Reading</span>
       <div class="switch" id="switch" role="group" aria-label="Colour scheme"><button type="button" data-v="night">Night</button><button type="button" data-v="paper">Paper</button><button type="button" data-v="seaweed">Seaweed</button></div>
     </div>
@@ -305,7 +331,8 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
   var SHELVES = [["maths", "Maths", "∑"], ["psych", "Psychology", "◎"], ["learn", "How people learn", "❡"]];
   var PURPOSE = { measure: "Measure", test: "Test", protect: "Protect", model: "Model", design: "Design" };
   var PORDER = ["measure", "test", "protect", "model", "design"];
-  var AXES = [["ease", "Easy to do"], ["signal", "Reliable signal"], ["data", "Little data"], ["payoff", "Payoff now"], ["evidence", "Evidence"]];
+  var AXES = [["ease", "Ease"], ["signal", "Signal"], ["data", "Little data"], ["payoff", "Payoff"], ["evidence", "Evidence"]];
+  var AXIS_INFO = { ease: "How easy it is to build into a wisker and explain. 5 is a spreadsheet formula; 1 needs a specialist model.", signal: "How far you can trust what it says about one person. 5 is a dependable individual score; 1 means only group averages are safe.", data: "How little data it needs. 5 works from one session; 1 needs hundreds of people or many sessions.", payoff: "How useful it is for wiskers' products right now. 5 is something a pilot can use straight away.", evidence: "How strong and well replicated the research is. 5 is rock solid; 1 is promising but disputed or thin." };
   var LEVELS = ["", "Stated answer", "Answer plus process", "Confidence and stakes", "Open exploration", "Consequences and adaptation", "Adaptive", "Time, teams, real world"];
   var KIND = { what: "The idea", why: "Why", maths: "The maths", wisker: "In a wisker", design: "Build move", trap: "The trap", evidence: "The evidence" };
   var CONF = [["guess", "Guessing", .4], ["think", "Think so", .7], ["sure", "Sure", .92]];
@@ -329,7 +356,7 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
   function beta(x, a, b) { return Math.pow(x, a - 1) * Math.pow(1 - x, b - 1); }
 
   function radar(r, size, big) {
-    var cx = big ? 120 : 27, cy = big ? 108 : 27, R = big ? 70 : 24, n = AXES.length, o = "";
+    var cx = big ? 150 : 27, cy = big ? 112 : 27, R = big ? 64 : 24, n = AXES.length, o = "";
     function pt(i, v) { var a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * R * v / 5, cy + Math.sin(a) * R * v / 5]; }
     var rings = big ? [1, 2, 3, 4, 5] : [5];
     rings.forEach(function (k) { o += '<path class="rgrid" d="' + P(AXES.map(function (_, i) { return pt(i, k); })) + 'Z"/>'; });
@@ -338,12 +365,12 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
     o += '<path class="rshape" d="' + P(pts) + 'Z"/>';
     if (big) {
       AXES.forEach(function (a, i) {
-        var p = pts[i], l = pt(i, 6.55), anchor = Math.abs(l[0] - cx) < 4 ? "middle" : l[0] < cx ? "end" : "start";
+        var p = pts[i], l = pt(i, 6.3), anchor = Math.abs(l[0] - cx) < 4 ? "middle" : l[0] < cx ? "end" : "start", ly = i === 0 ? l[1] - 12 : i === 1 || i === 4 ? l[1] - 2 : l[1] + 4;
         o += '<circle class="rdot" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4"/>';
-        o += '<text x="' + l[0].toFixed(1) + '" y="' + (l[1] + (i === 0 ? -2 : 3)).toFixed(1) + '" text-anchor="' + anchor + '">' + a[1] + ' <tspan class="num">' + r[a[0]] + '/5</tspan></text>';
-        o += '<circle class="rhit" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="12" data-tip="' + a[1] + ": " + r[a[0]] + ' out of 5"/>';
+        o += '<text x="' + l[0].toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + anchor + '">' + a[1] + '<tspan class="num" x="' + l[0].toFixed(1) + '" dy="11">' + r[a[0]] + ' of 5</tspan></text>';
+        o += '<circle class="rhit" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="12" data-tip="<b>' + a[1] + " · " + r[a[0]] + ' of 5</b><br>' + AXIS_INFO[a[0]] + '"/>';
       });
-      return '<svg class="radar-big" viewBox="0 0 240 206" role="img" aria-label="Ratings: ' + AXES.map(function (a) { return a[1] + " " + r[a[0]]; }).join(", ") + '">' + o + "</svg>";
+      return '<svg class="radar-big" viewBox="0 0 300 222" role="img" aria-label="Ratings: ' + AXES.map(function (a) { return a[1] + " " + r[a[0]]; }).join(", ") + '">' + o + "</svg>";
     }
     return '<svg class="mini" viewBox="0 0 54 54" aria-hidden="true">' + o + "</svg>";
   }
@@ -380,9 +407,10 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
 
   /* ---------- state ---------- */
   var S;
-  function fresh() { return { v: 2, visits: 0, first: Date.now(), activeMs: 0, c: {}, terms: {}, events: [], scheme: null }; }
+  function fresh() { return { v: 2, visits: 0, first: Date.now(), activeMs: 0, awayMs: 0, idleMs: 0, c: {}, terms: {}, events: [], scheme: null, showTrack: true }; }
   try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch (e) { S = fresh(); }
   if (!S.c || !S.events) S = fresh();
+  S.awayMs = S.awayMs || 0; S.idleMs = S.idleMs || 0; if (S.showTrack == null) S.showTrack = true;
   S.visits++;
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function cs(id) { return S.c[id] || (S.c[id] = { ms: 0, views: 0, sec: {}, terms: {}, src: {}, checks: [], box: 0, due: 0 }); }
@@ -395,10 +423,12 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
   var route = { name: "home" }, openSec = null, lastInput = Date.now(), hidden = document.hidden, lastTick = performance.now(), wasActive = true;
   function active() { return !hidden && Date.now() - lastInput < IDLE_MS; }
   ["pointermove", "keydown", "wheel", "touchstart", "scroll"].forEach(function (t) { window.addEventListener(t, function () { lastInput = Date.now(); }, { passive: true, capture: true }); });
-  document.addEventListener("visibilitychange", function () { hidden = document.hidden; log(hidden ? "hide" : "show"); });
+  var hiddenAt = document.hidden ? Date.now() : 0;
+  document.addEventListener("visibilitychange", function () { hidden = document.hidden; if (hidden) { hiddenAt = Date.now(); log("hide", route.name === "c" ? { id: route.id, sec: openSec } : null); } else { var away = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0; S.awayMs += away; log("show", { ms: away }); if (away > 5000) toast("<b>Welcome back</b> · away " + fmt(away) + ", not counted"); } });
   setInterval(function () {
     var now = performance.now(), d = Math.min(now - lastTick, 2000); lastTick = now;
     var a = active(); if (a !== wasActive) { log(a ? "resume" : "idle"); wasActive = a; }
+    if (!a && !hidden) S.idleMs += d;
     if (a) { S.activeMs += d; if (route.name === "c") { var st = cs(route.id); st.ms += d; if (openSec) { var ss = secState(route.id, openSec); ss.ms += d; } } }
     $("#live").textContent = hidden ? "Paused, tab hidden" : a ? "Reading" : "Paused, idle"; $("#live").classList.toggle("idle", !a);
     if (route.name === "c" && openSec) { var lab = document.querySelector('.sec[data-k="' + openSec + '"] .st'); if (lab) lab.textContent = secLabel(route.id, openSec, true); }
@@ -473,7 +503,8 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
       .replace(/\[(s\d+)\]/g, function (_, sid) { var src = (c.sources || []).filter(function (x) { return x.id === sid; })[0]; if (!src) return ""; var i = c.sources.indexOf(src) + 1; return '<a class="ref" href="' + esc(src.url) + '" target="_blank" rel="noopener" data-src="' + sid + '" data-cid="' + id + '" data-tip="' + esc(src.label) + '">' + i + "</a>"; });
   }
-  function defOf(t, cid) { var k = t.toLowerCase(); if (cid && C[cid].c.terms) { for (var x in C[cid].c.terms) if (x.toLowerCase() === k) return C[cid].c.terms[x]; } return TERMS[k] ? TERMS[k].def : ""; }
+  function defOf(t, cid) { var k = t.toLowerCase(); if (cid && C[cid] && C[cid].c.terms) { for (var x in C[cid].c.terms) if (x.toLowerCase() === k) return C[cid].c.terms[x]; } return TERMS[k] ? TERMS[k].def : ""; }
+  function defHtml(d, cid) { return esc(d).replace(/\[\[([^\]]+)\]\]/g, function (_, t) { var known = defOf(t, cid); return known ? '<button type="button" class="term' + (S.terms[t.toLowerCase()] ? " seen" : "") + '" data-term="' + esc(t) + '" data-cid="' + esc(cid || "") + '" data-nested="1">' + esc(t) + "</button>" : esc(t); }).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>"); }
 
   /* ---------- router ---------- */
   function go(h) { if (location.hash === h) render(); else location.hash = h; }
@@ -669,7 +700,7 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
   function vGlossary(v) {
     crumbs([["Glossary"]]); var w = el("div", "wrap"), seenN = Object.keys(S.terms).length;
     w.appendChild(el("h1", "", "Glossary")); w.appendChild(el("p", "sub", seenN + " of " + Object.keys(TERMS).length + " looked up."));
-    var gl = el("div", "gl"); Object.keys(TERMS).sort(function (a, b) { return (S.terms[b] || 0) - (S.terms[a] || 0) || a.localeCompare(b); }).forEach(function (k) { var t = TERMS[k], d = el("div", S.terms[k] ? "seen" : "", "<b>" + esc(t.label) + "</b>" + esc(t.def) + "<small>" + (S.terms[k] ? "Looked up " + S.terms[k] + "× · " : "") + "in " + t.where.map(function (id) { return '<a href="#/c/' + id + '">' + esc(C[id].c.title) + "</a>"; }).join(", ") + "</small>"); gl.appendChild(d); });
+    var gl = el("div", "gl"); Object.keys(TERMS).sort(function (a, b) { return (S.terms[b] || 0) - (S.terms[a] || 0) || a.localeCompare(b); }).forEach(function (k) { var t = TERMS[k], d = el("div", S.terms[k] ? "seen" : "", "<b>" + esc(t.label) + "</b>" + defHtml(t.def, t.where[0]) + "<small>" + (S.terms[k] ? "Looked up " + S.terms[k] + "× · " : "") + (t.where.length ? "in " + t.where.map(function (id) { return '<a href="#/c/' + id + '">' + esc(C[id].c.title) + "</a>"; }).join(", ") : "foundation term") + "</small>"); gl.appendChild(d); });
     w.appendChild(gl); v.appendChild(w);
   }
 
@@ -680,7 +711,7 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
     var touched = ORDER.filter(function (id) { return cs(id).views; }), secOpens = 0, secTot = 0, checks = [];
     ORDER.forEach(function (id) { var st = cs(id); secTot += Object.keys(C[id].secs).length; secOpens += opened(id); checks = checks.concat(st.checks.map(function (x) { return x; })); });
     var kp = el("div", "kpis");
-    [[fmt(S.activeMs), "active reading", "Visit " + S.visits + ", paused when idle or hidden", "L2"], [touched.length + "<small>/ " + ORDER.length + "</small>", "books opened", secOpens + " of " + secTot + " sections opened", "L4"], [Object.keys(S.terms).length + "<small>terms</small>", "looked up", Object.values(S.terms).reduce(function (a, b) { return a + b; }, 0) + " clicks on definitions", "L4"], [checks.filter(function (x) { return x.right; }).length + "<small>/ " + checks.length + "</small>", "checks right", brierLine(checks), "L3"]].forEach(function (k) { var c = el("div", "card"); c.appendChild(el("h3", "", k[1] + ' <span class="lvl">' + k[3] + "</span>")); c.appendChild(el("div", "stat", k[0])); c.appendChild(el("p", "statsub", k[2])); kp.appendChild(c); });
+    [[fmt(S.activeMs), "active reading", "Visit " + S.visits + " · away " + fmt(S.awayMs) + " · idle " + fmt(S.idleMs) + ", neither counted", "L2"], [touched.length + "<small>/ " + ORDER.length + "</small>", "books opened", secOpens + " of " + secTot + " sections opened", "L4"], [Object.keys(S.terms).length + "<small>terms</small>", "looked up", Object.values(S.terms).reduce(function (a, b) { return a + b; }, 0) + " clicks on definitions", "L4"], [checks.filter(function (x) { return x.right; }).length + "<small>/ " + checks.length + "</small>", "checks right", brierLine(checks), "L3"]].forEach(function (k) { var c = el("div", "card"); c.appendChild(el("h3", "", k[1] + ' <span class="lvl">' + k[3] + "</span>")); c.appendChild(el("div", "stat", k[0])); c.appendChild(el("p", "statsub", k[2])); kp.appendChild(c); });
     w.appendChild(kp);
     var g = el("div", "grid2");
     var inf = el("div", "card"); inf.appendChild(el("h3", "", 'What a wisker would infer about you <span class="lvl">L2–L5</span>')); inf.appendChild(inferences()); g.appendChild(inf);
@@ -697,8 +728,8 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
     var bx = el("div", "scrollbox"); bx.innerHTML = '<table class="ev"><thead><tr><th>Time</th><th>Event</th><th>Book</th><th>Detail</th></tr></thead><tbody>' + S.events.slice(-200).reverse().map(function (e) { var d = []; ["sec", "ms", "why", "page", "term", "pick", "right", "conf", "by", "to", "rel", "n"].forEach(function (k) { if (e[k] != null) d.push(k + "=" + (k === "ms" ? fmt(e[k]) : e[k])); }); return "<tr><td>" + new Date(e.t).toLocaleTimeString("en-GB") + "</td><td>" + e.type + "</td><td>" + (e.id && C[e.id] ? esc(C[e.id].c.title) : "") + "</td><td>" + esc(d.join(" · ")) + "</td></tr>"; }).join("") + "</tbody></table>";
     ev.appendChild(bx);
     var bt = el("div"); bt.style.cssText = "display:flex;gap:8px;margin-top:12px";
-    var dl = el("button", "btn", "Download the data"); dl.type = "button"; dl.onclick = exportData; var rs = el("button", "btn ghost", "Reset everything"); rs.type = "button"; rs.onclick = function () { if (confirm("Wipe all reading data from this browser?")) { S = fresh(); S.visits = 1; save(); render(); } };
-    bt.appendChild(dl); bt.appendChild(rs); ev.appendChild(bt); w.appendChild(ev); v.appendChild(w);
+    var dl = el("button", "btn", "Download the data"); dl.type = "button"; dl.onclick = exportData; var im = el("button", "btn ghost", "Import"); im.type = "button"; im.onclick = importData; var rs = el("button", "btn ghost", "Reset everything"); rs.type = "button"; rs.onclick = function () { if (confirm("Wipe all reading data from this browser?")) { S = fresh(); S.visits = 1; save(); render(); } };
+    bt.appendChild(dl); bt.appendChild(im); bt.appendChild(rs); ev.appendChild(bt); w.appendChild(ev); v.appendChild(w);
   }
   function brierLine(checks) { var c = checks.filter(function (x) { return x.conf !== "unsure"; }); if (!c.length) return "Set how sure you are to get a Brier score"; var b = c.reduce(function (a, x) { var p = CONF.filter(function (y) { return y[0] === x.conf; })[0][2]; return a + Math.pow(p - (x.right ? 1 : 0), 2); }, 0) / c.length; return "Brier score " + b.toFixed(2) + " (0 is perfect, .25 is coin-flip)"; }
   function kindBars() {
@@ -707,8 +738,8 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
   }
   function calibration(checks) {
     var wrap = el("div"), rows = CONF.map(function (x) { var c = checks.filter(function (y) { return y.conf === x[0]; }); return { k: x, n: c.length, acc: c.length ? c.filter(function (y) { return y.right; }).length / c.length : null }; });
-    var o = '<svg class="dg" viewBox="0 0 240 142" role="img" aria-label="Calibration: how sure you were against how often you were right"><path class="ax" d="M30 12V120H232"/><path class="ln2" d="M30 120L232 16"/><text x="232" y="134" text-anchor="end">how sure you said</text><text x="26" y="10">how often right</text>';
-    rows.forEach(function (r) { var x = 30 + r.k[2] * 202; o += '<text x="' + x + '" y="131" text-anchor="middle">' + r.k[1] + "</text>"; if (r.acc != null) { var y = 120 - r.acc * 104; o += '<circle class="pt" cx="' + x + '" cy="' + y + '" r="' + (4 + Math.min(6, r.n)) + '" opacity=".85"/><text class="k" x="' + (x + 10) + '" y="' + (y - 6) + '">' + Math.round(r.acc * 100) + "% of " + r.n + "</text>"; } });
+    var o = '<svg class="dg cal" viewBox="0 0 260 168" role="img" aria-label="Calibration: how sure you were against how often you were right"><path class="gl" d="M40 68H240M40 120H240"/><path class="ax" d="M40 12V120H240"/><path class="ln2" d="M40 88.8L240 16"/><text x="236" y="30" text-anchor="end">perfectly calibrated</text><text x="34" y="19" text-anchor="end">100%</text><text x="34" y="71" text-anchor="end">50%</text><text x="34" y="123" text-anchor="end">0%</text><text x="140" y="162" text-anchor="middle">how sure you said you were</text><text x="40" y="8">how often you were right</text>';
+    rows.forEach(function (r) { var x = 40 + (r.k[2] - .3) / .7 * 200; o += '<text class="k" x="' + x.toFixed(1) + '" y="136" text-anchor="middle">' + r.k[1] + '</text><text x="' + x.toFixed(1) + '" y="147" text-anchor="middle">' + Math.round(r.k[2] * 100) + "%</text>"; if (r.acc != null) { var y = 120 - r.acc * 104, rad = 4 + Math.min(6, r.n), right = x > 190; o += '<circle class="pt" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + rad + '" opacity=".85"/><text class="k" x="' + (right ? x - rad - 4 : x + rad + 4).toFixed(1) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="' + (right ? "end" : "start") + '">' + Math.round(r.acc * 100) + "% of " + r.n + "</text>"; } });
     wrap.innerHTML = o + "</svg>"; wrap.appendChild(el("p", "cap", checks.length ? "Dots under the dashed line mean you were more sure than right. Bigger dots, more answers." : "Answer checks with a confidence setting and your calibration plots here."));
     return wrap;
   }
@@ -727,13 +758,46 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
   }
   function exportData() { var out = JSON.parse(JSON.stringify(S)); out.books = ORDER.map(function (id) { var st = cs(id); return { id: id, title: C[id].c.title, shelf: C[id].shelf, ms: Math.round(st.ms), coverage: +coverage(id).toFixed(2), status: status(id)[1], mastery: mastery(id).score, sections: Object.keys(C[id].secs).map(function (k) { var s = st.sec[k] || { opens: 0, ms: 0 }; return { kind: k, opens: s.opens, ms: Math.round(s.ms), depth: DEPTHW[secDepth(id, k)] }; }) }; }); var bl = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }), a = document.createElement("a"), mk = URL.createObjectURL; a.href = mk.call(URL, bl); a.download = "telemetry-library.json"; a.click(); log("export"); }
 
+  /* ---------- the key in the nav: every colour and every axis, click for more ---------- */
+  var KEYINFO = {
+    measure: ["Measure", "Tools that score a person or a question: a number you can put next to a name or an item."], test: ["Test", "Tools that tell you whether an effect is real, or whether a measure is trustworthy, before you claim anything."],
+    protect: ["Protect", "Tools and ideas that keep people safe: privacy maths, consent, what never to report."], model: ["Model", "Ways of explaining behaviour: a small theory of why people act as they do, with knobs you can estimate."],
+    design: ["Design", "Ideas that shape the experience itself, so the signal you collect is honest and the learning sticks."],
+    glanced: ["Glanced", "Open for under a quarter of the time a reader at " + WPM + " words a minute would need."], skimmed: ["Skimmed", "Between a quarter and 70% of the expected reading time."], read: ["Read", "Between 70% and 160% of the expected reading time."], studied: ["Studied", "More than 160%. Long can mean careful, or stuck; the log can't tell which."]
+  };
+  function buildKey() {
+    var k = $("#keylist"); k.innerHTML = "";
+    function grp(title, rows) { var g = el("div", "keygrp"); g.appendChild(el("span", "", title)); rows.forEach(function (r) { var b = el("button", "krow", (r[2] ? '<i style="background:' + r[2] + '"></i>' : "") + esc(r[0]) + (r[3] ? "<em>" + r[3] + "</em>" : "")); b.type = "button"; b.onclick = function (e) { e.stopPropagation(); if (b.classList.contains("on")) { hidePop(); return; } showInfo(r[0], r[1], b); log("key", { term: r[0] }); }; g.appendChild(b); }); k.appendChild(g); }
+    grp("The shape (each out of 5)", AXES.map(function (a, i) { return [a[1], esc(AXIS_INFO[a[0]]), null, ["top", "right", "lower right", "lower left", "left"][i]]; }));
+    grp("Colour = purpose", PORDER.map(function (p) { return [KEYINFO[p][0], esc(KEYINFO[p][1]), "var(--p-" + p + ")"]; }));
+    grp("Reading depth", ["glanced", "skimmed", "read", "studied"].map(function (d, i) { return [KEYINFO[d][0], esc(KEYINFO[d][1]), "rgba(var(--heat)," + [.25, .5, .78, 1][i] + ")"]; }));
+    grp("Ladder level", LEVELS.slice(1).map(function (l, i) { return ["L" + (i + 1) + " · " + l, "Level " + (i + 1) + " of the telemetry ladder in our thesis doc: " + esc(l.toLowerCase()) + ". Higher levels need more design and more data, and say more.", null]; }));
+  }
+  var tg = $("#tracktoggle");
+  function applyTrack() { document.documentElement.classList.toggle("hide-track", !S.showTrack); tg.setAttribute("aria-checked", S.showTrack ? "true" : "false"); }
+  tg.onclick = function () { S.showTrack = !S.showTrack; applyTrack(); save(); log("track-ui", { by: S.showTrack ? "on" : "off" }); };
+  applyTrack();
+  function importData() { var inp = document.createElement("input"); inp.type = "file"; inp.accept = "application/json"; inp.onchange = function () { var f = inp.files[0]; if (!f) return; f.text().then(function (txt) { var d = JSON.parse(txt); if (!d || d.v !== 2 || !d.c) throw new Error("not a telemetry library file"); if (!confirm("Replace this browser's reading data with the file?")) return; delete d.books; S = d; save(); applyTrack(); render(); toast("<b>Imported</b>"); }).catch(function (e) { alert("Could not import: " + e.message); }); }; inp.click(); }
+
   /* ---------- term popover, source clicks, tooltip ---------- */
-  var pop = $("#pop"), popFor = null;
-  function hidePop() { pop.classList.remove("show"); if (popFor) popFor.classList.remove("on"); popFor = null; }
+  var pop = $("#pop"), popFor = null, popCur = null, popStack = [];
+  function hidePop() { pop.classList.remove("show"); if (popFor) popFor.classList.remove("on"); popFor = null; popCur = null; document.querySelectorAll(".krow.on").forEach(function (x) { x.classList.remove("on"); }); }
+  function placePop(anchor) { var r = anchor.getBoundingClientRect(); pop.style.left = Math.max(8, Math.min(r.left, innerWidth - 360)) + "px"; var h = pop.offsetHeight || 140; pop.style.top = (r.bottom + 8 + h > innerHeight ? Math.max(8, r.top - 8 - h) : r.bottom + 8) + "px"; }
+  function showTerm(term, cid, anchor, isBack) {
+    var k = term.toLowerCase(); popCur = [term, cid];
+    pop.innerHTML = (popStack.length ? '<button type="button" class="back">← ' + esc(popStack[popStack.length - 1][0]) + "</button>" : "") + "<b>" + esc(term) + "</b>" + (defHtml(defOf(term, cid), cid) || "No definition recorded.") + "<small>Looked up " + (S.terms[k] || 0) + "× · logged" + (popStack.length ? " · from " + esc(popStack[popStack.length - 1][0]) : "") + "</small>";
+    if (anchor) { placePop(anchor); popFor = anchor; anchor.classList.add("on", "seen"); }
+    pop.classList.add("show");
+  }
+  function showInfo(title, html, anchor) { hidePop(); popStack = []; pop.innerHTML = "<b>" + esc(title) + "</b>" + html; pop.classList.add("show"); placePop(anchor); anchor.classList.add("on"); }
   document.addEventListener("click", function (e) {
     var t = e.target.closest(".term");
-    if (t) { e.preventDefault(); e.stopPropagation(); if (popFor === t) { hidePop(); return; } hidePop(); var term = t.dataset.term, k = term.toLowerCase(), cid = t.dataset.cid; S.terms[k] = (S.terms[k] || 0) + 1; var st = cs(cid); st.terms[k] = (st.terms[k] || 0) + 1; log("term", { id: cid, term: term, sec: openSec });
-      pop.innerHTML = "<b>" + esc(term) + "</b>" + esc(defOf(term, cid) || "No definition recorded.") + "<small>Looked up " + S.terms[k] + "× · logged</small>"; var r = t.getBoundingClientRect(); pop.style.left = Math.min(r.left, innerWidth - 360) + "px"; pop.style.top = (r.bottom + 8 + 120 > innerHeight ? r.top - 8 - 110 : r.bottom + 8) + "px"; pop.classList.add("show"); popFor = t; t.classList.add("on", "seen"); navCounts(); return; }
+    var bk = e.target.closest(".pop .back"); if (bk) { e.stopPropagation(); var prev = popStack.pop(); if (prev) showTerm(prev[0], prev[1], null, true); return; }
+    if (t) { e.preventDefault(); e.stopPropagation(); var nested = !!t.dataset.nested; if (popFor === t && !nested) { hidePop(); return; }
+      if (nested && popCur) popStack.push(popCur); else { hidePop(); popStack = []; }
+      var term = t.dataset.term, k = term.toLowerCase(), cid = t.dataset.cid || (TERMS[k] && TERMS[k].where[0]) || ""; S.terms[k] = (S.terms[k] || 0) + 1; if (cid && C[cid]) { var st = cs(cid); st.terms[k] = (st.terms[k] || 0) + 1; }
+      log("term", { id: cid && C[cid] ? cid : null, term: term, sec: openSec, nested: nested || null });
+      showTerm(term, cid, nested ? null : t); navCounts(); return; }
     var s = e.target.closest("[data-src]"); if (s) { var st2 = cs(s.dataset.cid); st2.src[s.dataset.src] = (st2.src[s.dataset.src] || 0) + 1; log("source", { id: s.dataset.cid, src: s.dataset.src }); }
     if (!e.target.closest(".pop")) hidePop();
   });
@@ -747,7 +811,7 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
   q.addEventListener("input", function () {
     var s = q.value.trim().toLowerCase(); if (s.length < 2) { res.hidden = true; return; } hits = [];
     ORDER.forEach(function (id) { var c = C[id].c; if (c.title.toLowerCase().indexOf(s) >= 0) hits.push({ id: id, t: c.title, d: c.tagline, w: 3 }); c.sections.forEach(function (sec) { var h = plain(sec.head); if (h.toLowerCase().indexOf(s) >= 0) hits.push({ id: id, k: sec.kind, t: h, d: c.title + " · " + (KIND[sec.kind] || ""), w: 2 }); }); });
-    Object.keys(TERMS).forEach(function (k) { if (k.indexOf(s) >= 0) hits.push({ id: TERMS[k].where[0], t: TERMS[k].label, d: "Term · " + TERMS[k].def.slice(0, 80), w: 1 }); });
+    Object.keys(TERMS).forEach(function (k) { if (k.indexOf(s) >= 0 && TERMS[k].where.length) hits.push({ id: TERMS[k].where[0], t: TERMS[k].label, d: "Term · " + plain(TERMS[k].def).slice(0, 80), w: 1 }); });
     hits.sort(function (a, b) { return b.w - a.w; }); hits = hits.slice(0, 10); sel = 0; drawRes();
   });
   function drawRes() { res.innerHTML = ""; if (!hits.length) { res.innerHTML = '<p class="empty" style="padding:8px">Nothing matches.</p>'; res.hidden = false; return; } hits.forEach(function (h, i) { var b = el("button", i === sel ? "sel" : "", "<b>" + esc(h.t) + "</b><span>" + esc(h.d) + "</span>"); b.type = "button"; b.onmousedown = function (e) { e.preventDefault(); pick(h); }; res.appendChild(b); }); res.hidden = false; }
@@ -776,14 +840,16 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
   scheme(new URLSearchParams(location.search).get("v") || S.scheme || "night");
 
   /* ---------- load ---------- */
+  var glossP = fetch("/practice/learn-telemetry/data/glossary.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : { terms: {} }; }).catch(function () { return { terms: {} }; });
   Promise.all(SHELVES.map(function (s) { return fetch("/practice/learn-telemetry/data/" + s[0] + ".json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(s[0]); return r.json(); }).then(function (d) { return [s[0], d]; }); }))
+    .then(function (all) { return glossP.then(function (g) { for (var t in (g.terms || {})) { var k = t.toLowerCase(); TERMS[k] = { label: t, def: g.terms[t], where: [], base: true }; } return all; }); })
     .then(function (all) {
       all.forEach(function (p) { var shelf = p[0]; GROUPS[shelf] = p[1].groups; p[1].groups.forEach(function (g) { g.concepts.forEach(function (c) {
         var secs = {}; (c.sections || []).forEach(function (s, i) { s.kind = s.kind && !secs[s.kind] ? s.kind : "s" + i; secs[s.kind] = s; });
         C[c.id] = { c: c, shelf: shelf, group: g.name, secs: secs }; ORDER.push(c.id);
         for (var t in (c.terms || {})) { var k = t.toLowerCase(); if (!TERMS[k]) TERMS[k] = { label: t, def: c.terms[t], where: [] }; TERMS[k].where.push(c.id); }
       }); }); });
-      render();
+      buildKey(); render();
     })
     .catch(function (e) { $("#view").innerHTML = '<p class="empty">Could not load the library (' + esc(e.message) + ").</p>"; });
 })();

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en" data-style="brand">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lab: three ways to teach one idea</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/practice/brand/wk-title.css">
+<style>
+@font-face { font-family: 'Inter'; font-weight: 100 900; font-display: swap; src: url('/pitchdeck-assets/fonts/inter-latin-wght-normal.woff2') format('woff2'); }
+/* One decision per axis, stored once. Three style experiments swap only these tokens. */
+:root { --r-pill: 999px; --r-card: 14px; --r-ctl: 10px; --gap: 16px; --ease: cubic-bezier(.22,.8,.24,1); --ease-in: cubic-bezier(.5,0,.75,0);
+  --body: 'Inter', 'Helvetica Neue', Arial, sans-serif; --num: 'Inter', sans-serif; }
+[data-style="brand"] { --bg: #091540; --panel: #0e1c4e; --panel-2: #13245c; --ink: #f3f0e9; --muted: rgba(243,240,233,.74); --faint: rgba(243,240,233,.5); --line: rgba(243,240,233,.12);
+  --a: #2f97c1; --a-ink: #071233; --a-soft: rgba(47,151,193,.16); --b: #ef767a; --b-soft: rgba(239,118,122,.16); --good: #6fd6b6; --cap-w: #f3f0e9;
+  --head: 'Wiskers Title', 'Montserrat Alternates', sans-serif; --head-w: 600; --shadow: 0 1px 0 rgba(255,255,255,.05) inset; color-scheme: dark; }
+[data-style="archive"] { --bg: #f2ece1; --panel: #fbf8f2; --panel-2: #efe7d9; --ink: #1d1a16; --muted: rgba(29,26,22,.76); --faint: rgba(29,26,22,.52); --line: rgba(29,26,22,.13);
+  --a: #8c2f39; --a-ink: #fbf8f2; --a-soft: rgba(140,47,57,.10); --b: #2c5d63; --b-soft: rgba(44,93,99,.12); --good: #2c6e49; --cap-w: #fbf8f2;
+  --head: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif; --head-w: 600; --shadow: 0 1px 2px rgba(29,26,22,.06); color-scheme: light; }
+[data-style="instrument"] { --bg: #0c0d10; --panel: #131519; --panel-2: #1a1d22; --ink: #e9ebee; --muted: rgba(233,235,238,.72); --faint: rgba(233,235,238,.45); --line: rgba(233,235,238,.1);
+  --a: #e8c547; --a-ink: #0c0d10; --a-soft: rgba(232,197,71,.12); --b: #6ea8fe; --b-soft: rgba(110,168,254,.13); --good: #7bd88f; --cap-w: #0c0d10;
+  --head: 'Inter', sans-serif; --head-w: 650; --num: ui-monospace, 'SF Mono', Menlo, monospace; --shadow: none; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { background: var(--bg); transition: background .4s; }
+body { margin: 0; color: var(--ink); font: 15px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
+.num { font-family: var(--num); font-variant-numeric: tabular-nums; }
+
+/* frame */
+.top { display: flex; align-items: center; gap: 20px; padding: 16px 32px; border-bottom: 1px solid var(--line); }
+.top a.back { color: var(--faint); font-size: 13px; text-decoration: none; } .top a.back:hover { color: var(--ink); }
+.top h1 { margin: 0; font: var(--head-w) 18px/1.2 var(--head); letter-spacing: -.01em; }
+.seg { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: var(--r-pill); }
+.seg button { padding: 6px 13px; border: 0; border-radius: var(--r-pill); background: none; color: var(--muted); font-size: 12.5px; font-weight: 500; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.spacer { flex: 1; }
+.tg { display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; color: var(--muted); font-size: 12.5px; cursor: pointer; }
+.tg .sw { position: relative; width: 30px; height: 17px; border-radius: 9px; background: var(--line); transition: background .2s; }
+.tg .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: var(--ink); transition: transform .25s var(--ease); }
+.tg[aria-checked="true"] .sw { background: var(--a); } .tg[aria-checked="true"] .sw::after { transform: translateX(13px); background: var(--a-ink); }
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr) 280px; min-height: calc(100vh - 62px); }
+.left { padding: 26px 18px 26px 32px; border-right: 1px solid var(--line); }
+.left h2 { margin: 0 0 2px; color: var(--faint); font: 600 10.5px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; }
+.topic { display: block; width: 100%; margin: 8px 0 0; padding: 10px 12px; border: 1px solid transparent; border-radius: var(--r-ctl); background: none; text-align: left; cursor: pointer; }
+.topic b { display: block; font: var(--head-w) 15px/1.25 var(--head); } .topic span { color: var(--faint); font-size: 12px; }
+.topic:hover { background: var(--panel); } .topic[aria-pressed="true"] { background: var(--panel); border-color: var(--line); }
+.forms { margin-top: 26px; }
+.form { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; width: 100%; padding: 9px 10px; border: 0; border-radius: var(--r-ctl); background: none; text-align: left; cursor: pointer; color: var(--muted); }
+.form i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; border: 1px solid var(--line); font: 600 11px/1 var(--num); font-style: normal; }
+.form b { display: block; color: var(--ink); font-weight: 600; font-size: 14px; } .form small { font-size: 12px; color: var(--faint); }
+.form:hover { background: var(--panel); }
+.form[aria-pressed="true"] { background: var(--panel); } .form[aria-pressed="true"] i { background: var(--a); color: var(--a-ink); border-color: var(--a); }
+.form[disabled] { opacity: .4; cursor: default; }
+.stage { padding: 30px 40px 60px; min-width: 0; }
+.stage > .el { max-width: 860px; margin: 0 auto; animation: enter .45s var(--ease) both; }
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+.eyebrow { margin: 0 0 6px; color: var(--a); font: 600 11px/1 var(--body); letter-spacing: .16em; text-transform: uppercase; }
+.el h2 { margin: 0 0 6px; font: var(--head-w) 30px/1.1 var(--head); letter-spacing: -.02em; }
+.el .lede { margin: 0 0 26px; color: var(--muted); max-width: 62ch; }
+.right { padding: 26px 24px; border-left: 1px solid var(--line); }
+.rec h3 { margin: 0 0 4px; font: 600 10.5px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+.rec p { margin: 0 0 14px; color: var(--faint); font-size: 12px; }
+.rec dl { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 7px 10px; font-size: 13px; }
+.rec dt { color: var(--muted); } .rec dd { margin: 0; text-align: right; font-family: var(--num); font-variant-numeric: tabular-nums; }
+.rec .log { margin-top: 18px; display: grid; gap: 4px; max-height: 40vh; overflow: auto; font-size: 11.5px; color: var(--faint); font-family: var(--num); }
+.rec .log div { animation: enter .3s var(--ease) both; }
+html.hide-rec .right { visibility: hidden; } html.hide-rec .pill .rd { opacity: 0; }
+@media (max-width: 1180px) { .layout { grid-template-columns: 220px minmax(0, 1fr); } .right { display: none; } }
+
+/* ---------- 1 · Read: the two-tone pill ---------- */
+.pills { display: grid; gap: 10px; }
+.pill { --fill: 0; position: relative; border-radius: 29px; background: var(--panel); box-shadow: var(--shadow); transition: border-radius .5s var(--ease), background .4s; }
+.pill.open { border-radius: 22px; }
+.ph { position: relative; display: grid; grid-template-columns: 58px 44px minmax(0, 1fr) auto; align-items: center; width: 100%; height: 58px; padding: 0 20px 0 0; border: 0; border-radius: 29px; background: none; text-align: left; cursor: pointer; overflow: hidden; isolation: isolate; }
+.ph::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 58px; background: var(--a); border-radius: 29px 0 0 29px; z-index: -1; transition: width .55s var(--ease); }
+.ph .fillbar { position: absolute; z-index: -2; left: 58px; top: 0; bottom: 0; width: calc((100% - 58px) * var(--fill)); background: var(--a-soft); transition: width .8s var(--ease); }
+.ph .n { color: var(--a-ink); font: 600 19px/1 var(--num); text-align: center; letter-spacing: -.02em; }
+.ph .w { width: 30px; height: 20px; margin-left: 4px; fill: var(--a); transition: transform .5s var(--ease); }
+.ph .t { font-size: 15.5px; font-weight: 600; line-height: 1.3; padding-right: 12px; }
+.ph .rd { color: var(--faint); font-size: 12px; white-space: nowrap; transition: opacity .3s; }
+.ph .rd.read { color: var(--good); }
+.ph:hover .w { transform: translateX(2px) rotate(-4deg); }
+.ph .wash { position: absolute; z-index: -1; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: var(--a); opacity: .22; pointer-events: none; }
+.pill.open .ph::before { width: 58px; }
+.pb { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s var(--ease); }
+.pill.open .pb { grid-template-rows: 1fr; }
+.pb > div { overflow: hidden; min-height: 0; }
+.pbody { padding: 6px 28px 22px 102px; }
+.pbody ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+.pbody li { position: relative; padding-left: 16px; color: var(--muted); max-width: 68ch; }
+.pbody li::before { content: ""; position: absolute; left: 0; top: .7em; width: 6px; height: 6px; border-radius: 50%; background: var(--a); }
+.pbody strong { color: var(--ink); }
+.formula { margin: 0 0 14px; padding: 14px 18px; border-radius: var(--r-ctl); background: var(--panel-2); font: 500 17px/1.7 'Iowan Old Style', Palatino, Georgia, serif; }
+.term { padding: 0 1px; border: 0; border-bottom: 1.5px dotted var(--a); background: none; font-weight: 600; color: var(--ink); cursor: help; }
+.term:hover, .term.on { background: var(--a-soft); }
+.ref { margin-left: 2px; padding: 0 4px; border-radius: 4px; background: var(--panel-2); color: var(--faint); font: 600 10px/1.5 var(--body); text-decoration: none; vertical-align: 2px; }
+.pop { position: fixed; z-index: 30; width: min(340px, 90vw); padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--panel); box-shadow: 0 18px 40px -16px rgba(0,0,0,.5); color: var(--muted); font-size: 13.5px; transform-origin: var(--ox, 0) 0; opacity: 0; transform: scale(.96); pointer-events: none; transition: opacity .16s, transform .2s var(--ease); }
+.pop.show { opacity: 1; transform: none; pointer-events: auto; }
+.pop b { display: block; color: var(--ink); font: var(--head-w) 14.5px/1.3 var(--head); margin-bottom: 3px; }
+
+/* ---------- 2 · Tool: the belief curve ---------- */
+.tool { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 26px; }
+.ctl h4 { margin: 0 0 8px; font: 600 10.5px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+.ctl .grp { margin-bottom: 22px; }
+.range { width: 100%; accent-color: var(--a); }
+.rlab { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; margin-bottom: 4px; }
+.chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.chips button { padding: 7px 4px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: none; color: var(--muted); font-size: 12px; line-height: 1.25; cursor: pointer; }
+.chips button small { display: block; color: var(--faint); font-size: 10.5px; }
+.chips button[aria-pressed="true"] { border-color: var(--a); background: var(--a-soft); color: var(--ink); }
+.counter { display: grid; grid-template-columns: 1fr auto auto auto; gap: 6px; align-items: center; margin-bottom: 6px; font-size: 13.5px; }
+.counter button { width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 8px; background: none; cursor: pointer; font-size: 15px; line-height: 1; }
+.counter button:hover { border-color: var(--a); }
+.counter output { min-width: 28px; text-align: center; font-family: var(--num); font-variant-numeric: tabular-nums; font-weight: 600; }
+.dots { display: flex; flex-wrap: wrap; gap: 4px; min-height: 12px; margin: 8px 0 0; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; animation: pop .35s var(--ease) both; }
+.dots i.r { background: var(--a); } .dots i.w { box-shadow: inset 0 0 0 1.5px var(--faint); }
+@keyframes pop { from { transform: scale(0); } }
+.quick { display: flex; gap: 6px; margin-top: 8px; }
+.quick button, .ghost { padding: 7px 11px; border: 1px solid var(--line); border-radius: var(--r-pill); background: none; color: var(--muted); font-size: 12px; cursor: pointer; }
+.quick button:hover, .ghost:hover { color: var(--ink); border-color: var(--a); }
+.chart { min-width: 0; }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.chart .ax { stroke: var(--line); } .chart text { fill: var(--faint); font: 500 11px var(--body); }
+.chart .prior { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.chart .post { fill: var(--a-soft); stroke: var(--a); stroke-width: 2.25; stroke-linejoin: round; }
+.chart .band { fill: var(--a); opacity: .16; }
+.chart .like { fill: none; stroke: var(--b); stroke-width: 1.5; }
+.chart .mean { stroke: var(--a); stroke-width: 1.5; }
+.chart .ml { fill: var(--ink); font-weight: 600; }
+.readouts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 18px; border-top: 1px solid var(--line); }
+.readouts div { padding: 14px 14px 0 0; }
+.readouts div + div { padding-left: 16px; border-left: 1px solid var(--line); }
+.readouts b { display: block; font: 600 28px/1 var(--num); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.readouts span { color: var(--faint); font-size: 12px; }
+.legend2 { display: flex; gap: 16px; margin-top: 10px; color: var(--faint); font-size: 12px; }
+.legend2 i { display: inline-block; width: 18px; height: 0; margin-right: 6px; vertical-align: 3px; border-top: 2px solid var(--a); }
+.legend2 i.p { border-top: 1.5px dashed var(--muted); } .legend2 i.l { border-top-color: var(--b); }
+.legend2 label { cursor: pointer; }
+
+/* ---------- 3 · Play: the jar ---------- */
+.game { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 30px; align-items: start; }
+.jarwrap { position: relative; }
+.jar { width: 100%; height: auto; display: block; }
+.jar .glass { fill: var(--panel); stroke: var(--line); stroke-width: 2; }
+.jar .m { transition: opacity .3s; }
+.tray { display: flex; flex-wrap: wrap; gap: 5px; min-height: 28px; margin-top: 12px; }
+.tray i { width: 16px; height: 16px; border-radius: 50%; }
+.tray i.c { background: var(--b); } .tray i.n { background: var(--muted); }
+.fly { position: fixed; z-index: 20; width: 16px; height: 16px; border-radius: 50%; pointer-events: none; }
+.round { display: flex; gap: 6px; margin-bottom: 14px; }
+.round span { width: 28px; height: 4px; border-radius: 2px; background: var(--line); } .round span.on { background: var(--a); } .round span.done { background: var(--good); }
+.prompt { margin: 0 0 6px; font: var(--head-w) 20px/1.3 var(--head); }
+.hint { margin: 0 0 16px; padding: 10px 12px; border-left: 3px solid var(--b); background: var(--b-soft); border-radius: 0 var(--r-ctl) var(--r-ctl) 0; font-size: 13.5px; color: var(--muted); }
+.track { position: relative; height: 64px; margin: 18px 6px 6px; touch-action: none; cursor: pointer; }
+.track .rail { position: absolute; left: 0; right: 0; top: 30px; height: 4px; border-radius: 2px; background: var(--line); }
+.track .tick { position: absolute; top: 40px; transform: translateX(-50%); color: var(--faint); font-size: 11px; }
+.track .handle { position: absolute; top: 18px; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; background: var(--a); box-shadow: 0 0 0 5px var(--a-soft); cursor: grab; transition: box-shadow .2s; }
+.track .handle:active { cursor: grabbing; box-shadow: 0 0 0 9px var(--a-soft); }
+.track .hv { position: absolute; top: -6px; transform: translateX(-50%); font: 600 15px/1 var(--num); font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.track .ghostm { position: absolute; top: 22px; width: 3px; height: 20px; margin-left: -1.5px; border-radius: 2px; }
+.track .truth { background: var(--good); } .track .bayes { background: var(--b); }
+.track .gl { position: absolute; top: 46px; transform: translateX(-50%); font-size: 11px; white-space: nowrap; }
+.actions { display: flex; gap: 8px; align-items: center; margin-top: 16px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 0; border-radius: var(--r-pill); background: var(--a); color: var(--a-ink); font-weight: 600; font-size: 14px; cursor: pointer; transition: transform .12s, filter .2s; }
+.btn:hover { filter: brightness(1.07); } .btn:active { transform: scale(.97); } .btn[disabled] { opacity: .45; cursor: default; }
+kbd { padding: 1px 6px; border: 1px solid currentColor; border-bottom-width: 2px; border-radius: 5px; font: 600 10.5px/1.4 var(--body); opacity: .7; }
+.verdict { margin-top: 18px; padding: 16px 18px; border-radius: var(--r-card); background: var(--panel); animation: enter .4s var(--ease) both; }
+.verdict b { font: var(--head-w) 18px/1.3 var(--head); }
+.verdict p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+.spark { width: 100%; height: auto; margin-top: 12px; overflow: visible; }
+.spark text { fill: var(--faint); font: 500 10px var(--body); }
+
+/* ---------- calibration: which side has more ---------- */
+.flash { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.flash .side { position: relative; aspect-ratio: 1.25; border-radius: var(--r-card); background: var(--panel); overflow: hidden; }
+.flash .side svg { width: 100%; height: 100%; }
+.flash .side .k { position: absolute; left: 12px; bottom: 10px; color: var(--faint); font-size: 12px; }
+.flash .side.pick { box-shadow: inset 0 0 0 2px var(--a); }
+.confrow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 14px; }
+.confrow button { padding: 10px 6px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: none; cursor: pointer; font-size: 13px; }
+.confrow button b { display: block; font: 600 17px/1.1 var(--num); }
+.confrow button small { color: var(--faint); font-size: 11px; }
+.confrow button:hover { border-color: var(--a); background: var(--a-soft); }
+.status { min-height: 22px; margin-top: 12px; color: var(--muted); font-size: 13.5px; }
+.status .ok { color: var(--good); font-weight: 600; } .status .no { color: var(--b); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="/practice/learn-telemetry/">← Library</a>
+  <h1>Lab · three ways to teach one idea</h1>
+  <span class="spacer"></span>
+  <div class="seg" id="styles" role="group" aria-label="Style experiment"><button type="button" data-s="brand">Brand</button><button type="button" data-s="archive">Archive</button><button type="button" data-s="instrument">Instrument</button></div>
+  <button type="button" class="tg" id="rectg" role="switch" aria-checked="true">What's recorded <span class="sw"></span></button>
+</header>
+<div class="layout">
+  <aside class="left">
+    <h2>Topic</h2>
+    <button type="button" class="topic" data-t="bayes"><b>Updating a belief</b><span>Beta-binomial, the conjugate prior</span></button>
+    <button type="button" class="topic" data-t="cal"><b>Knowing what you know</b><span>Calibration and the Brier score</span></button>
+    <div class="forms"><h2>Form</h2>
+      <button type="button" class="form" data-f="read"><i>1</i><span><b>Read</b><small>The memo box, redesigned</small></span></button>
+      <button type="button" class="form" data-f="tool"><i>2</i><span><b>Tool</b><small>A graph you can push</small></span></button>
+      <button type="button" class="form" data-f="play"><i>3</i><span><b>Play</b><small>A short game</small></span></button>
+    </div>
+  </aside>
+  <main class="stage" id="stage"></main>
+  <aside class="right rec" id="rec"><h3>What's recorded</h3><p>Live, from this element. Stored in this browser.</p><dl id="recdl"></dl><div class="log" id="reclog"></div></aside>
+</div>
+<div class="pop" id="pop"></div>
+<script>
+(function () {
+  "use strict";
+  var KEY = "wk-learn-lab-v1", $ = function (s, r) { return (r || document).querySelector(s); };
+  function el(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function fmt(ms) { var s = Math.round(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+  function pct(x) { return Math.round(x * 100) + "%"; }
+  var S; try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
+  S.ev = S.ev || []; S.sec = S.sec || {}; S.tool = S.tool || { changes: 0, states: {} }; S.jar = S.jar || { rounds: [] }; S.cal = S.cal || { trials: [] }; S.style = S.style || "brand"; if (S.rec == null) S.rec = true;
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function log(type, d) { var e = { t: Date.now(), type: type }; for (var k in d || {}) e[k] = d[k]; S.ev.push(e); if (S.ev.length > 1500) S.ev.splice(0, 300); save(); var lg = $("#reclog"); if (lg) { var row = el("div", "", new Date(e.t).toLocaleTimeString("en-GB") + " " + esc(type) + (d ? " " + esc(Object.keys(d).map(function (k) { return k + "=" + d[k]; }).join(" ")) : "")); lg.prepend(row); while (lg.children.length > 40) lg.lastChild.remove(); } }
+  var cur = { t: "bayes", f: "read" }, DATA = {}, recRows = function () { return []; };
+  function rec() { var dl = $("#recdl"); dl.innerHTML = ""; recRows().forEach(function (r) { dl.appendChild(el("dt", "", esc(r[0]))); dl.appendChild(el("dd", "", esc(r[1]))); }); }
+  setInterval(rec, 500);
+
+  /* style and record switches */
+  function style(s) { document.documentElement.dataset.style = s; document.querySelectorAll("#styles button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.s === s ? "true" : "false"); }); S.style = s; save(); if (cur.f === "tool" && toolDraw) toolDraw(); }
+  document.querySelectorAll("#styles button").forEach(function (b) { b.onclick = function () { style(b.dataset.s); log("style", { s: b.dataset.s }); }; });
+  var rt = $("#rectg"); function recUi() { document.documentElement.classList.toggle("hide-rec", !S.rec); rt.setAttribute("aria-checked", S.rec ? "true" : "false"); }
+  rt.onclick = function () { S.rec = !S.rec; recUi(); save(); };
+  style(S.style); recUi();
+
+  /* navigation */
+  var FORMS = { bayes: ["read", "tool", "play"], cal: ["read", "play"] };
+  function show() {
+    stopAll();
+    document.querySelectorAll(".topic").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.t === cur.t ? "true" : "false"); });
+    document.querySelectorAll(".form").forEach(function (b) { var ok = FORMS[cur.t].indexOf(b.dataset.f) >= 0; b.disabled = !ok; b.title = ok ? "" : "Not every idea needs a tool: this one is clearer read and played."; b.setAttribute("aria-pressed", b.dataset.f === cur.f ? "true" : "false"); });
+    var st = $("#stage"); st.innerHTML = ""; $("#reclog").innerHTML = "";
+    var box = el("section", "el"); st.appendChild(box);
+    ({ read: vRead, tool: vTool, play: cur.t === "bayes" ? vJar : vFlash })[cur.f](box);
+    log("view", { topic: cur.t, form: cur.f }); rec();
+  }
+  document.querySelectorAll(".topic").forEach(function (b) { b.onclick = function () { cur.t = b.dataset.t; if (FORMS[cur.t].indexOf(cur.f) < 0) cur.f = "read"; show(); }; });
+  document.querySelectorAll(".form").forEach(function (b) { b.onclick = function () { if (!b.disabled) { cur.f = b.dataset.f; show(); } }; });
+  var stoppers = []; function stopAll() { stoppers.forEach(function (f) { f(); }); stoppers = []; toolDraw = null; hidePop(); }
+
+  /* ================= 1 · Read ================= */
+  var CONCEPT = { bayes: "beta-binomial", cal: "brier-calibration" };
+  function rich(s, c) {
+    return esc(s).replace(/\[\[([^\]]+)\]\]/g, function (_, t) { return '<button type="button" class="term" data-term="' + t + '">' + t + "</button>"; }).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/\[(s\d+)\]/g, function (_, sid) { var src = (c.sources || []).filter(function (x) { return x.id === sid; })[0]; return src ? '<a class="ref" href="' + esc(src.url) + '" target="_blank" rel="noopener" title="' + esc(src.label) + '">' + (c.sources.indexOf(src) + 1) + "</a>" : ""; });
+  }
+  function vRead(box) {
+    var c = DATA[CONCEPT[cur.t]]; if (!c) { box.innerHTML = '<p class="lede">Loading.</p>'; return; }
+    box.appendChild(el("p", "eyebrow", "Read"));
+    box.appendChild(el("h2", "", esc(c.title)));
+    box.appendChild(el("p", "lede", "Six boxes, read in order. The number sits in the cap; the bar fills as you read; it opens from where you click."));
+    var list = el("div", "pills"), open = null, since = 0, lastX = {}, words = function (s) { return (s.bullets || []).join(" ").split(/\s+/).length + (s.formula ? 12 : 0); };
+    function st(k) { return S.sec[c.id + ":" + k] || (S.sec[c.id + ":" + k] = { ms: 0, opens: 0 }); }
+    function expect(s) { return Math.max(4000, words(s) / 230 * 60000); }
+    function depthOf(s) { var r = st(s.kind).ms / expect(s); return !st(s.kind).ms ? "" : r < .25 ? "glanced" : r < .7 ? "skimmed" : r < 1.6 ? "read" : "studied"; }
+    var rows = c.sections.map(function (s, i) {
+      var p = el("div", "pill"), h = el("button", "ph"); h.type = "button"; h.setAttribute("aria-expanded", "false");
+      h.innerHTML = '<span class="fillbar"></span><span class="n">' + (i + 1) + '</span><svg class="w" viewBox="0 0 165 108.2" aria-hidden="true"><use href="/practice/brand/wk-w.svg#w"></use></svg><span class="t">' + esc(s.head) + '</span><span class="rd num"></span>';
+      var pb = el("div", "pb"), inner = el("div"), body = el("div", "pbody");
+      if (s.formula) body.appendChild(el("div", "formula", s.formula));
+      var ul = el("ul"); s.bullets.forEach(function (b) { ul.appendChild(el("li", "", rich(b, c))); }); body.appendChild(ul);
+      inner.appendChild(body); pb.appendChild(inner); p.appendChild(h); p.appendChild(pb); list.appendChild(p);
+      h.addEventListener("click", function (e) { var r = h.getBoundingClientRect(); var x = e.clientX ? e.clientX - r.left : r.width / 2, y = e.clientY ? e.clientY - r.top : r.height / 2; wash(h, x, y); toggle(i, x); });
+      return { s: s, p: p, h: h, body: body };
+    });
+    function paint(i) { var r = rows[i], m = st(r.s.kind).ms, f = Math.min(1, m / (expect(r.s) * 1.6)); r.h.style.setProperty("--fill", f.toFixed(3)); var rd = r.h.querySelector(".rd"), d = depthOf(r.s); rd.textContent = m ? fmt(m) + " · " + d : ""; rd.classList.toggle("read", d === "read" || d === "studied"); }
+    function wash(h, x, y) { var w = el("span", "wash"); w.style.left = x + "px"; w.style.top = y + "px"; h.appendChild(w); var big = Math.hypot(Math.max(x, h.offsetWidth - x), 58) / 10 * 2.2; w.animate([{ transform: "scale(0)", opacity: .3 }, { transform: "scale(" + big + ")", opacity: 0 }], { duration: 650, easing: "cubic-bezier(.22,.8,.24,1)" }).onfinish = function () { w.remove(); }; }
+    function reveal(r, x, opening) {
+      r.body.getAnimations().forEach(function (an) { an.cancel(); });
+      var diag = Math.hypot(Math.max(x, r.body.offsetWidth - x), r.body.offsetHeight || 300) + 20;
+      var a = r.body.animate([{ clipPath: "circle(0px at " + x + "px 0px)", opacity: .4 }, { clipPath: "circle(" + diag + "px at " + x + "px 0px)", opacity: 1 }], { duration: opening ? 620 : 380, easing: opening ? "cubic-bezier(.22,.8,.24,1)" : "cubic-bezier(.5,0,.75,0)", direction: opening ? "normal" : "reverse", fill: "both" });
+      return a;
+    }
+    function close(why) { if (open == null) return; var r = rows[open], i = open, x = lastX[i] || 80; open = null; log("close", { sec: i + 1, ms: Math.round(st(r.s.kind).ms), why: why }); var a = reveal(r, x, false); r.p.classList.remove("open"); r.h.setAttribute("aria-expanded", "false"); a.onfinish = function () { a.cancel(); }; }
+    function toggle(i, x) { if (open === i) { close("toggle"); return; } close(open == null ? "-" : "switch"); var r = rows[i]; open = i; since = Date.now(); lastX[i] = x; st(r.s.kind).opens++; r.p.classList.add("open"); r.h.setAttribute("aria-expanded", "true"); reveal(r, x, true); log("open", { sec: i + 1 }); }
+    var tick = setInterval(function () { if (open != null && !document.hidden) { st(rows[open].s.kind).ms += 250; paint(open); } }, 250);
+    stoppers.push(function () { clearInterval(tick); save(); });
+    rows.forEach(function (_, i) { paint(i); });
+    box.appendChild(list);
+    recRows = function () { var tot = 0, opened = 0, deep = 0; rows.forEach(function (r) { var x = st(r.s.kind); tot += x.ms; if (x.opens) opened++; var d = depthOf(r.s); if (d === "read" || d === "studied") deep++; }); return [["Open now", open == null ? "none" : "box " + (open + 1)], ["Boxes opened", opened + " of " + rows.length], ["Read in full", deep + " of " + rows.length], ["Time in boxes", fmt(tot)], ["Terms looked up", String((S.termN || 0))]]; };
+  }
+  /* term popover, scales from the term */
+  var pop = $("#pop"), popOn = null;
+  function hidePop() { pop.classList.remove("show"); if (popOn) popOn.classList.remove("on"); popOn = null; }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest(".term"); if (!t) { if (!e.target.closest(".pop")) hidePop(); return; }
+    e.stopPropagation(); if (popOn === t) { hidePop(); return; } hidePop();
+    var c = DATA[CONCEPT[cur.t]], term = t.dataset.term, def = (c.terms || {})[term] || GLOSS[term.toLowerCase()] || "";
+    for (var k in (c.terms || {})) if (k.toLowerCase() === term.toLowerCase()) def = c.terms[k];
+    pop.innerHTML = "<b>" + esc(term) + "</b>" + esc(def).replace(/\[\[([^\]]+)\]\]/g, "<strong>$1</strong>"); var r = t.getBoundingClientRect();
+    pop.style.left = Math.min(r.left, innerWidth - 360) + "px"; pop.style.top = r.bottom + 8 + "px"; pop.style.setProperty("--ox", Math.max(0, r.left - Math.min(r.left, innerWidth - 360)) + "px");
+    pop.classList.add("show"); popOn = t; t.classList.add("on"); S.termN = (S.termN || 0) + 1; log("term", { term: term });
+  });
+
+  /* ================= 2 · Tool: the belief curve ================= */
+  function lgamma(z) { var g = 7, p = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7]; if (z < .5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - lgamma(1 - z); z -= 1; var x = p[0]; for (var i = 1; i < g + 2; i++) x += p[i] / (z + i); var t = z + g + .5; return .5 * Math.log(2 * Math.PI) + (z + .5) * Math.log(t) - t + Math.log(x); }
+  function bpdf(x, a, b) { if (x <= 0 || x >= 1) return 0; return Math.exp((a - 1) * Math.log(x) + (b - 1) * Math.log(1 - x) - (lgamma(a) + lgamma(b) - lgamma(a + b))); }
+  function bq(a, b, q) { var n = 400, acc = 0, dx = 1 / n, tot = 0, i, v = []; for (i = 1; i < n; i++) { v.push(bpdf(i * dx, a, b)); } tot = v.reduce(function (s, x) { return s + x; }, 0); for (i = 0; i < v.length; i++) { acc += v[i] / tot; if (acc >= q) return (i + 1) * dx; } return 1; }
+  var toolDraw = null;
+  function vTool(box) {
+    box.appendChild(el("p", "eyebrow", "Tool"));
+    box.appendChild(el("h2", "", "The belief curve"));
+    box.appendChild(el("p", "lede", "Say what you believed about someone's hit rate and how firmly, then add what you see. The dashed curve is your starting belief, the filled one is where it lands. The shaded band holds the true rate 80% of the time."));
+    var T = S.toolState || { guess: .5, firm: 2, hits: 0, miss: 0 }; S.toolState = T;
+    var FIRM = [[2, "Barely", "2 answers' worth"], [10, "Somewhat", "10 answers"], [40, "Firmly", "40 answers"]];
+    var g = el("div", "tool"), ctl = el("div", "ctl"), ch = el("div", "chart");
+    ctl.innerHTML = '<div class="grp"><h4>Before you look</h4><div class="rlab"><span>Your guess</span><b class="num" id="gv"></b></div><input class="range" id="gs" type="range" min="1" max="99" step="1" aria-label="Your starting guess"><div class="rlab" style="margin-top:12px"><span>How firmly</span></div><div class="chips" id="firm"></div></div>' +
+      '<div class="grp"><h4>What you see</h4><div class="counter"><span>Right answers</span><button type="button" data-d="h-1" aria-label="One fewer right">−</button><output id="hv" class="num"></output><button type="button" data-d="h1" aria-label="One more right">+</button></div><div class="counter"><span>Wrong answers</span><button type="button" data-d="m-1" aria-label="One fewer wrong">−</button><output id="mv" class="num"></output><button type="button" data-d="m1" aria-label="One more wrong">+</button></div><div class="dots" id="dots"></div><div class="quick"><button type="button" id="q10">+10 at 70%</button><button type="button" id="qclr">Clear</button></div></div>';
+    ch.innerHTML = '<svg id="bc" viewBox="0 0 600 300" role="img" aria-label="Belief curve"></svg><div class="legend2"><span><i class="p"></i>Before</span><span><i></i>After</span><label><input type="checkbox" id="lk"> <i class="l"></i>Data alone</label></div><div class="readouts"><div><b id="ro1"></b><span>Best estimate</span></div><div><b id="ro2"></b><span>80% range</span></div><div><b id="ro3"></b><span>Of the answer comes from the data</span></div></div>';
+    g.appendChild(ctl); g.appendChild(ch); box.appendChild(g);
+    var gs = $("#gs", ctl), firm = $("#firm", ctl), showLike = false;
+    FIRM.forEach(function (f) { var b = el("button", "", f[1] + "<small>" + f[2] + "</small>"); b.type = "button"; b.dataset.v = f[0]; b.onclick = function () { T.firm = f[0]; change("firm", f[1]); }; firm.appendChild(b); });
+    gs.value = Math.round(T.guess * 100); gs.oninput = function () { T.guess = gs.value / 100; change("guess", gs.value + "%", true); }; gs.onchange = function () { log("guess", { v: gs.value + "%" }); };
+    ctl.querySelectorAll(".counter button").forEach(function (b) { b.onclick = function () { var d = b.dataset.d, k = d[0] === "h" ? "hits" : "miss", n = +d.slice(1); T[k] = Math.max(0, Math.min(200, T[k] + n)); change(k, T[k]); }; });
+    $("#q10", ctl).onclick = function () { T.hits += 7; T.miss += 3; change("plus10", "7/3"); };
+    $("#qclr", ctl).onclick = function () { T.hits = 0; T.miss = 0; change("clear", 0); };
+    $("#lk", ch).onchange = function (e) { showLike = e.target.checked; log("data-alone", { on: showLike }); target(); };
+    var A = { a: 1, b: 1, pa: 1, pb: 1 }, goal = {}, raf = 0;
+    function change(what, v, quiet) { S.tool.changes++; S.tool.states[T.firm + ":" + (T.hits + T.miss > 0 ? "data" : "none")] = 1; if (!quiet) log("set", { what: what, v: v }); save(); sync(); target(); }
+    function sync() { $("#gv", ctl).textContent = Math.round(T.guess * 100) + "%"; firm.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.v === T.firm ? "true" : "false"); }); $("#hv", ctl).textContent = T.hits; $("#mv", ctl).textContent = T.miss;
+      var d = $("#dots", ctl), want = Math.min(60, T.hits + T.miss), have = d.children.length; if (have > want) { while (d.children.length > want) d.lastChild.remove(); } else { var seq = []; for (var i = 0; i < want; i++) seq.push(i < Math.round(want * T.hits / Math.max(1, T.hits + T.miss)) ? "r" : "w"); d.innerHTML = ""; seq.forEach(function (s, i) { var x = el("i", s); x.style.animationDelay = (i >= have ? (i - have) * 18 : 0) + "ms"; if (i < have) x.style.animation = "none"; d.appendChild(x); }); } }
+    function target() { var pa = T.guess * T.firm, pb = (1 - T.guess) * T.firm; goal = { pa: pa, pb: pb, a: pa + T.hits, b: pb + T.miss }; cancelAnimationFrame(raf); var start = performance.now(), from = { a: A.a, b: A.b, pa: A.pa, pb: A.pb };
+      (function step(now) { var k = Math.min(1, (now - start) / 420), e = 1 - Math.pow(1 - k, 3); ["a", "b", "pa", "pb"].forEach(function (z) { A[z] = from[z] + (goal[z] - from[z]) * e; }); draw(); if (k < 1) raf = requestAnimationFrame(step); })(start); }
+    function draw() {
+      var svg = $("#bc", ch); if (!svg) return; var W = 600, H = 300, L = 40, R = 588, T0 = 26, B = 262, n = 200, xs = [], post = [], pri = [], lik = [];
+      for (var i = 1; i < n; i++) { var x = i / n; xs.push(x); post.push(bpdf(x, A.a, A.b)); pri.push(bpdf(x, A.pa, A.pb)); lik.push(bpdf(x, T.hits + 1, T.miss + 1)); }
+      var mx = Math.max.apply(null, post.concat(pri).concat(showLike ? lik : [])) * 1.08 || 1;
+      var X = function (x) { return L + x * (R - L); }, Y = function (y) { return B - y / mx * (B - T0); };
+      function line(arr) { return arr.map(function (y, i) { return (i ? "L" : "M") + X(xs[i]).toFixed(1) + " " + Y(y).toFixed(1); }).join(""); }
+      var lo = bq(A.a, A.b, .1), hi = bq(A.a, A.b, .9), mean = A.a / (A.a + A.b), band = "M" + X(lo) + " " + B;
+      xs.forEach(function (x, i) { if (x >= lo && x <= hi) band += "L" + X(x).toFixed(1) + " " + Y(post[i]).toFixed(1); }); band += "L" + X(hi) + " " + B + "Z";
+      var o = '<path class="ax" d="M' + L + " " + B + "H" + R + '"/>';
+      [0, .25, .5, .75, 1].forEach(function (t) { o += '<text x="' + X(t) + '" y="' + (B + 20) + '" text-anchor="middle">' + pct(t) + "</text>"; });
+      o += '<text x="' + R + '" y="' + (B + 36) + '" text-anchor="end">their true hit rate</text>';
+      o += '<path class="band" d="' + band + '"/><path class="post" d="' + line(post) + "L" + X(xs[xs.length - 1]) + " " + B + "L" + X(xs[0]) + " " + B + 'Z"/>';
+      o += '<path class="prior" d="' + line(pri) + '"/>' + (showLike && T.hits + T.miss ? '<path class="like" d="' + line(lik) + '"/>' : "");
+      var my = Y(bpdf(mean, A.a, A.b)); o += '<path class="mean" d="M' + X(mean).toFixed(1) + " " + B + "V" + Math.max(T0, my).toFixed(1) + '"/><text class="ml" x="' + X(mean).toFixed(1) + '" y="' + Math.max(14, my - 8).toFixed(1) + '" text-anchor="middle">' + pct(mean) + "</text>";
+      svg.innerHTML = o;
+      $("#ro1", ch).textContent = pct(mean); $("#ro2", ch).textContent = pct(lo) + "–" + pct(hi); var nd = T.hits + T.miss; $("#ro3", ch).textContent = pct(nd / (nd + T.firm));
+    }
+    toolDraw = draw; sync(); target();
+    stoppers.push(function () { cancelAnimationFrame(raf); });
+    recRows = function () { var nd = T.hits + T.miss; return [["Controls touched", String(S.tool.changes)], ["Prior tried", Object.keys(S.tool.states).map(function (k) { return k.split(":")[0]; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).length + " of 3 strengths"], ["Answers added", String(nd)], ["Data's share now", pct(nd / (nd + T.firm))], ["Data-alone line", showLike ? "on" : "off"]]; };
+  }
+
+  /* ================= 3 · Play: the jar ================= */
+  var ROUNDS = [{ draws: 10, hint: null }, { draws: 4, hint: "Jars from this shelf usually hold about a fifth coral. You've seen hundreds." , prior: [4, 16] }, { draws: 24, hint: null }];
+  function vJar(box) {
+    box.appendChild(el("p", "eyebrow", "Play"));
+    box.appendChild(el("h2", "", "Can you beat the maths?"));
+    box.appendChild(el("p", "lede", "Each jar hides some mix of coral and grey marbles. Draw them one at a time and keep your guess of the coral share up to date. At the end we compare you with a Bayesian guess that saw the same marbles."));
+    var r = 0, game; start();
+    function start() {
+      var R = ROUNDS[r], truth = R.prior ? Math.min(.9, Math.max(.05, 0.12 + Math.random() * .2)) : .15 + Math.random() * .7;
+      game = { r: r, p0: R.prior ? R.prior[0] / (R.prior[0] + R.prior[1]) : .5, truth: truth, drawn: [], guesses: [], guess: .5, bayes: [], t0: Date.now(), moves: 0 };
+      var g = el("div", "game"), left = el("div", "jarwrap"), right = el("div");
+      var rd = el("div", "round"); ROUNDS.forEach(function (_, i) { rd.appendChild(el("span", i < r ? "done" : i === r ? "on" : "")); });
+      left.innerHTML = jarSvg(truth); var tray = el("div", "tray"); left.appendChild(tray);
+      right.appendChild(rd); right.appendChild(el("p", "prompt", "Jar " + (r + 1) + " of 3 · " + R.draws + " draws"));
+      if (R.hint) right.appendChild(el("div", "hint", R.hint));
+      right.appendChild(el("p", "", '<span style="color:var(--faint);font-size:13px">Your guess of the coral share. Drag it, or use ← →.</span>'));
+      var tr = el("div", "track"); tr.innerHTML = '<div class="rail"></div>' + [0, .25, .5, .75, 1].map(function (t) { return '<span class="tick" style="left:' + t * 100 + '%">' + pct(t) + "</span>"; }).join("") + '<div class="handle" role="slider" tabindex="0" aria-label="Your guess" aria-valuemin="0" aria-valuemax="100"></div><span class="hv"></span>';
+      right.appendChild(tr);
+      var act = el("div", "actions"), drawB = el("button", "btn", 'Draw a marble <kbd>Space</kbd>'), lockB = el("button", "ghost", "Lock in my guess"); drawB.type = lockB.type = "button"; act.appendChild(drawB); act.appendChild(lockB); right.appendChild(act);
+      var out = el("div"); right.appendChild(out);
+      g.appendChild(left); g.appendChild(right); var old = box.querySelector(".game"); if (old) old.replaceWith(g); else box.appendChild(g);
+      var h = tr.querySelector(".handle"), hv = tr.querySelector(".hv");
+      function setG(v, by) { game.guess = Math.max(0, Math.min(1, v)); h.style.left = game.guess * 100 + "%"; hv.style.left = game.guess * 100 + "%"; hv.textContent = pct(game.guess); h.setAttribute("aria-valuenow", Math.round(game.guess * 100)); if (by) game.moves++; }
+      setG(.5);
+      function fromX(e) { var b = tr.getBoundingClientRect(); return (e.clientX - b.left) / b.width; }
+      var drag = false; tr.addEventListener("pointerdown", function (e) { if (game.done) return; drag = true; tr.setPointerCapture(e.pointerId); setG(fromX(e), true); });
+      tr.addEventListener("pointermove", function (e) { if (drag) setG(fromX(e), true); }); tr.addEventListener("pointerup", function () { if (drag) { drag = false; log("guess", { v: pct(game.guess), after: game.drawn.length }); } });
+      function key(e) { if (e.target.matches && e.target.matches("input")) return; if (game.done) { if (e.key === "Enter" && game.next) game.next(); return; } if (e.key === " ") { e.preventDefault(); drawB.click(); } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); setG(game.guess + (e.key === "ArrowRight" ? .01 : -.01) * (e.shiftKey ? 5 : 1), true); } else if (e.key === "Enter") lockB.click(); }
+      document.addEventListener("keydown", key); stoppers.push(function () { document.removeEventListener("keydown", key); });
+      drawB.onclick = function () {
+        if (game.drawn.length >= R.draws || game.done) return;
+        game.guesses.push(game.guess);
+        var coral = Math.random() < truth; game.drawn.push(coral ? 1 : 0);
+        var pa = R.prior ? R.prior[0] : 1, pb = R.prior ? R.prior[1] : 1, k = game.drawn.reduce(function (s, x) { return s + x; }, 0);
+        game.bayes.push((pa + k) / (pa + pb + game.drawn.length));
+        var ms = left.querySelectorAll(".m:not(.gone)"), pick = null; ms.forEach(function (m) { if (!pick && m.dataset.c === (coral ? "1" : "0")) pick = m; });
+        var start = pick ? pick.getBoundingClientRect() : left.getBoundingClientRect(); if (pick) { pick.classList.add("gone"); pick.style.opacity = 0; }
+        var dot = el("i", coral ? "c" : "n"); dot.style.visibility = "hidden"; tray.appendChild(dot); var end = dot.getBoundingClientRect();
+        var fly = el("span", "fly"); fly.style.background = coral ? "var(--b)" : "var(--muted)"; fly.style.left = start.left + "px"; fly.style.top = start.top + "px"; document.body.appendChild(fly);
+        fly.animate([{ transform: "translate(0,0)" }, { transform: "translate(" + (end.left - start.left) / 2 + "px," + Math.min(-40, (end.top - start.top) / 2 - 60) + "px)", offset: .45 }, { transform: "translate(" + (end.left - start.left) + "px," + (end.top - start.top) + "px)" }], { duration: 520, easing: "cubic-bezier(.3,.7,.3,1)" }).onfinish = function () { fly.remove(); dot.style.visibility = ""; };
+        log("draw", { n: game.drawn.length, coral: coral ? 1 : 0, guess: pct(game.guess) });
+        drawB.innerHTML = game.drawn.length >= R.draws ? "All drawn" : 'Draw a marble <kbd>Space</kbd>'; drawB.disabled = game.drawn.length >= R.draws;
+        if (game.drawn.length >= R.draws) lockB.classList.add("btn"), lockB.classList.remove("ghost");
+      };
+      lockB.onclick = function () {
+        if (game.done) return; game.done = true; game.guesses.push(game.guess); drawB.disabled = true; lockB.disabled = true;
+        var n = game.drawn.length, k = game.drawn.reduce(function (s, x) { return s + x; }, 0), pa = R.prior ? R.prior[0] : 1, pb = R.prior ? R.prior[1] : 1, bayes = (pa + k) / (pa + pb + n), raw = n ? k / n : .5;
+        var you = Math.abs(game.guess - truth), them = Math.abs(bayes - truth), win = you <= them;
+        var tb = el("div", "ghostm truth"); tb.style.left = truth * 100 + "%"; var tl = el("span", "gl", '<span style="color:var(--good)">true ' + pct(truth) + "</span>"); tl.style.left = truth * 100 + "%";
+        var bb = el("div", "ghostm bayes"); bb.style.left = bayes * 100 + "%"; tr.appendChild(tb); tr.appendChild(bb); tr.appendChild(tl);
+        [tb, bb].forEach(function (m, i) { m.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], { duration: 400, delay: i * 120, easing: "cubic-bezier(.22,.8,.24,1)", fill: "both" }); });
+        var res = { round: r + 1, n: n, truth: truth, you: game.guess, bayes: bayes, raw: raw, win: win, moves: game.moves, ms: Date.now() - game.t0 }; S.jar.rounds.push(res); save();
+        log("lock", { round: r + 1, you: pct(game.guess), bayes: pct(bayes), truth: pct(truth), win: win });
+        var lesson = R.prior ? "With only " + n + " marbles, the shelf's history should pull you towards a fifth. That pull is the prior: " + (Math.abs(raw - truth) > them ? "the marbles alone said " + pct(raw) + ", the prior fixed it." : "here the marbles happened to agree with it.") : n < 12 ? "With " + n + " marbles, the honest answer is still a wide range. The Bayesian guess starts at 50% and moves one marble at a time." : "With " + n + " marbles, you and the maths should land close: data swamps the starting guess.";
+        var v = el("div", "verdict", "<b>" + (win ? "You beat the maths" : "The maths was closer") + " · off by " + Math.round(you * 100) + " points against its " + Math.round(them * 100) + "</b><p>" + lesson + "</p>");
+        v.appendChild(spark(game, truth)); out.appendChild(v);
+        var nx = el("button", "btn", r < ROUNDS.length - 1 ? 'Next jar <kbd>Enter</kbd>' : 'Play again <kbd>Enter</kbd>'); nx.type = "button"; nx.style.marginTop = "14px"; game.next = function () { r = (r + 1) % ROUNDS.length; if (r === 0) S.jar.rounds = S.jar.rounds.slice(-30); start(); }; nx.onclick = game.next; out.appendChild(nx);
+      };
+    }
+    function jarSvg(truth) { var o = '<svg class="jar" viewBox="0 0 200 240" aria-hidden="true"><path class="glass" d="M58 20h84v18c22 10 36 30 36 58v104c0 16-12 28-28 28H50c-16 0-28-12-28-28V96c0-28 14-48 36-58z"/>', ms = []; for (var i = 0; i < 48; i++) ms.push(i / 48 < truth ? 1 : 0); ms.sort(function () { return Math.random() - .5; }); ms.forEach(function (c, i) { var col = i % 8, row = Math.floor(i / 8); o += '<circle class="m" data-c="' + c + '" cx="' + (46 + col * 15.5 + (row % 2) * 6) + '" cy="' + (212 - row * 15) + '" r="6.5" fill="' + (c ? "var(--b)" : "var(--muted)") + '" opacity=".9"/>'; }); return o + '<rect x="52" y="12" width="96" height="12" rx="4" fill="var(--panel-2)"/></svg>'; }
+    function spark(game, truth) { var n = game.bayes.length; var w = 520, h = 120, X = function (i) { return 30 + i / Math.max(1, n) * (w - 60); }, Y = function (v) { return 10 + (1 - v) * (h - 30); }; var o = '<svg class="spark" viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="Your guess and the Bayesian guess after each marble"><path d="M30 ' + Y(truth) + "H" + (w - 30) + '" stroke="var(--good)" stroke-dasharray="3 4"/><text x="' + (w - 26) + '" y="' + (Y(truth) + 3) + '">true</text>';
+      var yv = [game.p0].concat(game.bayes), gv = game.guesses.slice(0, n + 1); o += '<path d="' + yv.map(function (v, i) { return (i ? "L" : "M") + X(i) + " " + Y(v); }).join("") + '" fill="none" stroke="var(--b)" stroke-width="2"/>'; o += '<path d="' + gv.map(function (v, i) { return (i ? "L" : "M") + X(i) + " " + Y(v); }).join("") + '" fill="none" stroke="var(--a)" stroke-width="2.5"/>';
+      o += '<text x="30" y="' + (h - 4) + '">start</text><text x="' + (w - 30) + '" y="' + (h - 4) + '" text-anchor="end">after ' + n + ' marbles</text><text x="34" y="12" fill="var(--a)" style="fill:var(--a)">you</text><text x="64" y="12" style="fill:var(--b)">the maths</text></svg>'; var d = el("div"); d.innerHTML = o; return d.firstChild; }
+    recRows = function () { var rs = S.jar.rounds, w = rs.filter(function (x) { return x.win; }).length, me = rs.length ? rs.reduce(function (s, x) { return s + Math.abs(x.you - x.truth); }, 0) / rs.length : 0, be = rs.length ? rs.reduce(function (s, x) { return s + Math.abs(x.bayes - x.truth); }, 0) / rs.length : 0; return [["Marbles drawn", String(game ? game.drawn.length : 0)], ["Guess moves this jar", String(game ? game.moves : 0)], ["Jars played", String(rs.length)], ["You beat the maths", w + " of " + rs.length], ["Your mean miss", Math.round(me * 100) + " pts"], ["The maths' mean miss", Math.round(be * 100) + " pts"]]; };
+  }
+
+  /* ================= Calibration play: which side has more? ================= */
+  var CONF = [[.55, "Guessing"], [.7, "Leaning"], [.85, "Fairly sure"], [.99, "Certain"]];
+  function vFlash(box) {
+    box.appendChild(el("p", "eyebrow", "Play"));
+    box.appendChild(el("h2", "", "Which side had more?"));
+    box.appendChild(el("p", "lede", "Two clouds of dots flash for under a second. Pick the side with more, then say how sure you are. Sixteen rounds; the gap shrinks when you're right and widens when you're wrong, so you stay at the edge of what you can see. Then you see your calibration."));
+    var N = 16, trials = [], diff = 10, phase = "ready", tr = null;
+    var wrap = el("div"); box.appendChild(wrap);
+    var fl = el("div", "flash"), L = el("div", "side"), Rr = el("div", "side"); L.innerHTML = '<svg viewBox="0 0 250 200"></svg><span class="k">← left</span>'; Rr.innerHTML = '<svg viewBox="0 0 250 200"></svg><span class="k">right →</span>'; fl.appendChild(L); fl.appendChild(Rr); wrap.appendChild(fl);
+    var cr = el("div", "confrow"); cr.hidden = true; CONF.forEach(function (c, i) { var b = el("button", "", "<b>" + pct(c[0]) + "</b><small>" + c[1] + " · " + (i + 1) + "</small>"); b.type = "button"; b.onclick = function () { conf(i); }; cr.appendChild(b); }); wrap.appendChild(cr);
+    var stt = el("div", "status"); wrap.appendChild(stt); var act = el("div", "actions"), go = el("button", "btn", 'Start <kbd>Space</kbd>'); go.type = "button"; act.appendChild(go); wrap.appendChild(act); var res = el("div"); wrap.appendChild(res);
+    function dots(svg, n) { var o = "", pts = [], tries = 0; while (pts.length < n && tries < 4000) { tries++; var x = 14 + Math.random() * 222, y = 14 + Math.random() * 172; if (pts.every(function (p) { return (p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y) > 120; })) pts.push([x, y]); } pts.forEach(function (p) { o += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4.2" fill="var(--ink)"/>'; }); svg.innerHTML = o; }
+    function clear() { L.querySelector("svg").innerHTML = ""; Rr.querySelector("svg").innerHTML = ""; L.classList.remove("pick"); Rr.classList.remove("pick"); }
+    function next() {
+      if (trials.length >= N) return finish(); phase = "flash"; go.hidden = true; res.innerHTML = ""; stt.textContent = "Round " + (trials.length + 1) + " of " + N;
+      var base = 30 + Math.floor(Math.random() * 12), more = Math.random() < .5 ? "L" : "R"; tr = { base: base, diff: diff, more: more };
+      dots(L.querySelector("svg"), more === "L" ? base + diff : base); dots(Rr.querySelector("svg"), more === "R" ? base + diff : base);
+      setTimeout(function () { clear(); phase = "pick"; tr.shownAt = performance.now(); stt.textContent = "Which side had more? ← or →"; }, 750);
+    }
+    function pick(s) { if (phase !== "pick") return; tr.pick = s; tr.rt = Math.round(performance.now() - tr.shownAt); (s === "L" ? L : Rr).classList.add("pick"); phase = "conf"; cr.hidden = false; stt.textContent = "How sure? 1–4"; }
+    function conf(i) { if (phase !== "conf") return; tr.conf = CONF[i][0]; tr.right = tr.pick === tr.more; trials.push(tr); S.cal.trials.push({ t: Date.now(), conf: tr.conf, right: tr.right, diff: tr.diff, rt: tr.rt }); save();
+      log("trial", { n: trials.length, right: tr.right ? 1 : 0, conf: pct(tr.conf), gap: tr.diff, rt: tr.rt + "ms" });
+      stt.innerHTML = tr.right ? '<span class="ok">Right.</span> The gap was ' + tr.diff + " dots." : '<span class="no">Wrong.</span> The other side had ' + tr.diff + " more.";
+      diff = tr.right ? Math.max(1, diff - (diff > 4 ? 2 : 1)) : Math.min(14, diff + 2); cr.hidden = true; phase = "wait"; setTimeout(function () { clear(); next(); }, 650); }
+    function finish() { phase = "done"; go.hidden = false; go.innerHTML = 'Play again <kbd>Space</kbd>'; stt.textContent = ""; res.appendChild(calChart(trials)); log("done", { right: trials.filter(function (t) { return t.right; }).length }); trials = []; diff = 10; }
+    go.onclick = function () { if (phase === "ready" || phase === "done") next(); };
+    function key(e) { if (e.key === " " && (phase === "ready" || phase === "done")) { e.preventDefault(); next(); } else if (e.key === "ArrowLeft") pick("L"); else if (e.key === "ArrowRight") pick("R"); else if (/^[1-4]$/.test(e.key)) conf(+e.key - 1); }
+    document.addEventListener("keydown", key); stoppers.push(function () { document.removeEventListener("keydown", key); });
+    L.onclick = function () { pick("L"); }; Rr.onclick = function () { pick("R"); };
+    function calChart(ts) {
+      var v = el("div", "verdict"), rows = CONF.map(function (c) { var x = ts.filter(function (t) { return t.conf === c[0]; }); return { c: c, n: x.length, acc: x.length ? x.filter(function (t) { return t.right; }).length / x.length : null }; });
+      var brier = ts.reduce(function (s, t) { return s + Math.pow(t.conf - (t.right ? 1 : 0), 2); }, 0) / ts.length, meanC = ts.reduce(function (s, t) { return s + t.conf; }, 0) / ts.length, acc = ts.filter(function (t) { return t.right; }).length / ts.length, gap = meanC - acc;
+      v.innerHTML = "<b>" + (Math.abs(gap) < .05 ? "Well calibrated" : gap > 0 ? "Overconfident by " + Math.round(gap * 100) + " points" : "Underconfident by " + Math.round(-gap * 100) + " points") + "</b><p>You said " + pct(meanC) + " on average and were right " + pct(acc) + " of the time. Brier score " + brier.toFixed(3) + " (0 is perfect; always saying 50% scores 0.25).</p>";
+      var w = 520, h = 230, X = function (c) { return 50 + (c - .5) / .5 * (w - 80); }, Y = function (a) { return 20 + (1 - a) * (h - 70); };
+      var o = '<svg class="spark" viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="Calibration chart"><path d="M' + X(.5) + " " + Y(.5) + "L" + X(1) + " " + Y(1) + '" stroke="var(--faint)" stroke-dasharray="4 4"/><path d="M50 ' + Y(0) + "H" + (w - 30) + "M50 " + Y(0) + "V" + Y(1) + '" stroke="var(--line)"/>';
+      [0, .5, 1].forEach(function (a) { o += '<text x="44" y="' + (Y(a) + 3) + '" text-anchor="end">' + pct(a) + "</text>"; });
+      rows.forEach(function (r) { o += '<text x="' + X(r.c[0]) + '" y="' + (Y(0) + 16) + '" text-anchor="middle">' + pct(r.c[0]) + '</text><text x="' + X(r.c[0]) + '" y="' + (Y(0) + 28) + '" text-anchor="middle">' + r.c[1] + "</text>"; if (r.acc != null) { var rad = 5 + Math.min(7, r.n); o += '<circle cx="' + X(r.c[0]) + '" cy="' + Y(r.acc) + '" r="' + rad + '" fill="var(--a)" opacity=".9"/><text x="' + (X(r.c[0]) + (r.c[0] > .9 ? -rad - 5 : rad + 5)) + '" y="' + (Y(r.acc) + 4) + '" text-anchor="' + (r.c[0] > .9 ? "end" : "start") + '" style="fill:var(--ink)">' + pct(r.acc) + " of " + r.n + "</text>"; } });
+      o += '<text x="' + X(1) + '" y="' + (Y(1) - 8) + '" text-anchor="end">perfect</text><text x="' + ((X(.5) + X(1)) / 2) + '" y="' + (h - 4) + '" text-anchor="middle">how sure you said</text></svg>';
+      v.insertAdjacentHTML("beforeend", o); return v;
+    }
+    recRows = function () { var all = S.cal.trials, last = all.slice(-16), b = last.length ? last.reduce(function (s, t) { return s + Math.pow(t.conf - (t.right ? 1 : 0), 2); }, 0) / last.length : null, rt = last.length ? Math.round(last.reduce(function (s, t) { return s + t.rt; }, 0) / last.length) : 0; return [["Round", phase === "done" ? "finished" : (trials.length + (phase === "ready" ? 0 : 1)) + " of " + N], ["Current gap", diff + " dots"], ["Trials ever", String(all.length)], ["Last 16, right", last.length ? pct(last.filter(function (t) { return t.right; }).length / last.length) : "–"], ["Last 16, Brier", b == null ? "–" : b.toFixed(3)], ["Mean decision time", rt ? rt + " ms" : "–"]]; };
+  }
+
+  /* load the two concepts and the foundation glossary */
+  var GLOSS = {};
+  Promise.all([fetch("/practice/learn-telemetry/data/maths.json").then(function (r) { return r.json(); }), fetch("/practice/learn-telemetry/data/glossary.json").then(function (r) { return r.ok ? r.json() : { terms: {} }; }).catch(function () { return { terms: {} }; })])
+    .then(function (a) { a[0].groups.forEach(function (g) { g.concepts.forEach(function (c) { DATA[c.id] = c; }); }); for (var t in a[1].terms || {}) GLOSS[t.toLowerCase()] = a[1].terms[t]; var h = location.hash.slice(1).split("/"); if (FORMS[h[0]]) { cur.t = h[0]; if (FORMS[cur.t].indexOf(h[1]) >= 0) cur.f = h[1]; } show(); });
+  window.addEventListener("pagehide", save);
+})();
+</script>
+</body>
+</html>
