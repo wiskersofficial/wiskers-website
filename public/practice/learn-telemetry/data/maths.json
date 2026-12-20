@@ -1,0 +1,510 @@
+{
+ "groups": [
+  {
+   "name": "Scoring one answer",
+   "blurb": "The first rung: turning a single pick into a number you can trust a little.",
+   "concepts": [
+    {
+     "id": "irt",
+     "title": "Item response theory",
+     "tagline": "Every question has a difficulty; every person has an ability; the curve links them",
+     "purpose": "measure",
+     "level": 1,
+     "diagram": "logistic",
+     "ratings": {
+      "ease": 2,
+      "signal": 3,
+      "data": 2,
+      "payoff": 5,
+      "evidence": 5
+     },
+     "what": "Item response theory (IRT) gives each question a difficulty and each person an ability, on one shared scale. It then says how likely a person is to get a question right, given both.",
+     "intuition": "Picture an S-shaped curve. Low-ability people almost always miss a hard question; high-ability people almost always get it. The point where the curve crosses 50% is the question's difficulty. A steeper curve means the question separates people sharply.",
+     "formula": "<i>P</i>(right) = 1 / (1 + <i>e</i><sup>−<i>a</i>(<i>θ</i> − <i>b</i>))",
+     "formulaNote": "The chance of a right answer rises with ability <i>θ</i>; <i>b</i> is the question's difficulty and <i>a</i> is how sharply it separates people (the 2-parameter model).",
+     "wisker": "In the AI readiness check, a person sorts 8 tasks into 'safe to give to AI' and 'keep human'. IRT would tell you that task 6 (the contract clause) is hard and sharp, and task 2 (a meeting summary) is easy and tells you little. Then a score means 'got the hard ones right', not just '6 out of 8'.",
+     "trap": "Fitting the curves properly needs hundreds of people per question. With 30 testers, treat difficulty estimates as rough sketches.",
+     "sources": [
+      {
+       "label": "Baker & Kim (2017). The Basics of Item Response Theory Using R. Springer.",
+       "url": "https://www.springer.com/978-3-319-54204-1"
+      },
+      {
+       "label": "Baker & Kim (2017). The Information Function (chapter 6). Springer.",
+       "url": "https://link.springer.com/chapter/10.1007/978-3-319-54205-8_6"
+      }
+     ]
+    },
+    {
+     "id": "beta-binomial",
+     "title": "Bayesian updating (Beta-binomial)",
+     "tagline": "Start with a best guess, let each answer move it; honest with tiny samples",
+     "purpose": "measure",
+     "level": 1,
+     "diagram": "bayes",
+     "ratings": {
+      "ease": 4,
+      "signal": 3,
+      "data": 5,
+      "payoff": 5,
+      "evidence": 5
+     },
+     "what": "A way to estimate a rate (like 'how often does this buyer choose the technical card?') from very few observations, and to show how unsure you still are. You begin with a prior belief, then update it with each success or failure.",
+     "intuition": "Think of the prior as pseudo-counts: Beta(1, 1) means 'I have seen one hit and one miss before I start'. Each real answer adds a count. Few answers give a wide, humble curve; many give a narrow one. The prior stops one lucky streak from looking like certainty.",
+     "formula": "Prior Beta(<i>α</i>, <i>β</i>) + <i>s</i> hits in <i>n</i> tries → Beta(<i>α</i> + <i>s</i>, <i>β</i> + <i>n</i> − <i>s</i>)<br>mean = (<i>α</i> + <i>s</i>) / (<i>α</i> + <i>β</i> + <i>n</i>)",
+     "formulaNote": "Add the hits to the first number and the misses to the second; the new average is the hits plus prior, over all tries plus prior.",
+     "wisker": "In the loop-the-loop physics lesson, a learner gets 3 of 4 'will it make the loop?' predictions right. A flat prior gives Beta(4, 2): a mean of 0.67 with a wide spread, not a confident '75%'. Show a range, not a score, until more tries arrive.",
+     "trap": "A strong prior can hide real signal. Pick a weak one and say what you chose.",
+     "sources": [
+      {
+       "label": "glmbayes vignette. Beta–Binomial Conjugacy for One Proportion (CRAN).",
+       "url": "https://cran.r-project.org/web/packages/glmbayes/vignettes/Chapter-02-S03.html"
+      },
+      {
+       "label": "Wikipedia. Conjugate prior (Bernoulli/binomial and Beta pair).",
+       "url": "https://en.wikipedia.org/wiki/Conjugate_prior"
+      }
+     ]
+    },
+    {
+     "id": "brier-calibration",
+     "title": "Brier score, calibration and meta-d′",
+     "tagline": "Do they know what they know? Score confidence, not just correctness",
+     "purpose": "measure",
+     "level": 3,
+     "diagram": "calibration",
+     "ratings": {
+      "ease": 4,
+      "signal": 3,
+      "data": 3,
+      "payoff": 5,
+      "evidence": 4
+     },
+     "what": "The Brier score grades a probability against what happened. If someone says they are 90% sure and are wrong, they pay a big penalty. Calibration asks whether 'I'm 70% sure' answers are right about 70% of the time. Meta-d′ is a refinement that separates how good someone's answers are from how well their confidence tracks them.",
+     "intuition": "Two people can score 70% correct. One knows which answers are shaky; the other is equally confident about everything. Only the confidence data tells them apart. Meta-d′ asks how well confidence separates right from wrong, after allowing for how good the answers were.",
+     "formula": "Brier = (1 / <i>N</i>) × Σ (<i>f</i><sub><i>i</i></sub> − <i>o</i><sub><i>i</i></sub>)<sup>2</sup>",
+     "formulaNote": "For each answer, take the confidence <i>f</i> (0 to 1) minus the outcome <i>o</i> (1 if right, 0 if wrong), square it, and average. Lower is better; always saying 50% scores 0.25.",
+     "wisker": "In the AI readiness check, add a slider after each task: 'how sure are you?'. Someone who accepts a flawed AI draft at 95% confidence scores badly on Brier; someone who flags it at 60% scores better even if they were wrong. That is the thing to train.",
+     "trap": "Calibration curves are noisy below about 30 to 50 judgements per person. Meta-d′ needs even more, so use Brier first and meta-d′ only when you have many trials.",
+     "sources": [
+      {
+       "label": "Fleming & Lau (2014). How to measure metacognition. Frontiers in Human Neuroscience.",
+       "url": "https://doi.org/10.3389/fnhum.2014.00443"
+      },
+      {
+       "label": "Maniscalco & Lau (2012). A signal detection theoretic approach for estimating metacognitive sensitivity from confidence ratings. Consciousness and Cognition.",
+       "url": "https://doi.org/10.1016/j.concog.2011.09.021"
+      },
+      {
+       "label": "Wikipedia. Brier score (formula and 0 to 1 scale; Brier 1950, Monthly Weather Review 78, 1–3).",
+       "url": "https://www.wikipedia.com/wiki/Brier_score"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Reading the process (time and motion)",
+   "blurb": "Same answer, different journeys: how long, where they went, what they left unopened.",
+   "concepts": [
+    {
+     "id": "drift-diffusion",
+     "title": "Response time and the drift-diffusion model",
+     "tagline": "Speed and accuracy together split 'how clear' from 'how careful'",
+     "purpose": "model",
+     "level": 2,
+     "diagram": "drift",
+     "ratings": {
+      "ease": 2,
+      "signal": 2,
+      "data": 3,
+      "payoff": 4,
+      "evidence": 5
+     },
+     "what": "The drift-diffusion model treats a choice as evidence slowly piling up until it hits a threshold for answer A or answer B. The pile-up speed is the drift rate (how clear the evidence is). The threshold gap is caution. EZ-diffusion is a shortcut that computes these from just three numbers: mean response time, its variance, and accuracy.",
+     "intuition": "A slow answer can mean 'it was hard' or 'I was being careful'. The model separates them. Two people with equal accuracy and equal speed can still differ: one found it easy and was fast; another found it hard and was reckless.",
+     "formula": "<i>v</i> = sign(<i>P</i><sub>c</sub> − ½) × <i>s</i> × [ logit(<i>P</i><sub>c</sub>) × (<i>P</i><sub>c</sub><sup>2</sup>·logit(<i>P</i><sub>c</sub>) − <i>P</i><sub>c</sub>·logit(<i>P</i><sub>c</sub>) + <i>P</i><sub>c</sub> − ½) / <i>VRT</i> ]<sup>1/4</sup><br><i>a</i> = <i>s</i><sup>2</sup> × logit(<i>P</i><sub>c</sub>) / <i>v</i>",
+     "formulaNote": "From the proportion correct <i>P</i><sub>c</sub> and the variance of response times <i>VRT</i> you get drift rate <i>v</i> and boundary <i>a</i> (<i>s</i> is a fixed scaling constant). The paper gives the exact working.",
+     "wisker": "In a B2B ad, a buyer picks between two product cards. Two buyers both pick 'Security' in about 4 seconds. The model can say one barely hesitated (high drift) and the other deliberated and was cautious (wide boundary).",
+     "trap": "Needs dozens of trials of the same kind to be stable, and it breaks if the task is not a quick two-way choice. One-off decisions cannot be fitted individually.",
+     "sources": [
+      {
+       "label": "Wagenmakers, van der Maas & Grasman (2007). An EZ-diffusion model for response time and accuracy. Psychonomic Bulletin & Review.",
+       "url": "https://doi.org/10.3758/BF03194023"
+      },
+      {
+       "label": "Ratcliff & McKoon (2008). The diffusion decision model: theory and data for two-choice decision tasks. Neural Computation.",
+       "url": "https://doi.org/10.1162/neco.2008.12-06-420"
+      }
+     ]
+    },
+    {
+     "id": "survival-dwell",
+     "title": "Survival analysis for dwell time",
+     "tagline": "How long things stay open, handling the people who never closed them",
+     "purpose": "model",
+     "level": 2,
+     "diagram": "survival",
+     "ratings": {
+      "ease": 3,
+      "signal": 3,
+      "data": 3,
+      "payoff": 4,
+      "evidence": 5
+     },
+     "what": "Survival analysis describes how long something lasts before an event ends it. For wiskers the 'event' is closing a box, leaving a page or dropping out. Its key feature is that it handles 'censored' cases, such as someone who was still reading when the session ended.",
+     "intuition": "A simple average of dwell time throws away the people who were still going, which makes everyone look quicker than they were. The survival curve instead plots 'what share are still reading after t seconds?', and reads the story off its shape.",
+     "formula": "<i>S</i>(<i>t</i>) = Π<sub><i>t</i><sub><i>i</i></sub> ≤ <i>t</i></sub> (1 − <i>d</i><sub><i>i</i></sub> / <i>n</i><sub><i>i</i></sub>)",
+     "formulaNote": "At each moment someone closes, multiply by the fraction who stayed; <i>d</i> closed and <i>n</i> were still open at that moment (the Kaplan–Meier estimate).",
+     "wisker": "For the product-card box in a B2B ad, plot the share of buyers still reading each card after 10, 20, 40 seconds. A sudden drop at 15 seconds on the pricing card might mean they found the number, or hit a wall.",
+     "trap": "Dwell is not interest: a long open box can mean confusion or a person who walked away from their desk. Cap and clean the data before reading anything into it.",
+     "sources": [
+      {
+       "label": "Clark, Bradburn, Love & Altman (2003). Survival analysis part IV: further concepts and methods in survival analysis. British Journal of Cancer.",
+       "url": "https://doi.org/10.1038/sj.bjc.6601117"
+      }
+     ]
+    },
+    {
+     "id": "markov-paths",
+     "title": "Markov chains and transition matrices",
+     "tagline": "What people open next, given what they just opened",
+     "purpose": "model",
+     "level": 4,
+     "diagram": "markov",
+     "ratings": {
+      "ease": 3,
+      "signal": 2,
+      "data": 2,
+      "payoff": 4,
+      "evidence": 4
+     },
+     "what": "A Markov chain records, for each place a person might be, the chance of moving to each other place next. Counted from real paths, it becomes a table (the transition matrix) showing which routes are common and which are rare.",
+     "intuition": "If 60% of people who open 'Pricing' next open 'Security', that is a strong pattern. If almost nobody goes from 'Security' to 'Case study', that is too. The table shows the shape of exploration at a glance; its entropy shows how predictable it is.",
+     "formula": "<i>P</i>(<i>i</i> → <i>j</i>) = count(<i>i</i> then <i>j</i>) / count(<i>i</i> then anything)<br>Entropy <i>H</i> = −Σ <i>p</i><sub><i>j</i></sub> × log<sub>2</sub> <i>p</i><sub><i>j</i></sub>",
+     "formulaNote": "The chance of going from <i>i</i> to <i>j</i> is how often it happened over how often <i>i</i> was left; entropy is high when next steps are unpredictable.",
+     "wisker": "Across 40 buyers of an ad with 6 product cards, the matrix shows that pricing is where journeys end, and few ever reach the integrations card. That is a design fix, not a person score. In the field, path data predicted purchasers with over 40% accuracy after six page views against a 7% base rate (Montgomery et al.).",
+     "trap": "Each row needs many visits to be reliable. With 6 cards and 40 people, most cells hold a handful of counts, so show counts, not percentages alone.",
+     "sources": [
+      {
+       "label": "Montgomery, Li, Srinivasan & Liechty (2004). Modeling online browsing and path analysis using clickstream data. Marketing Science.",
+       "url": "https://doi.org/10.1287/mksc.1040.0073"
+      },
+      {
+       "label": "Shannon (1948). A mathematical theory of communication. Bell System Technical Journal.",
+       "url": "https://doi.org/10.1002/j.1538-7305.1948.tb01338.x"
+      }
+     ]
+    },
+    {
+     "id": "foraging-mvt",
+     "title": "Information foraging and the marginal value theorem",
+     "tagline": "People leave a patch when it stops paying better than the average",
+     "purpose": "model",
+     "level": 4,
+     "diagram": "foraging",
+     "ratings": {
+      "ease": 3,
+      "signal": 2,
+      "data": 3,
+      "payoff": 4,
+      "evidence": 4
+     },
+     "what": "Information foraging borrows from animal biology: people follow 'scent' toward useful information and move on when the current page yields less than they could get elsewhere. The marginal value theorem says exactly when a forager should leave.",
+     "intuition": "At first a box gives a lot; each extra second gives less. The best moment to leave is when the rate of gain drops to the average rate across everything on offer. People who stay far longer, or leave far sooner, are telling you something.",
+     "formula": "Leave when: current rate of gain = overall average rate <i>R</i><br><i>R</i> = total gain / (travel time + time spent in patches)",
+     "formulaNote": "Stay while the current patch beats the average rate across the whole environment; leave when it falls to that rate.",
+     "wisker": "In an open-explore wisker, each product card is a patch. Someone who skips a long card after 5 seconds may have found what they needed; someone who lingers 90 seconds on a thin card may be stuck. Compare dwell with what the card actually offered.",
+     "trap": "'Gain' is not observable: you have to assume what counts as valuable. Treat the match with real behaviour as a hypothesis, not proof.",
+     "sources": [
+      {
+       "label": "Pirolli & Card (1999). Information foraging. Psychological Review.",
+       "url": "https://doi.org/10.1037/0033-295X.106.4.643"
+      },
+      {
+       "label": "Charnov (1976). Optimal foraging, the marginal value theorem. Theoretical Population Biology.",
+       "url": "https://doi.org/10.1016/0040-5809(76)90040-X"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Is the signal real? (reliability and power)",
+   "blurb": "Before you say anything about a person or a team, check the measure is not just noise.",
+   "concepts": [
+    {
+     "id": "icc-reliability",
+     "title": "Test-retest reliability, ICC and the reliability paradox",
+     "tagline": "Does the same person get the same score twice?",
+     "purpose": "test",
+     "level": 7,
+     "diagram": "scatter",
+     "ratings": {
+      "ease": 3,
+      "signal": 4,
+      "data": 2,
+      "payoff": 5,
+      "evidence": 5
+     },
+     "what": "Test-retest reliability asks if the same people score similarly when they do the same wisker a week apart. The intraclass correlation (ICC) is the standard number for it, from 0 (pure noise) to 1 (perfect). The reliability paradox is the finding that tasks that show reliable differences between groups often rank individuals poorly.",
+     "intuition": "A tape measure that gave different lengths each time would be useless however clever it looked. Many well-known behavioural tasks are like that for individuals: they work for group averages and fail for ranking people.",
+     "formula": "ICC = variance between people / (variance between people + error variance)",
+     "formulaNote": "The share of all the differences in scores that is real difference between people rather than noise.",
+     "wisker": "Run the readiness check twice with about 30 friendly testers a week apart. If the ICC is below .5, report that measure for teams only. Hedge et al. found Stroop and flanker difference scores with ICCs of about .40 to .66; Koo & Li call .75 and above good.",
+     "trap": "An ICC from 30 people has a wide interval. Always look at the 95% confidence interval, not just the single number.",
+     "sources": [
+      {
+       "label": "Hedge, Powell & Sumner (2018). The reliability paradox: why robust cognitive tasks do not produce reliable individual differences. Behavior Research Methods.",
+       "url": "https://doi.org/10.3758/s13428-017-0935-1"
+      },
+      {
+       "label": "Koo & Li (2016). A guideline of selecting and reporting intraclass correlation coefficients for reliability research. Journal of Chiropractic Medicine.",
+       "url": "https://doi.org/10.1016/j.jcm.2016.02.012"
+      }
+     ]
+    },
+    {
+     "id": "sem-mdc",
+     "title": "Standard error of measurement and minimum detectable change",
+     "tagline": "How far can a score move before it means something?",
+     "purpose": "test",
+     "level": 7,
+     "diagram": "regression",
+     "ratings": {
+      "ease": 4,
+      "signal": 4,
+      "data": 2,
+      "payoff": 5,
+      "evidence": 5
+     },
+     "what": "The standard error of measurement (SEM) is the typical wobble in a score from noise alone, worked out from the reliability. The minimum detectable change (MDC) turns it into a threshold: a change smaller than that cannot be told apart from noise for one person.",
+     "intuition": "If someone's score goes from 62 to 66 but the noise alone is worth plus or minus 8, nothing has happened. Only a move beyond the threshold counts. It guards against telling someone they improved when they just had a good day.",
+     "formula": "SEM = <i>SD</i> × √(1 − ICC)<br>MDC<sub>95</sub> = 1.96 × √2 × SEM",
+     "formulaNote": "Noise shrinks as reliability rises; the factor √2 allows for noise on both the before and the after score.",
+     "wisker": "In a four-week training pilot, run the check twice in week 0 to get the ICC. Then count a person as 'changed' only if they move by more than the MDC. Report the share who changed beyond noise, at team level.",
+     "trap": "The MDC is only as good as the ICC it came from. A poor test-retest study means a wide, honest MDC, and few people can show change.",
+     "sources": [
+      {
+       "label": "Weir (2005). Quantifying test-retest reliability using the intraclass correlation coefficient and the SEM. Journal of Strength and Conditioning Research.",
+       "url": "https://doi.org/10.1519/15184.1"
+      }
+     ]
+    },
+    {
+     "id": "power-sample",
+     "title": "Statistical power and sample size (paired t-test, d_z)",
+     "tagline": "How many people before a real change would show up?",
+     "purpose": "test",
+     "level": 7,
+     "diagram": "power",
+     "ratings": {
+      "ease": 3,
+      "signal": 3,
+      "data": 3,
+      "payoff": 5,
+      "evidence": 5
+     },
+     "what": "Power is the chance your study spots a real effect. For before/after data on the same people you use a paired t-test, and the effect size d<sub>z</sub> is the average change divided by the spread of the changes. Bigger effects need fewer people.",
+     "intuition": "A tiny change is hard to see through noise, so you need many people. A big change shows up with few. Planning this before the pilot tells you whether a team of 12 can say anything at all.",
+     "formula": "<i>d</i><sub>z</sub> = mean change / <i>SD</i> of the changes<br><i>n</i> ≈ ((<i>z</i><sub>1−α/2</sub> + <i>z</i><sub>power</sub>) / <i>d</i><sub>z</sub>)<sup>2</sup> + a small correction",
+     "formulaNote": "Divide the two z-values added up (1.96 + 0.84 for 80% power) by the effect size, square it, then add a few people.",
+     "wisker": "Our own calculation (exact paired t-test, two-sided α = .05, 80% power): about 15 people for a large change (d<sub>z</sub> = 0.8) and about 34 for a medium one (d<sub>z</sub> = 0.5). So a team of 12 can only show a very large change.",
+     "trap": "Small studies that do find an effect tend to overstate it. And 'medium' is Cohen's convention, not a fact about your training.",
+     "sources": [
+      {
+       "label": "Lakens (2013). Calculating and reporting effect sizes to facilitate cumulative science: a practical primer for t-tests and ANOVAs. Frontiers in Psychology.",
+       "url": "https://doi.org/10.3389/fpsyg.2013.00863"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Models of learning and choice",
+   "blurb": "Models that try to explain how someone learns or chooses, and how to ask fewer questions.",
+   "concepts": [
+    {
+     "id": "bkt",
+     "title": "Bayesian knowledge tracing",
+     "tagline": "Is this skill learned yet? Update after every answer",
+     "purpose": "model",
+     "level": 5,
+     "diagram": "bayes",
+     "ratings": {
+      "ease": 3,
+      "signal": 3,
+      "data": 3,
+      "payoff": 4,
+      "evidence": 4
+     },
+     "what": "Bayesian knowledge tracing (BKT) keeps a running probability that a person has mastered a skill, updating after each answer. It allows for lucky guesses and slips (knowing it but getting it wrong).",
+     "intuition": "After a correct answer, belief that they know it rises, but not to 100%, because they might have guessed. After a wrong one it falls, but they might have just slipped. Each practice step also gives a chance to learn.",
+     "formula": "<i>P</i>(<i>L</i> | right) = <i>P</i>(<i>L</i>)(1 − <i>s</i>) / [ <i>P</i>(<i>L</i>)(1 − <i>s</i>) + (1 − <i>P</i>(<i>L</i>)) <i>g</i> ]<br><i>P</i>(<i>L</i><sub>next</sub>) = <i>P</i>(<i>L</i> | answer) + (1 − <i>P</i>(<i>L</i> | answer)) × <i>T</i>",
+     "formulaNote": "<i>s</i> is the slip chance, <i>g</i> the guess chance, <i>T</i> the chance of learning on each step; the first line is Bayes' rule, the second adds learning.",
+     "wisker": "In a consequence scene, a learner meets the same trade-off in different guises (e.g. a ramp's height and a loop's radius) and BKT shows the 'knows it' probability climbing, or stalling. Stop when it passes a set level, say 0.95.",
+     "trap": "Slip, guess and learn rates must be estimated from data, and different values can fit equally well. Start with fixed, sensible values and say so.",
+     "sources": [
+      {
+       "label": "Corbett & Anderson (1995). Knowledge tracing: modeling the acquisition of procedural knowledge. User Modeling and User-Adapted Interaction.",
+       "url": "https://doi.org/10.1007/BF01099821"
+      }
+     ]
+    },
+    {
+     "id": "rl-softmax",
+     "title": "Reinforcement-learning choice models (Rescorla–Wagner, Q-learning, softmax)",
+     "tagline": "How fast do they learn from results, and how random are they?",
+     "purpose": "model",
+     "level": 5,
+     "diagram": "softmax",
+     "ratings": {
+      "ease": 2,
+      "signal": 1,
+      "data": 2,
+      "payoff": 3,
+      "evidence": 3
+     },
+     "what": "These models describe how a person adjusts their expectations after seeing outcomes (the learning rate) and how they turn expectations into choices (the softmax 'temperature'). They give two neat numbers per person: how quickly they learn and how much they explore.",
+     "intuition": "Each time an option pays off more than expected, its value goes up a little. Higher learning rate means bigger jumps. Softmax then picks options in proportion to their values, so a person may still try a worse one now and then.",
+     "formula": "<i>Q</i> ← <i>Q</i> + <i>α</i> × (<i>r</i> − <i>Q</i>)<br><i>P</i>(<i>a</i>) = <i>e</i><sup><i>β</i><i>Q</i><sub><i>a</i></sub></sup> / Σ<sub><i>b</i></sub> <i>e</i><sup><i>β</i><i>Q</i><sub><i>b</i></sub></sup>",
+     "formulaNote": "Move the value <i>Q</i> a fraction <i>α</i> of the way to the latest reward <i>r</i>; choose among options with weight <i>e</i> to the power <i>β</i> times value.",
+     "wisker": "In a consequence scene where a budget choice pays off differently each round, the fitted learning rate would tell you whether someone adapts fast or clings to their first idea. We would only trust it if our own test-retest ICC passed .5.",
+     "trap": "Poor reliability. Schaaf et al. found test-retest ICCs of about .02 to .52 in a two-armed bandit and .01 to .71 in reversal learning. Prefer simple behavioural measures (e.g. share of switches after a loss) until proven otherwise.",
+     "sources": [
+      {
+       "label": "Schaaf, Weidinger, Molleman & van den Bos (2024). Test–retest reliability of reinforcement learning parameters. Behavior Research Methods.",
+       "url": "https://doi.org/10.3758/s13428-023-02203-4"
+      },
+      {
+       "label": "Sutton & Barto. Reinforcement Learning: An Introduction (2nd ed., free PDF; softmax action selection in chapter 2).",
+       "url": "https://www.andrew.cmu.edu/course/10-703/textbook/BartoSutton.pdf"
+      }
+     ]
+    },
+    {
+     "id": "cat-fisher",
+     "title": "Computerised adaptive testing and Fisher information",
+     "tagline": "Ask the question that will teach you most about this person",
+     "purpose": "design",
+     "level": 6,
+     "diagram": "cat",
+     "ratings": {
+      "ease": 1,
+      "signal": 4,
+      "data": 1,
+      "payoff": 3,
+      "evidence": 4
+     },
+     "what": "Adaptive testing picks the next question from the answers so far. It chooses the item with the most Fisher information: the one whose result will narrow down the person's ability estimate the most.",
+     "intuition": "If someone has answered four easy ones right, a fifth easy one tells you almost nothing. A question near their level is a coin flip for them, and so tells you most. Fewer, better-chosen questions give the same precision.",
+     "formula": "<i>I</i>(<i>θ</i>) = <i>a</i><sup>2</sup> × <i>P</i>(<i>θ</i>) × (1 − <i>P</i>(<i>θ</i>))<br>SE(<i>θ</i>) = 1 / √(Σ <i>I</i><sub><i>i</i></sub>(<i>θ</i>))",
+     "formulaNote": "An item is most informative where the chance of a right answer is near 50%; add up the information from all answered items and the error shrinks as it grows.",
+     "wisker": "A future readiness check could pick the next task to match the person's level, so a beginner and an expert each answer 6 well-aimed tasks instead of everyone doing 12 fixed ones. It needs a calibrated item bank first.",
+     "trap": "It needs well-calibrated items (see IRT), which means hundreds of respondents. Until then, use it to choose which questions to write, not to run live.",
+     "sources": [
+      {
+       "label": "Baker & Kim (2017). The Information Function (chapter 6). The Basics of Item Response Theory Using R. Springer.",
+       "url": "https://link.springer.com/chapter/10.1007/978-3-319-54205-8_6"
+      },
+      {
+       "label": "University of Cambridge Psychometrics Centre. catr workshop session 1 (slides: item information and adaptive testing).",
+       "url": "https://www.psychometrics.cam.ac.uk/system/files/documents/catr-workshop-session-1.pdf"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Comparing groups, change and privacy",
+   "blurb": "Turning many people and many weeks into fair comparisons, safely.",
+   "concepts": [
+    {
+     "id": "mixed-effects",
+     "title": "Mixed-effects (multilevel) models",
+     "tagline": "Many answers per person, many people per team: model all the layers at once",
+     "purpose": "test",
+     "level": 7,
+     "diagram": "regression",
+     "ratings": {
+      "ease": 2,
+      "signal": 4,
+      "data": 3,
+      "payoff": 5,
+      "evidence": 5
+     },
+     "what": "A mixed-effects model lets each person (and each team) have their own baseline, while still estimating the overall effect of something, like a design change. It copes with uneven numbers of answers per person.",
+     "intuition": "People differ: some are just slower, some just more cautious. If you ignore that and treat every answer as independent, you make the data look more certain than it is. The model gives each person an 'intercept' and estimates the effect after allowing for it.",
+     "formula": "<i>y</i><sub><i>ij</i></sub> = <i>β</i><sub>0</sub> + <i>β</i><sub>1</sub><i>x</i><sub><i>ij</i></sub> + <i>u</i><sub><i>i</i></sub> + <i>e</i><sub><i>ij</i></sub>",
+     "formulaNote": "Answer <i>j</i> from person <i>i</i> equals a shared baseline, plus the effect of <i>x</i>, plus that person's own offset <i>u</i>, plus noise <i>e</i>.",
+     "wisker": "In a wisker A/B test of two versions of an ad, each buyer opens several cards. The model compares dwell time between versions while treating each buyer's own pace as a nuisance, giving an honest range for the difference.",
+     "trap": "Models with many random effects on small samples often fail to fit or give false precision. Start simple: one random intercept per person.",
+     "sources": [
+      {
+       "label": "Bates, Mächler, Bolker & Walker (2015). Fitting linear mixed-effects models using lme4. Journal of Statistical Software.",
+       "url": "https://doi.org/10.18637/jss.v067.i01"
+      }
+     ]
+    },
+    {
+     "id": "diff-in-diff",
+     "title": "Difference-in-differences",
+     "tagline": "Compare the change in trained people with the change in not-yet-trained people",
+     "purpose": "test",
+     "level": 7,
+     "diagram": "did",
+     "ratings": {
+      "ease": 4,
+      "signal": 4,
+      "data": 3,
+      "payoff": 5,
+      "evidence": 4
+     },
+     "what": "Difference-in-differences compares how much one group changed over time with how much a comparison group changed over the same time. What is left over, after subtracting the shared trend, is the estimate of the effect.",
+     "intuition": "If everyone's score drifts upward just from practice, a simple before/after on the trained group would wrongly credit the training. Subtracting the comparison group's drift removes that shared movement.",
+     "formula": "DiD = (<i>after</i><sub>T</sub> − <i>before</i><sub>T</sub>) − (<i>after</i><sub>C</sub> − <i>before</i><sub>C</sub>)",
+     "formulaNote": "The trained group's change minus the comparison group's change.",
+     "wisker": "In a four-week pilot, start half the team in week 1 and half in week 3. Between weeks 1 and 3, the second half is the comparison group. Report it as descriptive evidence at team level, not proof of cause.",
+     "trap": "It assumes both groups would have moved in parallel without the training. With two baselines you can at least check the trends look parallel before the start.",
+     "sources": [
+      {
+       "label": "Roth, Sant'Anna, Bilinski & Poe (2023). What's trending in difference-in-differences? A synthesis of the recent econometrics literature. Journal of Econometrics.",
+       "url": "https://doi.org/10.1016/j.jeconom.2023.03.008"
+      }
+     ]
+    },
+    {
+     "id": "privacy-k-dp",
+     "title": "k-anonymity and differential privacy",
+     "tagline": "Report on groups, not on people, and add noise when asked for more",
+     "purpose": "protect",
+     "level": 7,
+     "diagram": "privacy",
+     "ratings": {
+      "ease": 3,
+      "signal": 4,
+      "data": 5,
+      "payoff": 5,
+      "evidence": 4
+     },
+     "what": "k-anonymity means no one can be singled out: every combination of identifying details (such as team, role, site) matches at least k people. Differential privacy goes further: it adds a measured amount of random noise so that any single person being in or out of the data barely changes the published answer.",
+     "intuition": "If a report shows 'Finance team, 2 people', everyone knows who it is. Groups of five or more hide individuals, but they are a convention and do not guarantee safety. Differential privacy gives a mathematical guarantee, bought with a little noise.",
+     "formula": "k-anonymity: every group size ≥ <i>k</i><br>ε-differential privacy: Pr[<i>M</i>(<i>D</i>) ∈ <i>S</i>] ≤ <i>e</i><sup>ε</sup> × Pr[<i>M</i>(<i>D′</i>) ∈ <i>S</i>]",
+     "formulaNote": "Changing one person's data (<i>D</i> to <i>D′</i>) can change the chance of any published outcome by at most a factor of <i>e</i><sup>ε</sup>; smaller ε means more privacy and more noise.",
+     "wisker": "A team dashboard simply hides any group smaller than five. For anything public (benchmarks across customers), add Laplace noise to counts before publishing. This also makes it easier to explain to employees what is and is not seen.",
+     "trap": "Small teams make it hard: suppressing a group of four can be undone by subtracting from a total. Check totals as well as cells, and take legal advice for workplace monitoring.",
+     "sources": [
+      {
+       "label": "Sweeney (2002). k-anonymity: a model for protecting privacy. International Journal of Uncertainty, Fuzziness and Knowledge-Based Systems.",
+       "url": "https://doi.org/10.1142/S0218488502001648"
+      },
+      {
+       "label": "Dwork & Roth (2014). The algorithmic foundations of differential privacy. Foundations and Trends in Theoretical Computer Science.",
+       "url": "https://doi.org/10.1561/0400000042"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

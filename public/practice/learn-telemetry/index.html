@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en" data-variant="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>What a click can tell you, a learning wisker</title>
+<meta name="description" content="A learning wisker on the maths and psychology of telemetry, which tracks its own reading.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/practice/brand/wk-title.css">
+<style>
+@font-face { font-family: 'Inter'; font-weight: 100 900; font-display: swap; src: url('/pitchdeck-assets/fonts/inter-latin-wght-normal.woff2') format('woff2'); }
+/* wiskers palette v1, and the three schemes of the memo template. Purpose colours were run through
+ * the dataviz validator (CVD-adjacent separation passes on both surfaces); every purpose is also labelled in text. */
+:root {
+  --navy: #091540; --cream: #f3f0e9; --body: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --p-measure: #2f97c1; --p-test: #e0656b; --p-protect: #9a86e8; --p-model: #25a583; --p-design: #c98a26;
+  --ease: cubic-bezier(.2,.7,.2,1);
+}
+[data-variant="night"] {
+  --bg: #091540; --glow-a: rgba(47,151,193,.34); --glow-b: rgba(239,118,122,.16); --glow-c: rgba(37,165,131,.14);
+  --sheet: rgba(243,240,233,.055); --sheet-edge: rgba(243,240,233,.16); --ink: #f3f0e9; --muted: rgba(243,240,233,.74);
+  --faint: rgba(243,240,233,.5); --line: rgba(243,240,233,.14); --kick: #7cc7e4; --accent: #2f97c1; --signal: #ef767a;
+  --chip: rgba(47,151,193,.18); --code: rgba(6,15,48,.62); --dot: rgba(243,240,233,.16); --mark: rgba(243,240,233,.045);
+  --on-accent: #091540; --good: #6fd6b6; --heat0: rgba(243,240,233,.07); --heat: 124,199,228; color-scheme: dark;
+}
+[data-variant="paper"] {
+  --bg: #f3f0e9; --glow-a: rgba(47,151,193,.20); --glow-b: rgba(239,118,122,.20); --glow-c: rgba(37,165,131,.12);
+  --sheet: rgba(255,253,248,.82); --sheet-edge: rgba(9,21,64,.12); --ink: #091540; --muted: rgba(9,21,64,.76);
+  --faint: rgba(9,21,64,.56); --line: rgba(9,21,64,.14); --kick: #1f7396; --accent: #2f97c1; --signal: #e0545a;
+  --chip: rgba(47,151,193,.13); --code: rgba(9,21,64,.06); --dot: rgba(9,21,64,.16); --mark: rgba(9,21,64,.05);
+  --on-accent: #f3f0e9; --good: #1b8670; --heat0: rgba(9,21,64,.06); --heat: 31,115,150; color-scheme: light;
+}
+[data-variant="seaweed"] {
+  --bg: #0b2622; --glow-a: rgba(37,165,131,.38); --glow-b: rgba(239,118,122,.14); --glow-c: rgba(47,151,193,.16);
+  --sheet: rgba(243,240,233,.06); --sheet-edge: rgba(243,240,233,.16); --ink: #f3f0e9; --muted: rgba(243,240,233,.76);
+  --faint: rgba(243,240,233,.52); --line: rgba(243,240,233,.15); --kick: #6fd6b6; --accent: #25a583; --signal: #ef767a;
+  --chip: rgba(37,165,131,.2); --code: rgba(21,6,13,.5); --dot: rgba(243,240,233,.15); --mark: rgba(243,240,233,.05);
+  --on-accent: #06150f; --good: #6fd6b6; --heat0: rgba(243,240,233,.07); --heat: 111,214,182; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); transition: background-color .5s ease; scroll-behavior: smooth; }
+body { margin: 0; min-height: 100vh; color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden; transition: color .5s ease; }
+.stage { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.stage::before { content: ""; position: absolute; inset: -20%;
+  background: radial-gradient(48% 42% at 12% 6%, var(--glow-a), transparent 70%), radial-gradient(40% 38% at 94% 30%, var(--glow-b), transparent 70%), radial-gradient(46% 40% at 30% 100%, var(--glow-c), transparent 72%); }
+.stage .dots { position: absolute; inset: 0; background-image: radial-gradient(circle, var(--dot) 1.3px, transparent 1.7px); background-size: 26px 26px;
+  -webkit-mask-image: linear-gradient(115deg, #000 0%, rgba(0,0,0,.55) 38%, transparent 78%); mask-image: linear-gradient(115deg, #000 0%, rgba(0,0,0,.55) 38%, transparent 78%); }
+.stage .big-w { position: absolute; right: -9vw; bottom: -14vh; width: min(78vw, 980px); height: auto; fill: var(--mark); transform: rotate(-4deg); }
+
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; max-width: 1180px; margin: 0 auto; padding: 22px clamp(18px, 4vw, 40px) 0; }
+.lockup { display: block; width: clamp(118px, 15vw, 156px); aspect-ratio: 760 / 184; background: var(--ink);
+  -webkit-mask: url(/assets/brand-v2/wiskers-v2-wordmark-dark.svg) left center / contain no-repeat; mask: url(/assets/brand-v2/wiskers-v2-wordmark-dark.svg) left center / contain no-repeat; }
+.switch { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--sheet); border: 1px solid var(--sheet-edge); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.switch button { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 8px 14px 8px 10px; cursor: pointer; background: transparent; color: var(--muted); font: 600 13px/1 var(--body); transition: background .25s, color .25s; }
+.switch button i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--line); }
+.switch button[data-v="night"] i { background: linear-gradient(135deg, #091540 55%, #2f97c1); }
+.switch button[data-v="paper"] i { background: linear-gradient(135deg, #f3f0e9 55%, #ef767a); }
+.switch button[data-v="seaweed"] i { background: linear-gradient(135deg, #0b2622 55%, #25a583); }
+.switch button:hover { color: var(--ink); }
+.switch button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+@media (max-width: 560px) { .switch button { padding: 8px 10px; font-size: 0; gap: 0; } }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+
+main { max-width: 1180px; margin: 0 auto; padding: clamp(18px, 3vw, 34px) clamp(14px, 4vw, 40px) 80px; }
+.sheet { padding: clamp(22px, 3.6vw, 40px) clamp(16px, 3.6vw, 42px); background: var(--sheet); border: 1px solid var(--sheet-edge); border-radius: 28px;
+  -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1);
+  box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 40px 90px -40px rgba(0,0,0,.45); animation: rise .7s var(--ease) both; }
+[data-variant="paper"] .sheet { box-shadow: 0 1px 0 #fff inset, 0 40px 80px -44px rgba(9,21,64,.28); }
+.sheet + .sheet { margin-top: 18px; animation-delay: .08s; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.kicker { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 12px; color: var(--kick); font: 600 12px/1 var(--body); letter-spacing: .2em; text-transform: uppercase; }
+.kicker::before { content: ""; width: 26px; height: 2px; border-radius: 2px; background: var(--signal); }
+h1 { margin: 0 0 14px; font-size: clamp(30px, 5vw, 52px); line-height: 1.04; text-wrap: balance; }
+h1 .accent { color: var(--signal); }
+.lede { margin: 0 0 6px; max-width: 64ch; color: var(--muted); font-size: 16.5px; }
+.lede b { color: var(--ink); font-weight: 600; }
+h2.sec { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 16px; font-size: 22px; line-height: 1.2; }
+h2.sec small { color: var(--faint); font: 500 12.5px/1.3 var(--body); letter-spacing: 0; }
+
+/* the dashboard */
+.dash-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 16px; }
+.dash-head h2 { margin: 0; font-size: 20px; }
+.live { display: inline-flex; align-items: center; gap: 8px; color: var(--faint); font-size: 12.5px; }
+.live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--p-model); box-shadow: 0 0 0 0 color-mix(in srgb, var(--p-model) 50%, transparent); animation: pulse 2s infinite; }
+.live.idle::before { background: var(--faint); animation: none; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--p-model) 55%, transparent); } 70% { box-shadow: 0 0 0 9px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 920px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpis .kpi.now { grid-column: 1 / -1; } }
+.kpi { position: relative; padding: 14px 14px 12px; border-radius: 18px; border: 1px solid var(--line); background: color-mix(in srgb, var(--ink) 3%, transparent); min-height: 104px; overflow: hidden; }
+.kpi .lbl { display: flex; justify-content: space-between; gap: 6px; color: var(--faint); font: 600 10.5px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; }
+.lvl { padding: 2px 6px; border-radius: 6px; border: 1px solid var(--line); color: var(--faint); font: 600 9.5px/1.2 var(--body); letter-spacing: .06em; }
+.kpi .val { margin-top: 8px; font: 600 30px/1 'Wiskers Title', 'Montserrat Alternates', sans-serif; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.kpi .val small { font: 500 13px/1 var(--body); color: var(--faint); letter-spacing: 0; margin-left: 4px; }
+.kpi .sub { margin-top: 6px; color: var(--faint); font-size: 12px; line-height: 1.35; }
+.kpi.now .val { font-size: 17px; line-height: 1.25; font-family: var(--body); letter-spacing: 0; min-height: 2.5em; }
+.kpi.now .timer { font: 600 22px/1 'Wiskers Title', sans-serif; color: var(--kick); font-variant-numeric: tabular-nums; }
+.ring { position: absolute; right: 12px; bottom: 12px; width: 46px; height: 46px; }
+.ring circle { fill: none; stroke-width: 5; }
+.ring .bgc { stroke: var(--line); }
+.ring .fg { stroke: var(--kick); stroke-linecap: round; transition: stroke-dashoffset .6s var(--ease); }
+.depthbar { display: flex; gap: 2px; height: 10px; margin-top: 12px; border-radius: 5px; overflow: hidden; background: var(--heat0); }
+.depthbar span { display: block; height: 100%; transition: flex-grow .6s var(--ease); }
+.depthkey { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 7px; color: var(--faint); font-size: 11px; }
+.depthkey i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: 0; }
+.scrollbar { height: 6px; margin-top: 14px; border-radius: 3px; background: var(--heat0); overflow: hidden; }
+.scrollbar span { display: block; height: 100%; width: 0; background: var(--kick); border-radius: 3px; transition: width .4s var(--ease); }
+
+.dash-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; margin-top: 10px; }
+@media (max-width: 920px) { .dash-grid { grid-template-columns: 1fr; } }
+.panel { padding: 14px 16px; border-radius: 18px; border: 1px solid var(--line); background: color-mix(in srgb, var(--ink) 2.5%, transparent); min-width: 0; }
+.panel h3 { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 10px; color: var(--faint); font: 600 10.5px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; }
+.heat-group { margin-bottom: 10px; }
+.heat-group b { display: block; margin-bottom: 6px; color: var(--muted); font: 600 12px/1.2 var(--body); }
+.heat { display: flex; flex-wrap: wrap; gap: 4px; }
+.cell { position: relative; width: 26px; height: 26px; border: 0; padding: 0; border-radius: 7px; cursor: pointer; background: var(--heat0); transition: transform .2s var(--ease), background .5s; }
+.cell:hover { transform: translateY(-2px) scale(1.08); }
+.cell.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--signal); }
+.cell.deep::after { content: ""; position: absolute; right: 3px; top: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--bg); }
+.heat-scale { display: flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--faint); font-size: 11px; }
+.heat-scale span { display: inline-block; width: 64px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--heat0), rgba(var(--heat), 1)); }
+.toplist { display: grid; gap: 7px; }
+.toprow { display: grid; grid-template-columns: minmax(0, 1fr) 46px; gap: 8px; align-items: center; font-size: 12.5px; }
+.toprow .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+.toprow .t { text-align: right; color: var(--faint); font-variant-numeric: tabular-nums; }
+.toprow .tb { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: var(--heat0); overflow: hidden; margin-top: -3px; }
+.toprow .tb span { display: block; height: 100%; border-radius: 3px; transition: width .6s var(--ease); }
+.empty { color: var(--faint); font-size: 12.5px; font-style: italic; }
+.trail { display: flex; flex-wrap: wrap; gap: 5px; max-height: 120px; overflow: auto; }
+.trail span { padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: 11.5px; line-height: 1.2; white-space: nowrap; animation: pop .4s var(--ease); }
+.trail span em { font-style: normal; color: var(--faint); margin-left: 4px; font-variant-numeric: tabular-nums; }
+.trail span.k-deep { border-color: var(--kick); } .trail span.k-src { border-style: dashed; } .trail span.k-tab { background: var(--chip); }
+@keyframes pop { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+.dash-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 12px; color: var(--faint); font-size: 12px; }
+.btn { display: inline-flex; align-items: center; gap: 7px; border: 0; border-radius: 999px; padding: 9px 15px; cursor: pointer; background: var(--accent); color: var(--on-accent); font: 600 12.5px/1 var(--body); transition: transform .15s, filter .2s; }
+.btn:hover { filter: brightness(1.08); } .btn:active { transform: scale(.97); }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+.btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* the floating pill: the open box and its clock, always in view */
+.pill { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 20; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 28px);
+  padding: 9px 9px 9px 16px; border-radius: 999px; background: color-mix(in srgb, var(--bg) 78%, transparent); border: 1px solid var(--sheet-edge);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 18px 40px -18px rgba(0,0,0,.5);
+  transform: translate(-50%, 140%); opacity: 0; transition: transform .45s var(--ease), opacity .3s; font-size: 13px; }
+.pill.show { transform: translate(-50%, 0); opacity: 1; }
+.pill .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.pill .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 38vw; }
+.pill .t { color: var(--kick); font-variant-numeric: tabular-nums; font-weight: 600; }
+.pill .of { color: var(--faint); white-space: nowrap; }
+.pill button { border: 0; border-radius: 999px; padding: 6px 11px; background: var(--chip); color: var(--ink); font: 600 12px/1 var(--body); cursor: pointer; }
+
+/* tabs */
+.tabs { position: relative; display: inline-flex; gap: 2px; padding: 5px; margin: 0 0 22px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--ink) 3%, transparent); }
+.tabs button { position: relative; z-index: 1; border: 0; background: none; padding: 10px 18px; border-radius: 999px; color: var(--muted); font: 600 14px/1 var(--body); cursor: pointer; transition: color .3s; }
+.tabs button[aria-selected="true"] { color: var(--bg); }
+.tabs button .ct { margin-left: 6px; font-weight: 500; opacity: .7; font-size: 12px; }
+.tabs .ind { position: absolute; z-index: 0; top: 5px; bottom: 5px; border-radius: 999px; background: var(--ink); transition: left .4s var(--ease), width .4s var(--ease); }
+.tabpanel[hidden] { display: none; }
+.tabpanel { animation: fadein .45s var(--ease); }
+@keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.legend { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; padding: 14px 16px; margin: 0 0 16px; border-radius: 18px; border: 1px dashed var(--line); }
+@media (max-width: 720px) { .legend { grid-template-columns: 1fr; } }
+.legend p { margin: 0 0 8px; color: var(--muted); font-size: 13.5px; }
+.legend .keys { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--muted); }
+.legend .keys span { display: inline-flex; align-items: center; gap: 6px; }
+.legend .keys i { width: 10px; height: 10px; border-radius: 3px; }
+.legend .axes { margin-top: 8px; color: var(--faint); font-size: 12px; }
+.legend .axes b { color: var(--muted); font-weight: 600; }
+.sorts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 18px; color: var(--faint); font-size: 12px; }
+.sorts button { border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: 6px 12px; font: 500 12.5px/1 var(--body); cursor: pointer; transition: all .2s; }
+.sorts button:hover { color: var(--ink); border-color: var(--kick); }
+.sorts button[aria-pressed="true"] { background: var(--chip); color: var(--ink); border-color: var(--kick); }
+
+.group { margin: 0 0 22px; }
+.group > h3 { margin: 0 0 3px; font-size: 18px; }
+.group > p { margin: 0 0 12px; color: var(--faint); font-size: 13.5px; }
+.tiles { display: grid; gap: 9px; }
+
+/* a concept box: closed shows its shape, open shows everything. One open at a time. */
+.tile { --pc: var(--p-measure); position: relative; border: 1px solid var(--line); border-radius: 18px; background: color-mix(in srgb, var(--ink) 3%, transparent);
+  transition: border-color .3s, background .3s, box-shadow .3s, transform .3s var(--ease); }
+.tile::before { content: ""; position: absolute; left: -1px; top: 16px; bottom: 16px; width: 3px; border-radius: 3px; background: var(--pc); opacity: .9; transition: top .3s var(--ease), bottom .3s var(--ease); }
+.tile:hover:not(.is-open) { border-color: var(--sheet-edge); transform: translateY(-1px); }
+.tile.is-open { border-color: color-mix(in srgb, var(--pc) 55%, var(--line)); background: color-mix(in srgb, var(--ink) 5.5%, transparent); box-shadow: 0 24px 50px -36px rgba(0,0,0,.6); }
+.tile.is-open::before { top: 8px; bottom: 8px; }
+.tile-head { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 14px; align-items: center; width: 100%; padding: 12px 14px 12px 14px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; border-radius: 18px; }
+.mini { width: 54px; height: 54px; overflow: visible; }
+.tile-title { display: block; font: 600 16.5px/1.25 'Wiskers Title', 'Montserrat Alternates', sans-serif; letter-spacing: -.01em; }
+.tile-tag { display: block; margin-top: 3px; color: var(--faint); font-size: 13px; line-height: 1.4; }
+.tile-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.chiprow { display: flex; gap: 5px; }
+.pchip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font: 600 10.5px/1.2 var(--body); letter-spacing: .04em; white-space: nowrap; }
+.pchip i { width: 7px; height: 7px; border-radius: 50%; background: var(--pc); }
+.state { color: var(--faint); font-size: 11.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.state.read { color: var(--good); }
+.chev { display: inline-block; margin-left: 6px; transition: transform .35s var(--ease); }
+.tile.is-open .chev { transform: rotate(180deg); }
+@media (max-width: 640px) { .tile-head { grid-template-columns: 44px minmax(0, 1fr); } .mini { width: 44px; height: 44px; } .tile-meta { grid-column: 2; flex-direction: row; align-items: center; justify-content: flex-start; flex-wrap: wrap; } }
+.tile-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ease); }
+.tile.is-open .tile-panel { grid-template-rows: 1fr; }
+.tile-inner { overflow: hidden; min-height: 0; }
+.body { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 22px; padding: 4px 20px 20px 82px; opacity: 0; transform: translateY(-4px); transition: opacity .35s .08s, transform .45s var(--ease); }
+.tile.is-open .body { opacity: 1; transform: none; }
+@media (max-width: 860px) { .body { grid-template-columns: 1fr; padding: 4px 16px 18px; } }
+.blk { margin: 0 0 14px; }
+.blk h4 { margin: 0 0 4px; color: var(--kick); font: 600 10.5px/1.2 var(--body); letter-spacing: .16em; text-transform: uppercase; }
+.blk p { margin: 0; color: var(--muted); }
+.blk p b, .blk p strong { color: var(--ink); font-weight: 600; }
+.blk.wisk { padding: 12px 14px; border-radius: 14px; background: var(--chip); }
+.blk.wisk h4 { color: var(--ink); }
+.blk.trap { padding: 12px 14px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--p-test) 45%, var(--line)); }
+.blk.trap h4 { color: var(--p-test); }
+.mathbtn { display: flex; align-items: center; justify-content: space-between; width: 100%; margin: 0 0 14px; padding: 11px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--code); color: var(--ink); font: 600 13px/1.2 var(--body); cursor: pointer; transition: border-color .2s; }
+.mathbtn:hover { border-color: var(--kick); }
+.mathbtn span:last-child { color: var(--faint); font-weight: 500; font-variant-numeric: tabular-nums; }
+.math { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s var(--ease); margin-top: -8px; }
+.math.open { grid-template-rows: 1fr; margin-bottom: 14px; }
+.math > div { overflow: hidden; min-height: 0; }
+.formula { padding: 14px 16px; border-radius: 14px; background: var(--code); border: 1px solid var(--line); font: 500 16px/1.7 'Iowan Old Style', 'Palatino', Georgia, serif; overflow-x: auto; }
+.formula + p { margin: 8px 2px 0; color: var(--faint); font-size: 13px; }
+.side { display: grid; gap: 12px; align-content: start; }
+.card { padding: 12px; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--ink) 2%, transparent); }
+.card h5 { margin: 0 0 6px; color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; }
+.card svg { display: block; width: 100%; height: auto; overflow: visible; }
+.radar-big text { fill: var(--muted); font: 600 9.5px var(--body); }
+.radar-big .num { fill: var(--faint); font-weight: 500; font-size: 8.5px; }
+.rgrid { fill: none; stroke: var(--line); stroke-width: .8; }
+.rshape { fill: color-mix(in srgb, var(--pc) 28%, transparent); stroke: var(--pc); stroke-width: 2; stroke-linejoin: round; }
+.tile.is-open .radar-big .rshape { animation: grow .7s var(--ease) both; transform-origin: 120px 108px; }
+@keyframes grow { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
+.rdot { fill: var(--pc); stroke: var(--bg); stroke-width: 2; }
+.rhit { fill: transparent; cursor: help; }
+.dg .ax { stroke: var(--faint); stroke-width: 1; fill: none; }
+.dg .gl { stroke: var(--line); stroke-width: .8; fill: none; stroke-dasharray: 2 3; }
+.dg .ln { fill: none; stroke: var(--pc); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dg .ln2 { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 4 4; }
+.dg .ln3 { fill: none; stroke: var(--kick); stroke-width: 1.6; stroke-linecap: round; opacity: .75; }
+.dg .fl { fill: color-mix(in srgb, var(--pc) 22%, transparent); stroke: none; }
+.dg .pt { fill: var(--pc); }
+.dg .pt2 { fill: var(--muted); }
+.dg .mute { fill: var(--line); }
+.dg text { fill: var(--faint); font: 500 9px var(--body); }
+.dg text.k { fill: var(--muted); font-weight: 600; }
+.tile.is-open .dg .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.4s var(--ease) .15s forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.cap { margin: 6px 2px 0; color: var(--faint); font-size: 11.5px; line-height: 1.4; }
+.srcs { margin: 2px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.srcs li { font-size: 12.5px; line-height: 1.45; color: var(--faint); padding-left: 14px; position: relative; }
+.srcs li::before { content: ""; position: absolute; left: 0; top: .6em; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid var(--faint); }
+.srcs a { color: var(--muted); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; transition: color .2s, text-decoration-color .2s; }
+.srcs a:hover { color: var(--ink); text-decoration-color: var(--kick); }
+
+.tip { position: fixed; z-index: 30; pointer-events: none; padding: 7px 10px; border-radius: 10px; background: var(--ink); color: var(--bg); font: 500 12px/1.35 var(--body); max-width: 240px; opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s; }
+.tip.show { opacity: 1; transform: none; }
+
+/* about tab */
+.about p { color: var(--muted); max-width: 70ch; }
+.about table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.about th, .about td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.about th { color: var(--faint); font: 600 10.5px/1.2 var(--body); letter-spacing: .12em; text-transform: uppercase; }
+.about td { color: var(--muted); font-variant-numeric: tabular-nums; }
+.about .scroll { max-height: 360px; overflow: auto; border: 1px solid var(--line); border-radius: 14px; }
+.ladder { display: grid; gap: 6px; margin: 12px 0 20px; }
+.ladder div { display: grid; grid-template-columns: 38px 1fr; gap: 10px; align-items: baseline; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+.ladder b { color: var(--kick); font-family: 'Wiskers Title', sans-serif; }
+.ladder div.here { border-color: var(--kick); background: var(--chip); }
+.err { padding: 30px 0; color: var(--muted); text-align: center; }
+.foot { margin: 24px auto 0; text-align: center; color: var(--faint); font-size: 12.5px; max-width: 70ch; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .tile.is-open .dg .draw { stroke-dashoffset: 0; } }
+</style>
+</head>
+<body>
+<div class="stage" aria-hidden="true"><div class="dots"></div><svg class="big-w" viewBox="0 0 165 108.2" focusable="false"><use href="/practice/brand/wk-w.svg#w"></use></svg></div>
+
+<header class="bar">
+  <a class="lockup" href="/" aria-label="wiskers"></a>
+  <div class="switch" id="switch" role="group" aria-label="Colour scheme">
+    <button type="button" data-v="night" aria-pressed="true"><i></i>Night</button>
+    <button type="button" data-v="paper" aria-pressed="false"><i></i>Paper</button>
+    <button type="button" data-v="seaweed" aria-pressed="false"><i></i>Seaweed</button>
+  </div>
+</header>
+
+<main>
+  <section class="sheet" aria-labelledby="t">
+    <p class="kicker">A learning wisker · telemetry</p>
+    <h1 id="t" class="wk-title">What a click can <span class="accent">tell you</span></h1>
+    <p class="lede">The maths and the psychology behind reading behaviour honestly, one box at a time. <b>This page tracks its own reading</b>: every box you open, how long it stays open, which maths you reveal and which sources you follow. The dashboard below is the result, live. It is the same telemetry a wisker collects, pointed at you.</p>
+    <p class="lede" style="font-size:13.5px;color:var(--faint)">Only one box opens at a time, so each second belongs to one idea. Everything stays in this browser; nothing is sent anywhere.</p>
+  </section>
+
+  <section class="sheet" id="dash" aria-labelledby="dh">
+    <div class="dash-head"><h2 id="dh" class="wk-title">Your reading, live</h2><span class="live" id="live">Tracking</span></div>
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Active time <span class="lvl" title="Ladder level 2: process">L2</span></div><div class="val" id="k-time">0:00</div><div class="sub" id="k-time-sub">Paused when the tab is hidden or you go idle</div></div>
+      <div class="kpi"><div class="lbl">Boxes opened <span class="lvl" title="Ladder level 4: exploration">L4</span></div><div class="val" id="k-open">0<small>/ 0</small></div><div class="sub" id="k-open-sub">Coverage of the whole map</div>
+        <svg class="ring" viewBox="0 0 46 46" aria-hidden="true"><circle class="bgc" cx="23" cy="23" r="19"/><circle class="fg" id="ring" cx="23" cy="23" r="19" stroke-dasharray="119.4" stroke-dashoffset="119.4" transform="rotate(-90 23 23)"/></svg></div>
+      <div class="kpi now"><div class="lbl">Open now <span class="lvl" title="Ladder level 2: dwell">L2</span></div><div class="val" id="k-now">Nothing open</div><div class="timer" id="k-now-t"></div></div>
+      <div class="kpi"><div class="lbl">Reading depth <span class="lvl" title="Dwell against the box's word count">L2</span></div><div class="depthbar" id="k-depth"></div><div class="depthkey" id="k-depth-key"></div></div>
+      <div class="kpi"><div class="lbl">Scroll depth <span class="lvl">L2</span></div><div class="val" id="k-scroll">0<small>%</small></div><div class="scrollbar"><span id="k-scroll-bar"></span></div><div class="sub" id="k-sess">Visit 1</div></div>
+    </div>
+    <div class="dash-grid">
+      <div class="panel"><h3>Attention map <span class="lvl">L4</span></h3><div id="heat"></div>
+        <div class="heat-scale">none <span></span> most time · a dot means you opened the maths</div></div>
+      <div class="panel"><h3>Where your time went <span class="lvl">L2</span></h3><div class="toplist" id="top"></div></div>
+      <div class="panel" style="grid-column:1/-1"><h3>Trail, newest last <span class="lvl">L4</span></h3><div class="trail" id="trail"></div></div>
+    </div>
+    <div class="dash-foot"><span id="k-foot">Stored only in this browser.</span>
+      <div class="btns"><button class="btn" type="button" id="b-export">Download the data</button><button class="btn ghost" type="button" id="b-copy">Copy summary</button><button class="btn ghost" type="button" id="b-reset">Reset</button></div></div>
+  </section>
+
+  <section class="sheet" id="learn">
+    <div class="tabs" role="tablist" id="tabs">
+      <span class="ind" id="ind"></span>
+      <button role="tab" type="button" id="tab-maths" data-tab="maths" aria-selected="true" aria-controls="p-maths">Maths<span class="ct" id="ct-maths"></span></button>
+      <button role="tab" type="button" id="tab-psych" data-tab="psych" aria-selected="false" aria-controls="p-psych">Psychology<span class="ct" id="ct-psych"></span></button>
+      <button role="tab" type="button" id="tab-about" data-tab="about" aria-selected="false" aria-controls="p-about">How this page tracks</button>
+    </div>
+    <div class="tabpanel" role="tabpanel" id="p-maths" aria-labelledby="tab-maths"><p class="err">Loading the maths.</p></div>
+    <div class="tabpanel" role="tabpanel" id="p-psych" aria-labelledby="tab-psych" hidden><p class="err">Loading the psychology.</p></div>
+    <div class="tabpanel about" role="tabpanel" id="p-about" aria-labelledby="tab-about" hidden></div>
+  </section>
+  <p class="foot">Content drafted by research agents from the cited sources and checked against our telemetry thesis doc. Ratings are judgement calls, not measurements; treat them as a map, not a score.</p>
+</main>
+
+<div class="pill" id="pill" aria-live="polite"><span class="dot" id="pill-dot"></span><span class="nm" id="pill-nm"></span><span class="t" id="pill-t"></span><span class="of" id="pill-of"></span><button type="button" id="pill-up">Dashboard</button></div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script src="/practice/brand/wk-title.js"></script>
+<script>
+(function () {
+  "use strict";
+  var KEY = "wk-learn-telemetry-v1", IDLE_MS = 60000, WPM = 230;
+  var PURPOSE = { measure: "Measure", test: "Test", protect: "Protect", model: "Model", design: "Design" };
+  var PORDER = ["measure", "test", "protect", "model", "design"];
+  var AXES = [["ease", "Easy to do"], ["signal", "Reliable signal"], ["data", "Little data"], ["payoff", "Payoff now"], ["evidence", "Evidence"]];
+  var LEVELS = ["", "Stated answer", "Answer plus process", "Confidence and stakes", "Open exploration", "Consequences and adaptation", "Adaptive", "Time, teams, real world"];
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function fmt(ms) { var s = Math.round(ms / 1000), m = Math.floor(s / 60), h = Math.floor(m / 60); s %= 60; if (h) return h + ":" + String(m % 60).padStart(2, "0") + ":" + String(s).padStart(2, "0"); return m + ":" + String(s).padStart(2, "0"); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function words(html) { return String(html || "").replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length; }
+
+  /* ---------- state ---------- */
+  var S;
+  function fresh() { return { v: 1, visits: 0, first: Date.now(), activeMs: 0, scrollMax: 0, dwell: {}, opens: {}, deep: {}, src: {}, tabs: {}, events: [] }; }
+  try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch (e) { S = fresh(); }
+  if (!S.events) S = fresh();
+  S.visits++;
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function log(type, id, extra) { var ev = { t: Date.now(), type: type }; if (id) ev.id = id; if (extra) for (var k in extra) ev[k] = extra[k]; S.events.push(ev); if (S.events.length > 2000) S.events.splice(0, S.events.length - 2000); save(); renderTrail(); }
+  /* ---------- concepts ---------- */
+  var C = {}, ORDER = [], DATA = {};
+  log("visit", null, { n: S.visits });
+  var openId = null, openSince = 0, lastInput = Date.now(), hidden = document.hidden, lastTick = performance.now();
+
+  /* ---------- the clock: only counts visible, non-idle time ---------- */
+  function active() { return !hidden && Date.now() - lastInput < IDLE_MS; }
+  ["pointermove", "keydown", "scroll", "wheel", "touchstart"].forEach(function (t) { window.addEventListener(t, function () { var was = active(); lastInput = Date.now(); if (!was && !hidden) log("resume"); }, { passive: true }); });
+  document.addEventListener("visibilitychange", function () { hidden = document.hidden; log(hidden ? "hide" : "show"); });
+  var idleLogged = false;
+  setInterval(function () {
+    var now = performance.now(), d = Math.min(now - lastTick, 2000); lastTick = now;
+    if (active()) { idleLogged = false; S.activeMs += d; if (openId) S.dwell[openId] = (S.dwell[openId] || 0) + d; }
+    else if (!hidden && !idleLogged) { idleLogged = true; log("idle"); }
+    tickUI();
+  }, 250);
+  setInterval(save, 3000);
+  window.addEventListener("pagehide", function () { if (openId) log("close", openId, { ms: Math.round(S.dwell[openId] || 0), why: "leave" }); save(); });
+
+  window.addEventListener("scroll", function () {
+    var h = document.documentElement, p = Math.round(100 * (h.scrollTop + innerHeight) / h.scrollHeight);
+    if (p > S.scrollMax) { S.scrollMax = Math.min(100, p); }
+    $("#pill").classList.toggle("show", !!openId && $("#dash").getBoundingClientRect().bottom < 0);
+  }, { passive: true });
+
+  /* ---------- reading depth ---------- */
+  function expectMs(id) { return Math.max(8000, C[id].words / WPM * 60000); }
+  function depth(id) { var d = S.dwell[id] || 0; if (!d) return "unopened"; var r = d / expectMs(id); return r < .25 ? "glanced" : r < .8 ? "skimmed" : r < 1.6 ? "read" : "studied"; }
+  var DEPTH = [["glanced", "Glanced", .25], ["skimmed", "Skimmed", .5], ["read", "Read", .78], ["studied", "Studied", 1]];
+
+  /* ---------- svg helpers ---------- */
+  function rnd(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function hash(s) { var h = 9; for (var i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 9 ** 9); return h ^ h >>> 9; }
+  function P(pts) { return pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(""); }
+  function fn(f, x0, x1, X, Y, n) { var o = []; n = n || 60; for (var i = 0; i <= n; i++) { var x = x0 + (x1 - x0) * i / n; o.push([X(x), Y(f(x))]); } return o; }
+  function path(d, cls) { return '<path class="' + (cls || "ln draw") + '" pathLength="1" d="' + d + '"/>'; }
+  function axes(xl, yl) { return '<path class="ax" d="M30 12V120H232"/>' + (xl ? '<text x="232" y="134" text-anchor="end">' + xl + '</text>' : "") + (yl ? '<text x="26" y="10" text-anchor="start">' + yl + '</text>' : ""); }
+  var X = function (a, b) { return function (x) { return 30 + (x - a) / (b - a) * 200; }; }, Y = function (a, b) { return function (y) { return 120 - (y - a) / (b - a) * 104; }; };
+  function normal(x, m, s) { return Math.exp(-.5 * ((x - m) / s) * ((x - m) / s)); }
+  function beta(x, a, b) { return Math.pow(x, a - 1) * Math.pow(1 - x, b - 1); }
+
+  function radar(r, size, big) {
+    var cx = big ? 120 : 27, cy = big ? 108 : 27, R = big ? 70 : 24, n = AXES.length, o = "";
+    function pt(i, v) { var a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * R * v / 5, cy + Math.sin(a) * R * v / 5]; }
+    var rings = big ? [1, 2, 3, 4, 5] : [5];
+    rings.forEach(function (k) { o += '<path class="rgrid" d="' + P(AXES.map(function (_, i) { return pt(i, k); })) + 'Z"/>'; });
+    AXES.forEach(function (_, i) { var e = pt(i, 5); o += '<path class="rgrid" d="M' + cx + " " + cy + "L" + e[0].toFixed(1) + " " + e[1].toFixed(1) + '"/>'; });
+    var pts = AXES.map(function (a, i) { return pt(i, Math.max(.4, r[a[0]] || 0)); });
+    o += '<path class="rshape" d="' + P(pts) + 'Z"/>';
+    if (big) {
+      AXES.forEach(function (a, i) {
+        var p = pts[i], l = pt(i, 6.55), anchor = Math.abs(l[0] - cx) < 4 ? "middle" : l[0] < cx ? "end" : "start";
+        o += '<circle class="rdot" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4"/>';
+        o += '<text x="' + l[0].toFixed(1) + '" y="' + (l[1] + (i === 0 ? -2 : 3)).toFixed(1) + '" text-anchor="' + anchor + '">' + a[1] + ' <tspan class="num">' + r[a[0]] + '/5</tspan></text>';
+        o += '<circle class="rhit" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="12" data-tip="' + a[1] + ": " + r[a[0]] + ' out of 5"/>';
+      });
+      return '<svg class="radar-big" viewBox="0 0 240 206" role="img" aria-label="Ratings: ' + AXES.map(function (a) { return a[1] + " " + r[a[0]]; }).join(", ") + '">' + o + "</svg>";
+    }
+    return '<svg class="mini" viewBox="0 0 54 54" aria-hidden="true">' + o + "</svg>";
+  }
+
+  /* ---------- diagrams: small, honest sketches of the idea, not data ---------- */
+  var DG = {
+    bell: function () { var x = X(-3.2, 3.2), y = Y(0, 1.1); var f = function (v) { return normal(v, 0, 1); };
+      return axes("score", "") + '<path class="fl" d="' + P(fn(f, -1, 1, x, y)) + "L" + x(1) + " " + y(0) + "L" + x(-1) + " " + y(0) + 'Z"/>' + path(P(fn(f, -3.2, 3.2, x, y))) + '<path class="gl" d="M' + x(0) + ' 16V120"/><text x="' + x(0) + '" y="132" text-anchor="middle">mean</text><text class="k" x="' + x(0) + '" y="' + (y(.45)) + '" text-anchor="middle">68%</text>'; },
+    logistic: function () { var x = X(-4, 4), y = Y(0, 1); var o = axes("ability →", "P(right)"); [[-1.5, "easy item"], [0, ""], [1.6, "hard item"]].forEach(function (b, i) { o += path(P(fn(function (t) { return 1 / (1 + Math.exp(-1.6 * (t - b[0]))); }, -4, 4, x, y)), i === 1 ? "ln draw" : "ln3 draw"); if (b[1]) o += '<text x="' + x(b[0] + (i ? .55 : -.4)) + '" y="' + y(.5) + '" text-anchor="' + (i ? "start" : "end") + '">' + b[1] + "</text>"; }); return o + '<path class="gl" d="M30 ' + y(.5) + 'H232"/>'; },
+    drift: function (id) { var r = rnd(hash(id)), o = '<path class="ax" d="M30 20H232M30 112H232"/><text x="232" y="14" text-anchor="end">answer A</text><text x="232" y="128" text-anchor="end">answer B</text>'; for (var k = 0; k < 5; k++) { var yv = 66, pts = [[30, 66]], xx = 30; while (yv > 20 && yv < 112 && xx < 230) { xx += 4; yv += -1.4 + (r() - .5) * 13; pts.push([xx, Math.max(20, Math.min(112, yv))]); } o += path(P(pts), k ? "ln3 draw" : "ln draw"); } return o + '<text x="34" y="62">start</text>'; },
+    calibration: function () { var x = X(0, 1), y = Y(0, 1); var o = axes("how sure", "how often right") + '<path class="ln2" d="M' + x(0) + " " + y(0) + "L" + x(1) + " " + y(1) + '"/>'; var pts = [[.1, .22], [.3, .38], [.5, .5], [.7, .58], [.9, .66]]; o += path(P(pts.map(function (p) { return [x(p[0]), y(p[1])]; }))); pts.forEach(function (p) { o += '<circle class="pt" cx="' + x(p[0]) + '" cy="' + y(p[1]) + '" r="3.5"/>'; }); return o + '<text x="' + x(.62) + '" y="' + y(.86) + '">perfect</text><text class="k" x="' + x(.95) + '" y="' + y(.55) + '" text-anchor="end">overconfident</text>'; },
+    scatter: function (id) { var r = rnd(hash(id)), x = X(0, 1), y = Y(0, 1), o = axes("week 0", "week 4"); for (var i = 0; i < 34; i++) { var a = r(), b = Math.max(.02, Math.min(.98, a * .55 + .22 + (r() - .5) * .5)); o += '<circle class="pt" cx="' + x(a).toFixed(1) + '" cy="' + y(b).toFixed(1) + '" r="3" opacity=".8"/>'; } return o + '<path class="ln2" d="M' + x(0) + " " + y(0) + "L" + x(1) + " " + y(1) + '"/><text x="' + x(.98) + '" y="' + y(.98) + '" text-anchor="end">perfect agreement</text>'; },
+    regression: function (id) { var r = rnd(hash(id)), x = X(0, 1), y = Y(0, 1), o = axes("x", "y"); for (var i = 0; i < 22; i++) { var a = r(), f = .15 + a * .7, b = Math.max(.02, Math.min(.98, f + (r() - .5) * .3)); o += '<path class="gl" d="M' + x(a).toFixed(1) + " " + y(f).toFixed(1) + "V" + y(b).toFixed(1) + '"/><circle class="pt" cx="' + x(a).toFixed(1) + '" cy="' + y(b).toFixed(1) + '" r="3"/>'; } return o + path("M" + x(0) + " " + y(.15) + "L" + x(1) + " " + y(.85)) + '<text x="' + x(.98) + '" y="' + y(.92) + '" text-anchor="end">best line; dashes are residuals</text>'; },
+    power: function () { var x = X(0, 80), y = Y(0, 1), o = axes("people", "power"); function pw(n, d) { var z = d * Math.sqrt(n) - 1.96; return 1 / (1 + Math.exp(-1.7 * z)); } o += path(P(fn(function (n) { return pw(n, .8); }, 2, 80, x, y))) + path(P(fn(function (n) { return pw(n, .5); }, 2, 80, x, y)), "ln3 draw") + '<path class="gl" d="M30 ' + y(.8) + 'H232"/><text x="232" y="' + (y(.8) - 4) + '" text-anchor="end">80%</text><text class="k" x="' + x(14) + '" y="' + y(.97) + '">large effect</text><text x="' + x(44) + '" y="' + y(.62) + '">medium</text>'; return o; },
+    bayes: function () { var x = X(0, 1), y = Y(0, 1.05); var pr = function (t) { return beta(t, 2, 2) / 1.5; }, po = function (t) { return beta(t, 9, 4) / 3.4; }; return axes("true rate", "") + '<path class="fl" d="' + P(fn(po, 0, 1, x, y)) + 'Z"/>' + path(P(fn(pr, 0, 1, x, y)), "ln2") + path(P(fn(po, 0, 1, x, y))) + '<text x="' + x(.2) + '" y="' + y(.75) + '" text-anchor="middle">before</text><text class="k" x="' + x(.69) + '" y="' + y(1.02) + '" text-anchor="middle">after 11 answers</text>'; },
+    did: function () { var x = X(0, 1), y = Y(0, 1); return axes("before → after", "") + path(P([[x(0), y(.3)], [x(1), y(.42)]]), "ln3 draw") + path(P([[x(0), y(.45)], [x(1), y(.85)]])) + '<path class="ln2" d="M' + x(0) + " " + y(.45) + "L" + x(1) + " " + y(.57) + '"/><path class="gl" d="M' + x(1) + " " + y(.57) + "V" + y(.85) + '"/><text class="k" x="' + (x(1) - 4) + '" y="' + y(.72) + '" text-anchor="end">the effect</text><text x="' + x(.04) + '" y="' + y(.25) + '">comparison group</text><text x="' + x(.4) + '" y="' + y(.8) + '">trained team</text>'; },
+    forgetting: function () { var x = X(0, 30), y = Y(0, 1), o = axes("days", "recall"); o += path(P(fn(function (t) { return Math.exp(-t / 4); }, 0, 30, x, y)), "ln2"); var pts = [], s = 4, t0 = 0, reviews = [0, 2, 6, 14, 30]; for (var i = 0; i < reviews.length - 1; i++) { var a = reviews[i], b = reviews[i + 1]; for (var k = 0; k <= 12; k++) { var t = a + (b - a) * k / 12; pts.push([x(t), y(Math.exp(-(t - a) / s))]); } s *= 2.4; } o += path(P(pts)); return o + '<text x="' + x(5) + '" y="' + y(.08) + '">no review</text><text class="k" x="' + x(29) + '" y="' + y(.86) + '" text-anchor="end">spaced reviews</text>'; },
+    foraging: function () { var x = X(-6, 14), y = Y(0, 1), g = function (t) { return 1 - Math.exp(-t / 4); }, o = axes("time in a box", "gain"); o += path(P(fn(g, 0, 14, x, y))); var tt = 4.4; o += '<path class="ln2" d="M' + x(-4) + " " + y(0) + "L" + x(12) + " " + y(g(tt) * 16 / (tt + 4)) + '"/><circle class="pt" cx="' + x(tt) + '" cy="' + y(g(tt)) + '" r="4"/>'; return o + '<path class="gl" d="M' + x(0) + ' 16V120"/><text x="' + x(-4) + '" y="132" text-anchor="middle">travel</text><text class="k" x="' + (x(tt) + 6) + '" y="' + (y(g(tt)) + 14) + '">leave here</text>'; },
+    markov: function (id) { var r = rnd(hash(id)), N = [[60, 40, "intro"], [180, 40, "price"], [180, 104, "case study"], [60, 104, "demo"]], o = '<defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>'; [[0, 1, 3], [1, 2, 1.2], [2, 3, 2.4], [3, 0, .8], [0, 2, 1.6], [3, 1, 2]].forEach(function (e) { var a = N[e[0]], b = N[e[1]], mx = (a[0] + b[0]) / 2 + (b[1] - a[1]) * .18, my = (a[1] + b[1]) / 2 - (b[0] - a[0]) * .18; o += '<path class="ln draw" pathLength="1" style="stroke-width:' + e[2] + ';color:var(--pc)" marker-end="url(#ah)" d="M' + a[0] + " " + a[1] + "Q" + mx + " " + my + " " + b[0] + " " + b[1] + '"/>'; }); N.forEach(function (n) { o += '<circle cx="' + n[0] + '" cy="' + n[1] + '" r="16" fill="var(--bg)" stroke="var(--pc)" stroke-width="1.5"/><text class="k" x="' + n[0] + '" y="' + (n[1] + 3) + '" text-anchor="middle" style="font-size:8px">' + n[2] + "</text>"; }); return o + '<text x="120" y="134" text-anchor="middle">thicker arrow = more people move that way</text>'; },
+    cat: function () { var x = X(1, 10), y = Y(-2.5, 2.5), o = axes("question number", "difficulty"), seq = [0, 1, .3, .9, .6, .75, .66, .7, .68, .69], pts = seq.map(function (v, i) { return [x(i + 1), y(v)]; }); o += '<path class="fl" d="M' + x(1) + " " + y(2.2) + pts.map(function (p, i) { return "L" + p[0] + " " + y(seq[i] + 2.2 / (i + 1)); }).join("") + pts.slice().reverse().map(function (p, j) { var i = seq.length - 1 - j; return "L" + p[0] + " " + y(seq[i] - 2.2 / (i + 1)); }).join("") + 'Z"/>' + path(P(pts)); pts.forEach(function (p) { o += '<circle class="pt" cx="' + p[0] + '" cy="' + p[1] + '" r="3"/>'; }); return o + '<text class="k" x="' + x(9.6) + '" y="' + (y(.69) - 10) + '" text-anchor="end">settles on your level</text>'; },
+    privacy: function () { var o = "", groups = [[6, "Sales"], [9, "Product"], [3, "Legal"], [7, "Ops"]], gx = 14; groups.forEach(function (g) { var small = g[0] < 5, w = 52; o += '<rect x="' + gx + '" y="18" width="' + w + '" height="92" rx="9" fill="none" stroke="' + (small ? "var(--line)" : "var(--pc)") + '" stroke-dasharray="' + (small ? "3 3" : "0") + '"/>'; for (var i = 0; i < g[0]; i++) o += '<circle class="' + (small ? "mute" : "pt") + '" cx="' + (gx + 13 + (i % 3) * 13) + '" cy="' + (32 + Math.floor(i / 3) * 14) + '" r="4.5"/>'; o += '<text class="k" x="' + (gx + w / 2) + '" y="126" text-anchor="middle">' + g[1] + "</text>" + (small ? '<text x="' + (gx + w / 2) + '" y="98" text-anchor="middle">hidden</text>' : ""); gx += 58; }); return o + '<text x="120" y="139" text-anchor="middle">groups under five are never shown</text>'; },
+    softmax: function () { var x = X(-4, 4), y = Y(0, 1), o = axes("value of A minus B", "P(pick A)"); [[.6, "ln3 draw", "exploring"], [2.2, "ln draw", "exploiting"]].forEach(function (b) { o += path(P(fn(function (t) { return 1 / (1 + Math.exp(-b[0] * t)); }, -4, 4, x, y)), b[1]); }); return o + '<text x="' + x(2.2) + '" y="' + y(.62) + '">exploring (low β)</text><text class="k" x="' + x(.35) + '" y="' + y(.96) + '">exploiting (high β)</text>'; },
+    survival: function () { var x = X(0, 60), y = Y(0, 1), o = axes("seconds open", "still reading"), r = rnd(7), p = 1, pts = [[x(0), y(1)]]; for (var t = 3; t <= 60; t += 3) { p *= .93 - r() * .04; pts.push([x(t - 3), y(p)], [x(t), y(p)]); } var p2 = 1, pts2 = [[x(0), y(1)]]; for (t = 3; t <= 60; t += 3) { p2 *= .82; pts2.push([x(t - 3), y(p2)], [x(t), y(p2)]); } o += path(P(pts)) + path(P(pts2), "ln3 draw"); return o + '<text class="k" x="' + x(40) + '" y="' + (y(p) - 8) + '">box A</text><text x="' + x(18) + '" y="' + y(.08) + '">box B loses people fast</text>'; },
+    gap: function () { var x = X(0, 1), y = Y(0, 1.1), f = function (t) { return Math.exp(-Math.pow((t - .62) / .22, 2)); }; return axes("how much you already know", "curiosity") + '<path class="fl" d="' + P(fn(f, 0, 1, x, y)) + 'Z"/>' + path(P(fn(f, 0, 1, x, y))) + '<text class="k" x="' + x(.62) + '" y="' + y(1.06) + '" text-anchor="middle">the gap feels closable</text><text x="' + x(.08) + '" y="' + y(.2) + '">too lost</text><text x="' + x(.97) + '" y="' + y(.2) + '" text-anchor="end">already know</text>'; },
+    dual: function () { var x = X(0, 6), y = Y(0, 1.1), f = function (t) { return normal(t, 1.2, .35); }, g = function (t) { return .6 * normal(t, 3.4, .9); }; return axes("response time (s)", "") + '<path class="fl" d="' + P(fn(f, 0, 6, x, y)) + 'Z"/>' + path(P(fn(f, 0, 6, x, y))) + path(P(fn(g, 0, 6, x, y)), "ln3 draw") + '<text class="k" x="' + x(1.2) + '" y="' + y(1.05) + '" text-anchor="middle">fast, automatic</text><text x="' + x(3.6) + '" y="' + y(.68) + '" text-anchor="middle">slow, deliberate</text>'; },
+    saydo: function () { var o = '<path class="ax" d="M20 120H232"/>', rows = [["price", .3, .8], ["security", .8, .35], ["case study", .55, .6]]; rows.forEach(function (r, i) { var x0 = 34 + i * 68; o += '<rect class="mute" x="' + x0 + '" y="' + (120 - r[1] * 96) + '" width="22" height="' + r[1] * 96 + '" rx="4"/><rect class="pt" x="' + (x0 + 26) + '" y="' + (120 - r[2] * 96) + '" width="22" height="' + r[2] * 96 + '" rx="4"/><text class="k" x="' + (x0 + 24) + '" y="133" text-anchor="middle">' + r[0] + "</text>"; }); return o + '<rect class="mute" x="150" y="4" width="9" height="9" rx="2"/><text x="163" y="12">said</text><rect class="pt" x="192" y="4" width="9" height="9" rx="2"/><text x="205" y="12">did</text>'; },
+    peak: function () { var x = X(0, 10), y = Y(0, 1), f = function (t) { return .3 + .55 * normal(t, 4, .8) + .35 * normal(t, 9.4, .6); }; return axes("time through the wisker", "feeling") + path(P(fn(f, 0, 10, x, y))) + '<circle class="pt" cx="' + x(4) + '" cy="' + y(f(4)) + '" r="4.5"/><circle class="pt" cx="' + x(9.4) + '" cy="' + y(f(9.4)) + '" r="4.5"/><text class="k" x="' + x(4) + '" y="' + (y(f(4)) - 9) + '" text-anchor="middle">peak</text><text class="k" x="' + x(9.4) + '" y="' + (y(f(9.4)) - 9) + '" text-anchor="middle">end</text><text x="' + x(6.7) + '" y="' + y(.2) + '" text-anchor="middle">memory keeps these two</text>'; }
+  };
+  var DCAP = { bell: "A sketch: scores spread around a mean.", logistic: "Each item has its own curve: the chance of a right answer rises with ability.", drift: "Evidence drifts noisily until it hits one answer's boundary. Simulated paths.", calibration: "Points under the line: more sure than right.", scatter: "Simulated: the same people, measured twice. A loose cloud means a noisy measure.", regression: "Simulated points with a fitted line.", power: "Illustrative curve: the chance of catching a real effect as the group grows.", bayes: "A belief about a rate, before and after some evidence. Illustrative.", did: "Compare the change, not the end point. The dashed line is what would have happened anyway.", forgetting: "Illustrative: each review slows the forgetting.", foraging: "Gains slow down in a patch; leave where the line from travel time touches the curve.", markov: "A sketch of how people move between boxes.", cat: "Illustrative: each answer narrows the estimate, so the questions home in.", privacy: "Small groups are hidden, so no one can be singled out.", softmax: "How sharply value turns into choice.", survival: "Simulated: the share of people still in a box after each second.", gap: "Illustrative: curiosity peaks when the gap feels small enough to close.", dual: "Illustrative: two kinds of answer, two humps of timing.", saydo: "Illustrative: what people say matters to them, against what they actually open.", peak: "Illustrative: memory of an experience leans on its peak and its end." };
+
+  /* ---------- build the learn tabs ---------- */
+  function buildTab(key, data) {
+    var root = $("#p-" + key); root.innerHTML = "";
+    var n = 0; data.groups.forEach(function (g) { n += g.concepts.length; });
+    $("#ct-" + key).textContent = n;
+    var leg = el("div", "legend");
+    leg.appendChild(el("div", "", radar({ ease: 4, signal: 3, data: 5, payoff: 4, evidence: 2 }, 54, false)));
+    var lt = el("div"); lt.appendChild(el("p", "", key === "maths" ? "The tools for turning behaviour into numbers you can defend. Each box carries a shape: five ratings out of five, so you can see at a glance what a tool is good for." : "Why behaviour shows what asking hides, and how to design for honest signal. Each box carries the same five-point shape."));
+    var keys = el("div", "keys"); PORDER.forEach(function (p) { keys.appendChild(el("span", "", '<i style="background:var(--p-' + p + ')"></i>' + PURPOSE[p])); }); lt.appendChild(keys);
+    lt.appendChild(el("div", "axes", "Shape, clockwise from the top: <b>Easy to do</b> · <b>Reliable signal</b> for one person · <b>Little data</b> needed · <b>Payoff now</b> for wiskers · strength of <b>Evidence</b>. Bigger is better on every axis."));
+    leg.appendChild(lt); root.appendChild(leg);
+    var sorts = el("div", "sorts", "Sort by"); var opts = [["", "Topic"], ["ease", "Easiest"], ["signal", "Most reliable"], ["payoff", "Biggest payoff"], ["level", "Ladder level"]];
+    var holder = el("div");
+    opts.forEach(function (o, i) { var b = el("button", "", o[1]); b.type = "button"; b.setAttribute("aria-pressed", i ? "false" : "true"); b.onclick = function () { sorts.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", "false"); }); b.setAttribute("aria-pressed", "true"); log("sort", null, { tab: key, by: o[0] || "topic" }); layout(o[0]); }; sorts.appendChild(b); });
+    root.appendChild(sorts); root.appendChild(holder);
+    var tiles = {};
+    data.groups.forEach(function (g) { g.concepts.forEach(function (c) { tiles[c.id] = makeTile(c, key, g.name); }); });
+    function layout(by) {
+      holder.innerHTML = "";
+      if (!by) data.groups.forEach(function (g) { var sec = el("div", "group"); sec.appendChild(el("h3", "wk-title", esc(g.name))); sec.appendChild(el("p", "", g.blurb || "")); var t = el("div", "tiles"); g.concepts.forEach(function (c) { t.appendChild(tiles[c.id]); }); sec.appendChild(t); holder.appendChild(sec); });
+      else { var all = []; data.groups.forEach(function (g) { all = all.concat(g.concepts); }); all.sort(function (a, b) { return by === "level" ? a.level - b.level : (b.ratings[by] - a.ratings[by]); }); var t = el("div", "tiles"); all.forEach(function (c) { t.appendChild(tiles[c.id]); }); holder.appendChild(t); }
+    }
+    layout("");
+  }
+
+  function makeTile(c, tab, group) {
+    var txt = [c.what, c.intuition, c.formula, c.formulaNote, c.wisker, c.designMove, c.trap].join(" ");
+    C[c.id] = { c: c, tab: tab, group: group, words: words(txt) }; ORDER.push(c.id);
+    var t = el("div", "tile"); t.id = "c-" + c.id; t.style.setProperty("--pc", "var(--p-" + (PURPOSE[c.purpose] ? c.purpose : "measure") + ")");
+    var head = el("button", "tile-head"); head.type = "button"; head.setAttribute("aria-expanded", "false");
+    head.innerHTML = radar(c.ratings, 54, false) + '<span><span class="tile-title">' + esc(c.title) + '</span><span class="tile-tag">' + esc(c.tagline || "") + '</span></span><span class="tile-meta"><span class="chiprow"><span class="pchip"><i></i>' + (PURPOSE[c.purpose] || c.purpose) + '</span><span class="pchip" title="' + esc(LEVELS[c.level] || "") + '">L' + c.level + '</span></span><span class="state" data-state>Not opened<span class="chev">⌄</span></span></span>';
+    head.onclick = function () { toggle(c.id); };
+    var panel = el("div", "tile-panel"), inner = el("div", "tile-inner"), body = el("div", "body"), main = el("div"), side = el("div", "side");
+    function blk(title, html, cls) { if (!html) return; var b = el("div", "blk " + (cls || "")); b.appendChild(el("h4", "", title)); b.appendChild(el("p", "", html)); main.appendChild(b); }
+    blk("What it is", c.what); blk(tab === "maths" ? "The intuition" : "Why it happens", c.intuition);
+    if (c.formula) {
+      var mb = el("button", "mathbtn", "<span>Show the maths</span><span>tracked</span>"); mb.type = "button";
+      var m = el("div", "math"), md = el("div"); md.innerHTML = '<div class="formula">' + c.formula + "</div>" + (c.formulaNote ? "<p>" + c.formulaNote + "</p>" : ""); m.appendChild(md);
+      mb.onclick = function () { var o = !m.classList.contains("open"); m.classList.toggle("open", o); mb.firstChild.textContent = o ? "Hide the maths" : "Show the maths"; if (o) { S.deep[c.id] = (S.deep[c.id] || 0) + 1; log("maths", c.id); render(); } };
+      main.appendChild(mb); main.appendChild(m);
+    }
+    blk("In a wisker", c.wisker, "wisk"); blk("The design move", c.designMove); blk("The trap", c.trap, "trap");
+    if (c.sources && c.sources.length) { var sb = el("div", "blk"); sb.appendChild(el("h4", "", "Sources")); var ul = el("ul", "srcs"); c.sources.forEach(function (s) { var li = el("li"); var a = el("a", "", esc(s.label)); a.href = s.url; a.target = "_blank"; a.rel = "noopener"; a.onclick = function () { S.src[c.id] = (S.src[c.id] || 0) + 1; log("source", c.id, { url: s.url }); }; li.appendChild(a); ul.appendChild(li); }); sb.appendChild(ul); main.appendChild(sb); }
+    var rc = el("div", "card"); rc.appendChild(el("h5", "", "At a glance")); rc.insertAdjacentHTML("beforeend", radar(c.ratings, 0, true)); side.appendChild(rc);
+    if (c.diagram && DG[c.diagram]) { var dc = el("div", "card"); dc.appendChild(el("h5", "", "Picture it")); dc.insertAdjacentHTML("beforeend", '<svg class="dg" viewBox="0 0 240 142" role="img" aria-label="' + esc(DCAP[c.diagram] || "diagram") + '">' + DG[c.diagram](c.id) + "</svg>"); dc.appendChild(el("p", "cap", DCAP[c.diagram] || "")); side.appendChild(dc); }
+    side.appendChild(el("p", "cap", "Ladder level " + c.level + ": " + (LEVELS[c.level] || "") + ". " + (PURPOSE[c.purpose] || "") + " tool."));
+    body.appendChild(main); body.appendChild(side); inner.appendChild(body); panel.appendChild(inner); t.appendChild(head); t.appendChild(panel);
+    return t;
+  }
+
+  /* ---------- one open at a time ---------- */
+  function close(why) {
+    if (!openId) return; var id = openId, t = $("#c-" + id); openId = null;
+    t.classList.remove("is-open"); t.querySelector(".tile-head").setAttribute("aria-expanded", "false");
+    log("close", id, { ms: Math.round(Date.now() - openSince), why: why || "toggle" });
+  }
+  function toggle(id, fromOutside) {
+    if (openId === id) { close("toggle"); render(); return; }
+    var prev = openId; close(prev ? "switched" : null);
+    var t = $("#c-" + id); openId = id; openSince = Date.now();
+    S.opens[id] = (S.opens[id] || 0) + 1;
+    t.classList.add("is-open"); t.querySelector(".tile-head").setAttribute("aria-expanded", "true");
+    log("open", id, prev ? { from: prev } : null);
+    setTimeout(function () { var r = t.getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * .7 || fromOutside) window.scrollTo({ top: scrollY + r.top - 18, behavior: "smooth" }); }, prev ? 470 : 60);
+    render();
+  }
+
+  /* ---------- tabs ---------- */
+  var curTab = "maths";
+  function setTab(k, quiet) {
+    curTab = k; document.querySelectorAll("#tabs [role=tab]").forEach(function (b) { var on = b.dataset.tab === k; b.setAttribute("aria-selected", on ? "true" : "false"); $("#" + b.getAttribute("aria-controls")).hidden = !on; });
+    moveInd(); if (!quiet) { S.tabs[k] = (S.tabs[k] || 0) + 1; log("tab", null, { tab: k }); }
+    if (k === "about") renderAbout();
+  }
+  function moveInd() { var b = $('#tabs [aria-selected="true"]'), ind = $("#ind"); if (!b) return; ind.style.left = b.offsetLeft + "px"; ind.style.width = b.offsetWidth + "px"; }
+  document.querySelectorAll("#tabs [role=tab]").forEach(function (b) { b.onclick = function () { if (openId && C[openId] && C[openId].tab !== b.dataset.tab) close("tab"); setTab(b.dataset.tab); render(); }; });
+  window.addEventListener("resize", moveInd);
+  $("#tabs").addEventListener("keydown", function (e) { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; var bs = Array.from(document.querySelectorAll("#tabs [role=tab]")), i = bs.findIndex(function (b) { return b.dataset.tab === curTab; }); var nx = bs[(i + (e.key === "ArrowRight" ? 1 : bs.length - 1)) % bs.length]; nx.click(); nx.focus(); });
+
+  /* ---------- dashboard ---------- */
+  function seen() { return ORDER.filter(function (id) { return S.opens[id] > 0; }); }
+  function tickUI() {
+    $("#k-time").textContent = fmt(S.activeMs);
+    $("#live").textContent = hidden ? "Paused, tab hidden" : active() ? "Tracking" : "Paused, idle";
+    $("#live").classList.toggle("idle", !active());
+    if (openId) { var d = S.dwell[openId] || 0; $("#k-now-t").textContent = fmt(d) + " · " + depthWord(openId); $("#pill-t").textContent = fmt(d); var cell = document.querySelector('.cell[data-id="' + openId + '"]'); if (cell) heatColour(cell, openId); }
+    $("#k-scroll").innerHTML = S.scrollMax + "<small>%</small>"; $("#k-scroll-bar").style.width = S.scrollMax + "%";
+    if (Math.round(S.activeMs / 250) % 8 === 0) { renderDepth(); renderTop(); }
+  }
+  function depthWord(id) { var dd = depth(id); return dd === "unopened" ? "just opened" : dd; }
+  var maxDwell = 1;
+  function heatColour(cell, id) { var d = S.dwell[id] || 0; maxDwell = Math.max(maxDwell, d); var a = d ? .18 + .82 * Math.sqrt(d / maxDwell) : 0; cell.style.background = d ? "rgba(var(--heat)," + a.toFixed(2) + ")" : ""; }
+  function render() {
+    var n = ORDER.length, s = seen().length;
+    $("#k-open").innerHTML = s + "<small>/ " + n + "</small>";
+    $("#k-open-sub").textContent = n ? Math.round(100 * s / n) + "% of the map · " + Object.keys(S.deep).length + " with maths shown" : "";
+    $("#ring").style.strokeDashoffset = (119.4 * (1 - (n ? s / n : 0))).toFixed(1);
+    if (openId) { var c = C[openId].c; $("#k-now").textContent = c.title; $("#pill-nm").textContent = c.title; $("#pill-dot").style.background = "var(--p-" + c.purpose + ")"; $("#pill-of").textContent = s + "/" + n + " opened"; }
+    else { $("#k-now").textContent = "Nothing open"; $("#k-now-t").textContent = ""; }
+    $("#pill").classList.toggle("show", !!openId && $("#dash").getBoundingClientRect().bottom < 0);
+    maxDwell = 1; ORDER.forEach(function (id) { maxDwell = Math.max(maxDwell, S.dwell[id] || 0); });
+    var heat = $("#heat"); heat.innerHTML = "";
+    [["maths", "Maths"], ["psych", "Psychology"]].forEach(function (tb) {
+      var g = el("div", "heat-group"); g.appendChild(el("b", "", tb[1])); var h = el("div", "heat");
+      ORDER.filter(function (id) { return C[id].tab === tb[0]; }).forEach(function (id) {
+        var b = el("button", "cell" + (id === openId ? " on" : "") + (S.deep[id] ? " deep" : "")); b.type = "button"; b.dataset.id = id;
+        b.setAttribute("aria-label", C[id].c.title + ", " + (S.dwell[id] ? fmt(S.dwell[id]) : "not opened"));
+        b.dataset.tip = "<b>" + esc(C[id].c.title) + "</b><br>" + (S.dwell[id] ? fmt(S.dwell[id]) + " · " + depth(id) + " · opened " + (S.opens[id] || 0) + "×" : "Not opened yet");
+        heatColour(b, id);
+        b.onclick = function () { if (curTab !== C[id].tab) setTab(C[id].tab); log("jump", id); if (openId !== id) toggle(id, true); else $("#c-" + id).scrollIntoView({ behavior: "smooth" }); };
+        h.appendChild(b);
+      }); g.appendChild(h); heat.appendChild(g);
+    });
+    renderDepth(); renderTop(); renderTrail(); $("#k-sess").textContent = "Visit " + S.visits + " · since " + new Date(S.first).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  }
+  function renderDepth() {
+    var counts = { glanced: 0, skimmed: 0, read: 0, studied: 0 }, any = 0; ORDER.forEach(function (id) { var d = depth(id); if (counts[d] != null) { counts[d]++; any++; } });
+    var bar = $("#k-depth"), key = $("#k-depth-key"); bar.innerHTML = ""; key.innerHTML = "";
+    DEPTH.forEach(function (d) { var col = "rgba(var(--heat)," + d[2] + ")"; var sp = el("span"); sp.style.flexGrow = counts[d[0]]; sp.style.background = col; bar.appendChild(sp); key.appendChild(el("span", "", '<i style="background:' + col + '"></i>' + d[1] + " " + counts[d[0]])); });
+    if (!any) key.innerHTML = '<span class="empty">Open a box to start. Depth compares your time with the box\'s length at ' + WPM + " words a minute.</span>";
+  }
+  function renderTop() {
+    var top = $("#top"), ids = seen().sort(function (a, b) { return S.dwell[b] - S.dwell[a]; }).slice(0, 6);
+    if (!ids.length) { top.innerHTML = '<p class="empty">Nothing yet. Your six longest reads will rank here.</p>'; return; }
+    var mx = S.dwell[ids[0]] || 1; top.innerHTML = "";
+    ids.forEach(function (id) { if (!S.dwell[id]) return; var r = el("div", "toprow"); r.innerHTML = '<span class="nm">' + esc(C[id].c.title) + '</span><span class="t">' + fmt(S.dwell[id]) + '</span><span class="tb"><span style="width:' + (100 * S.dwell[id] / mx).toFixed(1) + '%;background:var(--p-' + C[id].c.purpose + ')"></span></span>'; top.appendChild(r); });
+  }
+  function evLabel(e) {
+    var nm = e.id && C[e.id] ? C[e.id].c.title : e.id;
+    switch (e.type) {
+      case "open": return ["Opened " + nm, ""]; case "close": return ["Closed " + nm, fmt(e.ms || 0)]; case "maths": return ["Maths: " + nm, "", "k-deep"];
+      case "source": return ["Source: " + nm, "", "k-src"]; case "tab": return ["Tab: " + ({ maths: "Maths", psych: "Psychology", about: "Tracking" })[e.tab], "", "k-tab"];
+      case "sort": return ["Sorted: " + e.by, "", "k-tab"]; case "jump": return ["Jumped to " + nm, ""]; case "visit": return ["Visit " + e.n, "", "k-tab"];
+      case "idle": return ["Went idle", ""]; case "hide": return ["Left the tab", ""]; default: return null;
+    }
+  }
+  function renderTrail() {
+    var tr = $("#trail"); if (!tr) return; var evs = S.events.filter(function (e) { return (!e.id || C[e.id]) && evLabel(e); }).slice(-16);
+    tr.innerHTML = ""; evs.forEach(function (e) { var l = evLabel(e); tr.appendChild(el("span", l[2] || "", esc(l[0]) + (l[1] ? " <em>" + l[1] + "</em>" : ""))); });
+    tr.scrollTop = tr.scrollHeight;
+  }
+  function renderAbout() {
+    var a = $("#p-about"), here = Math.max.apply(null, ORDER.map(function (id) { return S.deep[id] ? 3 : S.dwell[id] ? 2 : 1; }).concat([1]));
+    a.innerHTML = "<h2 class='sec wk-title'>How this page tracks <small>Every number on the dashboard, and where it comes from</small></h2>" +
+      "<p>This page is a wisker about wiskers. It runs the ladder from our telemetry thesis on you, the reader, and stores it in this browser only (localStorage). Nothing leaves the page. Reset wipes it.</p>" +
+      "<div class='ladder'>" + [[1, "Stated answer", "Which tab and which sort you chose."], [2, "Answer plus process", "Active time, dwell per box, reading depth against word count, scroll depth, idle and hidden time."], [3, "Confidence and stakes", "Not measured here: no questions, no confidence. A quiz would add it."], [4, "Open exploration", "Coverage of the map, the order you opened boxes (the trail), which maths you revealed, which sources you followed."], [5, "Consequences and adaptation", "Not yet: the page does not change because of what you read. It could, by suggesting the next box."]].map(function (r) { return "<div" + (r[0] <= 4 && r[0] !== 3 ? " class='here'" : "") + "><b>L" + r[0] + "</b><span><strong>" + r[1] + ".</strong> " + r[2] + "</span></div>"; }).join("") + "</div>" +
+      "<p><b>The rules.</b> Only one box is open at a time, so every second has one owner. The clock stops when the tab is hidden or there has been no mouse, key or scroll for " + IDLE_MS / 1000 + " seconds. Depth divides your time in a box by the time a reader at " + WPM + " words a minute would need (minimum eight seconds): under a quarter is glanced, under 0.8 skimmed, under 1.6 read, above that studied. Long dwell can mean confusion as easily as interest; that trap is in the psychology tab.</p>" +
+      "<h3 class='wk-title' style='margin:20px 0 10px'>Per box</h3><div class='scroll'><table><thead><tr><th>Box</th><th>Tab</th><th>Time</th><th>Opens</th><th>Depth</th><th>Maths</th><th>Sources</th></tr></thead><tbody>" +
+      ORDER.map(function (id) { return "<tr><td>" + esc(C[id].c.title) + "</td><td>" + (C[id].tab === "maths" ? "Maths" : "Psychology") + "</td><td>" + (S.dwell[id] ? fmt(S.dwell[id]) : "–") + "</td><td>" + (S.opens[id] || 0) + "</td><td>" + depth(id) + "</td><td>" + (S.deep[id] || 0) + "</td><td>" + (S.src[id] || 0) + "</td></tr>"; }).join("") + "</tbody></table></div>" +
+      "<h3 class='wk-title' style='margin:20px 0 10px'>Raw events, newest first</h3><div class='scroll'><table><thead><tr><th>Time</th><th>Event</th><th>Box</th><th>Detail</th></tr></thead><tbody>" +
+      S.events.slice(-150).reverse().map(function (e) { var d = []; ["ms", "why", "from", "tab", "by", "url", "n"].forEach(function (k) { if (e[k] != null) d.push(k + "=" + (k === "ms" ? fmt(e[k]) : e[k])); }); return "<tr><td>" + new Date(e.t).toLocaleTimeString("en-GB") + "</td><td>" + e.type + "</td><td>" + (e.id && C[e.id] ? esc(C[e.id].c.title) : "") + "</td><td>" + esc(d.join(" · ")) + "</td></tr>"; }).join("") + "</tbody></table></div>";
+  }
+
+  /* ---------- buttons, tooltip, scheme ---------- */
+  function summary() { var ids = seen().sort(function (a, b) { return S.dwell[b] - S.dwell[a]; }); return "Learning wisker, telemetry\nActive " + fmt(S.activeMs) + " over " + S.visits + " visit(s). Opened " + ids.length + "/" + ORDER.length + " boxes, maths shown on " + Object.keys(S.deep).length + ", sources followed " + Object.values(S.src).reduce(function (a, b) { return a + b; }, 0) + ".\n" + ids.slice(0, 8).map(function (id) { return "- " + C[id].c.title + ": " + fmt(S.dwell[id] || 0) + " (" + depth(id) + ")"; }).join("\n"); }
+  $("#b-copy").onclick = function () { var b = this; navigator.clipboard.writeText(summary()).then(function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy summary"; }, 1600); }); log("copy"); };
+  $("#b-export").onclick = function () { var out = JSON.parse(JSON.stringify(S)); out.boxes = ORDER.map(function (id) { return { id: id, title: C[id].c.title, tab: C[id].tab, ms: Math.round(S.dwell[id] || 0), opens: S.opens[id] || 0, depth: depth(id), maths: S.deep[id] || 0, sources: S.src[id] || 0, words: C[id].words }; }); var blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }), a = document.createElement("a"); var mkUrl = URL.createObjectURL; a.href = mkUrl.call(URL, blob); a.download = "learning-wisker-telemetry.json"; a.click(); log("export"); };
+  $("#b-reset").onclick = function () { if (!confirm("Wipe this page's reading data from this browser?")) return; if (openId) close("reset"); S = fresh(); S.visits = 1; save(); render(); };
+  $("#pill-up").onclick = function () { $("#dash").scrollIntoView({ behavior: "smooth" }); log("pill"); };
+  var tip = $("#tip");
+  document.addEventListener("pointerover", function (e) { var t = e.target.closest("[data-tip]"); if (!t) { tip.classList.remove("show"); return; } tip.innerHTML = t.dataset.tip; tip.classList.add("show"); });
+  document.addEventListener("pointermove", function (e) { if (!tip.classList.contains("show")) return; var x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = e.clientY + 16; if (y + tip.offsetHeight > innerHeight - 8) y = e.clientY - tip.offsetHeight - 12; tip.style.left = x + "px"; tip.style.top = y + "px"; }, { passive: true });
+  var sw = document.querySelectorAll("#switch button");
+  function scheme(v) { document.documentElement.dataset.variant = v; sw.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.v === v ? "true" : "false"); }); try { localStorage.setItem("wk-learn-scheme", v); } catch (e) {} }
+  sw.forEach(function (b) { b.onclick = function () { scheme(b.dataset.v); log("scheme", null, { tab: b.dataset.v }); render(); }; });
+  var qv = new URLSearchParams(location.search).get("v"); scheme(qv || localStorage.getItem("wk-learn-scheme") || "night");
+  if (window.wkTitle) document.querySelectorAll("h1.wk-title").forEach(function () {});
+
+  /* ---------- load ---------- */
+  Promise.all(["maths", "psych"].map(function (k) { return fetch("/practice/learn-telemetry/data/" + k + ".json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(k); return r.json(); }).then(function (d) { DATA[k] = d; buildTab(k, d); }); }))
+    .then(function () { setTab(location.hash === "#psych" ? "psych" : "maths", true); render(); })
+    .catch(function (e) { $("#p-maths").innerHTML = '<p class="err">Could not load the content (' + esc(e.message) + ").</p>"; });
+  moveInd();
+})();
+</script>
+</body>
+</html>
