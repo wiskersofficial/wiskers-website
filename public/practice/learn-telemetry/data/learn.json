@@ -1,0 +1,775 @@
+{
+ "groups": [
+  {
+   "name": "How people learn",
+   "blurb": "The learning science behind designing a wisker that teaches, and how to tell whether anyone actually learned.",
+   "concepts": [
+    {
+     "id": "cognitive-load",
+     "title": "Cognitive load theory",
+     "tagline": "Working memory is tiny, so how a task is laid out decides whether anyone learns from it.",
+     "purpose": "design",
+     "level": 2,
+     "diagram": "load",
+     "ratings": {
+      "ease": 3,
+      "signal": 2,
+      "data": 3,
+      "payoff": 4,
+      "evidence": 4
+     },
+     "sections": [
+      {
+       "kind": "what",
+       "head": "People can only juggle a few new things at once, so layout matters",
+       "bullets": [
+        "[[cognitive load]] theory starts from one claim: new information has to pass through a small [[working memory]] before it can be stored for good. [s1][s2]",
+        "Sweller (1988) argued that ordinary problem solving uses up that capacity on the search for an answer, leaving little for building a [[schema]] (a stored pattern for a type of problem). [s1]",
+        "The later account splits load into the difficulty of the material itself, the load added by how it is presented, and the effort that goes into learning. [s2]"
+       ]
+      },
+      {
+       "kind": "why",
+       "head": "Hunting for a solution can crowd out the learning you wanted",
+       "bullets": [
+        "In Sweller's account, a novice working a problem compares the goal with the current state and tries to cut the gap. That search is what fills working memory. [s1]",
+        "Learning needs capacity spent on spotting structure, and that is the capacity the search takes. [s1]",
+        "So an experience can be hard in a way that teaches nothing: effort is spent, but not on the thing you want learned. [s2]"
+       ]
+      },
+      {
+       "kind": "wisker",
+       "head": "Dwell time alone cannot tell struggling from thinking, so pair it with other signals",
+       "bullets": [
+        "In the AI readiness check, a long pause on the sprint-task sort could be deep thought or plain overload. Time on its own does not say which.",
+        "Pair it with other behaviour in the same task: changes of mind, and whether the person goes back to re-read the instructions.",
+        "A person who re-reads the same card three times while the other seven sit untouched is showing a different pattern from one who pauses on the hard-to-call tasks."
+       ]
+      },
+      {
+       "kind": "design",
+       "head": "Cut everything on screen that is not the thing being learned",
+       "bullets": [
+        "Put one idea per scene and keep the instruction text next to the item it refers to. This follows from the capacity argument in [s2]; the layout rules themselves are our build choice, not a finding.",
+        "In the loop-the-loop lesson, let the person guess the height before any formula appears, so the formula arrives with something to attach to."
+       ]
+      },
+      {
+       "kind": "trap",
+       "head": "There is no clean way to measure load, so any load score is an inference",
+       "bullets": [
+        "Load is usually inferred from test scores, effort ratings or timing, none of which is the load itself. [s2]",
+        "A slow scene can be slow because it is confusing, because it is interesting, or because the person was interrupted."
+       ]
+      }
+     ],
+     "terms": {
+      "cognitive load": "The amount of mental effort a task puts on working memory at one time.",
+      "working memory": "The small mental workspace where you hold and work on information for a few seconds. It is far more limited than long-term memory.",
+      "schema": "A stored pattern in memory for a kind of situation or problem, such as 'a ramp problem', that lets an expert see structure instead of details.",
+      "Cognitive load": "The amount of mental effort a task puts on working memory at one time.",
+      "Working memory": "The small mental workspace where you hold and work on information for a few seconds. It is far more limited than long-term memory.",
+      "Schema": "A stored pattern in memory for a kind of situation or problem, such as 'a ramp problem', that lets an expert see structure instead of details."
+     },
+     "check": {
+      "q": "A learner spends a long time on a very hard puzzle scene and finishes it. What does cognitive load theory say about whether they learned much?",
+      "options": [
+       "Yes: more struggle always means more learning.",
+       "No: hard scenes never teach anything.",
+       "Not necessarily: the effort may have gone on searching for the answer, not on building a pattern for next time."
+      ],
+      "answer": 2,
+      "why": "Sweller argued that the search for a solution can use up the capacity needed to store the underlying pattern."
+     },
+     "next": [
+      "worked-examples",
+      "prior-knowledge"
+     ],
+     "prereq": [],
+     "sources": [
+      {
+       "id": "s1",
+       "label": "Sweller, J. (1988). Cognitive load during problem solving: Effects on learning. Cognitive Science, 12(2), 257-285.",
+       "url": "https://doi.org/10.1207/s15516709cog1202_4"
+      },
+      {
+       "id": "s2",
+       "label": "Sweller, J., van Merrienboer, J. J. G., & Paas, F. G. W. C. (1998). Cognitive architecture and instructional design. Educational Psychology Review, 10, 251-296.",
+       "url": "https://doi.org/10.1023/A:1022193728205"
+      }
+     ]
+    },
+    {
+     "id": "worked-examples",
+     "title": "Worked examples and expertise reversal",
+     "tagline": "Novices learn more from a solved example than from solving it, but experts learn less.",
+     "purpose": "design",
+     "level": 5,
+     "diagram": "reversal",
+     "ratings": {
+      "ease": 4,
+      "signal": 3,
+      "data": 4,
+      "payoff": 5,
+      "evidence": 4
+     },
+     "sections": [
+      {
+       "kind": "what",
+       "head": "Beginners often learn more from studying a solution than from attempting one",
+       "bullets": [
+        "Sweller and Cooper (1985) ran five experiments with school algebra students. Those who studied [[worked examples]] did better than those who solved the same problems themselves. [s1]",
+        "The result is called the worked-example effect, and it is one of the main findings of cognitive load theory. [s1]"
+       ]
+      },
+      {
+       "kind": "why",
+       "head": "The effect flips for people who already know the material",
+       "bullets": [
+        "The [[expertise reversal effect]]: teaching methods that help novices lose their benefit, or get worse, as learners gain knowledge. [s2]",
+        "An expert already holds the pattern, so a full worked example is redundant and spends attention on explaining what they already know. [s2]",
+        "This is why one experience cannot be right for everyone on a team: what helps a newcomer can slow a veteran. [s2]"
+       ]
+      },
+      {
+       "kind": "wisker",
+       "head": "A first answer in the readiness check can decide who sees the example",
+       "bullets": [
+        "In the AI readiness check, the sort of the 8 sprint tasks gives a first read on how familiar someone is with AI work.",
+        "Someone who sorts confidently could skip a worked example of reviewing AI-written acceptance criteria and go straight to spotting the planted flaw.",
+        "Someone who hesitates throughout could first see one criterion reviewed step by step, then be asked to do the next themselves."
+       ]
+      },
+      {
+       "kind": "design",
+       "head": "Show a solved case first, then fade the steps out as the person succeeds",
+       "bullets": [
+        "Build the sequence as a full example, then an example with a step left blank, then a problem left to the person. Fading the steps is a standard instructional design from the cognitive load literature; the exact schedule needs testing for us.",
+        "Use the person's own first-scene behaviour to choose the starting point, because the reversal effect says one fixed route will bore some and lose others. [s2]"
+       ]
+      },
+      {
+       "kind": "trap",
+       "head": "The sources here use school learners, so how big it is for adult work skills is open",
+       "bullets": [
+        "The 1985 experiments were with algebra students. [s1] Nothing in these two sources measures the size of the effect for adults learning an AI workflow, so treat that as to be tested."
+       ]
+      }
+     ],
+     "terms": {
+      "worked examples": "A problem shown with its full solution and reasoning steps for the learner to study.",
+      "expertise reversal effect": "The finding that a teaching method which works well for beginners can be useless or harmful for people who already know the area.",
+      "Worked examples": "A problem shown with its full solution and reasoning steps for the learner to study.",
+      "Expertise reversal effect": "The finding that a teaching method which works well for beginners can be useless or harmful for people who already know the area."
+     },
+     "check": {
+      "q": "A team has both new starters and experienced people. What does the expertise reversal effect warn about showing everyone the same detailed worked example?",
+      "options": [
+       "Nothing; more detail always helps.",
+       "It may help the new starters but waste time, or even hurt, for the experienced people.",
+       "It will hurt everyone equally."
+      ],
+      "answer": 1,
+      "why": "Kalyuga and colleagues describe methods that help novices losing their benefit or reversing for more knowledgeable learners."
+     },
+     "next": [
+      "prior-knowledge",
+      "self-explanation"
+     ],
+     "prereq": [
+      "cognitive-load"
+     ],
+     "sources": [
+      {
+       "id": "s1",
+       "label": "Sweller, J., & Cooper, G. A. (1985). The use of worked examples as a substitute for problem solving in learning algebra. Cognition and Instruction, 2(1), 59-89.",
+       "url": "https://doi.org/10.1207/s1532690xci0201_3"
+      },
+      {
+       "id": "s2",
+       "label": "Kalyuga, S., Ayres, P., Chandler, P., & Sweller, J. (2003). The expertise reversal effect. Educational Psychologist, 38(1), 23-31.",
+       "url": "https://doi.org/10.1207/S15326985EP3801_4"
+      }
+     ]
+    },
+    {
+     "id": "desirable-difficulties",
+     "title": "Desirable difficulties",
+     "tagline": "Conditions that slow learning down now often make it last, so a smooth session can mislead.",
+     "purpose": "design",
+     "level": 3,
+     "diagram": "forgetting",
+     "ratings": {
+      "ease": 3,
+      "signal": 2,
+      "data": 3,
+      "payoff": 4,
+      "evidence": 3
+     },
+     "sections": [
+      {
+       "kind": "what",
+       "head": "Performance during practice is a poor guide to what will be remembered",
+       "bullets": [
+        "Soderstrom and Bjork (2015) review the long-standing split between [[performance]] (what you can do now, in the session) and [[learning]] (a lasting change). [s1]",
+        "Improvements in performance can fail to produce real learning, and some methods push the two in opposite directions. [s1]",
+        "Bjork's term for the second case is [[desirable difficulties]]: conditions that make practice feel harder but help later. [s1]"
+       ]
+      },
+      {
+       "kind": "why",
+       "head": "Fast gains in a session can come from cues that will not be there later",
+       "bullets": [
+        "Fluent, easy practice can reflect what is still on screen or fresh in mind, not what has been stored. [s1]",
+        "Because the two can diverge, the learner and the designer both get a misleading signal from how well the session is going. [s1][s2]"
+       ]
+      },
+      {
+       "kind": "wisker",
+       "head": "Compare how a person does in the session with how they do when asked again later",
+       "bullets": [
+        "In the loop-the-loop lesson, the guess-first step is a difficulty added on purpose: the person commits to a height before seeing the test.",
+        "A wisker can then measure the thing that matters: re-ask a similar question a week later and compare it with the in-session score.",
+        "If a version of the scene scores lower in the session but higher a week later, that is the signature of a desirable difficulty."
+       ]
+      },
+      {
+       "kind": "design",
+       "head": "Make the experience a little harder on purpose, then measure after a delay",
+       "bullets": [
+        "Candidate moves from this literature are guess-before-reveal, mixing question types, and spacing repeats. [s1] Each is a hypothesis for a wisker to test, not a guarantee.",
+        "Do not judge a version by its in-session score alone; that is the number the theory says to distrust."
+       ]
+      },
+      {
+       "kind": "trap",
+       "head": "Not every difficulty helps, and the label is only applied once it has been shown to help",
+       "bullets": [
+        "The review stresses that some difficulties simply hurt. A difficulty counts as desirable only if it improves later performance. [s1]",
+        "Adding friction to a wisker without a delayed re-test just makes it worse and hides the cost."
+       ]
+      }
+     ],
+     "terms": {
+      "performance": "How well someone does during the practice session itself, which can be boosted by short-lived help.",
+      "learning": "A relatively lasting change in what someone knows or can do, shown later and in new situations.",
+      "desirable difficulties": "Bjork's name for conditions that slow progress during practice but improve long-term retention or transfer.",
+      "Performance": "How well someone does during the practice session itself, which can be boosted by short-lived help.",
+      "Learning": "A relatively lasting change in what someone knows or can do, shown later and in new situations.",
+      "Desirable difficulties": "Bjork's name for conditions that slow progress during practice but improve long-term retention or transfer."
+     },
+     "check": {
+      "q": "Version A of a scene gets higher scores during the session. Version B scores lower in-session but higher a week later. Which did the person learn more from?",
+      "options": [
+       "B, because lasting performance is the better evidence of learning.",
+       "A, because the session score is what counts.",
+       "Neither; session scores and later scores are the same thing."
+      ],
+      "answer": 0,
+      "why": "Soderstrom and Bjork separate in-session performance from lasting learning and note the two can move in opposite directions."
+     },
+     "next": [
+      "interleaving",
+      "fluency-illusion"
+     ],
+     "prereq": [],
+     "sources": [
+      {
+       "id": "s1",
+       "label": "Soderstrom, N. C., & Bjork, R. A. (2015). Learning versus performance: An integrative review. Perspectives on Psychological Science, 10(2), 176-199.",
+       "url": "https://doi.org/10.1177/1745691615569000"
+      },
+      {
+       "id": "s2",
+       "label": "Koriat, A., & Bjork, R. A. (2005). Illusions of competence in monitoring one's knowledge during study. Journal of Experimental Psychology: Learning, Memory, and Cognition, 31(2), 187-194.",
+       "url": "https://doi.org/10.1037/0278-7393.31.2.187"
+      }
+     ]
+    },
+    {
+     "id": "interleaving",
+     "title": "Interleaved versus blocked practice",
+     "tagline": "Mixing problem types beats practising one type at a time, but not for every material.",
+     "purpose": "test",
+     "level": 5,
+     "diagram": "interleave",
+     "ratings": {
+      "ease": 3,
+      "signal": 3,
+      "data": 3,
+      "payoff": 3,
+      "evidence": 3
+     },
+     "sections": [
+      {
+       "kind": "what",
+       "head": "Mixing the kinds of problem during practice often helps more than grouping them",
+       "bullets": [
+        "[[Blocked practice]] does all of one type before the next. [[Interleaved practice]] mixes the types in one sequence. [s1][s2]",
+        "Rohrer and Taylor (2007) compared textbook-style blocked maths practice with shuffled practice, and reported that shuffling improved learning. [s1]",
+        "A meta-analysis of 59 studies (238 effect sizes) found an overall interleaving effect of [[Hedges' g]] = 0.42. [s2]"
+       ]
+      },
+      {
+       "kind": "why",
+       "head": "The benefit depends on what is being mixed, and it can reverse",
+       "bullets": [
+        "The effect was larger when categories looked more alike to each other, smaller when items within a category looked more alike, and larger for more complex material. [s2]",
+        "By material, interleaving worked best with paintings (g = 0.67). With words, blocking came out ahead (g = -0.39). [s2]",
+        "Much of the variation between studies was real differences, not just sampling noise. [s2]"
+       ]
+      },
+      {
+       "kind": "wisker",
+       "head": "A wisker can run the comparison on itself by randomising the order",
+       "bullets": [
+        "In the AI readiness check, one group could review three kinds of AI-written output in blocks and another in mixed order, then everyone gets a fresh sample at the end.",
+        "The telemetry that matters is the delayed or end-of-session result, not how smooth the practice felt."
+       ]
+      },
+      {
+       "kind": "design",
+       "head": "Interleave when the categories are easy to confuse, and test it instead of assuming",
+       "bullets": [
+        "Per [s2], similarity between categories is the moderator to design around: items like plausible-but-wrong AI drafts versus correct ones are the kind where telling them apart is the skill.",
+        "Randomise the order across people so the comparison is fair. With 20 to 40 people per team, expect only large differences to show."
+       ]
+      },
+      {
+       "kind": "trap",
+       "head": "Interleaving usually feels worse, so people may rate the better version lower",
+       "bullets": [
+        "The two sources here do not address how it feels; that link is the fluency-illusion concept. Treat in-session ratings of the two orders as unreliable evidence about which taught more."
+       ]
+      }
+     ],
+     "terms": {
+      "blocked practice": "Practising all the items of one type before moving to the next type.",
+      "interleaved practice": "Mixing items from different types within one practice sequence.",
+      "Hedges' g": "A standard effect size: the difference between two group averages in units of their pooled spread, with a small-sample correction. Around 0.2 is small, 0.5 medium, 0.8 large.",
+      "Blocked practice": "Practising all the items of one type before moving to the next type.",
+      "Interleaved practice": "Mixing items from different types within one practice sequence."
+     },
+     "check": {
+      "q": "A meta-analysis found an overall interleaving effect of g = 0.42 but a blocking advantage for words. What follows for a wisker that teaches word-based definitions?",
+      "options": [
+       "Interleave everything, since the overall effect is positive.",
+       "Never interleave anything.",
+       "Do not assume interleaving helps; test it for this material, because the effect depends on the material."
+      ],
+      "answer": 2,
+      "why": "The overall effect hid material differences: Brunmair and Richter found blocking ahead for studies based on words (g = -0.39)."
+     },
+     "next": [
+      "fluency-illusion",
+      "transfer"
+     ],
+     "prereq": [
+      "desirable-difficulties"
+     ],
+     "sources": [
+      {
+       "id": "s1",
+       "label": "Rohrer, D., & Taylor, K. (2007). The shuffling of mathematics problems improves learning. Instructional Science, 35, 481-498.",
+       "url": "https://doi.org/10.1007/s11251-007-9015-8"
+      },
+      {
+       "id": "s2",
+       "label": "Brunmair, M., & Richter, T. (2019). Similarity matters: A meta-analysis of interleaved learning and its moderators. Psychological Bulletin, 145(11), 1029-1052.",
+       "url": "https://pubmed.ncbi.nlm.nih.gov/31556629/"
+      }
+     ]
+    },
+    {
+     "id": "self-explanation",
+     "title": "Self-explanation",
+     "tagline": "Prompting people to explain why a step works improves learning, and shows what they understood.",
+     "purpose": "measure",
+     "level": 2,
+     "diagram": "none",
+     "ratings": {
+      "ease": 3,
+      "signal": 3,
+      "data": 4,
+      "payoff": 4,
+      "evidence": 4
+     },
+     "sections": [
+      {
+       "kind": "what",
+       "head": "Learners who explain examples to themselves tend to understand them better",
+       "bullets": [
+        "Chi and colleagues (1989) studied how students study worked examples in physics, and reported that how they explained the examples to themselves was a mark of how well they went on to learn. [s1]",
+        "[[Self-explanation]] means generating your own reasons for why a step or fact is the way it is, instead of just reading it. [s1][s2]"
+       ]
+      },
+      {
+       "kind": "why",
+       "head": "Prompting it works on average, but the size depends on how you prompt",
+       "bullets": [
+        "A meta-analysis found 69 effect sizes from 64 research reports, with an overall weighted mean [[effect size]] of g = 0.55 for inducing self-explanation. [s2]",
+        "The authors coded 20 moderators, such as task type, subject and education level. [s2]",
+        "The vast majority of the studies used undergraduates, so the evidence for working adults is thinner. [s2]"
+       ]
+      },
+      {
+       "kind": "wisker",
+       "head": "A one-line 'why did you choose that?' after a choice gives both a learning prompt and a data point",
+       "bullets": [
+        "After the planted-flaw review in the AI readiness check, ask the person to say in a line why the criterion is or is not acceptable.",
+        "The act of answering is the learning prompt. The content of the answer shows whether they spotted the real issue or only a surface one.",
+        "Keep it optional and short: typed text is slower than a tap, and the wisker can still use the tap."
+       ]
+      },
+      {
+       "kind": "design",
+       "head": "Ask for the reason immediately after the choice, while the choice is still in mind",
+       "bullets": [
+        "The prompt style matters in the meta-analysis because moderators were coded; check [s2] for the specific prompt types before copying one.",
+        "Treat free text as a signal for a person to read or for a later model to score; do not turn it into a number without checking the scoring against a human first."
+       ]
+      },
+      {
+       "kind": "trap",
+       "head": "What people say about why they chose is not a record of why they did",
+       "bullets": [
+        "Self-explanation helps learning, but it is a different claim from saying the explanation reports the true cause of the choice. The telemetry thesis notes that reasons for actions are often reconstructed. Use the answer as evidence of understanding, not of motive."
+       ]
+      }
+     ],
+     "terms": {
+      "self-explanation": "Explaining to yourself why a step, example or fact works as it does, in your own words.",
+      "effect size": "A number saying how large a difference is in standard units, so studies can be compared. Hedges' g of 0.5 is conventionally called medium.",
+      "Self-explanation": "Explaining to yourself why a step, example or fact works as it does, in your own words.",
+      "Effect size": "A number saying how large a difference is in standard units, so studies can be compared. Hedges' g of 0.5 is conventionally called medium."
+     },
+     "check": {
+      "q": "A wisker asks people to type why they chose an answer. What is the safest use of the typed text?",
+      "options": [
+       "Use the act as a learning prompt and read the text as evidence of what they understood, not why they acted.",
+       "Treat it as the true cause of their choice.",
+       "Ignore it; it has no value."
+      ],
+      "answer": 0,
+      "why": "Self-explanation raises learning on average (g = 0.55), but it does not make the explanation a faithful record of motive."
+     },
+     "next": [
+      "fluency-illusion",
+      "worked-examples"
+     ],
+     "prereq": [
+      "worked-examples"
+     ],
+     "sources": [
+      {
+       "id": "s1",
+       "label": "Chi, M. T. H., Bassok, M., Lewis, M. W., Reimann, P., & Glaser, R. (1989). Self-explanations: How students study and use examples in learning to solve problems. Cognitive Science, 13(2), 145-182.",
+       "url": "https://doi.org/10.1207/s15516709cog1302_1"
+      },
+      {
+       "id": "s2",
+       "label": "Bisra, K., Liu, Q., Nesbit, J. C., Salimi, F., & Winne, P. H. (2018). Inducing self-explanation: A meta-analysis. Educational Psychology Review, 30(3), 703-725.",
+       "url": "https://doi.org/10.1007/s10648-018-9434-x"
+      }
+     ]
+    },
+    {
+     "id": "fluency-illusion",
+     "title": "Judgements of learning and the fluency illusion",
+     "tagline": "Feeling that something is learned is a different signal from having learned it.",
+     "purpose": "measure",
+     "level": 3,
+     "diagram": "calibration",
+     "ratings": {
+      "ease": 4,
+      "signal": 4,
+      "data": 3,
+      "payoff": 5,
+      "evidence": 4
+     },
+     "sections": [
+      {
+       "kind": "what",
+       "head": "People judge how well they will remember using how easy it feels right now",
+       "bullets": [
+        "A [[judgement of learning]] is a learner's own prediction of whether they will remember something later. [s1]",
+        "Koriat and Bjork (2005) argue learners are open to a [[foresight bias]]: while studying, they cannot discount what they currently know because the answer is in front of them, so they overpredict later recall. [s1]",
+        "The pattern is called an illusion of competence. It is part of [[metacognition]], thinking about your own knowing. [s1]"
+       ]
+      },
+      {
+       "kind": "why",
+       "head": "At study the answer is visible, so recall feels easier than it will be at test",
+       "bullets": [
+        "Koriat and Bjork trace the bias to a built-in gap between study conditions (cue and answer together) and test conditions (cue alone). [s1]",
+        "In their paired-associate experiments, the strength of the cue-target link affected predicted recall less than it affected actual recall. [s1]",
+        "Re-reading creates the same feeling: familiarity is mistaken for knowledge. [s2]"
+       ]
+      },
+      {
+       "kind": "wisker",
+       "head": "Ask for a confidence before the test, then compare it with what happened",
+       "bullets": [
+        "In the loop-the-loop lesson, the guess-first step can carry a confidence slider: how sure are you of this height?",
+        "In the AI readiness check, ask how confident the person is that their sort of the sprint tasks is right, then compare with an answer key or later behaviour.",
+        "A gap between confidence and result is the fluency illusion made visible, and it costs one tap, not an extra item."
+       ]
+      },
+      {
+       "kind": "design",
+       "head": "Make the person try to recall before they can see the answer",
+       "bullets": [
+        "Hiding the answer until a commitment is made removes the cue that causes the overprediction. [s1] Koriat and Bjork also report remedies that make learners more sensitive to retrieval conditions at test. [s3]",
+        "Put the confidence rating after the try, not before; a rating made with the answer in view is the biased one."
+       ]
+      },
+      {
+       "kind": "trap",
+       "head": "A confident learner is not necessarily a good judge, and the reverse is also true",
+       "bullets": [
+        "Confidence tracks accuracy only loosely in self-assessment research, and the telemetry thesis puts the mean correlation at about .29 (Zell and Krizan 2014). That figure is about self-assessment of ability, a related but different claim from judgements of learning."
+       ]
+      }
+     ],
+     "terms": {
+      "judgement of learning": "A learner's own prediction, made during study, of how likely they are to remember something later.",
+      "foresight bias": "Koriat and Bjork's term for judging future recall while the answer is in view, so that you do not allow for the answer being absent at test.",
+      "metacognition": "Thinking about your own thinking: knowing what you know, how sure you are, and how well you are learning.",
+      "Judgement of learning": "A learner's own prediction, made during study, of how likely they are to remember something later.",
+      "Foresight bias": "Koriat and Bjork's term for judging future recall while the answer is in view, so that you do not allow for the answer being absent at test.",
+      "Metacognition": "Thinking about your own thinking: knowing what you know, how sure you are, and how well you are learning."
+     },
+     "check": {
+      "q": "Why can re-reading a page make someone feel they know it, even if they could not recall it later?",
+      "options": [
+       "Re-reading always builds strong memory.",
+       "The text is in front of them, so it feels familiar and easy, and that feeling is mistaken for knowing.",
+       "They are lying about how confident they feel."
+      ],
+      "answer": 1,
+      "why": "Koriat and Bjork show predictions are made with the answer in view, so ease at study overstates later recall."
+     },
+     "next": [
+      "transfer",
+      "interleaving"
+     ],
+     "prereq": [
+      "desirable-difficulties"
+     ],
+     "sources": [
+      {
+       "id": "s1",
+       "label": "Koriat, A., & Bjork, R. A. (2005). Illusions of competence in monitoring one's knowledge during study. Journal of Experimental Psychology: Learning, Memory, and Cognition, 31(2), 187-194.",
+       "url": "https://doi.org/10.1037/0278-7393.31.2.187"
+      },
+      {
+       "id": "s2",
+       "label": "Soderstrom, N. C., & Bjork, R. A. (2015). Learning versus performance: An integrative review. Perspectives on Psychological Science, 10(2), 176-199.",
+       "url": "https://doi.org/10.1177/1745691615569000"
+      },
+      {
+       "id": "s3",
+       "label": "Koriat, A., & Bjork, R. A. (2006). Illusions of competence during study can be remedied by manipulations that enhance learners' sensitivity to retrieval conditions at test. Memory & Cognition.",
+       "url": "https://cris.haifa.ac.il/en/publications/illusions-of-competence-during-study-can-be-remedied-by-manipulat/"
+      }
+     ]
+    },
+    {
+     "id": "transfer",
+     "title": "Near and far transfer",
+     "tagline": "Learning something and using it somewhere different are separate achievements, and the second is rarer.",
+     "purpose": "test",
+     "level": 7,
+     "diagram": "transfer",
+     "ratings": {
+      "ease": 1,
+      "signal": 2,
+      "data": 1,
+      "payoff": 4,
+      "evidence": 3
+     },
+     "sections": [
+      {
+       "kind": "what",
+       "head": "Transfer is using what you learned in a situation that does not match training",
+       "bullets": [
+        "[[Near transfer]] is applying learning to something very similar. [[Far transfer]] is applying it to a quite different case. [s1]",
+        "Barnett and Ceci (2002) built a taxonomy around two factors: content (how specific or general the learned skill is) and context (setting, social context, and how it is assessed). [s1]",
+        "They argue that asking for one effect size for far transfer is misguided, because it depends on the distance along those dimensions. [s1]"
+       ]
+      },
+      {
+       "kind": "why",
+       "head": "People often fail to notice that an old solution applies to a new problem",
+       "bullets": [
+        "Gick and Holyoak (1980) used a story about a general capturing a fortress as an analogy for a medical radiation problem. People who read the story tended to produce the analogous solution. [s2]",
+        "Transfer dropped under some conditions, for example when the story was presented in a recall task with distractor stories, or alone. [s2]",
+        "So whether learning transfers depends on how the original and the new case relate, not only on whether it was learned. [s1][s2]"
+       ]
+      },
+      {
+       "kind": "wisker",
+       "head": "The readiness check can show a pattern in the sort without proving a skill",
+       "bullets": [
+        "Teach a principle in the AI readiness check, then change the surface: a different team, different tasks, a different tool. Does the person still sort the tasks by the same rule?",
+        "In the loop-the-loop lesson, a transfer test is a different shape, say a hill-and-dip track, asked after the loop lesson.",
+        "Whether any of this reaches real work needs a follow-up outside the wisker; a wisker alone shows near transfer at best."
+       ]
+      },
+      {
+       "kind": "design",
+       "head": "Test with a changed surface, and plan the real-world check separately",
+       "bullets": [
+        "Use the taxonomy's dimensions in [s1] as a checklist: change the content, then the setting, then the way it is assessed, one at a time.",
+        "Train with more than one example. Gick and Holyoak found that how the source case was presented mattered for whether people used it. [s2]"
+       ]
+      },
+      {
+       "kind": "trap",
+       "head": "A good score after training says little about use on the job",
+       "bullets": [
+        "Training that works in the training context is near transfer. Claiming it carries to everyday work is a far-transfer claim, and per [s1] it needs its own evidence, which is why the telemetry plan keeps the real-world agreement test separate."
+       ]
+      }
+     ],
+     "terms": {
+      "near transfer": "Applying learned knowledge to a situation very like the one in which it was learned.",
+      "far transfer": "Applying learned knowledge to a situation that differs a lot in content, setting or format from the learning situation.",
+      "Near transfer": "Applying learned knowledge to a situation very like the one in which it was learned.",
+      "Far transfer": "Applying learned knowledge to a situation that differs a lot in content, setting or format from the learning situation."
+     },
+     "check": {
+      "q": "People score well on a test right after a training wisker. A manager says 'so they will use this at work'. What is the better description?",
+      "options": [
+       "Proven far transfer.",
+       "Proof the training is useless.",
+       "Evidence of learning in the training context only; use at work is a separate claim that needs its own test."
+      ],
+      "answer": 2,
+      "why": "Barnett and Ceci distinguish transfer by distance in content and context, so success in the training setting does not establish far transfer."
+     },
+     "next": [
+      "prior-knowledge",
+      "interleaving"
+     ],
+     "prereq": [
+      "fluency-illusion"
+     ],
+     "sources": [
+      {
+       "id": "s1",
+       "label": "Barnett, S. M., & Ceci, S. J. (2002). When and where do we apply what we learn? A taxonomy for far transfer. Psychological Bulletin, 128(4), 612-637.",
+       "url": "https://pubmed.ncbi.nlm.nih.gov/12081085/"
+      },
+      {
+       "id": "s2",
+       "label": "Gick, M. L., & Holyoak, K. J. (1980). Analogical problem solving. Cognitive Psychology, 12(3), 306-355.",
+       "url": "https://doi.org/10.1016/0010-0285(80)90013-4"
+      }
+     ]
+    },
+    {
+     "id": "prior-knowledge",
+     "title": "Prior knowledge and schemas",
+     "tagline": "What someone already knows is the strongest single clue to what they will learn next.",
+     "purpose": "model",
+     "level": 1,
+     "diagram": "none",
+     "ratings": {
+      "ease": 5,
+      "signal": 4,
+      "data": 5,
+      "payoff": 5,
+      "evidence": 4
+     },
+     "sections": [
+      {
+       "kind": "what",
+       "head": "What a person already holds in memory shapes everything they take in next",
+       "bullets": [
+        "A [[schema]] is a stored pattern for a kind of thing or problem; new material is understood by fitting it to existing patterns. [s1]",
+        "Simonsmeier and colleagues (2022) pooled 8,776 effect sizes on [[prior knowledge]] and learning in a meta-analysis. [s2]",
+        "They report a pretest-posttest correlation of r = .534: people who know more at the start tend to know more at the end. [s2]"
+       ]
+      },
+      {
+       "kind": "why",
+       "head": "Existing knowledge changes what the learner pays attention to",
+       "bullets": [
+        "Cognitive load theory explains part of this: a stored schema lets an expert treat a complex pattern as one chunk, leaving working memory free. [s1]",
+        "A novice has to hold the same pattern as many separate pieces. [s1]",
+        "So the same scene is a light load for one person and a heavy one for another. [s1]"
+       ]
+      },
+      {
+       "kind": "wisker",
+       "head": "Open with a short probe so the rest of the wisker can fit the person",
+       "bullets": [
+        "The 8-task sort in the AI readiness check is itself a prior-knowledge probe: how someone splits tasks between AI, AI-and-check, and human shows what they bring.",
+        "In the loop-the-loop lesson, the first height guess shows whether the person has an intuition for energy at all.",
+        "In a B2B ad, which product cards a buyer opens first shows what they already know about the category."
+       ]
+      },
+      {
+       "kind": "design",
+       "head": "Measure the starting point first, and report change against it",
+       "bullets": [
+        "Record the opening probe for every person so later results can be read against where they started.",
+        "Use it to choose the route: the expertise-reversal finding says the best path depends on prior knowledge. [s3]"
+       ]
+      },
+      {
+       "kind": "trap",
+       "head": "Starting knowledge predicts the end score, but that does not mean it predicts the gain",
+       "bullets": [
+        "Report gain against a baseline carefully: the telemetry plan warns that one-group before-and-after designs are weak."
+       ]
+      }
+     ],
+     "terms": {
+      "schema": "A stored pattern in memory for a type of situation or problem that lets you take in new information as a single chunk.",
+      "prior knowledge": "What a learner already knows about a topic before the new learning starts.",
+      "pretest": "A measure taken before learning, used as a starting point to compare with later results.",
+      "Schema": "A stored pattern in memory for a type of situation or problem that lets you take in new information as a single chunk.",
+      "Prior knowledge": "What a learner already knows about a topic before the new learning starts.",
+      "Pretest": "A measure taken before learning, used as a starting point to compare with later results."
+     },
+     "check": {
+      "q": "Two people finish a wisker. The one who knew more at the start also scores higher at the end. What can you safely say?",
+      "options": [
+       "Starting knowledge and end score go together; that alone does not show who gained more.",
+       "The wisker taught the better-informed person more.",
+       "Prior knowledge has no effect on learning."
+      ],
+      "answer": 0,
+      "why": "The pretest-posttest correlation (r = .534) reflects people keeping their ranking, which is different from showing who gained more."
+     },
+     "next": [
+      "worked-examples",
+      "transfer"
+     ],
+     "prereq": [
+      "cognitive-load"
+     ],
+     "sources": [
+      {
+       "id": "s1",
+       "label": "Sweller, J., van Merrienboer, J. J. G., & Paas, F. G. W. C. (1998). Cognitive architecture and instructional design. Educational Psychology Review, 10, 251-296.",
+       "url": "https://doi.org/10.1023/A:1022193728205"
+      },
+      {
+       "id": "s2",
+       "label": "Simonsmeier, B. A., Flaig, M., Deiglmayr, A., Schalk, L., & Schneider, M. (2022). Domain-specific prior knowledge and learning: A meta-analysis. Educational Psychologist, 57(1), 31-54.",
+       "url": "https://doi.org/10.1080/00461520.2021.1939700"
+      },
+      {
+       "id": "s3",
+       "label": "Kalyuga, S., Ayres, P., Chandler, P., & Sweller, J. (2003). The expertise reversal effect. Educational Psychologist, 38(1), 23-31.",
+       "url": "https://doi.org/10.1207/S15326985EP3801_4"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
