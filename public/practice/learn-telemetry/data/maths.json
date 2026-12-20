@@ -1118,7 +1118,7 @@
      "sources": [
       {
        "id": "s1",
-       "label": "Corbett & Anderson (1994). Knowledge tracing: modeling the acquisition of procedural knowledge. User Modeling and User-Adapted Interaction.",
+       "label": "Corbett & Anderson (1995). Knowledge tracing: modeling the acquisition of procedural knowledge. User Modeling and User-Adapted Interaction.",
        "url": "https://doi.org/10.1007/BF01099821"
       }
      ]
@@ -1219,7 +1219,7 @@
       {
        "id": "s2",
        "label": "Sutton & Barto. Reinforcement Learning: An Introduction (2nd ed., free PDF; softmax action selection in chapter 2).",
-       "url": "https://www.andrew.cmu.edu/course/10-703/textbook/BartoSutton.pdf"
+       "url": "http://incompleteideas.net/book/the-book-2nd.html"
       }
      ]
     },
