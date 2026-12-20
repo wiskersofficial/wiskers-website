@@ -145,6 +145,7 @@ h1 { margin: 0 0 8px; font: 600 clamp(28px, 3.2vw, 40px)/1.08 var(--title); lett
 .cgrid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 22px; align-items: start; }
 @media (max-width: 1100px) { .cgrid { grid-template-columns: 1fr; } }
 .chead { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 8px; }
+h1 + .secs { margin-top: 16px; }
 .tag { margin: 0 0 18px; max-width: 64ch; color: var(--muted); font-size: 16px; }
 .secs { display: grid; gap: 8px; }
 .sec { --pc: var(--p-measure); border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--ink) 2.5%, transparent); transition: border-color .3s, background .3s; }
@@ -272,7 +273,7 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
 <div class="app">
   <nav class="lib" aria-label="Library">
     <a class="lockup" href="/" aria-label="wiskers home"></a>
-    <p class="libname"><b>The telemetry library</b>A learning wisker that reads how you read.</p>
+    <p class="libname"><b>The telemetry library</b></p>
     <a class="nl" href="#/" data-r="home"><span class="ico">✦</span>Up next<span class="badge" id="nb-next" hidden></span></a>
     <a class="nl" href="#/log" data-r="log"><span class="ico">◔</span>Reading log</a>
     <a class="nl" href="#/review" data-r="review"><span class="ico">↻</span>Review<span class="badge" id="nb-review" hidden></span></a>
@@ -457,10 +458,10 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
     ORDER.forEach(function (id) {
       var st = cs(id); if (!st.views) return;
       var last = st.checks.slice(-1)[0];
-      if (last && !last.right && last.conf === "sure") out.push({ id: id, p: 5, txt: "You were <b>sure</b> about " + esc(C[id].c.title) + " and missed. Confident misses are the ones that stick once fixed (the hypercorrection effect). Have another look." });
-      var trap = C[id].secs.trap; if (trap && coverage(id) >= .5 && !(st.sec.trap || {}).opens) out.push({ id: id, p: 3, txt: "You read most of " + esc(C[id].c.title) + " but never opened <b>the trap</b>." });
-      Object.keys(C[id].secs).forEach(function (k) { if (secDepth(id, k) === 1 && (st.sec[k] || {}).opens) out.push({ id: id, k: k, p: 2, txt: "You glanced at \u201c" + esc(plain(C[id].secs[k].head)) + "\u201d for " + fmt(st.sec[k].ms) + ". Worth a proper read?" }); });
-      if (!st.checks.length && coverage(id) >= .6) out.push({ id: id, p: 4, txt: "You've read " + esc(C[id].c.title) + ". Its check question is unlocked." });
+      if (last && !last.right && last.conf === "sure") out.push({ id: id, p: 5, txt: "<b>Confident miss</b> · " + esc(C[id].c.title) });
+      var trap = C[id].secs.trap; if (trap && coverage(id) >= .5 && !(st.sec.trap || {}).opens) out.push({ id: id, p: 3, txt: "<b>Unopened</b> · " + esc(C[id].c.title) + ": \u201c" + esc(plain(trap.head)) + "\u201d" });
+      Object.keys(C[id].secs).forEach(function (k) { if (secDepth(id, k) === 1 && (st.sec[k] || {}).opens) out.push({ id: id, k: k, p: 2, txt: "<b>Glanced</b> " + fmt(st.sec[k].ms) + " · " + esc(C[id].c.title) + ": \u201c" + esc(plain(C[id].secs[k].head)) + "\u201d" }); });
+      if (!st.checks.length && coverage(id) >= .6) out.push({ id: id, p: 4, txt: "<b>Check unlocked</b> · " + esc(C[id].c.title) });
     });
     return out.sort(function (a, b) { return b.p - a.p; });
   }
@@ -504,9 +505,8 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
   function vHome(v) {
     crumbs([["Up next"]]);
     var w = el("div", "wrap"), seenN = ORDER.filter(function (id) { return cs(id).views; }).length;
-    w.appendChild(el("p", "kicker", "A learning wisker · level 5 and 6"));
-    w.appendChild(el("h1", "", seenN ? "Pick up where it matters" : "Start anywhere. The library learns from how you read."));
-    w.appendChild(el("p", "sub", "Every idea is a book on a shelf; every section of a book is a box you open. Time only counts while a box is open and you're active. What you open, skip, look up and get wrong changes what this page suggests next."));
+    w.appendChild(el("h1", "", seenN ? "Up next" : "The telemetry library"));
+    w.appendChild(el("p", "sub", "What you open, skip, look up and get wrong shapes what comes next."));
     var g = el("div", "grid2"), left = el("div"), right = el("div");
     var rc = el("div", "card"); rc.appendChild(el("h3", "", 'Read next <span class="lvl">L6 · adaptive</span>'));
     recommend(4).forEach(function (r) { var c = C[r.id].c; var b = el("button", "rec"); b.type = "button"; b.style.setProperty("--pc", "var(--p-" + c.purpose + ")");
@@ -514,11 +514,11 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
       b.onclick = function () { log("rec", { id: r.id, why: r.why }); go("#/c/" + r.id); }; rc.appendChild(b); });
     left.appendChild(rc);
     var nc = el("div", "card"); nc.style.marginTop = "14px"; nc.appendChild(el("h3", "", 'Worth going back to <span class="lvl">L5 · consequences</span>'));
-    var ns = nudges().slice(0, 5); if (!ns.length) nc.appendChild(el("p", "empty", "Nothing yet. Skim something, skip a trap or miss a check and it shows up here."));
+    var ns = nudges().slice(0, 5); if (!ns.length) nc.appendChild(el("p", "empty", "Nothing yet."));
     ns.forEach(function (n) { var d = el("div", "nudge", '<span class="ico">◆</span><span>' + n.txt + "</span>"); d.onclick = function () { log("nudge", { id: n.id }); pendingSec = n.k || (n.p === 3 ? "trap" : null); go("#/c/" + n.id); }; nc.appendChild(d); });
     left.appendChild(nc);
     var dn = ORDER.filter(due); var rv = el("div", "card"); rv.appendChild(el("h3", "", 'Review <span class="lvl">L5 · spaced</span>'));
-    rv.appendChild(el("div", "stat", dn.length + "<small>due now</small>")); rv.appendChild(el("p", "statsub", dn.length ? "Checks you answered before come back on a spacing schedule: 1, 3, 7 then 16 days. Miss one and it returns today." : "Answer a check question in any book to start a review schedule."));
+    rv.appendChild(el("div", "stat", dn.length + "<small>due now</small>")); rv.appendChild(el("p", "statsub", dn.length ? "Spaced at 1, 3, 7 and 16 days; a miss comes back today." : "Answer any check to start."));
     if (dn.length) { var bb = el("a", "btn", "Start review"); bb.href = "#/review"; bb.style.marginTop = "10px"; rv.appendChild(bb); }
     right.appendChild(rv);
     var pc = el("div", "card"); pc.style.marginTop = "14px"; pc.appendChild(el("h3", "", "Your shelves"));
@@ -547,7 +547,7 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
   function vShelf(v) {
     var s = SHELVES.filter(function (x) { return x[0] === route.shelf; })[0]; crumbs([["Shelves"], [s[1]]]);
     var w = el("div", "wrap"), h = el("div", "shelfhead"), t = el("div");
-    t.appendChild(el("p", "kicker", "Shelf")); t.appendChild(el("h1", "", s[1])); h.appendChild(t);
+    t.appendChild(el("h1", "", s[1])); h.appendChild(t);
     var so = el("div", "sorts", "Sort"), cur = shelfSort[s[0]] || "";
     [["", "Topic"], ["ease", "Easiest"], ["signal", "Most reliable"], ["payoff", "Biggest payoff"], ["level", "Ladder level"], ["status", "Least read"]].forEach(function (o) { var b = el("button", "", o[1]); b.type = "button"; b.setAttribute("aria-pressed", o[0] === cur ? "true" : "false"); b.onclick = function () { shelfSort[s[0]] = o[0]; log("sort", { shelf: s[0], by: o[0] || "topic" }); render(); }; so.appendChild(b); });
     h.appendChild(so); w.appendChild(h);
@@ -573,13 +573,13 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
     w.style.setProperty("--pc", "var(--p-" + c.purpose + ")");
     var st = status(id);
     main.appendChild(el("div", "chead", '<span class="pchip"><i></i>' + PURPOSE[c.purpose] + ' tool</span><span class="pchip" data-tip="' + esc(LEVELS[c.level]) + '">Ladder level ' + c.level + '</span><span class="mbadge ' + st[0] + '">' + st[1] + "</span>"));
-    main.appendChild(el("h1", "", esc(c.title))); main.appendChild(el("p", "tag", esc(c.tagline)));
+    main.appendChild(el("h1", "", esc(c.title)));
     var secs = el("div", "secs");
     c.sections.forEach(function (sec, i) {
       var k = sec.kind || "s" + i, box = el("div", "sec kind-" + k); box.dataset.k = k; box.style.setProperty("--pc", "var(--p-" + c.purpose + ")");
       if (secDepth(id, k) >= 3) box.classList.add("done");
       var hd = el("button", "shd"); hd.type = "button"; hd.setAttribute("aria-expanded", "false");
-      hd.innerHTML = '<span class="k">' + (i + 1) + '</span><span><span class="ey">' + esc(KIND[k] || k) + '</span><span class="hd">' + rich(sec.head, id).replace(/<button[^>]*>([^<]*)<\/button>/g, "$1") + '</span></span><span class="st">' + secLabel(id, k) + "</span>";
+      hd.innerHTML = '<span class="k">' + (i + 1) + '</span><span><span class="hd">' + rich(sec.head, id).replace(/<button[^>]*>([^<]*)<\/button>/g, "$1") + '</span></span><span class="st">' + secLabel(id, k) + "</span>";
       hd.onclick = function () { toggleSec(k); };
       var body = el("div", "sbody"); if (sec.formula) body.appendChild(el("div", "formula", sec.formula));
       var ul = el("ul"); (sec.bullets || []).forEach(function (b) { ul.appendChild(el("li", "", rich(b, id))); }); body.appendChild(ul);
@@ -626,7 +626,7 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
     if (!c.check) { card.appendChild(el("p", "empty", "No check for this one.")); return card; }
     var need = .5, cov = coverage(id);
     if (cov < need && !cs(id).checks.length) {
-      var lk = el("div", "locked", "Unlocks once you've read half the sections. You're at " + Math.round(cov * 100) + '%.<div class="bar"><span style="width:' + Math.round(100 * cov / need) + '%"></span></div>'); card.appendChild(lk); card.dataset.locked = "1"; return card;
+      var lk = el("div", "locked", "Unlocks at half read · " + Math.round(cov * 100) + '%<div class="bar"><span style="width:' + Math.round(100 * cov / need) + '%"></span></div>'); card.appendChild(lk); card.dataset.locked = "1"; return card;
     }
     card.appendChild(el("p", "q", esc(c.check.q)));
     var cf = el("div", "conf"); conf = null;
@@ -638,7 +638,7 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
     var last = cs(id).checks.slice(-1)[0]; if (last) fb.innerHTML = "Last time: " + (last.right ? "<b>right</b>" : '<b class="no">missed</b>') + (cs(id).due > Date.now() ? " · next review " + new Date(cs(id).due).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : " · due for review");
     return card;
   }
-  function tickCheckLock() { var cc = $("#checkcard"); if (cc && cc.dataset.locked && coverage(route.id) >= .5) { var n = checkCard(route.id); cc.replaceWith(n); toast("<b>Check unlocked.</b> You've read enough of this one to test it."); } }
+  function tickCheckLock() { var cc = $("#checkcard"); if (cc && cc.dataset.locked && coverage(route.id) >= .5) { var n = checkCard(route.id); cc.replaceWith(n); toast("<b>Check unlocked</b>"); } }
   function answer(id, i, card, fb) {
     var c = C[id].c, right = i === c.check.answer, st = cs(id), cf = conf || "unsure";
     st.checks.push({ t: Date.now(), pick: i, right: right, conf: cf });
@@ -646,9 +646,9 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
     log("answer", { id: id, pick: i, right: right, conf: cf });
     card.querySelectorAll(".opt").forEach(function (b) { b.disabled = true; if (+b.dataset.i === c.check.answer) b.classList.add("right"); else if (+b.dataset.i === i) b.classList.add("wrong"); });
     var extra = "";
-    if (!right && cf === "sure") extra = " You were sure: this is the kind of miss worth fixing now.";
-    if (!right) { var pr = (c.prereq || []).filter(function (x) { return C[x] && coverage(x) < .6; }); if (pr.length) extra += " " + C[pr[0]].c.title + " is a good read first; it's at the top of Up next.";
-      var tr = c.sections.filter(function (s) { return s.kind === "trap"; })[0]; if (tr && !(st.sec.trap || {}).opens) extra += " The trap section speaks to this."; }
+    if (!right && cf === "sure") extra = " Flagged as a confident miss.";
+    if (!right) { var pr = (c.prereq || []).filter(function (x) { return C[x] && coverage(x) < .6; }); if (pr.length) extra += " Read first: " + C[pr[0]].c.title + ".";
+      var tr = c.sections.filter(function (s) { return s.kind === "trap"; })[0]; }
     fb.innerHTML = (right ? "<b>Right.</b> " : '<b class="no">Not quite.</b> ') + esc(c.check.why) + esc(extra) + (right ? " Back for review in " + LEITNER[st.box] + " day" + (LEITNER[st.box] === 1 ? "" : "s") + "." : "");
     navCounts();
   }
@@ -656,8 +656,8 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
   /* ---------- review: due checks, one at a time ---------- */
   function vReview(v) {
     crumbs([["Review"]]); var w = el("div", "wrap"), dn = ORDER.filter(due);
-    w.appendChild(el("p", "kicker", "Spaced review · L5")); w.appendChild(el("h1", "", dn.length ? dn.length + " to review" : "Nothing due"));
-    w.appendChild(el("p", "sub", "Questions you've answered come back after 1, 3, 7 and 16 days while you keep getting them right. A miss sends it back to today. Keys: A, B, C to answer; 1, 2, 3 to set how sure you are."));
+    w.appendChild(el("h1", "", dn.length ? dn.length + " to review" : "Nothing due"));
+    w.appendChild(el("p", "sub", "Keys: 1–3 how sure, A–C answer."));
     if (!dn.length) { var ready = ORDER.filter(function (id) { return !cs(id).checks.length && coverage(id) >= .5; }); w.appendChild(el("p", "empty", ready.length ? "Unlocked but not answered yet: " + ready.map(function (id) { return C[id].c.title; }).join(", ") + "." : "Read half of any book to unlock its check.")); v.appendChild(w); return; }
     var id = dn[0], q = el("div", "qcard"); q.appendChild(el("p", "from", "From " + esc(C[id].c.title) + " · " + C[id].group));
     q.appendChild(checkCard(id)); var nb = el("button", "btn ghost", "Next question →"); nb.type = "button"; nb.style.marginTop = "12px"; nb.onclick = function () { render(); }; q.appendChild(nb);
@@ -668,7 +668,7 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
   /* ---------- glossary ---------- */
   function vGlossary(v) {
     crumbs([["Glossary"]]); var w = el("div", "wrap"), seenN = Object.keys(S.terms).length;
-    w.appendChild(el("p", "kicker", "Reference")); w.appendChild(el("h1", "", "Glossary")); w.appendChild(el("p", "sub", "Every term the library defines. The ones you've looked up are outlined, with how often. " + seenN + " of " + Object.keys(TERMS).length + " looked up."));
+    w.appendChild(el("h1", "", "Glossary")); w.appendChild(el("p", "sub", seenN + " of " + Object.keys(TERMS).length + " looked up."));
     var gl = el("div", "gl"); Object.keys(TERMS).sort(function (a, b) { return (S.terms[b] || 0) - (S.terms[a] || 0) || a.localeCompare(b); }).forEach(function (k) { var t = TERMS[k], d = el("div", S.terms[k] ? "seen" : "", "<b>" + esc(t.label) + "</b>" + esc(t.def) + "<small>" + (S.terms[k] ? "Looked up " + S.terms[k] + "× · " : "") + "in " + t.where.map(function (id) { return '<a href="#/c/' + id + '">' + esc(C[id].c.title) + "</a>"; }).join(", ") + "</small>"); gl.appendChild(d); });
     w.appendChild(gl); v.appendChild(w);
   }
@@ -676,7 +676,7 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
   /* ---------- reading log: the dashboard ---------- */
   function vLog(v) {
     crumbs([["Reading log"]]); var w = el("div", "wrap");
-    w.appendChild(el("p", "kicker", "Telemetry on you")); w.appendChild(el("h1", "", "Reading log")); w.appendChild(el("p", "sub", "Everything this page has recorded about your reading, and what a wisker would infer from it. It stays in this browser."));
+    w.appendChild(el("h1", "", "Reading log")); w.appendChild(el("p", "sub", "Stored in this browser only."));
     var touched = ORDER.filter(function (id) { return cs(id).views; }), secOpens = 0, secTot = 0, checks = [];
     ORDER.forEach(function (id) { var st = cs(id); secTot += Object.keys(C[id].secs).length; secOpens += opened(id); checks = checks.concat(st.checks.map(function (x) { return x; })); });
     var kp = el("div", "kpis");

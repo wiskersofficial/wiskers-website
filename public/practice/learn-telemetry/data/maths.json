@@ -21,7 +21,7 @@
      "sections": [
       {
        "kind": "what",
-       "head": "Every question gets a difficulty and every person an ability, on one shared scale",
+       "head": "Placing questions and people on one scale",
        "bullets": [
         "Item response theory (IRT) puts questions and people on the same scale, so 'how hard was it' and 'how able are they' are measured together. [s1]",
         "The model gives the chance that a given person gets a given question right. The link between ability and that chance is an S-shaped curve. [s1]",
@@ -30,7 +30,7 @@
       },
       {
        "kind": "why",
-       "head": "A right answer to a hard question tells you more than a right answer to an easy one",
+       "head": "How question difficulty sorts people by ability",
        "bullets": [
         "Weak people almost always miss a hard question and strong people almost always get it, so the answer separates them sharply. [s1]",
         "Near the extremes of the curve, an answer barely moves the estimate: an easy question answered right by a strong person tells you very little. [s2]",
@@ -39,7 +39,7 @@
       },
       {
        "kind": "maths",
-       "head": "The formula turns ability minus difficulty into a chance of being right",
+       "head": "The item curve formula, worked through",
        "bullets": [
         "Read it as: the further ability θ is above difficulty b, the closer the chance is to 1. Discrimination a sets how steep the S is (the 2-parameter model). [s1]",
         "Worked example: a = 1, b = 1. A person with θ = 1 has a 50% chance. With θ = 2: 1 / (1 + e⁻¹) = 0.73. With θ = 0: 1 / (1 + e¹) = 0.27.",
@@ -49,7 +49,7 @@
       },
       {
        "kind": "wisker",
-       "head": "A score of 6 out of 8 means little until you know which six they got",
+       "head": "Reading a score from the eight-task sort",
        "bullets": [
         "In the AI readiness check, a person sorts 8 sprint tasks into 'hand it to AI', 'AI drafts, I check' and 'keep it human'.",
         "IRT would say the contract clause task is hard and sharp, and the meeting summary task is easy and tells you little.",
@@ -58,7 +58,7 @@
       },
       {
        "kind": "design",
-       "head": "Write items across a range of difficulty, and put the sharp ones where decisions are made",
+       "head": "Spreading questions across a range of difficulty",
        "bullets": [
         "Include a few easy, a few middling and a few hard tasks, so every person's ability falls somewhere the test can see.",
         "Log every pick per task, not just the total, so difficulty can be estimated later."
@@ -66,7 +66,7 @@
       },
       {
        "kind": "trap",
-       "head": "With 30 testers, the difficulty estimates are rough sketches",
+       "head": "Sample sizes needed before estimates firm up",
        "bullets": [
         "Fitting the curves properly needs hundreds of people per question. [s1]",
         "Until then, count how many people got each task right and treat that as a rough difficulty, and say so."
@@ -123,7 +123,7 @@
      "sections": [
       {
        "kind": "what",
-       "head": "You can estimate a rate from a handful of answers, and show how unsure you still are",
+       "head": "Estimating a rate from a few answers",
        "bullets": [
         "Start with a prior belief about a rate, such as how often a buyer picks the technical card. Each answer then moves it. [s1]",
         "The [[prior]] works like pseudo-counts: Beta(1, 1) is 'one hit and one miss seen before I start'. [s1]",
@@ -132,7 +132,7 @@
       },
       {
        "kind": "why",
-       "head": "A small sample gives a wide curve, so one lucky streak can't look like certainty",
+       "head": "How a small sample's uncertainty narrows over time",
        "bullets": [
         "Each new answer adds one count to the hits or to the misses, so the curve narrows as data arrives. [s1]",
         "Because the prior counts as data, 3 out of 3 does not jump to 100%. It stays humble until there is more evidence.",
@@ -141,7 +141,7 @@
       },
       {
        "kind": "maths",
-       "head": "Add the hits to the first number and the misses to the second",
+       "head": "Updating a rate with hits and misses",
        "bullets": [
         "Prior Beta(α, β), then s hits in n tries, gives Beta(α + s, β + n − s). [s1]",
         "Worked example: flat prior Beta(1, 1), then 3 right out of 4. The posterior is Beta(1 + 3, 1 + 1) = Beta(4, 2).",
@@ -151,7 +151,7 @@
       },
       {
        "kind": "wisker",
-       "head": "After four predictions, show a range, not a confident percentage",
+       "head": "Reading early predictions in the physics lesson",
        "bullets": [
         "In the loop-the-loop physics lesson, a learner guesses the height first, then tests it. They get 3 of 4 'will it make the loop?' predictions right.",
         "The flat prior gives Beta(4, 2): a mean of 0.67 with a wide spread, not a confident '75%'.",
@@ -160,7 +160,7 @@
       },
       {
        "kind": "design",
-       "head": "Show a range or a label like 'early reading' until enough answers arrive",
+       "head": "Showing ranges and early-stage labels",
        "bullets": [
         "Store hits and tries per person per topic, never only a percentage.",
         "Pick the prior once, write it down, and keep it fixed across the page."
@@ -168,7 +168,7 @@
       },
       {
        "kind": "trap",
-       "head": "A strong prior can hide real signal, so choose a weak one and say what it is",
+       "head": "Choosing a prior and what it hides",
        "bullets": [
         "Beta(20, 20) says 'I have already seen 40 answers', and a handful of real ones will barely shift it.",
         "A prior picked after seeing the data is not a prior. Fix it first."
@@ -225,7 +225,7 @@
      "sections": [
       {
        "kind": "what",
-       "head": "Confidence is data too: two people with 70% correct can know very different things",
+       "head": "What confidence ratings reveal about people",
        "bullets": [
         "The [[Brier score]] grades a stated probability against what happened. Saying 90% and being wrong costs a lot. [s3]",
         "[[Calibration]] asks whether the answers given at 70% confidence are right about 70% of the time. [s1]",
@@ -234,7 +234,7 @@
       },
       {
        "kind": "why",
-       "head": "Someone who knows which answers are shaky differs from someone sure of everything",
+       "head": "Telling apart equal scores with different confidence",
        "bullets": [
         "Both can score 70% correct. Only the confidence ratings tell them apart. [s1]",
         "Meta-d′ asks how well confidence separates right from wrong after allowing for the skill of the answers, so a hard task does not penalise anyone. [s2]",
@@ -243,7 +243,7 @@
       },
       {
        "kind": "maths",
-       "head": "Square the gap between confidence and outcome, then average",
+       "head": "Computing the Brier score step by step",
        "bullets": [
         "For each answer take the confidence f (0 to 1) minus the outcome o (1 if right, 0 if wrong), square it, and average. Lower is better. [s3]",
         "Worked example: 95% sure and wrong: (0.95 − 0)² = 0.90. 60% sure and wrong: 0.36. 90% sure and right: 0.01.",
@@ -253,7 +253,7 @@
       },
       {
        "kind": "wisker",
-       "head": "A confidence slider after each task shows who can spot a flawed AI draft",
+       "head": "Adding a confidence slider to the sort",
        "bullets": [
         "In the AI readiness check, add 'how sure are you?' after each sorting task and after reviewing the AI-written acceptance criteria with the planted flaw.",
         "Someone who accepts the flawed draft at 95% scores badly. Someone who flags it at 60% scores better even if wrong.",
@@ -262,7 +262,7 @@
       },
       {
        "kind": "design",
-       "head": "Collect confidence on a simple scale and compute Brier first",
+       "head": "Choosing a confidence scale for answers",
        "bullets": [
         "A 3 or 4 point scale (guess, fairly sure, certain) is easy to answer and easy to map to a number.",
         "Report calibration by confidence band only when each band has enough answers."
@@ -270,7 +270,7 @@
       },
       {
        "kind": "trap",
-       "head": "Calibration curves are noisy below about 30 to 50 judgements per person",
+       "head": "How many judgements calibration curves need",
        "bullets": [
         "A short wisker gives too few answers per person for a stable curve.",
         "Meta-d′ needs even more trials, so use Brier first and meta-d′ only when you have many. [s2]",
@@ -341,7 +341,7 @@
      "sections": [
       {
        "kind": "what",
-       "head": "A choice is evidence piling up until it hits a wall for A or for B",
+       "head": "Two-way choices as evidence building up",
        "bullets": [
         "The drift-diffusion model sees a two-way choice as noisy evidence accumulating over time until it reaches a threshold. [s2]",
         "The speed of pile-up is the [[drift rate]]: how clear the evidence is. The gap between the thresholds is caution. [s2]",
@@ -350,7 +350,7 @@
       },
       {
        "kind": "why",
-       "head": "A slow answer can mean 'it was hard' or 'I was being careful', and the model separates them",
+       "head": "Separating difficulty from caution in slow answers",
        "bullets": [
         "Two people with equal accuracy and equal speed can still differ in how they got there. [s1]",
         "A wide threshold gap means slow, careful answers with fewer errors. A low drift rate means slow answers with more errors. [s2]",
@@ -359,7 +359,7 @@
       },
       {
        "kind": "maths",
-       "head": "From accuracy and the spread of response times you get drift rate and boundary",
+       "head": "Drift rate and boundary from response times",
        "bullets": [
         "P_c is the proportion correct, VRT the variance of response times, and s a fixed scaling constant (0.1 by convention). [s1]",
         "Illustrative example: 80% correct gives logit = ln(4) = 1.39. If the fitted drift rate is v = 0.2, boundary a = 0.1² × 1.39 / 0.2 = 0.07. With v = 0.1, a = 0.14.",
@@ -369,7 +369,7 @@
       },
       {
        "kind": "wisker",
-       "head": "Two buyers pick 'Security' in four seconds, and one hardly hesitated",
+       "head": "Reading response speed in a product choice",
        "bullets": [
         "In a B2B ad, a buyer chooses between two product cards.",
         "The model can say one buyer had high drift (the choice was clear) and the other a wide boundary (deliberated and was cautious).",
@@ -378,7 +378,7 @@
       },
       {
        "kind": "design",
-       "head": "Use repeated quick two-way choices of one kind if you want to fit this",
+       "head": "Recording when choices appear and get made",
        "bullets": [
         "Timestamp the moment a choice appears and the moment it is made.",
         "Cap response times that include someone leaving their desk."
@@ -386,7 +386,7 @@
       },
       {
        "kind": "trap",
-       "head": "It needs dozens of similar trials, so one-off decisions can't be fitted per person",
+       "head": "The trial counts this model needs",
        "bullets": [
         "It assumes a quick two-way choice. Slower, many-option or open choices break the model. [s2]",
         "With few trials the estimates are unstable, so report groups, not individuals."
@@ -444,7 +444,7 @@
      "sections": [
       {
        "kind": "what",
-       "head": "It measures how long things last, and counts people who never finished",
+       "head": "Time until a box is closed, including unfinished reads",
        "bullets": [
         "Survival analysis describes the time until an event ends something. Here the event is closing a box or leaving. [s1]",
         "A [[censored]] case is one where the event hadn't happened when observation stopped, such as someone still reading when the session ended. [s1]",
@@ -453,7 +453,7 @@
       },
       {
        "kind": "why",
-       "head": "A plain average of dwell time makes everyone look quicker than they were",
+       "head": "Averages of time spent and who is left out",
        "bullets": [
         "Dropping the people still reading throws away exactly the longest dwells. [s1]",
         "The [[Kaplan–Meier curve]] keeps them in until they leave the data, then stops counting them.",
@@ -462,7 +462,7 @@
       },
       {
        "kind": "maths",
-       "head": "At each moment someone closes, multiply by the share who stayed",
+       "head": "Building the survival curve step by step",
        "bullets": [
         "S(t) is the share still open at time t. d is the number who closed at a moment, n the number still being watched at that moment. [s1]",
         "Worked example: 10 readers. 2 close at 10 s: S = 1 × 8/10 = 0.80. One reader is still reading when the session ends at 15 s (censored). 1 closes at 20 s with 7 still watched: S = 0.80 × 6/7 = 0.69.",
@@ -472,7 +472,7 @@
       },
       {
        "kind": "wisker",
-       "head": "A sudden drop at 15 seconds on the pricing card could mean 'found it' or 'hit a wall'",
+       "head": "Reading drop-off on the product card",
        "bullets": [
         "For the product-card box in a B2B ad, plot the share of buyers still reading each card after 10, 20 and 40 seconds.",
         "Compare curves across cards to see which holds attention and which loses it.",
@@ -481,7 +481,7 @@
       },
       {
        "kind": "design",
-       "head": "Record open and close times for every box, and the session end",
+       "head": "Logging open, close and session-end times",
        "bullets": [
         "Log an 'end of session' time so still-open boxes can be marked censored.",
         "Plot one curve per box, with the number of people shown."
@@ -489,7 +489,7 @@
       },
       {
        "kind": "trap",
-       "head": "Dwell is not interest: a long open box can be confusion or someone walking away",
+       "head": "Long dwell times that aren't interest",
        "bullets": [
         "A person who left their desk makes a very long dwell. Cap and clean the data first.",
         "A drop in the curve says people closed it, not why."
@@ -540,7 +540,7 @@
      "sections": [
       {
        "kind": "what",
-       "head": "A table of 'after this box, what do people open next' counted from real paths",
+       "head": "Recording the order of boxes people open",
        "bullets": [
         "A Markov chain records, for each place someone might be, the chance of moving to each other place next. [s1]",
         "Counted from real paths, it becomes a [[transition matrix]]: rows are 'from', columns are 'to'.",
@@ -549,7 +549,7 @@
       },
       {
        "kind": "why",
-       "head": "The shape of exploration shows up at a glance, along with how predictable it is",
+       "head": "Spotting common routes and dead ends at a glance",
        "bullets": [
         "A strong route, like 60% of people moving from Pricing to Security, stands out. So does a route nobody takes.",
         "[[Entropy]] measures how predictable the next step is: low when one route dominates, high when everything is equally likely. [s2]",
@@ -558,7 +558,7 @@
       },
       {
        "kind": "maths",
-       "head": "Count how often i led to j, divide by how often i was left",
+       "head": "Transition probabilities and entropy in bits",
        "bullets": [
         "P(i → j) = count(i then j) / count(i then anything). Entropy H = −Σ p log₂ p, in bits. [s2]",
         "Worked example: 20 people leave Pricing. 12 go to Security, 6 to Integrations, 2 to Case study: 0.6, 0.3, 0.1.",
@@ -568,7 +568,7 @@
       },
       {
        "kind": "wisker",
-       "head": "Across 40 buyers and 6 product cards, the matrix shows where journeys end",
+       "head": "Reading the transition matrix across cards",
        "bullets": [
         "It might show pricing as the common last stop, and few people ever reaching the integrations card.",
         "That is a design fix for the ad, not a score for any person."
@@ -576,7 +576,7 @@
       },
       {
        "kind": "design",
-       "head": "Show counts on every cell and flag rows with few visits",
+       "head": "Recording open order and labelling sparse rows",
        "bullets": [
         "Record the order of opens, not only which opened.",
         "Include a 'left' column so endings are visible."
@@ -584,7 +584,7 @@
       },
       {
        "kind": "trap",
-       "head": "With 6 cards and 40 people, most cells hold a handful of counts",
+       "head": "Cell counts when the group is small",
        "bullets": [
         "Each row needs many visits to be reliable. Show counts, not percentages alone.",
         "A path that is common may be common because of the layout, not interest."
@@ -640,7 +640,7 @@
      "sections": [
       {
        "kind": "what",
-       "head": "People follow 'scent' toward useful information and move on when a patch stops paying",
+       "head": "Following scent and leaving patches",
        "bullets": [
         "Information foraging borrows from animal biology: people follow information 'scent' and treat sources as patches. [s1]",
         "The [[marginal value theorem]] says when a forager should leave a patch. [s2]",
@@ -649,7 +649,7 @@
       },
       {
        "kind": "why",
-       "head": "Each extra second in a box gives less, so there is a best moment to leave",
+       "head": "Diminishing returns and the best time to leave",
        "bullets": [
         "The first seconds in a box give a lot; later seconds add less. [s2]",
         "The best time to leave is when the current rate of gain falls to the average rate across everything on offer, including travel. [s2]",
@@ -658,7 +658,7 @@
       },
       {
        "kind": "maths",
-       "head": "Leave when your current rate drops to the overall average rate",
+       "head": "The marginal value rule, worked through",
        "bullets": [
         "R = total gain / (travel time + time spent in patches). Stay while the current rate beats R. [s2]",
         "Worked example: 3 cards give 12 units of value in 60 s of reading plus 6 s of moving between them. R = 12 / 66 = 0.18 per second.",
@@ -668,7 +668,7 @@
       },
       {
        "kind": "wisker",
-       "head": "A buyer skips a long card after 5 seconds, another lingers 90 seconds on a thin one",
+       "head": "Comparing dwell on long and thin cards",
        "bullets": [
         "In an open-explore wisker, each product card is a patch.",
         "The first may have found what they needed. The second may be stuck.",
@@ -677,7 +677,7 @@
       },
       {
        "kind": "design",
-       "head": "Make cards differ in how much they give, so dwell can be compared with value",
+       "head": "Stating what each card offers in advance",
        "bullets": [
         "Mark in advance what each card offers, so 'gain' is a stated assumption.",
         "Keep the cost of moving between cards low and constant."
@@ -685,7 +685,7 @@
       },
       {
        "kind": "trap",
-       "head": "'Gain' can't be observed, so the fit with real behaviour is a hypothesis",
+       "head": "Whether gain can be measured at all",
        "bullets": [
         "You have to assume what counts as valuable to the person.",
         "A person lingering may have found more than you assumed."
@@ -749,7 +749,7 @@
      "sections": [
       {
        "kind": "what",
-       "head": "Reliability asks whether the same person gets the same score twice",
+       "head": "What test-retest reliability checks",
        "bullets": [
         "Test-retest reliability checks if people score similarly when they repeat a task a week apart.",
         "The [[intraclass correlation]] (ICC) is the standard number: 0 is pure noise, 1 is perfect. [s2]",
@@ -758,7 +758,7 @@
       },
       {
        "kind": "why",
-       "head": "Many well-known tasks work for group averages and fail for ranking individuals",
+       "head": "Group effects versus individual rankings",
        "bullets": [
         "A task can show the same effect in nearly everyone yet have little spread between people, so differences are mostly noise. [s1]",
         "Hedge et al. found Stroop and flanker test-retest ICCs of about .40 to .66. [s1]",
@@ -767,7 +767,7 @@
       },
       {
        "kind": "maths",
-       "head": "The share of all the differences that is real difference between people",
+       "head": "The intraclass correlation formula",
        "bullets": [
         "ICC = variance between people / (variance between people + error variance). [s2]",
         "Worked example: between-person variance 80, error 20: ICC = 80 / 100 = .80. Between 20, error 80: ICC = .20.",
@@ -777,7 +777,7 @@
       },
       {
        "kind": "wisker",
-       "head": "Run the readiness check twice with about 30 friendly testers a week apart",
+       "head": "Running the readiness check twice",
        "bullets": [
         "If the ICC is below .5, report that measure for teams only, not for individuals.",
         "Do the same for any new score before showing it to a person."
@@ -785,7 +785,7 @@
       },
       {
        "kind": "design",
-       "head": "Plan a retest cohort before you launch a score",
+       "head": "Planning a retest group before launch",
        "bullets": [
         "Keep a link between each person's two runs, and compute ICC for each score.",
         "Report the ICC and its range beside the score."
@@ -793,7 +793,7 @@
       },
       {
        "kind": "trap",
-       "head": "An ICC from 30 people has a wide interval, so look at the range, not the number",
+       "head": "Reading the interval around a reliability estimate",
        "bullets": [
         "Always look at the 95% [[confidence interval]], not just the single estimate. [s2]",
         "A week apart can mix real learning with noise: the second attempt is not the same test."
@@ -849,7 +849,7 @@
      "sections": [
       {
        "kind": "what",
-       "head": "It tells you how far a score can move before the move means anything",
+       "head": "Measuring how much noise sits in a score",
        "bullets": [
         "The [[standard error of measurement]] (SEM) is the typical wobble in a score from noise alone, derived from reliability. [s1]",
         "The [[minimum detectable change]] (MDC) is a threshold: a smaller change for one person cannot be told from noise. [s1]"
@@ -857,7 +857,7 @@
       },
       {
        "kind": "why",
-       "head": "A rise from 62 to 66 means nothing if noise is worth eight points",
+       "head": "Judging whether a score change is real",
        "bullets": [
         "Scores jump around between sessions even when nothing has changed. [s1]",
         "Using the threshold stops you telling someone they improved when they had a good day."
@@ -865,7 +865,7 @@
       },
       {
        "kind": "maths",
-       "head": "Noise shrinks as reliability rises, and doubles up for a before-and-after pair",
+       "head": "The SEM and MDC formulas, worked through",
        "bullets": [
         "SEM = SD × √(1 − ICC). MDC₉₅ = 1.96 × √2 × SEM. The √2 allows for noise in both scores. [s1]",
         "Worked example: SD = 10, ICC = .75. SEM = 10 × √.25 = 5. MDC₉₅ = 1.96 × 1.41 × 5 = 13.9.",
@@ -875,7 +875,7 @@
       },
       {
        "kind": "wisker",
-       "head": "In a four-week pilot, count someone as 'changed' only if they beat the threshold",
+       "head": "Setting a change threshold for the pilot",
        "bullets": [
         "Run the check twice in week 0 to get the ICC.",
         "Report the share who changed beyond noise, at team level."
@@ -883,14 +883,14 @@
       },
       {
        "kind": "design",
-       "head": "Run a retest before the pilot, so the threshold exists when you need it",
+       "head": "Running a retest before the pilot starts",
        "bullets": [
         "Keep the pilot's before and after on the same version of the task."
        ]
       },
       {
        "kind": "trap",
-       "head": "The MDC is only as good as the ICC behind it, and a weak one leaves few people able to show change",
+       "head": "How reliability limits the change threshold",
        "bullets": [
         "A poor test-retest study means a wide, honest MDC. [s1]",
         "A 95% threshold is a convention, not a law."
@@ -943,7 +943,7 @@
      "sections": [
       {
        "kind": "what",
-       "head": "Power is the chance your study spots a real effect if one exists",
+       "head": "Chance of spotting a real effect",
        "bullets": [
         "For before and after scores on the same people, you use a [[paired t-test]]. [s1]",
         "The effect size d_z is the average change divided by the spread of the changes. [s1]",
@@ -952,7 +952,7 @@
       },
       {
        "kind": "why",
-       "head": "Small changes hide in noise, so they need many people; big changes show with few",
+       "head": "How effect size drives the number of people",
        "bullets": [
         "The smaller the effect, the more people you need, and the need grows with the square.",
         "Planning before the pilot tells you whether a team of 12 can say anything."
@@ -960,7 +960,7 @@
       },
       {
        "kind": "maths",
-       "head": "Add the two z-values, divide by the effect size, square it, then add a few people",
+       "head": "The sample size formula, worked through",
        "bullets": [
         "Normal approximation: n ≈ ((1.96 + 0.84) / d_z)², for α = .05 two-sided and 80% power. [s1]",
         "Worked example: d_z = 0.5 gives (2.8 / 0.5)² = 31.4. The exact paired t-test needs n = 34. For d_z = 0.8: 12.3 by approximation, 15 exact.",
@@ -970,7 +970,7 @@
       },
       {
        "kind": "wisker",
-       "head": "A team of 12 can only show a very large change",
+       "head": "Sample sizes for team-sized groups",
        "bullets": [
         "About 15 people are needed for a large change (d_z = 0.8) and about 34 for a medium one (d_z = 0.5).",
         "So for teams of 12, report plain before and after numbers and say the study cannot confirm small effects."
@@ -978,14 +978,14 @@
       },
       {
        "kind": "design",
-       "head": "Decide the smallest change worth caring about before you start",
+       "head": "Choosing the smallest change worth detecting",
        "bullets": [
         "Pool several teams if one team is too small."
        ]
       },
       {
        "kind": "trap",
-       "head": "Small studies that do find an effect tend to overstate it",
+       "head": "Effect size estimates from small studies",
        "bullets": [
         "'Medium' is Cohen's convention, not a fact about your training. [s1]",
         "A study that is too small can miss a real effect, and say so."
@@ -1044,7 +1044,7 @@
      "sections": [
       {
        "kind": "what",
-       "head": "It keeps a running probability that a person has mastered a skill",
+       "head": "Tracking mastery probability after each answer",
        "bullets": [
         "Bayesian knowledge tracing (BKT) updates that probability after every answer. [s1]",
         "It allows for a lucky [[guess]] and a [[slip]]: knowing it but getting it wrong. [s1]",
@@ -1053,7 +1053,7 @@
       },
       {
        "kind": "why",
-       "head": "One right answer raises belief but not to 100%, because they might have guessed",
+       "head": "Guessing and belief after a correct answer",
        "bullets": [
         "After a correct answer belief rises, but a guess could explain it.",
         "After a wrong one belief falls, but they might have slipped. [s1]",
@@ -1062,7 +1062,7 @@
       },
       {
        "kind": "maths",
-       "head": "Use Bayes' rule on each answer, then add the chance of learning",
+       "head": "Bayes' update and the learning step",
        "bullets": [
         "s is the slip chance, g the guess chance, T the chance of learning on each step. [s1]",
         "Worked example: P(L) = .40, s = .10, g = .20, T = .15. After a right answer: .40×.90 / (.40×.90 + .60×.20) = .36 / .48 = .75. Add learning: .75 + .25×.15 = .79.",
@@ -1072,7 +1072,7 @@
       },
       {
        "kind": "wisker",
-       "head": "The same trade-off appears in different guises, and the 'knows it' probability climbs or stalls",
+       "head": "Mastery estimates across the physics lesson",
        "bullets": [
         "In the loop-the-loop lesson, a learner meets a ramp's height, then a loop's radius, then a combination.",
         "Stop when the probability passes a set level, say .95."
@@ -1080,14 +1080,14 @@
       },
       {
        "kind": "design",
-       "head": "Tag each question with the skill it tests, so answers can feed the right estimate",
+       "head": "Tagging questions and setting starting values",
        "bullets": [
         "Start with fixed, sensible slip, guess and learn values, and write them down."
        ]
       },
       {
        "kind": "trap",
-       "head": "Slip, guess and learn rates must be estimated, and different values can fit equally well",
+       "head": "Estimating slip, guess and learn rates",
        "bullets": [
         "Fixed values are an assumption. Say so.",
         "The model treats skills as separate, which they rarely are."
@@ -1140,7 +1140,7 @@
      "sections": [
       {
        "kind": "what",
-       "head": "Two numbers per person: how fast they learn from results and how random they are",
+       "head": "Learning rate and choice randomness per person",
        "bullets": [
         "These models describe how someone adjusts their expectations after outcomes: the [[learning rate]]. [s2]",
         "They also describe how expectations become choices through the [[softmax]] 'temperature'. [s2]",
@@ -1149,7 +1149,7 @@
       },
       {
        "kind": "why",
-       "head": "Each option that pays more than expected gets a little more valuable",
+       "head": "How expected value shifts after each result",
        "bullets": [
         "Value moves toward the latest result by a fraction. A higher learning rate makes bigger jumps. [s2]",
         "Softmax picks in proportion to value, so people still try worse options now and then. [s2]"
@@ -1157,7 +1157,7 @@
       },
       {
        "kind": "maths",
-       "head": "Nudge the value toward the reward, then choose using weights from the values",
+       "head": "The value update and softmax choice rule",
        "bullets": [
         "Q ← Q + α(r − Q). The choice chance is e^(βQ) for that option, divided by the sum over all options. [s2]",
         "Worked example: Q = 0.5, α = 0.3, reward r = 1: new Q = 0.5 + 0.3×0.5 = 0.65.",
@@ -1167,7 +1167,7 @@
       },
       {
        "kind": "wisker",
-       "head": "A budget choice that pays off differently each round shows who adapts",
+       "head": "Budget choices that pay off differently",
        "bullets": [
         "In a consequence scene, the fitted learning rate would say whether someone adapts fast or clings to their first idea.",
         "Only trust it if our own test-retest ICC passes .5."
@@ -1175,14 +1175,14 @@
       },
       {
        "kind": "design",
-       "head": "Prefer simple behavioural measures until the fitted ones prove reliable",
+       "head": "Simple behavioural measures before fitted ones",
        "bullets": [
         "For instance, the share of switches after a loss is easy to compute and explain."
        ]
       },
       {
        "kind": "trap",
-       "head": "Reliability is generally poor, so these parameters are weak for ranking people",
+       "head": "Test-retest reliability of these parameters",
        "bullets": [
         "Schaaf et al. (2024) found reinforcement-learning parameters generally had poor test-retest reliability. [s1]",
         "Use them for group effects and ideas, not for judgements about one person."
@@ -1240,7 +1240,7 @@
      "sections": [
       {
        "kind": "what",
-       "head": "Adaptive testing picks the next question from the answers so far",
+       "head": "Picking the next question from answers so far",
        "bullets": [
         "It chooses the item with the most [[Fisher information]] at the current ability estimate. [s1]",
         "The result is that fewer, better-aimed questions give the same precision. [s2]"
@@ -1248,7 +1248,7 @@
       },
       {
        "kind": "why",
-       "head": "A question near someone's level is a coin flip for them, so it teaches you most",
+       "head": "Which questions carry the most information",
        "bullets": [
         "Four easy ones right, then a fifth easy one: almost no new information.",
         "Information peaks where the chance of a right answer is near 50%. [s1]"
@@ -1256,7 +1256,7 @@
       },
       {
        "kind": "maths",
-       "head": "Information is highest at 50%, and errors shrink as it adds up",
+       "head": "Fisher information and standard error, worked through",
        "bullets": [
         "I = a² × P × (1 − P). SE(θ) = 1 / √(sum of I over answered items). [s1]",
         "Worked example: a = 1.5. At P = .5: I = 2.25 × .25 = .56. At P = .9: 2.25 × .09 = .20.",
@@ -1266,7 +1266,7 @@
       },
       {
        "kind": "wisker",
-       "head": "A beginner and an expert each answer 6 well-aimed tasks instead of 12 fixed ones",
+       "head": "Fewer tasks chosen to match each person",
        "bullets": [
         "A future readiness check could pick the next task to match the person.",
         "It needs a calibrated [[item bank]] first."
@@ -1274,14 +1274,14 @@
       },
       {
        "kind": "design",
-       "head": "Use the maths to choose which questions to write, until calibration exists",
+       "head": "Writing items spread across difficulty",
        "bullets": [
         "Aim for items spread across difficulty."
        ]
       },
       {
        "kind": "trap",
-       "head": "It needs well-calibrated items, which means hundreds of respondents",
+       "head": "Calibrated items and the respondents needed",
        "bullets": [
         "See item response theory: the difficulty and discrimination values have to come from data.",
         "Until then, use it to design the test, not to run it live."
@@ -1344,7 +1344,7 @@
      "sections": [
       {
        "kind": "what",
-       "head": "Each person gets their own baseline while you still estimate the overall effect",
+       "head": "Personal baselines alongside a shared effect",
        "bullets": [
         "A mixed-effects model lets each person, and each team, have their own starting level. [s1]",
         "It copes with uneven numbers of answers per person. [s1]",
@@ -1353,7 +1353,7 @@
       },
       {
        "kind": "why",
-       "head": "Ignoring that people differ makes the data look more certain than it is",
+       "head": "Repeated answers from the same person",
        "bullets": [
         "Some people are just slower or more cautious. Treating every answer as independent counts that habit many times over. [s1]",
         "The model estimates the effect after allowing for each person's own level."
@@ -1361,7 +1361,7 @@
       },
       {
        "kind": "maths",
-       "head": "Answer = shared baseline + effect + the person's own offset + noise",
+       "head": "The model equation, term by term",
        "bullets": [
         "y_ij is answer j from person i. β₀ is the baseline, β₁ the effect of x, u_i the person's offset, e_ij noise. [s1]",
         "Worked example: baseline 20 s, version B effect β₁ = −3 s, a slow reader with u = +6: version B gives 20 − 3 + 6 = 23 s, plus noise.",
@@ -1371,7 +1371,7 @@
       },
       {
        "kind": "wisker",
-       "head": "Two versions of an ad compared on dwell time, with each buyer's own pace set aside",
+       "head": "Comparing two ad versions with personal pace",
        "bullets": [
         "In a wisker A/B test, each buyer opens several cards.",
         "The model gives an honest range for the difference between versions."
@@ -1379,14 +1379,14 @@
       },
       {
        "kind": "design",
-       "head": "Record a person id on every event, so answers can be grouped",
+       "head": "Recording person IDs and randomising versions",
        "bullets": [
         "Randomise which version a person sees, once per person."
        ]
       },
       {
        "kind": "trap",
-       "head": "Many random effects on small samples often fail to fit or give false precision",
+       "head": "Fitting random effects on small samples",
        "bullets": [
         "Start simple: one random intercept per person. [s1]",
         "Check the model's warnings, and report the range, not only the estimate."
@@ -1439,7 +1439,7 @@
      "sections": [
       {
        "kind": "what",
-       "head": "Compare the change in one group with the change in another over the same time",
+       "head": "Comparing change in two groups over time",
        "bullets": [
         "What is left after subtracting the shared trend is the estimate of the effect. [s1]",
         "The group that gets the change is 'treated'; the other is the [[comparison group]]."
@@ -1447,7 +1447,7 @@
       },
       {
        "kind": "why",
-       "head": "If everyone drifts upward from practice, a plain before and after credits the training wrongly",
+       "head": "Removing a shared trend from a before-and-after",
        "bullets": [
         "Subtracting the comparison group's drift removes movement shared by both groups. [s1]",
         "It rests on the [[parallel trends]] assumption. [s1]"
@@ -1455,7 +1455,7 @@
       },
       {
        "kind": "maths",
-       "head": "The trained group's change minus the comparison group's change",
+       "head": "The difference-in-differences formula",
        "bullets": [
         "DiD = (after_T − before_T) − (after_C − before_C). [s1]",
         "Worked example: trained 50 → 62 (+12). Comparison 50 → 56 (+6). DiD = 12 − 6 = 6.",
@@ -1465,7 +1465,7 @@
       },
       {
        "kind": "wisker",
-       "head": "Start half the team in week 1 and half in week 3",
+       "head": "Staggering the start across the team",
        "bullets": [
         "Between weeks 1 and 3, the second half is the comparison group.",
         "Report it as descriptive evidence at team level, not proof of cause."
@@ -1473,14 +1473,14 @@
       },
       {
        "kind": "design",
-       "head": "Take two baseline measures so you can see whether the groups were moving together",
+       "head": "Two baselines and fair group assignment",
        "bullets": [
         "Assign who starts first without choosing the keenest people."
        ]
       },
       {
        "kind": "trap",
-       "head": "It assumes both groups would have moved in parallel without the training",
+       "head": "The parallel-trends assumption behind the estimate",
        "bullets": [
         "If the trained group was already improving faster, the estimate is too big. [s1]",
         "With two baselines you can at least check the trends look parallel before the start."
@@ -1533,7 +1533,7 @@
      "sections": [
       {
        "kind": "what",
-       "head": "Report on groups, not on people, and add noise when asked for more",
+       "head": "Reporting on groups instead of people",
        "bullets": [
         "[[k-anonymity]]: every combination of identifying details (team, role, site) matches at least k people. [s1]",
         "[[Differential privacy]] adds measured random noise so one person being in or out barely changes the published answer. [s2]"
@@ -1541,7 +1541,7 @@
       },
       {
        "kind": "why",
-       "head": "A group of two is a name, and fixed group sizes are a convention that can fail",
+       "head": "Group size thresholds and identifiability",
        "bullets": [
         "'Finance team, 2 people' tells everyone who it is. Groups of five or more hide individuals. [s1]",
         "Differential privacy gives a mathematical guarantee, bought with a little noise. [s2]"
@@ -1549,7 +1549,7 @@
       },
       {
        "kind": "maths",
-       "head": "Changing one person's data changes any outcome's chance by at most a factor of e^ε",
+       "head": "The differential privacy bound, epsilon explained",
        "bullets": [
         "Smaller ε means more privacy and more noise. [s2]",
         "Worked example: ε = 1 allows a factor of e¹ = 2.7. ε = 0.1 allows e^0.1 = 1.11.",
@@ -1559,7 +1559,7 @@
       },
       {
        "kind": "wisker",
-       "head": "A team dashboard hides any group smaller than five",
+       "head": "Hiding small groups on a team dashboard",
        "bullets": [
         "For anything public, such as benchmarks across customers, add Laplace noise to counts before publishing.",
         "It also makes it easier to explain to employees what is and isn't seen."
@@ -1567,14 +1567,14 @@
       },
       {
        "kind": "design",
-       "head": "Decide the smallest shown group and the noise rule before collecting anything",
+       "head": "Deciding group size and noise before collecting",
        "bullets": [
         "Tell people up front what is reported and to whom."
        ]
       },
       {
        "kind": "trap",
-       "head": "Small teams make it hard: hiding a group of four can be undone by subtraction",
+       "head": "Subtraction attacks on small hidden groups",
        "bullets": [
         "If the total is 30 and the other groups sum to 26, the hidden group is 4.",
         "Check totals as well as cells, and take legal advice for workplace monitoring."
