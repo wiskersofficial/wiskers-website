@@ -24,7 +24,7 @@
        "head": "Placing questions and people on one scale",
        "bullets": [
         "Item response theory (IRT) puts questions and people on the same scale, so 'how hard was it' and 'how able are they' are measured together. [s1]",
-        "The model gives the chance that a given person gets a given question right. The link between ability and that chance is an S-shaped curve. [s1]",
+        "The [[model]] gives the chance that a given person gets a given question right. The link between [[ability]] and that chance is an [[S-shaped curve]]. [s1]",
         "A question's [[difficulty]] is the ability level at which a person has a 50% chance of getting it right."
        ]
       },
@@ -33,7 +33,7 @@
        "head": "How question difficulty sorts people by ability",
        "bullets": [
         "Weak people almost always miss a hard question and strong people almost always get it, so the answer separates them sharply. [s1]",
-        "Near the extremes of the curve, an answer barely moves the estimate: an easy question answered right by a strong person tells you very little. [s2]",
+        "Near the extremes of the curve, an answer barely moves the [[estimate]]: an easy question answered right by a strong person tells you very little. [s2]",
         "A steeper curve (higher [[discrimination]]) means the question splits people more cleanly around its difficulty."
        ]
       },
@@ -41,9 +41,9 @@
        "kind": "maths",
        "head": "The item curve formula, worked through",
        "bullets": [
-        "Read it as: the further ability θ is above difficulty b, the closer the chance is to 1. Discrimination a sets how steep the S is (the 2-parameter model). [s1]",
+        "Read it as: the further ability θ is above difficulty b, the closer the chance is to 1. Discrimination a sets how steep the S is (the [[2-parameter model]]). [s1]",
         "Worked example: a = 1, b = 1. A person with θ = 1 has a 50% chance. With θ = 2: 1 / (1 + e⁻¹) = 0.73. With θ = 0: 1 / (1 + e¹) = 0.27.",
-        "Ability and difficulty are measured in [[logit]] units, so a gap of 1 always means the same shift in the odds."
+        "Ability and difficulty are measured in [[logit]] units, so a gap of 1 always means the same shift in the [[odds]]."
        ],
        "formula": "<i>P</i>(right) = 1 / (1 + <i>e</i><sup>−<i>a</i>(<i>θ</i> − <i>b</i>))"
       },
@@ -74,9 +74,12 @@
       }
      ],
      "terms": {
-      "logit": "The scale that turns a probability into log-odds: ln(p / (1 − p)). A probability of .5 is 0, .73 is about 1, .88 is about 2.",
-      "difficulty": "In IRT, the ability level at which someone has a 50% chance of getting the question right. Harder questions have a higher value.",
-      "discrimination": "How sharply a question separates people just below its difficulty from people just above it. It is the steepness of the S curve."
+      "S-shaped curve": "The rising curve that links ability to the chance of a right answer. It is nearly flat at the bottom (almost no chance), climbs steeply in the middle and flattens again near the top. The flat ends are why an answer far from a question's difficulty tells you little.",
+      "difficulty": "How hard a question is, placed on the same scale as people's ability. It is the ability level at which someone gets it right half the time. Example: the contract clause task has high difficulty because only strong people match the key, while the meeting summary task has low difficulty.",
+      "discrimination": "How sharply a question separates people just below its difficulty from people just above it. A sharp question is like a steep step: weak people nearly always miss and strong people nearly always get it. A blunt one barely tells them apart, so a right answer says little.",
+      "2-parameter model": "The version of IRT where every question has two dials: [[difficulty]] and [[discrimination]]. Simpler versions force the same discrimination on every question. More dials fit better but need more people to pin down.",
+      "logit": "The scale that ability and difficulty are measured on. It is the log of the odds, so each step of 1 means the odds of a right answer change by the same factor. Zero means even odds, and bigger numbers mean better odds.",
+      "ability": "The person's level of the skill being measured, a hidden quantity worked out from their answers (written θ). It sits on the same [[logit]] scale as difficulty. A person whose ability is above a question's difficulty will usually get it right."
      },
      "check": {
       "q": "A person with ability exactly equal to a question's difficulty has what chance of getting it right?",
@@ -126,7 +129,7 @@
        "head": "Estimating a rate from a few answers",
        "bullets": [
         "Start with a prior belief about a rate, such as how often a buyer picks the technical card. Each answer then moves it. [s1]",
-        "The [[prior]] works like pseudo-counts: Beta(1, 1) is 'one hit and one miss seen before I start'. [s1]",
+        "The [[prior]] works like [[pseudo-counts]]: [[Beta]](1, 1) is 'one hit and one miss seen before I start'. [s1]",
         "The result is a whole curve of plausible rates, not a single number: the [[posterior]]."
        ]
       },
@@ -136,7 +139,7 @@
        "bullets": [
         "Each new answer adds one count to the hits or to the misses, so the curve narrows as data arrives. [s1]",
         "Because the prior counts as data, 3 out of 3 does not jump to 100%. It stays humble until there is more evidence.",
-        "Beta and binomial are a [[conjugate prior]] pair, so the update is simple addition with no heavy computation. [s2]"
+        "Beta and [[binomial]] are a [[conjugate prior]] pair, so the update is simple addition with no heavy computation. [s2]"
        ]
       },
       {
@@ -144,8 +147,8 @@
        "head": "Updating a rate with hits and misses",
        "bullets": [
         "Prior Beta(α, β), then s hits in n tries, gives Beta(α + s, β + n − s). [s1]",
-        "Worked example: flat prior Beta(1, 1), then 3 right out of 4. The posterior is Beta(1 + 3, 1 + 1) = Beta(4, 2).",
-        "Its mean is 4 / (1 + 1 + 4) = 0.67, against the raw 3/4 = 0.75. The prior pulls the estimate gently toward the middle."
+        "Worked example: [[flat prior]] Beta(1, 1), then 3 right out of 4. The posterior is Beta(1 + 3, 1 + 1) = Beta(4, 2).",
+        "Its [[mean]] is 4 / (1 + 1 + 4) = 0.67, against the raw 3/4 = 0.75. The prior pulls the estimate gently toward the middle."
        ],
        "formula": "Beta(<i>α</i>, <i>β</i>) + <i>s</i> hits in <i>n</i> tries → Beta(<i>α</i> + <i>s</i>, <i>β</i> + <i>n</i> − <i>s</i>)<br>mean = (<i>α</i> + <i>s</i>) / (<i>α</i> + <i>β</i> + <i>n</i>)"
       },
@@ -176,9 +179,13 @@
       }
      ],
      "terms": {
-      "prior": "What you believe before seeing the data. In the Beta model it is written as two counts: imagined hits and imagined misses.",
-      "posterior": "Your belief after the data has been added: the prior counts plus the real hits and misses.",
-      "conjugate prior": "A prior whose shape stays the same after updating, so the update is just adding counts. Beta is the conjugate prior for yes/no data."
+      "prior": "Your starting belief about a rate, before the new answers arrive, written as pretend past results. Beta(1, 1) means 'one hit and one miss seen before I start', a shrug. Beta(20, 20) means 'I have already seen 40 answers', which is a strong opinion. A weak prior lets real answers take over quickly.",
+      "pseudo-counts": "Pretend past results used to express a starting belief. 'Two pretend hits and two pretend misses' says the rate is probably middling but I am unsure. They are added to the real counts, so real data gradually outweighs them.",
+      "Beta": "A curve over rates between 0 and 1, described by two counts: hits and misses so far. See the [[Beta distribution]]. Beta(4, 2) leans high but stays wide.",
+      "posterior": "Your belief after the answers are folded in. It is a curve of which rates are plausible, taller where they are likelier. With 3 right out of 4 from a flat start it peaks around two-thirds but stays wide. Each extra answer narrows it.",
+      "binomial": "The pattern for counting hits across a fixed number of tries where each try is a hit or a miss, like 3 right out of 4. For a given underlying rate it gives the chance of each possible count. Beta and binomial fit together as a [[conjugate prior]] pair.",
+      "conjugate prior": "A prior whose updated belief keeps the same shape, so updating is just adding. For hit-or-miss data, a hit adds 1 to one count and a miss adds 1 to the other. It can run in a browser with no heavy computation. Not every prior has this convenient property.",
+      "flat prior": "A prior that favours no rate over another, here Beta(1, 1). It is the 'no opinion' start. It still counts as one pretend hit and one pretend miss, which is why 3 out of 3 reads as less than 100%."
      },
      "check": {
       "q": "A learner gets 3 of 4 predictions right with a flat Beta(1, 1) prior. What is the best summary?",
@@ -228,8 +235,8 @@
        "head": "What confidence ratings reveal about people",
        "bullets": [
         "The [[Brier score]] grades a stated probability against what happened. Saying 90% and being wrong costs a lot. [s3]",
-        "[[Calibration]] asks whether the answers given at 70% confidence are right about 70% of the time. [s1]",
-        "Meta-d′ separates how good someone's answers are from how well their confidence tracks right and wrong. [s2]"
+        "[[Calibration]] asks whether the answers given at 70% [[confidence]] are right about 70% of the time. [s1]",
+        "[[Meta-d′]] separates how good someone's answers are from how well their confidence tracks right and wrong. [s2]"
        ]
       },
       {
@@ -265,7 +272,7 @@
        "head": "Choosing a confidence scale for answers",
        "bullets": [
         "A 3 or 4 point scale (guess, fairly sure, certain) is easy to answer and easy to map to a number.",
-        "Report calibration by confidence band only when each band has enough answers."
+        "Report calibration by [[confidence band]] only when each band has enough answers."
        ]
       },
       {
@@ -273,15 +280,17 @@
        "head": "How many judgements calibration curves need",
        "bullets": [
         "A short wisker gives too few answers per person for a stable curve.",
-        "Meta-d′ needs even more trials, so use Brier first and meta-d′ only when you have many. [s2]",
+        "Meta-d′ needs even more [[trial]]s, so use Brier first and meta-d′ only when you have many. [s2]",
         "People also use confidence scales differently: some never say 'certain'."
        ]
       }
      ],
      "terms": {
-      "Brier score": "The average squared gap between a stated probability and the outcome (1 or 0). It runs from 0 (perfect) to 1 (confidently wrong every time).",
-      "Calibration": "Whether stated confidence matches how often you are right. Perfectly calibrated means the 70% answers are right 70% of the time.",
-      "metacognition": "Thinking about your own thinking: knowing what you know and what you don't."
+      "Brier score": "A grade for stated confidence. For each answer, take how sure you said you were minus what happened (1 if right, 0 if wrong), square it, and average. Being 95% sure and wrong is punished hard, while being 60% sure and wrong is punished lightly. Lower is better, and always saying 50% scores 0.25.",
+      "Calibration": "Whether your confidence matches reality. If you say 70% sure on a batch of answers, about 70% of them should be right. Someone too sure is overconfident, and someone too cautious is underconfident. It is a skill separate from getting answers right.",
+      "Meta-d′": "A measure of how well someone's confidence separates their right answers from their wrong ones, after allowing for how hard the task was. It is higher when they feel sure about right answers and unsure about wrong ones. It needs many [[trial]]s per person to be stable.",
+      "metacognition": "Thinking about your own thinking: how well you can tell what you know and what you do not. Example: someone who feels unsure about a flawed AI draft, and so checks it, shows good metacognition. [[Calibration]] and meta-d′ are two ways to measure it.",
+      "confidence band": "A group of answers given at similar confidence, such as everything rated 'fairly sure'. You check how often each band was right. Each band needs enough answers, or the result is just [[noise]]."
      },
      "check": {
       "q": "Which person has the better Brier score on one wrong answer?",
@@ -343,9 +352,9 @@
        "kind": "what",
        "head": "Two-way choices as evidence building up",
        "bullets": [
-        "The drift-diffusion model sees a two-way choice as noisy evidence accumulating over time until it reaches a threshold. [s2]",
+        "The [[drift-diffusion model]] sees a two-way choice as noisy evidence accumulating over time until it reaches a [[threshold]]. [s2]",
         "The speed of pile-up is the [[drift rate]]: how clear the evidence is. The gap between the thresholds is caution. [s2]",
-        "EZ-diffusion is a shortcut that computes these from three numbers: mean [[response time]], its variance and accuracy. [s1]"
+        "[[EZ-diffusion]] is a shortcut that computes these from three numbers: mean [[response time]], its [[variance]] and accuracy. [s1]"
        ]
       },
       {
@@ -362,7 +371,7 @@
        "head": "Drift rate and boundary from response times",
        "bullets": [
         "P_c is the proportion correct, VRT the variance of response times, and s a fixed scaling constant (0.1 by convention). [s1]",
-        "Illustrative example: 80% correct gives logit = ln(4) = 1.39. If the fitted drift rate is v = 0.2, boundary a = 0.1² × 1.39 / 0.2 = 0.07. With v = 0.1, a = 0.14.",
+        "Illustrative example: 80% correct gives [[logit]] = ln(4) = 1.39. If the fitted drift rate is v = 0.2, [[boundary]] a = 0.1² × 1.39 / 0.2 = 0.07. With v = 0.1, a = 0.14.",
         "The paper gives the exact working for v. The boundary line shows the point: higher accuracy at the same drift needs a wider boundary. [s1]"
        ],
        "formula": "<i>v</i> = sign(<i>P</i><sub>c</sub> − ½) × <i>s</i> × [ logit(<i>P</i><sub>c</sub>) × (<i>P</i><sub>c</sub><sup>2</sup>·logit(<i>P</i><sub>c</sub>) − <i>P</i><sub>c</sub>·logit(<i>P</i><sub>c</sub>) + <i>P</i><sub>c</sub> − ½) / <i>VRT</i> ]<sup>1/4</sup><br><i>a</i> = <i>s</i><sup>2</sup> × logit(<i>P</i><sub>c</sub>) / <i>v</i>"
@@ -389,13 +398,16 @@
        "head": "The trial counts this model needs",
        "bullets": [
         "It assumes a quick two-way choice. Slower, many-option or open choices break the model. [s2]",
-        "With few trials the estimates are unstable, so report groups, not individuals."
+        "With few [[trial]]s the estimates are unstable, so report groups, not individuals."
        ]
       }
      ],
      "terms": {
-      "drift rate": "How fast evidence builds up toward a decision in the model. A high drift rate means a clear, easy choice.",
-      "response time": "The time from a choice appearing to the person making it, usually in seconds or milliseconds."
+      "drift-diffusion model": "A model of quick two-way choices. It pictures noisy evidence building up over time until it hits one of two lines, and whichever line is hit is the answer. How long that takes gives the response time, and which line gives the choice. Example: choosing between two product cards.",
+      "drift rate": "How fast evidence builds up toward a choice. High drift means the evidence is clear, so answers come quickly and are mostly right. Low drift means a murky choice, slow and more error-prone. Example: a buyer who clearly prefers one card has high drift.",
+      "EZ-diffusion": "A shortcut that works out the drift-diffusion [[parameter]]s directly from three summary numbers instead of heavy fitting. It is quick to use. It is rough when there are few [[trial]]s.",
+      "response time": "How long someone takes to answer, from the moment the choice appears to the moment they act. It is cheap to record but ambiguous on its own, because quick can mean certain or careless. Pair it with accuracy, as this model does.",
+      "boundary": "The gap between the two thresholds, the lines the evidence must reach. A wider gap means more evidence is needed first, so the person is slower but makes fewer errors. It is this model's version of caution."
      },
      "check": {
       "q": "Two people have the same accuracy and the same average speed. What can the model still say?",
@@ -446,7 +458,7 @@
        "kind": "what",
        "head": "Time until a box is closed, including unfinished reads",
        "bullets": [
-        "Survival analysis describes the time until an event ends something. Here the event is closing a box or leaving. [s1]",
+        "[[Survival analysis]] describes the time until an event ends something. Here the event is closing a box or leaving. [s1]",
         "A [[censored]] case is one where the event hadn't happened when observation stopped, such as someone still reading when the session ended. [s1]",
         "The standard tool is the Kaplan–Meier curve: the share still going after each moment. [s1]"
        ]
@@ -455,9 +467,9 @@
        "kind": "why",
        "head": "Averages of time spent and who is left out",
        "bullets": [
-        "Dropping the people still reading throws away exactly the longest dwells. [s1]",
+        "Dropping the people still reading throws away exactly the longest [[dwell]]s. [s1]",
         "The [[Kaplan–Meier curve]] keeps them in until they leave the data, then stops counting them.",
-        "The shape of the curve tells the story: a steep early drop means people leave fast, a slow tail means a few stay long."
+        "The shape of the curve tells the story: a steep early drop means people leave fast, a slow [[tail]] means a few stay long."
        ]
       },
       {
@@ -497,8 +509,10 @@
       }
      ],
      "terms": {
-      "Kaplan–Meier curve": "A step-by-step plot of the share of people still going at each moment, which handles censored cases properly.",
-      "censored": "An observation where the event of interest hasn't happened yet when you stop watching, so you only know it lasted at least that long."
+      "Survival analysis": "A set of methods for the time until something ends. Example: how long a box stays open before someone closes it. Its special skill is handling people who are still going when you stop watching.",
+      "censored": "A case where the event had not happened yet when observation stopped. Example: someone still reading when the session ended. You know they lasted at least that long, so you keep them in the count until they drop out of view instead of throwing them away.",
+      "Kaplan–Meier curve": "A curve showing the share of people still going after each moment, such as still reading a card. It steps down each time someone leaves, and it handles [[censored]] people by counting them only while they are watched. Example: the share still reading after 10, 20 and 40 seconds.",
+      "tail": "The far end of a distribution, where the rare extreme values sit. Here a long tail means a few people stay a very long time. It matters because the average hides these few, and they can also be people who walked away."
      },
      "check": {
       "q": "Why not just average the dwell times of people who closed a box?",
@@ -542,9 +556,9 @@
        "kind": "what",
        "head": "Recording the order of boxes people open",
        "bullets": [
-        "A Markov chain records, for each place someone might be, the chance of moving to each other place next. [s1]",
+        "A [[Markov chain]] records, for each place someone might be, the chance of moving to each other place next. [s1]",
         "Counted from real paths, it becomes a [[transition matrix]]: rows are 'from', columns are 'to'.",
-        "In the field, path data predicted purchasers with over 40% accuracy after six page views, against a 7% base rate. [s1]"
+        "In the field, path data predicted purchasers with over 40% accuracy after six page views, against a 7% [[base rate]]. [s1]"
        ]
       },
       {
@@ -560,7 +574,7 @@
        "kind": "maths",
        "head": "Transition probabilities and entropy in bits",
        "bullets": [
-        "P(i → j) = count(i then j) / count(i then anything). Entropy H = −Σ p log₂ p, in bits. [s2]",
+        "P(i → j) = count(i then j) / count(i then anything). Entropy H = −Σ p log₂ p, in [[bit]]s. [s2]",
         "Worked example: 20 people leave Pricing. 12 go to Security, 6 to Integrations, 2 to Case study: 0.6, 0.3, 0.1.",
         "H = 0.6×0.74 + 0.3×1.74 + 0.1×3.32 = 1.30 bits. The most unpredictable case with three exits is log₂3 = 1.58."
        ],
@@ -592,8 +606,10 @@
       }
      ],
      "terms": {
-      "transition matrix": "A table giving the chance of moving from each state (row) to each other state (column) in one step.",
-      "Entropy": "A measure of unpredictability in bits. Zero means the outcome is certain; it is highest when all outcomes are equally likely."
+      "Markov chain": "A way of describing movement between places where the next step depends only on where you are now, not how you got there. Example: from the Pricing page, 60% go to Security next, whatever they saw before. It is a simplification, but a useful one.",
+      "transition matrix": "A table of 'from' rows and 'to' columns, where each cell is the chance of moving from one place to another. Example: the row for Pricing shows how likely people are to go next to Security, Integrations or leave. Each row adds up to 100%.",
+      "Entropy": "A measure of how predictable the next step is. Low entropy means one route dominates, so you can guess well. High entropy means everything is about equally likely. Example: if nearly everyone leaves Pricing for Security, entropy is low.",
+      "bit": "The unit entropy is counted in when the logarithm uses base 2. One bit is the uncertainty of a fair coin flip. More bits mean a less predictable next step."
      },
      "check": {
       "q": "In a row of the table, 3 of 4 people who opened Pricing went to Security. What should the report show?",
@@ -642,8 +658,8 @@
        "kind": "what",
        "head": "Following scent and leaving patches",
        "bullets": [
-        "Information foraging borrows from animal biology: people follow information 'scent' and treat sources as patches. [s1]",
-        "The [[marginal value theorem]] says when a forager should leave a patch. [s2]",
+        "[[Information foraging]] borrows from animal biology: people follow information '[[scent]]' and treat sources as patches. [s1]",
+        "The [[marginal value theorem]] says when a [[forager]] should leave a patch. [s2]",
         "A page or box is a [[patch]], and your attention is the energy being spent."
        ]
       },
@@ -652,7 +668,7 @@
        "head": "Diminishing returns and the best time to leave",
        "bullets": [
         "The first seconds in a box give a lot; later seconds add less. [s2]",
-        "The best time to leave is when the current rate of gain falls to the average rate across everything on offer, including travel. [s2]",
+        "The best time to leave is when the current rate of [[gain]] falls to the average rate across everything on offer, including travel. [s2]",
         "People who stay far longer or leave far sooner than that are telling you something."
        ]
       },
@@ -672,14 +688,14 @@
        "bullets": [
         "In an open-explore wisker, each product card is a patch.",
         "The first may have found what they needed. The second may be stuck.",
-        "Compare dwell with what the card actually offered."
+        "Compare [[dwell]] with what the card actually offered."
        ]
       },
       {
        "kind": "design",
        "head": "Stating what each card offers in advance",
        "bullets": [
-        "Mark in advance what each card offers, so 'gain' is a stated assumption.",
+        "Mark in advance what each card offers, so 'gain' is a stated [[assumption]].",
         "Keep the cost of moving between cards low and constant."
        ]
       },
@@ -693,8 +709,12 @@
       }
      ],
      "terms": {
-      "patch": "In foraging, one source of reward you stay in for a while before moving on. Here, one card or box.",
-      "marginal value theorem": "A rule from biology: leave a patch when the rate of gain from staying drops to the average rate you'd get over the whole environment, including travel time."
+      "Information foraging": "The idea that people look for information the way animals look for food: following hints about where it is and weighing the effort. Example: opening the product card that seems most likely to answer a question. Attention is the energy being spent.",
+      "scent": "The cues that suggest a source will be worth the effort, such as a specific, honest label. People follow the strongest scent first. Example: a card labelled with a concrete promise has stronger scent than one labelled 'More'.",
+      "marginal value theorem": "A rule from foraging biology for when to leave a source. Stay while your current rate of gain beats the average rate you could get overall, including the cost of moving, and leave when it falls below. Example: leave a card once reading it adds less than moving to the next one would.",
+      "forager": "Whoever is searching for something of value while spending effort, whether an animal after food or a person after information. A forager keeps judging whether to stay or move on.",
+      "patch": "A chunk of information you can work through, such as one page or one product card. You stay while it pays off and leave when it stops. Example: one card with its panel open.",
+      "gain": "The value you get out of something, in whatever units you decide on. In this model it is a stated assumption, because you have to decide what counts as valuable to the person. Example: a point for each useful fact on a card."
      },
      "check": {
       "q": "According to the marginal value theorem, when should someone leave a box?",
@@ -751,9 +771,9 @@
        "kind": "what",
        "head": "What test-retest reliability checks",
        "bullets": [
-        "Test-retest reliability checks if people score similarly when they repeat a task a week apart.",
-        "The [[intraclass correlation]] (ICC) is the standard number: 0 is pure noise, 1 is perfect. [s2]",
-        "The 'reliability paradox' is that tasks which show strong group effects often rank individuals poorly. [s1]"
+        "[[Test-retest reliability]] checks if people score similarly when they repeat a task a week apart.",
+        "The [[intraclass correlation]] (ICC) is the standard number: 0 is pure [[noise]], 1 is perfect. [s2]",
+        "The '[[reliability paradox]]' is that tasks which show strong group effects often rank individuals poorly. [s1]"
        ]
       },
       {
@@ -761,7 +781,7 @@
        "head": "Group effects versus individual rankings",
        "bullets": [
         "A task can show the same effect in nearly everyone yet have little spread between people, so differences are mostly noise. [s1]",
-        "Hedge et al. found Stroop and flanker test-retest ICCs of about .40 to .66. [s1]",
+        "Hedge et al. found [[Stroop]] and [[flanker]] test-retest ICCs of about .40 to .66. [s1]",
         "Koo & Li suggest reading .75 and above as good, and below .5 as poor. [s2]"
        ]
       },
@@ -769,7 +789,7 @@
        "kind": "maths",
        "head": "The intraclass correlation formula",
        "bullets": [
-        "ICC = variance between people / (variance between people + error variance). [s2]",
+        "ICC = [[variance]] between people / (variance between people + error variance). [s2]",
         "Worked example: between-person variance 80, error 20: ICC = 80 / 100 = .80. Between 20, error 80: ICC = .20.",
         "There are several ICC forms. Report which one you used."
        ],
@@ -801,8 +821,9 @@
       }
      ],
      "terms": {
-      "confidence interval": "A range of values that, by the method used, would contain the true value 95% of the time. A wide one means a vague estimate.",
-      "intraclass correlation": "A reliability number from 0 to 1: the share of total score variation that comes from real differences between people instead of measurement noise."
+      "intraclass correlation": "The standard number for how repeatable a score is: 0 is pure noise and 1 is perfect. It compares how much people differ from each other with how much one person's score wobbles between runs. Example: if people differ a lot and each person scores about the same twice, it is high.",
+      "reliability paradox": "The puzzle that tasks which show strong, dependable effects across a group often rank individuals poorly. The same design that makes everyone respond alike leaves little real difference between people to measure. See [[variance]].",
+      "confidence interval": "A range around a number that shows how uncertain it is. Example: reporting an ICC of .62 with a range of .45 to .75 is more honest than .62 alone. A wide range means you need more people or runs."
      },
      "check": {
       "q": "A task shows a clear, robust group effect. What does that say about its test-retest reliability?",
@@ -851,7 +872,7 @@
        "kind": "what",
        "head": "Measuring how much noise sits in a score",
        "bullets": [
-        "The [[standard error of measurement]] (SEM) is the typical wobble in a score from noise alone, derived from reliability. [s1]",
+        "The [[standard error of measurement]] (SEM) is the typical wobble in a score from [[noise]] alone, derived from [[reliability]]. [s1]",
         "The [[minimum detectable change]] (MDC) is a threshold: a smaller change for one person cannot be told from noise. [s1]"
        ]
       },
@@ -867,7 +888,7 @@
        "kind": "maths",
        "head": "The SEM and MDC formulas, worked through",
        "bullets": [
-        "SEM = SD × √(1 − ICC). MDC₉₅ = 1.96 × √2 × SEM. The √2 allows for noise in both scores. [s1]",
+        "SEM = [[SD]] × √(1 − [[ICC]]). MDC₉₅ = 1.96 × √2 × SEM. The √2 allows for noise in both scores. [s1]",
         "Worked example: SD = 10, ICC = .75. SEM = 10 × √.25 = 5. MDC₉₅ = 1.96 × 1.41 × 5 = 13.9.",
         "So 62 to 66 is not a real change. 62 to 78 is."
        ],
@@ -885,7 +906,7 @@
        "kind": "design",
        "head": "Running a retest before the pilot starts",
        "bullets": [
-        "Keep the pilot's before and after on the same version of the task."
+        "Keep the [[pilot]]'s before and after on the same version of the task."
        ]
       },
       {
@@ -898,8 +919,9 @@
       }
      ],
      "terms": {
-      "minimum detectable change": "The smallest change in one person's score that is bigger than measurement noise alone could plausibly produce.",
-      "standard error of measurement": "The typical size of the noise in one person's score, in the score's own units. It falls as reliability rises."
+      "standard error of measurement": "The typical wobble in a score from noise alone, worked out from how reliable the test is. Example: if a score is 62, the true level might plausibly be several points either side. Less reliable tests have bigger wobble.",
+      "minimum detectable change": "The smallest change in one person's score that is bigger than what noise alone would produce. A smaller change cannot be told from a good or bad day. Example: a rise from 62 to 66 is within noise, but 62 to 78 is real.",
+      "pilot": "A small first run of a study or product, done to learn what works before a bigger one. Example: a trial with one team. Its results are rough, so they are used to plan and not to prove."
      },
      "check": {
       "q": "If reliability gets worse, what happens to the minimum detectable change?",
@@ -946,7 +968,7 @@
        "head": "Chance of spotting a real effect",
        "bullets": [
         "For before and after scores on the same people, you use a [[paired t-test]]. [s1]",
-        "The effect size d_z is the average change divided by the spread of the changes. [s1]",
+        "The [[effect size]] [[d_z]] is the average change divided by the spread of the changes. [s1]",
         "[[Statistical power]] of 80% is the usual target."
        ]
       },
@@ -962,9 +984,9 @@
        "kind": "maths",
        "head": "The sample size formula, worked through",
        "bullets": [
-        "Normal approximation: n ≈ ((1.96 + 0.84) / d_z)², for α = .05 two-sided and 80% power. [s1]",
+        "[[Normal approximation]]: n ≈ ((1.96 + 0.84) / d_z)², for [[α]] = .05 [[two-sided]] and 80% power. [s1]",
         "Worked example: d_z = 0.5 gives (2.8 / 0.5)² = 31.4. The exact paired t-test needs n = 34. For d_z = 0.8: 12.3 by approximation, 15 exact.",
-        "The exact figures are slightly higher because the t distribution has fatter tails than the normal."
+        "The exact figures are slightly higher because the [[t distribution]] has fatter tails than the normal."
        ],
        "formula": "<i>d</i><sub>z</sub> = mean change / <i>SD</i> of the changes<br><i>n</i> ≈ ((<i>z</i><sub>1−α/2</sub> + <i>z</i><sub>power</sub>) / <i>d</i><sub>z</sub>)<sup>2</sup> + a small correction"
       },
@@ -987,14 +1009,20 @@
        "kind": "trap",
        "head": "Effect size estimates from small studies",
        "bullets": [
-        "'Medium' is Cohen's convention, not a fact about your training. [s1]",
+        "'Medium' is [[Cohen's convention]], not a fact about your training. [s1]",
         "A study that is too small can miss a real effect, and say so."
        ]
       }
      ],
      "terms": {
-      "paired t-test": "A test of whether the average difference between two scores from the same people (before and after) is bigger than chance.",
-      "Statistical power": "The chance that a study will detect a real effect of a given size. 80% means it would be found four times in five."
+      "paired t-test": "A standard test for before-and-after scores from the same people. It looks at each person's change and asks whether the average change is bigger than chance would give. Example: each person's score after training minus their score before.",
+      "d_z": "The effect size for paired data: the average change divided by the spread of the changes. A d_z of 0.5 means the average change is half as big as the typical variation in change. It is the number you plan the study around.",
+      "Statistical power": "The chance a study will detect an effect that really exists. 80% is the usual target, meaning that if the effect is real you would catch it four times in five. Too small a study has low power and can miss real effects.",
+      "normal approximation": "A quick formula that treats the data as following a bell curve. It is simple and close, but slightly too optimistic for small groups, so the exact answer needs a few more people.",
+      "two-sided": "A test that counts a difference in either direction, up or down, as evidence. It is the careful default, because you do not assume in advance which way the change will go.",
+      "α": "The false-alarm rate you accept: the chance of declaring an effect when there is none. The usual choice is .05, meaning 5 in 100. A stricter value needs more people.",
+      "t distribution": "A bell-shaped curve used for small groups. It has fatter tails than the normal curve, which means extreme results are likelier when you have few people. That is why exact sample sizes are slightly higher than the quick formula's.",
+      "Cohen's convention": "The labels small, medium and large for effect sizes, suggested by the psychologist Jacob Cohen as rough guides. They are not facts about your training or your team. Treat them as a starting guess and plan around the change you actually care about."
      },
      "check": {
       "q": "Which needs more people to detect: a medium change (d_z 0.5) or a large one (d_z 0.8)?",
@@ -1046,7 +1074,7 @@
        "kind": "what",
        "head": "Tracking mastery probability after each answer",
        "bullets": [
-        "Bayesian knowledge tracing (BKT) updates that probability after every answer. [s1]",
+        "[[Bayesian knowledge tracing]] (BKT) updates that [[probability]] after every answer. [s1]",
         "It allows for a lucky [[guess]] and a [[slip]]: knowing it but getting it wrong. [s1]",
         "Each practice step also gives a chance to learn."
        ]
@@ -1065,7 +1093,7 @@
        "head": "Bayes' update and the learning step",
        "bullets": [
         "s is the slip chance, g the guess chance, T the chance of learning on each step. [s1]",
-        "Worked example: P(L) = .40, s = .10, g = .20, T = .15. After a right answer: .40×.90 / (.40×.90 + .60×.20) = .36 / .48 = .75. Add learning: .75 + .25×.15 = .79.",
+        "Worked example: [[P(L)]] = .40, s = .10, g = .20, T = .15. After a right answer: .40×.90 / (.40×.90 + .60×.20) = .36 / .48 = .75. Add learning: .75 + .25×.15 = .79.",
         "After a wrong answer from the same start: .04 / (.04 + .48) = .08. Add learning: .08 + .92×.15 = .22."
        ],
        "formula": "<i>P</i>(<i>L</i> | right) = <i>P</i>(<i>L</i>)(1 − <i>s</i>) / [ <i>P</i>(<i>L</i>)(1 − <i>s</i>) + (1 − <i>P</i>(<i>L</i>)) <i>g</i> ]<br><i>P</i>(<i>L</i><sub>next</sub>) = <i>P</i>(<i>L</i> | answer) + (1 − <i>P</i>(<i>L</i> | answer)) × <i>T</i>"
@@ -1089,14 +1117,16 @@
        "kind": "trap",
        "head": "Estimating slip, guess and learn rates",
        "bullets": [
-        "Fixed values are an assumption. Say so.",
+        "Fixed values are an [[assumption]]. Say so.",
         "The model treats skills as separate, which they rarely are."
        ]
       }
      ],
      "terms": {
-      "guess": "The chance of getting a question right without knowing the skill, in the model's notation g.",
-      "slip": "The chance of getting a question wrong even though you know the skill, in the model's notation s."
+      "Bayesian knowledge tracing": "A method that tracks whether someone knows a skill by updating a probability after every answer, using [[Bayesian]] reasoning. It allows for lucky guesses and slips. Example: after a right answer the chance they know the skill goes up, but not all the way.",
+      "P(L)": "The chance, right now, that the person already knows the skill. It is the number that each answer updates. Example: starting at .40 and rising to .75 after a right answer.",
+      "guess": "Getting an answer right without knowing the skill, by luck. It is why a right answer is not proof of knowing. Example: picking the correct option from a few choices by chance.",
+      "slip": "Getting an answer wrong despite knowing the skill, through a careless mistake. It is why a wrong answer is not proof of not knowing. Example: someone misreading the question."
      },
      "check": {
       "q": "A learner gets one answer right. Why doesn't BKT move belief to 100%?",
@@ -1143,7 +1173,7 @@
        "head": "Learning rate and choice randomness per person",
        "bullets": [
         "These models describe how someone adjusts their expectations after outcomes: the [[learning rate]]. [s2]",
-        "They also describe how expectations become choices through the [[softmax]] 'temperature'. [s2]",
+        "They also describe how expectations become choices through the [[softmax]] '[[temperature]]'. [s2]",
         "Together they give a 'learn fast, explore little' style of fingerprint."
        ]
       },
@@ -1159,8 +1189,8 @@
        "kind": "maths",
        "head": "The value update and softmax choice rule",
        "bullets": [
-        "Q ← Q + α(r − Q). The choice chance is e^(βQ) for that option, divided by the sum over all options. [s2]",
-        "Worked example: Q = 0.5, α = 0.3, reward r = 1: new Q = 0.5 + 0.3×0.5 = 0.65.",
+        "[[Q]] ← Q + [[α]](r − Q). The choice chance is e^(βQ) for that option, divided by the sum over all options. [s2]",
+        "Worked example: Q = 0.5, α = 0.3, [[reward]] r = 1: new Q = 0.5 + 0.3×0.5 = 0.65.",
         "With β = 2, Q_A = .65, Q_B = .40: P(A) = e^1.3 / (e^1.3 + e^0.8) = .62. With β = 5, P(A) = .78. With β = 0, it is .50."
        ],
        "formula": "<i>Q</i> ← <i>Q</i> + <i>α</i> × (<i>r</i> − <i>Q</i>)<br><i>P</i>(<i>a</i>) = <i>e</i><sup><i>β</i><i>Q</i><sub><i>a</i></sub></sup> / Σ<sub><i>b</i></sub> <i>e</i><sup><i>β</i><i>Q</i><sub><i>b</i></sub></sup>"
@@ -1170,7 +1200,7 @@
        "head": "Budget choices that pay off differently",
        "bullets": [
         "In a consequence scene, the fitted learning rate would say whether someone adapts fast or clings to their first idea.",
-        "Only trust it if our own test-retest ICC passes .5."
+        "Only trust it if our own test-retest [[ICC]] passes .5."
        ]
       },
       {
@@ -1184,14 +1214,19 @@
        "kind": "trap",
        "head": "Test-retest reliability of these parameters",
        "bullets": [
-        "Schaaf et al. (2024) found reinforcement-learning parameters generally had poor test-retest reliability. [s1]",
+        "Schaaf et al. (2024) found [[reinforcement-learning]] [[parameter]]s generally had poor [[test-retest reliability]]. [s1]",
         "Use them for group effects and ideas, not for judgements about one person."
        ]
       }
      ],
      "terms": {
-      "softmax": "A rule that turns values into choice chances: better options are chosen more often, but worse ones still sometimes. The temperature setting controls how random it is.",
-      "learning rate": "How far the estimated value moves toward the latest result. 0 never changes; 1 forgets everything but the last result."
+      "reinforcement-learning": "A family of models for how people adjust what they expect from options, based on the rewards they receive. Example: opening a card, finding it useful, and valuing that kind of card more next time. The models have a few [[parameter]]s per person.",
+      "learning rate": "How big a step someone takes toward the latest result when updating what they expect. A high rate means big jumps: they adapt fast but swing around. A low rate means they cling to their first idea.",
+      "Q": "The model's running value for an option: how good the person currently expects it to be. Each reward nudges it up or down. Example: Q rises from 0.5 to 0.65 after a good outcome.",
+      "α": "The learning rate: the share of the gap between expectation and result that is closed on each update. An α of 0.3 closes 30% of the gap. Higher means bigger jumps.",
+      "reward": "The result someone gets from a choice, scored as a number in the model. Example: 1 if the card was useful and 0 if not. The model compares reward with what they expected.",
+      "softmax": "A rule that turns values into choice chances, so better options are picked more often but worse ones still get tried now and then. A 'temperature' setting controls how strictly the best option wins. Example: with high strictness, the better card is nearly always opened.",
+      "temperature": "The setting in [[softmax]] that controls how random choices are. Low temperature means the person almost always takes the best-looking option. High temperature means they explore more."
      },
      "check": {
       "q": "What does a higher learning rate α do?",
@@ -1242,8 +1277,8 @@
        "kind": "what",
        "head": "Picking the next question from answers so far",
        "bullets": [
-        "It chooses the item with the most [[Fisher information]] at the current ability estimate. [s1]",
-        "The result is that fewer, better-aimed questions give the same precision. [s2]"
+        "It chooses the [[item]] with the most [[Fisher information]] at the current ability [[estimate]]. [s1]",
+        "The result is that fewer, better-aimed questions give the same [[precision]]. [s2]"
        ]
       },
       {
@@ -1258,7 +1293,7 @@
        "kind": "maths",
        "head": "Fisher information and standard error, worked through",
        "bullets": [
-        "I = a² × P × (1 − P). SE(θ) = 1 / √(sum of I over answered items). [s1]",
+        "I = a² × P × (1 − P). [[SE(θ)]] = 1 / √(sum of I over answered items). [s1]",
         "Worked example: a = 1.5. At P = .5: I = 2.25 × .25 = .56. At P = .9: 2.25 × .09 = .20.",
         "Four items at P = .5 sum to 2.25. SE = 1 / √2.25 = 0.67."
        ],
@@ -1283,14 +1318,18 @@
        "kind": "trap",
        "head": "Calibrated items and the respondents needed",
        "bullets": [
-        "See item response theory: the difficulty and discrimination values have to come from data.",
+        "See [[item response theory]]: the difficulty and discrimination values have to come from data.",
         "Until then, use it to design the test, not to run it live."
        ]
       }
      ],
      "terms": {
-      "item bank": "A stored set of questions whose difficulty and discrimination have already been measured, so the test can choose among them.",
-      "Fisher information": "How much a question tells you about a person's ability at a given ability level. Higher means the answer will narrow your estimate more."
+      "item": "A single question or task in a test. Example: one of the eight sprint tasks. Each item has its own difficulty and sharpness.",
+      "Fisher information": "How much one answer to a question can tell you about the person's ability. It peaks when the chance of a right answer is near 50%, because that is when the answer is most uncertain. Example: an easy question answered right by a strong person tells you almost nothing.",
+      "precision": "How tightly an estimate is pinned down. High precision means a narrow range of plausible values. More informative answers give more precision with fewer questions.",
+      "SE(θ)": "The standard error of the ability estimate: the typical wobble left in it after the answers so far. It shrinks as more informative answers arrive. A smaller SE means more precision.",
+      "item bank": "A large pool of questions with known difficulty and sharpness, which an adaptive test picks from. It needs calibrating on lots of real data first. Example: a library of checked sprint tasks.",
+      "item response theory": "A family of models that put questions and people on one scale and give the chance of a right answer from both. It supplies the difficulty and sharpness values an adaptive test needs. See the item response theory concept."
      },
      "check": {
       "q": "For a person of average ability, which question is most informative?",
@@ -1346,7 +1385,7 @@
        "kind": "what",
        "head": "Personal baselines alongside a shared effect",
        "bullets": [
-        "A mixed-effects model lets each person, and each team, have their own starting level. [s1]",
+        "A [[mixed-effects model]] lets each person, and each team, have their own starting level. [s1]",
         "It copes with uneven numbers of answers per person. [s1]",
         "A person's own offset is a [[random effect]]; the design change is a [[fixed effect]]."
        ]
@@ -1355,7 +1394,7 @@
        "kind": "why",
        "head": "Repeated answers from the same person",
        "bullets": [
-        "Some people are just slower or more cautious. Treating every answer as independent counts that habit many times over. [s1]",
+        "Some people are just slower or more cautious. Treating every answer as [[independent]] counts that habit many times over. [s1]",
         "The model estimates the effect after allowing for each person's own level."
        ]
       },
@@ -1363,7 +1402,7 @@
        "kind": "maths",
        "head": "The model equation, term by term",
        "bullets": [
-        "y_ij is answer j from person i. β₀ is the baseline, β₁ the effect of x, u_i the person's offset, e_ij noise. [s1]",
+        "y_ij is answer j from person i. β₀ is the [[baseline]], β₁ the effect of x, u_i the person's offset, e_ij [[noise]]. [s1]",
         "Worked example: baseline 20 s, version B effect β₁ = −3 s, a slow reader with u = +6: version B gives 20 − 3 + 6 = 23 s, plus noise.",
         "Without the u term, that person's slowness would be mistaken for noise and the effect would look less certain than it is."
        ],
@@ -1373,7 +1412,7 @@
        "kind": "wisker",
        "head": "Comparing two ad versions with personal pace",
        "bullets": [
-        "In a wisker A/B test, each buyer opens several cards.",
+        "In a wisker [[A/B test]], each buyer opens several cards.",
         "The model gives an honest range for the difference between versions."
        ]
       },
@@ -1381,21 +1420,26 @@
        "kind": "design",
        "head": "Recording person IDs and randomising versions",
        "bullets": [
-        "Randomise which version a person sees, once per person."
+        "[[Randomise]] which version a person sees, once per person."
        ]
       },
       {
        "kind": "trap",
        "head": "Fitting random effects on small samples",
        "bullets": [
-        "Start simple: one random intercept per person. [s1]",
+        "Start simple: one [[random intercept]] per person. [s1]",
         "Check the model's warnings, and report the range, not only the estimate."
        ]
       }
      ],
      "terms": {
-      "random effect": "A person-specific (or team-specific) offset treated as drawn from a spread of possible offsets, rather than as a fixed quantity.",
-      "fixed effect": "An effect you want to estimate for everyone, like the difference between two ad versions."
+      "mixed-effects model": "A model that gives each person (and each team) their own starting level while still estimating an overall effect. Example: some readers are just slower, and the model accounts for that. It copes with uneven numbers of answers per person.",
+      "independent": "Answers that tell you nothing about each other. Treating several answers from one person as independent counts that person's habits many times over. Their answers are linked by who they are.",
+      "random effect": "A person's own offset from the average, such as one reader being 6 seconds slower. It is treated as drawn from a spread of people, so it adapts to uneven data. It is the model's way of letting each person have their own level.",
+      "fixed effect": "The effect you care about and want to estimate for everyone, such as how much version B changes reading time. It is the same for all people. The design change is the usual example.",
+      "random intercept": "A separate starting level for each person, which is the simplest random effect. Example: a baseline reading time for every person. It is the sensible first version of this kind of model.",
+      "A/B test": "A test where people see one of two versions, A or B, and you compare the results. Example: two wordings of a product card. It works best when people are assigned to a version by chance.",
+      "randomise": "To decide by chance which version each person sees, such as shuffling people into groups. It stops hidden differences from favouring one version."
      },
      "check": {
       "q": "Why not treat every answer from 20 people as independent?",
@@ -1441,23 +1485,23 @@
        "kind": "what",
        "head": "Comparing change in two groups over time",
        "bullets": [
-        "What is left after subtracting the shared trend is the estimate of the effect. [s1]",
-        "The group that gets the change is 'treated'; the other is the [[comparison group]]."
+        "What is left after subtracting the shared [[trend]] is the [[estimate]] of the effect. [s1]",
+        "The group that gets the change is '[[treated]]'; the other is the [[comparison group]]."
        ]
       },
       {
        "kind": "why",
        "head": "Removing a shared trend from a before-and-after",
        "bullets": [
-        "Subtracting the comparison group's drift removes movement shared by both groups. [s1]",
-        "It rests on the [[parallel trends]] assumption. [s1]"
+        "Subtracting the comparison group's [[drift]] removes movement shared by both groups. [s1]",
+        "It rests on the [[parallel trends]] [[assumption]]. [s1]"
        ]
       },
       {
        "kind": "maths",
        "head": "The difference-in-differences formula",
        "bullets": [
-        "DiD = (after_T − before_T) − (after_C − before_C). [s1]",
+        "[[DiD]] = (after_T − before_T) − (after_C − before_C). [s1]",
         "Worked example: trained 50 → 62 (+12). Comparison 50 → 56 (+6). DiD = 12 − 6 = 6.",
         "So 6 of the 12 points are plausibly due to the training, and 6 to drift."
        ],
@@ -1468,7 +1512,7 @@
        "head": "Staggering the start across the team",
        "bullets": [
         "Between weeks 1 and 3, the second half is the comparison group.",
-        "Report it as descriptive evidence at team level, not proof of cause."
+        "Report it as [[descriptive evidence]] at team level, not proof of cause."
        ]
       },
       {
@@ -1483,13 +1527,18 @@
        "head": "The parallel-trends assumption behind the estimate",
        "bullets": [
         "If the trained group was already improving faster, the estimate is too big. [s1]",
-        "With two baselines you can at least check the trends look parallel before the start."
+        "With two [[baseline]]s you can at least check the trends look parallel before the start."
        ]
       }
      ],
      "terms": {
-      "comparison group": "The people who did not get the change, used to show what would have happened anyway.",
-      "parallel trends": "The assumption that, without the change, the treated and comparison groups would have moved by the same amount."
+      "trend": "A steady movement over time that would happen anyway, such as everyone's scores creeping up with practice. The method removes this shared trend so what is left is the change caused by the training.",
+      "treated": "The group that receives the change being tested, such as the team that gets the training. The other group, which does not, is the comparison group.",
+      "comparison group": "The group that does not get the change, used to see what would have happened anyway. Its movement over time is subtracted from the treated group's. Example: the second half of the team, trained later.",
+      "parallel trends": "The assumption that the treated group would have moved the same way as the comparison group if nothing had been changed. If the trained group was already improving faster, the estimate comes out too big. You can look at earlier points to see whether the trends looked parallel.",
+      "DiD": "Short for difference-in-differences: the change in the treated group minus the change in the comparison group. Example: trained group up 12, comparison up 6, so DiD is 6. The 6 is plausibly due to the training.",
+      "drift": "Change that happens regardless of the training, such as general improvement over the weeks. Subtracting the comparison group's drift strips this out of the result.",
+      "descriptive evidence": "Evidence that describes what happened, not one that proves what caused it. Example: reporting that trained teams improved more than untrained ones. It is useful, but it does not rule out other explanations."
      },
      "check": {
       "q": "The trained group rose 12 points and the comparison group rose 6. What is the difference-in-differences?",
@@ -1535,8 +1584,8 @@
        "kind": "what",
        "head": "Reporting on groups instead of people",
        "bullets": [
-        "[[k-anonymity]]: every combination of identifying details (team, role, site) matches at least k people. [s1]",
-        "[[Differential privacy]] adds measured random noise so one person being in or out barely changes the published answer. [s2]"
+        "[[k-anonymity]]: every combination of [[identifying details]] (team, role, site) matches at least k people. [s1]",
+        "[[Differential privacy]] adds measured random [[noise]] so one person being in or out barely changes the published answer. [s2]"
        ]
       },
       {
@@ -1551,9 +1600,9 @@
        "kind": "maths",
        "head": "The differential privacy bound, epsilon explained",
        "bullets": [
-        "Smaller ε means more privacy and more noise. [s2]",
+        "Smaller [[ε]] means more privacy and more noise. [s2]",
         "Worked example: ε = 1 allows a factor of e¹ = 2.7. ε = 0.1 allows e^0.1 = 1.11.",
-        "For counts, Laplace noise has scale 1/ε: about ±1 at ε = 1, about ±10 at ε = 0.1. [s2]"
+        "For counts, [[Laplace noise]] has scale 1/ε: about ±1 at ε = 1, about ±10 at ε = 0.1. [s2]"
        ],
        "formula": "k-anonymity: every group size ≥ <i>k</i><br>ε-differential privacy: Pr[<i>M</i>(<i>D</i>) ∈ <i>S</i>] ≤ <i>e</i><sup>ε</sup> × Pr[<i>M</i>(<i>D′</i>) ∈ <i>S</i>]"
       },
@@ -1561,7 +1610,7 @@
        "kind": "wisker",
        "head": "Hiding small groups on a team dashboard",
        "bullets": [
-        "For anything public, such as benchmarks across customers, add Laplace noise to counts before publishing.",
+        "For anything public, such as [[benchmark]]s across customers, add Laplace noise to counts before publishing.",
         "It also makes it easier to explain to employees what is and isn't seen."
        ]
       },
@@ -1582,8 +1631,12 @@
       }
      ],
      "terms": {
-      "k-anonymity": "A rule that no one can be singled out: every combination of identifying details matches at least k people.",
-      "Differential privacy": "A guarantee that the published result changes very little whether or not any one person's data is included, achieved by adding calibrated noise."
+      "k-anonymity": "A privacy rule: every combination of identifying details, such as team, role and site, must match at least k people. Example: with k = 5, a result for 'finance team, 2 people' is hidden. Groups of five or more make it hard to point to one person.",
+      "identifying details": "Facts that, combined, can point to one person, such as team, role and site. Each may be harmless alone, but together they can single someone out. This is why small groups are hidden.",
+      "Differential privacy": "A way to publish results with a mathematical guarantee: random noise is added so that one person being in or out barely changes the answer. The price is a little inaccuracy. Example: a published count that is off by a person or two.",
+      "ε": "The privacy setting in differential privacy. Smaller ε means more privacy and more noise, and bigger ε means the reverse. Example: ε = 0.1 adds much more noise than ε = 1.",
+      "Laplace noise": "The kind of random noise typically added to counts in differential privacy. Its size scales with 1/ε, so stronger privacy means bigger noise. Example: counts jittered by about ±1 at ε = 1.",
+      "benchmark": "A reference figure, such as an average across customers, that others can compare themselves against. Publishing one risks revealing small groups, so the counts need noise added first."
      },
      "check": {
       "q": "A dashboard hides a group of 4, but shows the total of 30 and the other groups add to 26. What's the problem?",
