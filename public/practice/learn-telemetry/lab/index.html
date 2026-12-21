@@ -57,6 +57,17 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--a); ou
 .right .log { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 4px; max-height: 50vh; overflow: hidden; color: var(--faint); font: 11px/1.45 var(--num); -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
 html.hide-rec .right > * { opacity: 0; transition: opacity .2s; }
 @media (max-width: 1180px) { .layout { grid-template-columns: 190px minmax(0, 1fr); } .right { display: none; } }
+@media (max-width: 860px) {
+  .top { gap: 10px; padding: 0 14px; } .top .t { display: none; } .seg button { padding: 6px 8px; font-size: 12px; }
+  .layout { grid-template-columns: 1fr; }
+  .left { display: flex; gap: 4px; overflow-x: auto; padding: 10px 12px; border-right: 0; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+  .left .gap { width: 1px; height: 22px; margin: 0 6px; background: var(--line); flex: none; align-self: center; }
+  .nav { width: auto; flex: none; white-space: nowrap; padding: 7px 10px; font-size: 13px; }
+  .stage { padding: 22px 14px 60px; }
+  .stage h2 { font-size: 23px; }
+  .tc { padding: 2px 20px 22px 20px; }
+  .game { grid-template-columns: 1fr; gap: 18px; } .game .jar { max-width: 150px; }
+}
 
 /* ================= Read: the w pill =================
  * Pink is the pill. Blue is one shape: the w's own outline (with its whisker cut-outs) joined to a slab that runs
@@ -71,8 +82,9 @@ html.hide-rec .right > * { opacity: 0; transition: opacity .2s; }
 .tt { flex: 1; min-width: 0; font: 600 15.5px/1.3 var(--head); letter-spacing: -.005em; transition: transform 600ms cubic-bezier(.65,0,.35,1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tm { margin-left: 14px; font-size: 12px; opacity: .6; transition: opacity 200ms ease; font-family: var(--num); font-feature-settings: var(--feat); }
 @media (hover: hover) and (pointer: fine) { .tile:not(.open) .th:hover ~ .slab, .tile:not(.open):hover .slab { transform: translateX(19px); } }
-.tile.open .th { color: var(--on-hi); }
-.tile.open .tt { transform: translateX(var(--tx, -96px)); white-space: normal; padding-right: var(--pr, 120px); }
+.tile.open .th { color: var(--on-hi); height: auto; min-height: var(--h); padding-top: 18px; padding-bottom: 14px; }
+.tile.open .tt { transform: translateX(var(--tx, -96px)); margin-right: var(--tx, -96px); white-space: normal; padding-right: var(--pr, 120px); }
+.tile.open .tm { display: none; }
 .tile.open .tm { opacity: 0; }
 .tile.closing .slab, .tile.closing .tt { transition-duration: 460ms; }
 .tb { position: relative; z-index: 1; display: grid; grid-template-rows: 0fr; transition: grid-template-rows 420ms var(--out); }
@@ -245,10 +257,10 @@ kbd { padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, curre
   function loadW() { return fetch("/practice/brand/wk-w.svg").then(function (r) { return r.text(); }).then(function (t) {
     var d = new DOMParser().parseFromString(t, "image/svg+xml"), w = d.querySelector("symbol path").getAttribute("d"), cuts = [].map.call(d.querySelectorAll("mask path"), function (p) { return p.getAttribute("d"); });
     var defs = document.createElementNS("http://www.w3.org/2000/svg", "svg"); defs.setAttribute("width", "0"); defs.setAttribute("height", "0"); defs.style.position = "absolute";
-    defs.innerHTML = '<defs><mask id="wk-pill-cut" maskUnits="userSpaceOnUse" x="-100" y="-120" width="20000" height="140"><rect x="-100" y="-120" width="20000" height="140" fill="#fff"/>' + cuts.map(function (c) { return '<path d="' + c + '" fill="#000"/>'; }).join("") + "</mask></defs>";
+    defs.innerHTML = '<defs><linearGradient id="wk-whisker-fade" gradientUnits="userSpaceOnUse" x1="179" y1="0" x2="199" y2="0"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="wk-pill-cut" maskUnits="userSpaceOnUse" x="-100" y="-120" width="20000" height="140"><rect x="-100" y="-120" width="20000" height="140" fill="#fff"/>' + cuts.map(function (c) { return '<path d="' + c + '" fill="url(#wk-whisker-fade)"/>'; }).join("") + "</mask></defs>";
     document.body.appendChild(defs); W = { d: w };
   }); }
-  function slabSvg(h) { var s = h / 108.2, vw = 4000 / s; return '<svg viewBox="15.6 -106.8 ' + vw.toFixed(1) + ' 108.2" preserveAspectRatio="xMinYMin meet" aria-hidden="true"><g mask="url(#wk-pill-cut)"><path d="' + W.d + '"/><rect x="133.4" y="-47.8" width="' + vw.toFixed(0) + '" height="49.2"/><rect x="180.6" y="-106.8" width="' + vw.toFixed(0) + '" height="108.2"/></g></svg>'; }
+  function slabSvg(h) { var s = h / 108.2, vw = 4000 / s; return '<svg viewBox="15.6 -106.8 ' + vw.toFixed(1) + ' 108.2" preserveAspectRatio="xMinYMin meet" aria-hidden="true"><g mask="url(#wk-pill-cut)"><path d="' + W.d + '"/><path style="stroke:var(--lo);stroke-width:1.6" d="M180.6 -50 V-47.8 Q180.6 -24.4 168.4 -11.5 Q156.2 1.4 133.4 1.4 V4 H186 V-50 Z"/><rect x="176" y="-108" width="' + vw.toFixed(0) + '" height="112"/></g></svg>'; }
   function rich(s, c) { return esc(s).replace(/\[\[([^\]]+)\]\]/g, function (_, t) { return '<button type="button" class="term" data-term="' + t + '">' + t + "</button>"; }).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\[(s\d+)\]/g, function (_, sid) { var src = (c.sources || []).filter(function (x) { return x.id === sid; })[0]; return src ? '<a class="ref" href="' + esc(src.url) + '" target="_blank" rel="noopener" title="' + esc(src.label) + '">' + (c.sources.indexOf(src) + 1) + "</a>" : ""; }); }
   function vRead(sec) {
     var c = DATA[CONCEPT[cur.t]]; sec.appendChild(el("h2", "", esc(c.title)));
