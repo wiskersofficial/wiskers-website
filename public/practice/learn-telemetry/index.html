@@ -298,7 +298,7 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
 .toggle .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); transition: transform .3s var(--ease); }
 .toggle[aria-checked="true"] .sw { background: var(--accent); }
 .toggle[aria-checked="true"] .sw::after { transform: translateX(14px); background: var(--on-accent); }
-html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, html.hide-track .shelfbar { display: none; }
+html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers only: shelf progress (counts and bars) stays on */
 .pop .back { display: inline-block; margin: 0 0 6px; padding: 0; border: 0; background: none; color: var(--kick); font: 600 11.5px var(--body); cursor: pointer; }
 .pop .term { font-size: inherit; }
 .tip { position: fixed; z-index: 45; pointer-events: none; padding: 6px 9px; border-radius: 8px; background: var(--ink); color: var(--bg); font: 500 12px/1.35 var(--body); max-width: 240px; opacity: 0; transition: opacity .15s; }
@@ -407,6 +407,7 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
 <div class="toast" id="toast" role="status"></div>
 <div class="tip" id="tip"></div>
 
+<script src="/practice/learn-telemetry/telemetry.js"></script>
 <script>
 (function () {
   "use strict";
@@ -504,7 +505,7 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
 
   /* ---------- the clock: visible, non-idle time only; one concept and one section own each second ---------- */
   var route = { name: "home" }, openSec = null, lastInput = Date.now(), hidden = document.hidden, lastTick = performance.now(), wasActive = true;
-  function active() { return !hidden && Date.now() - lastInput < IDLE_MS; }
+  function active() { return !hidden && (Date.now() - lastInput < IDLE_MS || WKT.holding()); }
   ["pointermove", "keydown", "wheel", "touchstart", "scroll"].forEach(function (t) { window.addEventListener(t, function () { lastInput = Date.now(); }, { passive: true, capture: true }); });
   var hiddenAt = document.hidden ? Date.now() : 0;
   document.addEventListener("visibilitychange", function () { hidden = document.hidden; if (hidden) { hiddenAt = Date.now(); log("hide", route.name === "c" ? { id: route.id, sec: openSec } : null); } else { var away = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0; S.awayMs += away; log("show", { ms: away }); if (away > 5000) toast("<b>Welcome back</b> · away " + fmt(away) + ", not counted"); } });
@@ -766,18 +767,19 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
     root.classList.add("spk"); root.appendChild(W.frag);
     var ss = secState(o.id, o.k); ss.rd = ss.rd || {}; var st = ss.rd[o.key] || (ss.rd[o.key] = { p: 0, r: 0 }); st.n = n;
     var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var au = null, domT = null, vFail = false, modeA = false, clipC;
+    var au = null, domT = null, vFail = false, modeA = false, clipC, K = o.id + "|" + o.k + "|" + o.key, trT = 0, W = WKT.WHY;
+    root.dataset.wk = K; var unwatch = WKT.watch(root, K);
     function showWord(i) { words[i].classList.add("on"); refs.forEach(function (r) { if (r.idx === i) r.el.classList.add("on"); }); }
     refs.forEach(function (r) { if (r.idx < 0) r.el.classList.add("on"); });
     for (var i = 0; i < st.p && i < n; i++) { words[i].className = "sww on seen"; refs.forEach(function (r) { if (r.idx === i) r.el.classList.add("on", "seen"); }); }
     pos = Math.min(st.p, n); finished = n === 0 || pos >= n;
-    var c = { root: root, len: n, opened: false, pos: function () { return pos; }, live: function () { return running; }, done: function () { return finished; } };
-    function paint() { if (o.onTick) o.onTick(pos, n); }
-    function runFlag(on) { if (o.onRun) o.onRun(on); }
-    function pause(why) { if (!running) return; running = false; if (au) au.pause(); runFlag(false); log("pause", { id: o.id, sec: o.k, rung: o.key, pos: pos, len: n, why: why, spd: S.speed, v: modeA ? 1 : 0 }); }
+    var c = { dispose: function () { unwatch(); }, root: root, len: n, opened: false, pos: function () { return pos; }, live: function () { return running; }, done: function () { return finished; } };
+    function paint() { if (o.onTick) o.onTick(pos, n); var tn = performance.now(); if (tn - trT > 900) { trT = tn; WKT.ev(4, K, pos, n); } }
+    function runFlag(on) { WKT.hold(K, on); if (o.onRun) o.onRun(on); }
+    function pause(why) { if (!running) return; running = false; if (au) au.pause(); runFlag(false); WKT.ev(5, K, pos, n, W[why] || 0); }
     c.flush = function (why) { pause(why); };
-    function finish() { finished = true; running = false; if (au) au.pause(); runFlag(false); setTimeout(function () { if (words[n - 1]) words[n - 1].classList.remove("cur"); }, 700); log("done", { id: o.id, sec: o.k, rung: o.key, len: n, spd: S.speed, v: modeA ? 1 : 0 }); }
-    c.skip = function () { if (finished) return; var from = pos; for (var j = pos; j < n; j++) showWord(j); if (pos > 0) words[pos - 1].classList.remove("cur"); pos = n; finished = true; pause("skip"); st.p = n; st.s = from; log("skip", { id: o.id, sec: o.k, rung: o.key, pos: from, len: n, spd: S.speed, v: modeA ? 1 : 0 }); paint(); };
+    function finish() { finished = true; running = false; if (au) au.pause(); runFlag(false); setTimeout(function () { if (words[n - 1]) words[n - 1].classList.remove("cur"); }, 700); WKT.ev(7, K, n); }
+    c.skip = function () { if (finished) return; var from = pos; for (var j = pos; j < n; j++) showWord(j); if (pos > 0) words[pos - 1].classList.remove("cur"); pos = n; finished = true; pause("skip"); st.p = n; st.s = from; WKT.ev(8, K, from, n); paint(); };
     /* the recorded voice: Kokoro clip + per-word start times; our words may split a little differently, so map by character position */
     function clip() {
       if (clipC !== undefined) return clipC; if (!VM) return null;
@@ -790,13 +792,13 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
       return clipC;
     }
     function stepAudio(m) {
-      if (!au) { au = new Audio(); au.preload = "auto"; au.preservesPitch = true; spBlob(m.f).then(function (u) { au.src = u; au.load(); }, function () { vFail = true; log("voice_blocked", { id: o.id, sec: o.k, rung: o.key, why: "fetch" }); }); }
+      if (!au) { au = new Audio(); au.preload = "auto"; au.preservesPitch = true; spBlob(m.f).then(function (u) { au.src = u; au.load(); }, function () { vFail = true; WKT.ev(18, K); }); }
       au.playbackRate = RATE[S.speed] || 1;
       if (!running || !modeA) {
         var fresh = !running; modeA = true; running = true;
-        if (fresh) { runFlag(true); if (st.began) st.r = (st.r || 0) + 1; st.began = 1; }
+        if (fresh) { runFlag(true); WKT.ev(6, K, pos, 0, st.began ? 0 : 1); if (st.began) st.r = (st.r || 0) + 1; st.began = 1; }
         // seek to the word on screen, but only once the clip has buffered (before that a seek can be ignored and play starts at 0)
-        var play = function () { if (!running || !modeA) return; var pr = au.play(); if (pr && pr.catch) pr.catch(function () { vFail = true; modeA = false; running = false; runFlag(false); log("voice_blocked", { id: o.id, sec: o.k, rung: o.key }); }); };
+        var play = function () { if (!running || !modeA) return; var pr = au.play(); if (pr && pr.catch) pr.catch(function () { vFail = true; modeA = false; running = false; runFlag(false); WKT.ev(18, K); }); };
         var go = function () { if (!running || !modeA) return; var target = pos < n ? Math.max(0, domT[pos] - 0.05) : au.currentTime;
           if (pos < n && Math.abs(au.currentTime - target) > 0.25) { var fin = false, after = function () { if (fin) return; fin = true; play(); }; au.addEventListener("seeked", after, { once: true }); setTimeout(after, 700); try { au.currentTime = target; } catch (e) { after(); } } else play(); };
         if (au.readyState >= 4) go(); else { var fired = false, once = function () { if (fired) return; fired = true; go(); }; au.addEventListener("canplaythrough", once, { once: true }); setTimeout(once, 8000); }
@@ -809,7 +811,7 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
     /* replay keeps the text on screen and sweeps the highlight through it again (voice on: with the recording); it is also a signal in the log */
     c.replay = function () {
       if (au) au.pause(); words.forEach(function (w) { w.classList.remove("cur"); }); pos = 0; finished = false; running = false; modeA = false; st.rp = (st.rp || 0) + 1;
-      log("replay", { id: o.id, sec: o.k, rung: o.key, len: n, spd: S.speed, v: S.voice ? 1 : 0 }); paint();
+      WKT.ev(9, K, n); paint();
     };
     c.step = function (now) {
       if (finished) { running = false; return; }
@@ -819,7 +821,7 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
       var m = clip(), useA = !!(S.voice && m && !vFail);
       if (useA) { stepAudio(m); return; }
       if (modeA) { if (au) au.pause(); modeA = false; running = false; }
-      if (!running) { running = true; runFlag(true); nextAt = now + 140; if (st.began) st.r = (st.r || 0) + 1; st.began = 1; return; }
+      if (!running) { running = true; runFlag(true); nextAt = now + 140; WKT.ev(6, K, pos, 0, st.began ? 0 : 1); if (st.began) st.r = (st.r || 0) + 1; st.began = 1; return; }
       if (now < nextAt) return;
       if (reduced) { while (pos < n) showWord(pos++); }
       else { if (pos > 0) words[pos - 1].classList.remove("cur"); var w = words[pos]; showWord(pos); w.classList.add("cur"); pos++; var sd = SPD[S.speed] || SPD[2]; nextAt = now + (/[.,;:!?]$/.test(w.textContent.trim()) ? sd[1] : sd[0]); }
@@ -829,7 +831,7 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
     root.addEventListener("click", function (e) { if (e.target.closest("button,a")) return; c.skip(); });
     paint(); SP.push(c); return c;
   }
-  setInterval(function () { var now = performance.now(); SP.forEach(function (c) { c.step(now); }); SP = SP.filter(function (c) { return c.root.isConnected || c.live(); }); if (now - spSave > 2000) { spSave = now; save(); } }, 50);
+  setInterval(function () { var now = performance.now(); SP.forEach(function (c) { c.step(now); }); SP = SP.filter(function (c) { var keep = c.root.isConnected || c.live(); if (!keep && c.dispose) c.dispose(); return keep; }); if (now - spSave > 2000) { spSave = now; save(); } }, 50);
   window.addEventListener("pagehide", function () { SP.forEach(function (c) { c.flush("unload"); }); save(); });
   function exampleBox(host, html, o, nodeForGate, tctl) {
     var b = el("div", "exb"), h = el("button", "exh", '<span class="t">Example</span><span class="ct"></span><i class="chev"></i>'); h.type = "button"; h.setAttribute("aria-expanded", "false");
@@ -837,8 +839,8 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
     var ct = h.querySelector(".ct"), x = spokenText(sp, html, { id: o.id, k: o.k, key: o.key + ":x", vkey: o.id + "|" + o.k + "|" + o.key + ":x", src: o.src, gate: function () { return spGate(nodeForGate, b); }, onTick: function (p, n) { ct.textContent = p ? p + "/" + n : ""; } });
     var st = secState(o.id, o.k).rd[o.key + ":x"];
     h.addEventListener("click", function () { var on = b.classList.toggle("open"); h.setAttribute("aria-expanded", String(on)); x.opened = on;
-      if (on) { st.o = (st.o || 0) + 1; if (st.at == null) st.at = tctl ? tctl.pos() : null; log("ex_open", { id: o.id, sec: o.k, rung: o.key, tpos: tctl ? tctl.pos() : null, tlen: tctl ? tctl.len : null, xpos: x.pos(), xlen: x.len, n: st.o }); }
-      else log("ex_close", { id: o.id, sec: o.k, rung: o.key, xpos: x.pos(), xlen: x.len }); });
+      if (on) { st.o = (st.o || 0) + 1; if (st.at == null) st.at = tctl ? tctl.pos() : null; WKT.ev(10, o.id + "|" + o.k + "|" + o.key + ":x", tctl ? tctl.pos() : 0, tctl ? tctl.len : 0); }
+      else WKT.ev(11, o.id + "|" + o.k + "|" + o.key + ":x", x.pos(), x.len); });
     return x;
   }
   function spProg(id, k) {
@@ -849,7 +851,7 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
     return { p: Math.min(p, n), n: n };
   }
   /* ---------- section bodies: ladder (rungs), unpack, recap; old bullets still render ---------- */
-  function rg(id, k, key) { var ss = secState(id, k); ss.rg = ss.rg || {}; if (!ss.rg[key]) { ss.rg[key] = 1; log("rung", { id: id, sec: k, rung: key }); } }
+  function rg(id, k, key) { var ss = secState(id, k); ss.rg = ss.rg || {}; if (!ss.rg[key]) { ss.rg[key] = 1; WKT.ev(3, id + "|" + k + "|" + key, parseInt(String(key).split(".").pop(), 10) || 0); } }
   function coinsBox() {
     var d = el("div", "lvb2"), cells = "", i; for (i = 0; i < 100; i++) cells += '<i class="' + (i < 10 ? "two" : "") + '"></i>';
     d.innerHTML = '<div class="coins">' + cells + '</div><button type="button" class="deeper" style="margin:0 0 8px">Flip each coin 3\u00d7</button><div class="fcap"></div>';
@@ -873,7 +875,7 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
     if (r.viz === "coins") ri.appendChild(coinsBox());
     var kids = [];
     if (r.rungs) { var sub = el("div"); sub.style.marginTop = "10px"; r.rungs.forEach(function (x, i) { var e = rungEl(x, id, k, path + "." + i, i === r.rungs.length - 1, null); kids.push(e); sub.appendChild(e); }); wireLadder(kids, function (i) { rg(id, k, path + "." + i); }); ri.appendChild(sub); }
-    if (!isLast && openNext) { var b = el("button", "deeper", "Go deeper \u2193"); b.type = "button"; b.addEventListener("click", function (e) { e.stopPropagation(); if (spk) { var dd = { id: id, sec: k, rung: path, tpos: ctl.t.pos(), tlen: ctl.t.len, xo: ctl.x && ctl.x.opened ? 1 : 0, xpos: ctl.x ? ctl.x.pos() : null, xlen: ctl.x ? ctl.x.len : null }; log("deeper", dd); var rs = secState(id, k).rd[path]; if (rs) rs.d = { tp: dd.tpos, xo: dd.xo, xp: dd.xpos }; } openNext(); }); ri.appendChild(b); }
+    if (!isLast && openNext) { var b = el("button", "deeper", "Go deeper \u2193"); b.type = "button"; b.addEventListener("click", function (e) { e.stopPropagation(); if (spk) { var dd = { id: id, sec: k, rung: path, tpos: ctl.t.pos(), tlen: ctl.t.len, xo: ctl.x && ctl.x.opened ? 1 : 0, xpos: ctl.x ? ctl.x.pos() : null, xlen: ctl.x ? ctl.x.len : null }; WKT.ev(12, id + "|" + k + "|" + path, dd.tpos, dd.xpos || 0, dd.xo); var rs = secState(id, k).rd[path]; if (rs) rs.d = { tp: dd.tpos, xo: dd.xo, xp: dd.xpos }; } openNext(); }); ri.appendChild(b); }
     w.appendChild(ri); rb.appendChild(w); d.appendChild(h); d.appendChild(rb); d._h = h; return d;
   }
   function wireLadder(els, onOpen) {
@@ -895,7 +897,7 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
       fm.innerHTML = html;
       fm.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { var pi = +b.dataset.p, p = u.parts[pi], on = b.getAttribute("aria-pressed") === "true"; b.setAttribute("aria-pressed", String(!on)); var ex = un.querySelector('[data-p="' + pi + '"]'); if (on) { if (ex) ex.remove(); return; } rg(id, k, "p" + pi);
         var d = el("div", ""); d.dataset.p = pi;
-        if (C[id].c.spoken) { d.innerHTML = "<b>" + esc(p.t) + '.</b> <span class="pl"></span>'; un.appendChild(d); if (tail && !tail.done() && tail.root.isConnected) log("queue", { id: id, sec: k, rung: "p" + pi }); var pt = spokenText(d.querySelector(".pl"), rich(p.plain, id), { id: id, k: k, key: "p" + pi, vkey: id + "|" + k + "|p" + pi, src: p.plain, after: tail, gate: function () { return spGate(d, null); } }); tail = pt;
+        if (C[id].c.spoken) { d.innerHTML = "<b>" + esc(p.t) + '.</b> <span class="pl"></span>'; un.appendChild(d); if (tail && !tail.done() && tail.root.isConnected) WKT.ev(13, id + "|" + k + "|p" + pi); var pt = spokenText(d.querySelector(".pl"), rich(p.plain, id), { id: id, k: k, key: "p" + pi, vkey: id + "|" + k + "|p" + pi, src: p.plain, after: tail, gate: function () { return spGate(d, null); } }); tail = pt;
           if (p.example) exampleBox(d, rich(p.example, id), { id: id, k: k, key: "p" + pi, src: p.example }, d, pt);
           if (p.more) { var sbb = el("button", "sub", "what is \u201c" + esc(p.more.t) + "\u201d?"); sbb.type = "button"; d.appendChild(el("br")); d.appendChild(sbb); sbb.addEventListener("click", function () { var mi = el("i", ""); sbb.replaceWith(mi); tail = spokenText(mi, rich(p.more.plain, id), { id: id, k: k, key: "p" + pi + ":m", vkey: id + "|" + k + "|p" + pi + ":m", src: p.more.plain, after: pt, gate: function () { return spGate(d, null); } }); }); } return; }
         d.innerHTML = "<b>" + esc(p.t) + ".</b> " + rich(p.plain, id) + (p.example ? ' <span class="lv-ex" style="display:block"><b class="t">Example</b>' + rich(p.example, id) + "</span>" : "") + (p.more ? ' <button type="button" class="sub">what is \u201c' + esc(p.more.t) + '\u201d?</button>' : ""); un.appendChild(d); var sb = d.querySelector(".sub"); if (sb) sb.addEventListener("click", function () { sb.outerHTML = "<br><i>" + rich(p.more.plain, id) + "</i>"; }); }); });
@@ -919,14 +921,14 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
     closeSec(openSec ? "switched" : null);
     var box = document.querySelector('.sec[data-k="' + k + '"]'); if (!box) return;
     openSec = k; var ss = secState(id, k); ss.opens++; ss.rg = ss.rg || {}; ss.rg["0"] = 1; box.classList.remove("closing"); box.classList.add("open"); box.querySelector(".shd").setAttribute("aria-expanded", "true"); placeSlab(box);
-    log("open", { id: id, sec: k });
+    log("open", { id: id, sec: k }); WKT.ev(1, id + "|" + k + "|");
     setTimeout(function () { var r = box.getBoundingClientRect(), vr = $("#view").getBoundingClientRect(); if (r.top < vr.top || r.top > vr.top + vr.height * .6) $("#view").scrollBy({ top: r.top - vr.top - 16, behavior: "smooth" }); }, 420);
   }
   function closeSec(why) {
     if (!openSec || route.name !== "c") { openSec = null; return; }
     var k = openSec, id = route.id, box = document.querySelector('.sec[data-k="' + k + '"]'); openSec = null;
     if (box) { box.classList.add("closing"); box.classList.remove("open"); box.querySelector(".shd").setAttribute("aria-expanded", "false"); box.querySelector(".st").textContent = secLabel(id, k); placeSlab(box); clearTimeout(box._ct); box._ct = setTimeout(function () { box.classList.remove("closing"); }, 680); }
-    log("close", { id: id, sec: k, ms: Math.round(secState(id, k).ms), why: why || "toggle" });
+    log("close", { id: id, sec: k, ms: Math.round(secState(id, k).ms), why: why || "toggle" }); WKT.ev(2, id + "|" + k + "|", Math.round(secState(id, k).ms));
     navCounts();
   }
 
@@ -1005,11 +1007,11 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
     var cal = el("div", "card"); cal.appendChild(el("h3", "", 'Your calibration <span class="lvl">L3</span>')); cal.appendChild(calibration(checks)); g2.appendChild(cal);
     var sp = el("div", "card"); sp.appendChild(el("h3", "", "Shelves")); sp.appendChild(shelfProgress()); g2.appendChild(sp); w.appendChild(g2);
     var ev = el("div", "card"); ev.style.marginTop = "14px"; ev.appendChild(el("h3", "", "Raw events, newest first"));
-    var bx = el("div", "scrollbox"); bx.innerHTML = '<table class="ev"><thead><tr><th>Time</th><th>Event</th><th>Book</th><th>Detail</th></tr></thead><tbody>' + S.events.slice(-200).reverse().map(function (e) { var d = []; ["sec", "rung", "pos", "len", "spd", "tpos", "tlen", "xo", "xpos", "xlen", "ms", "why", "page", "term", "pick", "right", "conf", "by", "to", "rel", "n"].forEach(function (k) { if (e[k] != null) d.push(k + "=" + (k === "ms" ? fmt(e[k]) : e[k])); }); return "<tr><td>" + new Date(e.t).toLocaleTimeString("en-GB") + "</td><td>" + e.type + "</td><td>" + (e.id && C[e.id] ? esc(C[e.id].c.title) : "") + "</td><td>" + esc(d.join(" · ")) + "</td></tr>"; }).join("") + "</tbody></table>";
+    var bx = el("div", "scrollbox"); bx.innerHTML = '<table class="ev"><thead><tr><th>Time</th><th>Event</th><th>Book</th><th>Detail</th></tr></thead><tbody>' + S.events.slice(-200).concat(WKT.recent(200).map(wktRow)).sort(function (a, b) { return a.t - b.t; }).slice(-200).reverse().map(function (e) { var d = []; ["sec", "rung", "pos", "len", "spd", "tpos", "tlen", "xo", "xpos", "xlen", "ms", "why", "page", "term", "pick", "right", "conf", "by", "to", "rel", "n"].forEach(function (k) { if (e[k] != null) d.push(k + "=" + (k === "ms" ? fmt(e[k]) : e[k])); }); return "<tr><td>" + new Date(e.t).toLocaleTimeString("en-GB") + "</td><td>" + e.type + "</td><td>" + (e.id && C[e.id] ? esc(C[e.id].c.title) : "") + "</td><td>" + esc(d.join(" · ")) + "</td></tr>"; }).join("") + "</tbody></table>";
     ev.appendChild(bx);
     var bt = el("div"); bt.style.cssText = "display:flex;gap:8px;margin-top:12px";
-    var dl = el("button", "btn", "Download the data"); dl.type = "button"; dl.onclick = exportData; var im = el("button", "btn ghost", "Import"); im.type = "button"; im.onclick = importData; var rs = el("button", "btn ghost", "Reset everything"); rs.type = "button"; rs.onclick = function () { if (confirm("Wipe all reading data from this browser?")) { S = fresh(); S.visits = 1; save(); render(); } };
-    bt.appendChild(dl); bt.appendChild(im); bt.appendChild(rs); ev.appendChild(bt); w.appendChild(ev); v.appendChild(w);
+    var dl = el("button", "btn", "Download the data"); dl.type = "button"; dl.onclick = exportData; var tr = el("button", "btn ghost", "Reading trace (.ndjson)"); tr.type = "button"; tr.onclick = function () { WKT.download(); }; var im = el("button", "btn ghost", "Import"); im.type = "button"; im.onclick = importData; var rs = el("button", "btn ghost", "Reset everything"); rs.type = "button"; rs.onclick = function () { if (confirm("Wipe all reading data from this browser?")) { S = fresh(); S.visits = 1; save(); render(); } };
+    bt.appendChild(dl); bt.appendChild(tr); bt.appendChild(im); bt.appendChild(rs); ev.appendChild(bt); w.appendChild(ev); v.appendChild(w);
   }
   function brierLine(checks) { var c = checks.filter(function (x) { return x.conf !== "unsure"; }); if (!c.length) return "Set how sure you are to get a Brier score"; var b = c.reduce(function (a, x) { var p = CONF.filter(function (y) { return y[0] === x.conf; })[0][2]; return a + Math.pow(p - (x.right ? 1 : 0), 2); }, 0) / c.length; return "Brier score " + b.toFixed(2) + " (0 is perfect, .25 is coin-flip)"; }
   function kindBars() {
@@ -1052,7 +1054,9 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
     var ch = []; ORDER.forEach(function (id) { ch = ch.concat(cs(id).checks); }); var cm = ch.filter(function (x) { return !x.right && x.conf === "sure"; }).length; if (ch.length) items.push(["<b>" + cm + "</b> confident misses out of " + ch.length + " answers.", "These are the highest-value things to revisit (hypercorrection)."]);
     items.forEach(function (x) { ul.appendChild(el("li", "", x[0] + "<small>" + x[1] + "</small>")); }); return ul;
   }
-  function exportData() { var out = JSON.parse(JSON.stringify(S)); out.books = ORDER.map(function (id) { var st = cs(id); return { id: id, title: C[id].c.title, shelf: C[id].shelf, ms: Math.round(st.ms), coverage: +coverage(id).toFixed(2), status: status(id)[1], mastery: mastery(id).score, sections: Object.keys(C[id].secs).map(function (k) { var s = st.sec[k] || { opens: 0, ms: 0 }; return { kind: k, opens: s.opens, ms: Math.round(s.ms), depth: DEPTHW[secDepth(id, k)] }; }) }; }); var bl = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }), a = document.createElement("a"), mk = URL.createObjectURL; a.href = mk.call(URL, bl); a.download = "telemetry-library.json"; a.click(); log("export"); }
+  var WN = {}; Object.keys(WKT.WHY).forEach(function (k) { WN[WKT.WHY[k]] = k; });
+  function wktRow(r) { var p = String(r.key).split("|"), t = r.type; return { t: r.t, type: t, id: p[0], sec: p[1] || undefined, rung: p[2] || undefined, pos: r.a, len: r.b, why: t === "pause" ? WN[r.c] : undefined, n: t === "voice" || t === "speed" ? r.a : undefined }; }
+  function exportData() { var out = JSON.parse(JSON.stringify(S)); out.wkt = { v: WKT.v, did: WKT.did, dict: WKT.dict(), stats: WKT.stats() }; out.books = ORDER.map(function (id) { var st = cs(id); return { id: id, title: C[id].c.title, shelf: C[id].shelf, ms: Math.round(st.ms), coverage: +coverage(id).toFixed(2), status: status(id)[1], mastery: mastery(id).score, sections: Object.keys(C[id].secs).map(function (k) { var s = st.sec[k] || { opens: 0, ms: 0 }; return { kind: k, opens: s.opens, ms: Math.round(s.ms), depth: DEPTHW[secDepth(id, k)] }; }) }; }); var bl = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }), a = document.createElement("a"), mk = URL.createObjectURL; a.href = mk.call(URL, bl); a.download = "telemetry-library.json"; a.click(); log("export"); }
 
   /* ---------- the key in the nav: every colour and every axis, click for more ---------- */
   var KEYINFO = {
@@ -1072,9 +1076,9 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
   var tg = $("#tracktoggle");
   var vtg = document.getElementById("voicetoggle");
   function applyVoice() { vtg.setAttribute("aria-checked", S.voice ? "true" : "false"); }
-  vtg.onclick = function () { S.voice = !S.voice; applyVoice(); save(); log("voice", { by: S.voice ? "on" : "off" }); }; applyVoice();
+  vtg.onclick = function () { S.voice = !S.voice; applyVoice(); save(); WKT.ev(14, "ui", S.voice ? 1 : 0); }; applyVoice();
   function applySpeed() { document.querySelectorAll("#speed .s5 button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.s === S.speed)); }); }
-  document.querySelectorAll("#speed .s5 button").forEach(function (b) { b.onclick = function () { var to = +b.dataset.s; if (to === S.speed) return; var from = S.speed; S.speed = to; applySpeed(); save(); log("speed", { by: from, to: to }); }; }); applySpeed();
+  document.querySelectorAll("#speed .s5 button").forEach(function (b) { b.onclick = function () { var to = +b.dataset.s; if (to === S.speed) return; var from = S.speed; S.speed = to; applySpeed(); save(); WKT.ev(15, "ui", to); }; }); applySpeed();
   function applyTrack() { document.documentElement.classList.toggle("hide-track", !S.showTrack); tg.setAttribute("aria-checked", S.showTrack ? "true" : "false"); }
   tg.onclick = function () { S.showTrack = !S.showTrack; applyTrack(); save(); log("track-ui", { by: S.showTrack ? "on" : "off" }); };
   applyTrack();
