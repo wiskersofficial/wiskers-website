@@ -20,56 +20,160 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Placing questions and people on one scale",
-       "bullets": [
-        "Item response theory (IRT) puts questions and people on the same scale, so 'how hard was it' and 'how able are they' are measured together. [s1]",
-        "The [[model]] gives the chance that a given person gets a given question right. The link between [[ability]] and that chance is an [[S-shaped curve]]. [s1]",
-        "A question's [[difficulty]] is the ability level at which a person has a 50% chance of getting it right."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Think of a high-jump bar. Every question is a bar set at some height, and every person has a jump height. Both are measured on the **same ruler**. So 'how hard was the question?' and 'how able is the person?' get answered together, from the same answers.",
+         "example": "A quiz has two questions. Question A (what is 2 + 2?) is a low bar. Question B (a tricky contract clause) is a high bar. Ana gets both right. Ben gets A right and B wrong. So Ana sits above bar B, and Ben sits between the two bars."
+        },
+        {
+         "label": "Connected",
+         "text": "This method is called [[model]]-based scoring: item response theory (IRT). It gives the chance that a given person gets a given question right. The link between [[ability]] and that chance is an [[S-shaped curve]]: flat and low for weak people, climbing in the middle, flat and high for strong people. [s1]",
+         "example": "For the contract clause question, a beginner's chance might be 5%, a middling person's 50% and an expert's 95%. Join those dots and you get the S."
+        },
+        {
+         "label": "Exact",
+         "text": "A question's [[difficulty]] is the ability level at which a person has a **50% chance** of getting it right. Ability and difficulty sit on one scale, so you can compare them directly: a person above the difficulty is more likely right than wrong. [s1]",
+         "example": "Contract clause difficulty = 1.5. A person with ability 1.5 gets it right half the time. A person at 2.5 gets it right more often than not. A person at 0.5 gets it wrong more often than not."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "How question difficulty sorts people by ability",
-       "bullets": [
-        "Weak people almost always miss a hard question and strong people almost always get it, so the answer separates them sharply. [s1]",
-        "Near the extremes of the curve, an answer barely moves the [[estimate]]: an easy question answered right by a strong person tells you very little. [s2]",
-        "A steeper curve (higher [[discrimination]]) means the question splits people more cleanly around its difficulty."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "A hard question is a good sorter of strong people from weak ones. Weak people nearly always miss it. Strong people nearly always get it. So the answer tells you a lot about who is in front of you.",
+         "example": "Ten people answer the contract clause. The six strongest get it right. The four weakest miss it. One question has split the group in two."
+        },
+        {
+         "label": "Where answers teach you little",
+         "text": "The reverse also holds. Far from a question's difficulty, an answer barely moves your [[estimate]]. An easy question answered right by a strong person tells you very little, because almost everyone would have got it right. [s2]",
+         "example": "If 'what is 2 + 2?' is answered right, you learn almost nothing. If someone misses it, that is a surprise, and you learn a lot."
+        },
+        {
+         "label": "Steepness",
+         "text": "Some questions split people more cleanly than others. A steeper curve (higher [[discrimination]]) means the question divides people sharply around its difficulty. A shallow curve means even a right answer says little.",
+         "example": "Steep question: people just below the bar score 20%, just above 80%. Shallow question: 45% against 55%. Same difficulty, very different sorting power."
+        }
        ]
       },
       {
+       "id": "maths",
        "kind": "maths",
        "head": "The item curve formula, worked through",
-       "bullets": [
-        "Read it as: the further ability θ is above difficulty b, the closer the chance is to 1. Discrimination a sets how steep the S is (the [[2-parameter model]]). [s1]",
-        "Worked example: a = 1, b = 1. A person with θ = 1 has a 50% chance. With θ = 2: 1 / (1 + e⁻¹) = 0.73. With θ = 0: 1 / (1 + e¹) = 0.27.",
-        "Ability and difficulty are measured in [[logit]] units, so a gap of 1 always means the same shift in the [[odds]]."
-       ],
-       "formula": "<i>P</i>(right) = 1 / (1 + <i>e</i><sup>−<i>a</i>(<i>θ</i> − <i>b</i>))"
+       "rungs": [
+        {
+         "label": "1 · Measure the gap",
+         "text": "Start with one number: how far the person is above or below the question. Take their ability, written θ, and subtract the question's difficulty, written b. Positive means the person is ahead of the question. Negative means the question is ahead of the person.",
+         "example": "Question difficulty b = 1. Person A has θ = 2, so the gap is +1. Person B has θ = 1, gap 0. Person C has θ = 0, gap −1."
+        },
+        {
+         "label": "2 · Turn the gap into a chance",
+         "text": "A gap of zero should mean a 50% chance. A big positive gap should push the chance toward 1. A big negative gap should push it toward 0. The S-shaped formula does this. [s1]",
+         "example": "b = 1, so: θ = 1 gives 50%. θ = 2 gives 1 / (1 + e⁻¹) = 1 / 1.368 = 0.73. θ = 0 gives 1 / (1 + e¹) = 1 / 3.718 = 0.27."
+        },
+        {
+         "label": "3 · Add a steepness dial",
+         "text": "Discrimination, written a, multiplies the gap. A bigger a makes the S steeper. Using both difficulty and discrimination as dials is the [[2-parameter model]]. [s1]",
+         "example": "Same person at θ = 2 and b = 1, but a = 2: 1 / (1 + e⁻²) = 1 / 1.135 = 0.88, up from 0.73 with a = 1. A steeper question is surer about the same gap."
+        },
+        {
+         "label": "4 · The units",
+         "text": "Ability and difficulty are measured in [[logit]] units. A logit is a step on the scale of [[odds]], so a gap of 1 always means the same shift in the odds, wherever on the scale you are.",
+         "example": "Odds of a right answer at a gap of +1: e¹ = 2.72 to 1 (that is 73%). At a gap of +2: e² = 7.39 to 1 (88%).",
+         "formula": "<i>P</i>(right) = 1 / (1 + <i>e</i><sup>−<i>a</i>(<i>θ</i> − <i>b</i>))"
+        }
+       ]
       },
       {
+       "id": "maths2",
+       "kind": "maths",
+       "head": "The item curve formula, piece by piece",
+       "unpack": {
+        "formula": "P(right) = 1 / (1 + e^(−a(θ − b)))",
+        "parts": [
+         {
+          "t": "P(right)",
+          "plain": "The chance this person gets this question right, from 0 (never) to 1 (always).",
+          "example": "0.73 means about 73 people in 100 like this one would get it right."
+         },
+         {
+          "t": "θ − b",
+          "plain": "The gap between the person's ability and the question's difficulty. Zero means a 50% chance.",
+          "example": "θ = 2, b = 1 gives a gap of +1.",
+          "more": {
+           "t": "θ",
+           "plain": "Greek letter theta: the person's ability, a hidden number worked out from their answers."
+          }
+         },
+         {
+          "t": "a",
+          "plain": "Discrimination: how steep the S is. A bigger a makes the question separate people more sharply around its difficulty.",
+          "example": "a = 2 makes the same gap give a more confident chance than a = 1."
+         },
+         {
+          "t": "e",
+          "plain": "A fixed number, about 2.718. It is what makes the curve smoothly S-shaped, never quite touching 0 or 1.",
+          "example": "e⁻¹ = 0.37 and e¹ = 2.72."
+         }
+        ]
+       }
+      },
+      {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Reading a score from the eight-task sort",
-       "bullets": [
-        "In the AI readiness check, a person sorts 8 sprint tasks into 'hand it to AI', 'AI drafts, I check' and 'keep it human'.",
-        "IRT would say the contract clause task is hard and sharp, and the meeting summary task is easy and tells you little.",
-        "A score then means 'got the hard ones right', not just '6 out of 8'."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "In the AI readiness check, a person sorts 8 sprint tasks into three piles: 'hand it to AI', 'AI drafts, I check' and 'keep it human'. Some tasks are much trickier to sort well than others. A good score should reflect that, not just count correct piles.",
+         "example": "Alex sorts 6 of 8 right. Sam also sorts 6 of 8. But Alex got the contract clause task right and missed two easy ones, while Sam did the opposite."
+        },
+        {
+         "label": "What IRT adds",
+         "text": "IRT would say the contract clause task is **hard and sharp**: only strong people sort it right, and it separates people well. The meeting summary task is easy and tells you little, because nearly everyone gets it right. A score then means 'got the hard ones right', not just '6 out of 8'.",
+         "example": "On that view Alex, who got the hard clause right, is placed above Sam, even though both scored 6 out of 8."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Spreading questions across a range of difficulty",
-       "bullets": [
-        "Include a few easy, a few middling and a few hard tasks, so every person's ability falls somewhere the test can see.",
-        "Log every pick per task, not just the total, so difficulty can be estimated later."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Include a few easy tasks, a few middling ones and a few hard ones. Then every person's ability falls somewhere the test can see, and nobody just hits the floor or the ceiling.",
+         "example": "8 tasks: 2 easy, 4 middling, 2 hard. A beginner still scores on the easy ones. An expert still gets stretched by the hard ones."
+        },
+        {
+         "label": "What to log",
+         "text": "Log every pick per task, not just the total, so each task's difficulty can be estimated later from real answers.",
+         "example": "Store 'task 3: AI drafts, I check' for each person, not 'score: 6'. With the totals alone you can never work out which tasks were hard."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "Sample sizes needed before estimates firm up",
-       "bullets": [
-        "Fitting the curves properly needs hundreds of people per question. [s1]",
-        "Until then, count how many people got each task right and treat that as a rough difficulty, and say so."
+       "rungs": [
+        {
+         "label": "The catch",
+         "text": "Fitting the curves properly needs **hundreds of people per question**. [s1] A handful of early visitors cannot pin down a question's difficulty or steepness, so any early 'difficulty' number is shaky.",
+         "example": "With 12 people, one more correct answer on a task changes its share right by 8 points (1 in 12 = 8.3%). With 400 people it changes by 0.25 points."
+        },
+        {
+         "label": "What to do meanwhile",
+         "text": "Until there is enough data, count how many people got each task right and treat that as a rough difficulty. Say plainly that it is rough.",
+         "example": "'27 of 40 sorted the clause task right' is an honest label: it is a count, not a fitted curve."
+        }
        ]
       }
      ],
@@ -125,56 +229,156 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Estimating a rate from a few answers",
-       "bullets": [
-        "Start with a prior belief about a rate, such as how often a buyer picks the technical card. Each answer then moves it. [s1]",
-        "The [[prior]] works like [[pseudo-counts]]: [[Beta]](1, 1) is 'one hit and one miss seen before I start'. [s1]",
-        "The result is a whole curve of plausible rates, not a single number: the [[posterior]]."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "You want to know how often a buyer picks the technical card, but you have seen only a few buyers. Start with a **best guess**, then let every answer nudge it. Few answers mean small nudges and a wobbly guess. More answers mean bigger, steadier nudges.",
+         "example": "Your starting guess is 'about half pick the technical card'. Buyer 1 picks it: guess moves up a little. Buyer 2 does not: it drifts back. After 4 buyers you hold a leaning, not a fact."
+        },
+        {
+         "label": "A bag of coins",
+         "text": "A bag holds 100 coins: 10 are two-headed and 90 are fair. You pull one out and flip it three times: heads, heads, heads. Is it two-headed? Only 10% of the bag was, but three heads is a big clue: about **47%**. Of roughly 21 coins showing three heads, 10 are two-headed and 90 / 8 = 11.25 are fair, so 10 / 21.25 = 0.47. Flip the coins to see it.",
+         "viz": "coins"
+        },
+        {
+         "label": "Connected",
+         "text": "A starting belief is called a [[prior]]. It works like [[pseudo-counts]]: [[Beta]](1, 1) means 'one hit and one miss seen before I start'. After the answers arrive you hold a whole curve of plausible rates, not a single number. That curve is the [[posterior]]. [s1]",
+         "example": "Buyers: 3 picked technical, 1 did not. Starting from Beta(1, 1), the curve now leans toward 'more than half pick it' but still allows anything from about 20% to 95%."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "How a small sample's uncertainty narrows over time",
-       "bullets": [
-        "Each new answer adds one count to the hits or to the misses, so the curve narrows as data arrives. [s1]",
-        "Because the prior counts as data, 3 out of 3 does not jump to 100%. It stays humble until there is more evidence.",
-        "Beta and [[binomial]] are a [[conjugate prior]] pair, so the update is simple addition with no heavy computation. [s2]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "With only three answers, you cannot be sure of much. A good method says so. It should start out humble and get surer only as evidence piles up.",
+         "example": "Three buyers, all picked the technical card. 'Everyone picks it: 100%' would be silly. 'Probably most do, but we are early' is honest."
+        },
+        {
+         "label": "How the curve narrows",
+         "text": "Each new answer adds one count to the hits or to the misses, so the curve gets narrower as data arrives. [s1] Because the prior counts as data, 3 out of 3 does not jump to 100%.",
+         "example": "Flat prior Beta(1, 1), then 3 hits and 0 misses gives Beta(4, 1). Its mean is 4 / 5 = 0.80, not 1.00. After 30 hits and 0 misses: Beta(31, 1), mean 31 / 32 = 0.97."
+        },
+        {
+         "label": "Why the sums are easy",
+         "text": "Beta and [[binomial]] are a [[conjugate prior]] pair. In plain words: the updated belief has the same shape as the starting belief, so updating is just adding. No heavy computation is needed, so it runs in a browser. [s2]",
+         "example": "Beta(4, 2) plus one more hit is Beta(5, 2). Plus one more miss instead: Beta(4, 3). Nothing else changes."
+        }
        ]
       },
       {
+       "id": "maths",
        "kind": "maths",
        "head": "Updating a rate with hits and misses",
-       "bullets": [
-        "Prior Beta(α, β), then s hits in n tries, gives Beta(α + s, β + n − s). [s1]",
-        "Worked example: [[flat prior]] Beta(1, 1), then 3 right out of 4. The posterior is Beta(1 + 3, 1 + 1) = Beta(4, 2).",
-        "Its [[mean]] is 4 / (1 + 1 + 4) = 0.67, against the raw 3/4 = 0.75. The prior pulls the estimate gently toward the middle."
-       ],
-       "formula": "Beta(<i>α</i>, <i>β</i>) + <i>s</i> hits in <i>n</i> tries → Beta(<i>α</i> + <i>s</i>, <i>β</i> + <i>n</i> − <i>s</i>)<br>mean = (<i>α</i> + <i>s</i>) / (<i>α</i> + <i>β</i> + <i>n</i>)"
+       "rungs": [
+        {
+         "label": "1 · Write the start as counts",
+         "text": "Pick the starting counts for hits and misses. The no-opinion start is one of each, written Beta(1, 1). Call the hit count α (alpha) and the miss count β (beta). [s1]",
+         "example": "Flat prior: α = 1, β = 1."
+        },
+        {
+         "label": "2 · Add what you see",
+         "text": "Say you try n times and see s hits. Add s to the hit count. Add the n − s misses to the miss count. Nothing else changes. [s1]",
+         "example": "3 right out of 4: s = 3, n = 4, so misses = 1. Beta(1 + 3, 1 + 1) = Beta(4, 2).",
+         "formula": "Beta(<i>α</i>, <i>β</i>) + <i>s</i> hits in <i>n</i> tries → Beta(<i>α</i> + <i>s</i>, <i>β</i> + <i>n</i> − <i>s</i>)"
+        },
+        {
+         "label": "3 · Read off the middle",
+         "text": "The [[mean]] of the curve is the hit count divided by all counts. Compare it with the raw share: the prior pulls the estimate gently toward the middle.",
+         "example": "Mean = 4 / (1 + 1 + 4) = 4 / 6 = 0.67. The raw share is 3 / 4 = 0.75. The gap is the pull of the [[flat prior]].",
+         "formula": "mean = (<i>α</i> + <i>s</i>) / (<i>α</i> + <i>β</i> + <i>n</i>)"
+        }
+       ]
       },
       {
+       "id": "maths2",
+       "kind": "maths",
+       "head": "The update rule, piece by piece",
+       "unpack": {
+        "formula": "Beta(α, β) + s hits in n tries → Beta(α + s, β + n − s)",
+        "parts": [
+         {
+          "t": "Beta(α, β)",
+          "plain": "Your belief before the new answers, written as pretend counts: α hits and β misses.",
+          "example": "Beta(1, 1): one pretend hit, one pretend miss.",
+          "more": {
+           "t": "α",
+           "plain": "Greek letter alpha. Here it just means 'the count of hits so far', pretend or real."
+          }
+         },
+         {
+          "t": "s hits",
+          "plain": "How many of the new tries were a hit.",
+          "example": "3 right answers."
+         },
+         {
+          "t": "n tries",
+          "plain": "How many new tries in all, hits and misses together.",
+          "example": "4 predictions, so n = 4."
+         },
+         {
+          "t": "Beta(α + s, β + n − s)",
+          "plain": "Your belief afterwards. Hits go up by s. Misses go up by the number of tries that were not hits, n − s.",
+          "example": "Beta(1 + 3, 1 + 1) = Beta(4, 2)."
+         }
+        ]
+       }
+      },
+      {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Reading early predictions in the physics lesson",
-       "bullets": [
-        "In the loop-the-loop physics lesson, a learner guesses the height first, then tests it. They get 3 of 4 'will it make the loop?' predictions right.",
-        "The flat prior gives Beta(4, 2): a mean of 0.67 with a wide spread, not a confident '75%'.",
-        "A B2B ad can do the same for a buyer: after 3 card opens, show a leaning, not a verdict."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "In the loop-the-loop physics lesson, a learner guesses the starting height first, then tests it. Each test asks 'will it make the loop?'. We want a fair read on how well they predict, after only a few tests.",
+         "example": "A learner gets 3 of 4 predictions right."
+        },
+        {
+         "label": "What the update says",
+         "text": "The flat prior gives Beta(4, 2): a mean of 0.67 with a wide spread, not a confident '75%'. A B2B ad can do the same for a buyer: after 3 card opens, show a leaning, not a verdict.",
+         "example": "'Leaning technical, early days' after 3 opens fits the evidence. 'Technical buyer' does not."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Showing ranges and early-stage labels",
-       "bullets": [
-        "Store hits and tries per person per topic, never only a percentage.",
-        "Pick the prior once, write it down, and keep it fixed across the page."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Keep the raw counts for each person and each topic: hits and tries. Never store only a percentage, or you lose the information about how much evidence there is.",
+         "example": "Store 'hits 3, tries 4'. From '75%' alone, you could not tell 3 of 4 from 300 of 400."
+        },
+        {
+         "label": "Fix the prior",
+         "text": "Pick the starting prior once, write it down, and keep it fixed across the page.",
+         "example": "'Beta(1, 1) everywhere' is easy to explain and to check later."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "Choosing a prior and what it hides",
-       "bullets": [
-        "Beta(20, 20) says 'I have already seen 40 answers', and a handful of real ones will barely shift it.",
-        "A prior picked after seeing the data is not a prior. Fix it first."
+       "rungs": [
+        {
+         "label": "The catch",
+         "text": "A prior is not free. Beta(20, 20) says 'I have already seen 40 answers', so a handful of real ones will barely shift it. The data hardly gets a say.",
+         "example": "Beta(20, 20) plus 3 hits in 3 tries gives Beta(23, 20). Mean = 23 / 43 = 0.53, barely above 0.50. A flat prior would give 0.80."
+        },
+        {
+         "label": "The rule",
+         "text": "A prior picked after seeing the data is not a prior. Fix it first.",
+         "example": "Decide 'Beta(1, 1)' before the first buyer arrives. Do not nudge it later to make the numbers look nicer."
+        }
        ]
       }
      ],
@@ -231,57 +435,145 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "What confidence ratings reveal about people",
-       "bullets": [
-        "The [[Brier score]] grades a stated probability against what happened. Saying 90% and being wrong costs a lot. [s3]",
-        "[[Calibration]] asks whether the answers given at 70% [[confidence]] are right about 70% of the time. [s1]",
-        "[[Meta-d′]] separates how good someone's answers are from how well their confidence tracks right and wrong. [s2]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Saying 'I am sure' is a bet. Be sure and wrong, and you have made a bad bet. Be unsure and wrong, and not much is lost. We can score people on how good their bets are, not just on whether the answer was right.",
+         "example": "Two people both give the wrong answer. One said 'certain'. The other said 'just a guess'. The first made a worse bet."
+        },
+        {
+         "label": "Connected",
+         "text": "The [[Brier score]] grades a stated probability against what happened. [s3] [[Calibration]] asks whether the answers given at 70% [[confidence]] are right about 70% of the time. [s1] [[Meta-d′]] separates how good someone's answers are from how well their confidence tracks right and wrong. [s2]",
+         "example": "20 answers at 70% confidence: calibrated means about 14 are right. If only 10 are right, the person is overconfident."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "Telling apart equal scores with different confidence",
-       "bullets": [
-        "Both can score 70% correct. Only the confidence ratings tell them apart. [s1]",
-        "Meta-d′ asks how well confidence separates right from wrong after allowing for the skill of the answers, so a hard task does not penalise anyone. [s2]",
-        "This ability to judge your own thinking is called [[metacognition]]."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Two people can both get 70% right and still be different. One knows which answers are shaky. The other feels equally sure about everything. Only their confidence ratings reveal this. [s1]",
+         "example": "Both score 7 of 10. Person A says 90% on the 7 they got right and 40% on the 3 they got wrong. Person B says 70% on all ten. A knows what they know."
+        },
+        {
+         "label": "Allowing for hard tasks",
+         "text": "Meta-d′ asks how well confidence separates right from wrong **after allowing for the skill of the answers**, so a hard task does not penalise anyone. [s2] This ability to judge your own thinking is called [[metacognition]].",
+         "example": "A very hard task will have many wrong answers. A person is not marked down for that, only for confidence that fails to tell their right answers from their wrong ones."
+        }
        ]
       },
       {
+       "id": "maths",
        "kind": "maths",
        "head": "Computing the Brier score step by step",
-       "bullets": [
-        "For each answer take the confidence f (0 to 1) minus the outcome o (1 if right, 0 if wrong), square it, and average. Lower is better. [s3]",
-        "Worked example: 95% sure and wrong: (0.95 − 0)² = 0.90. 60% sure and wrong: 0.36. 90% sure and right: 0.01.",
-        "Always saying 50% scores 0.25, which is the score to beat."
-       ],
-       "formula": "Brier = (1 / <i>N</i>) × Σ (<i>f</i><sub><i>i</i></sub> − <i>o</i><sub><i>i</i></sub>)<sup>2</sup>"
+       "rungs": [
+        {
+         "label": "1 · Turn right and wrong into numbers",
+         "text": "Write your confidence as a number between 0 and 1 (95% is 0.95), and the outcome as 1 if you were right or 0 if wrong. [s3]",
+         "example": "'95% sure' and wrong: confidence 0.95, outcome 0. '90% sure' and right: confidence 0.90, outcome 1."
+        },
+        {
+         "label": "2 · Gap, then square",
+         "text": "Take confidence minus outcome. Square it, so big misses cost far more than small ones and the sign does not matter. [s3]",
+         "example": "95% sure, wrong: (0.95 − 0)² = 0.90. 60% sure, wrong: (0.60 − 0)² = 0.36. 90% sure, right: (0.90 − 1)² = 0.01."
+        },
+        {
+         "label": "3 · Average and compare",
+         "text": "Add up the squared gaps and divide by the number of answers. Lower is better. Always saying 50% scores exactly 0.25, because (0.5)² = 0.25 whatever happens. That is the score to beat.",
+         "example": "Three answers scoring 0.90, 0.36 and 0.01: sum = 1.27, average = 1.27 / 3 = 0.42. Worse than 0.25, so these bets were worse than shrugging.",
+         "formula": "Brier = (1 / <i>N</i>) × Σ (<i>f</i><sub><i>i</i></sub> − <i>o</i><sub><i>i</i></sub>)<sup>2</sup>"
+        }
+       ]
       },
       {
+       "id": "maths2",
+       "kind": "maths",
+       "head": "The Brier formula, piece by piece",
+       "unpack": {
+        "formula": "Brier = (1 / N) × Σ (f − o)²",
+        "parts": [
+         {
+          "t": "f − o",
+          "plain": "Confidence minus outcome for one answer. It is the size of that one miss.",
+          "example": "0.95 − 0 = 0.95.",
+          "more": {
+           "t": "o",
+           "plain": "The outcome: 1 if the answer was right, 0 if wrong."
+          }
+         },
+         {
+          "t": "²",
+          "plain": "Squared. Big misses count much more than small ones, and the answer is never negative.",
+          "example": "0.95² = 0.90 but 0.60² = 0.36."
+         },
+         {
+          "t": "Σ",
+          "plain": "Greek capital sigma: 'add up what follows, over every answer'.",
+          "example": "0.90 + 0.36 + 0.01 = 1.27."
+         },
+         {
+          "t": "1 / N",
+          "plain": "Divide by the number of answers N, to get an average.",
+          "example": "1.27 / 3 = 0.42."
+         }
+        ]
+       }
+      },
+      {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Adding a confidence slider to the sort",
-       "bullets": [
-        "In the AI readiness check, add 'how sure are you?' after each sorting task and after reviewing the AI-written acceptance criteria with the planted flaw.",
-        "Someone who accepts the flawed draft at 95% scores badly. Someone who flags it at 60% scores better even if wrong.",
-        "That gap is the thing worth training."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "In the AI readiness check, add 'how sure are you?' after each sorting task, and after the person reviews the AI-written acceptance criteria that has a planted flaw. Now we see not only what they chose but how much they trusted it.",
+         "example": "A person sorts 'contract clause' as 'hand it to AI' and slides to 'very sure'."
+        },
+        {
+         "label": "What it reveals",
+         "text": "Someone who accepts the flawed draft at 95% scores badly. Someone who flags it at 60% scores better even if wrong. **That gap is the thing worth training.**",
+         "example": "Accepting the flawed draft at 95%: penalty 0.90. Accepting at 60%: penalty 0.36. Same mistake, two fifths of the sting for the careful one."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Choosing a confidence scale for answers",
-       "bullets": [
-        "A 3 or 4 point scale (guess, fairly sure, certain) is easy to answer and easy to map to a number.",
-        "Report calibration by [[confidence band]] only when each band has enough answers."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "A 3 or 4 point scale (guess, fairly sure, certain) is easy to answer and easy to turn into a number.",
+         "example": "Guess = 0.5, fairly sure = 0.75, certain = 0.95. Four taps beat dragging a slider to an exact percentage."
+        },
+        {
+         "label": "Report by band, carefully",
+         "text": "Group answers into [[confidence band]]s and report calibration by band, but only when each band has enough answers.",
+         "example": "If only 2 answers fall in 'certain', do not say '50% of certain answers were right'. Show 'too few to say'."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "How many judgements calibration curves need",
-       "bullets": [
-        "A short wisker gives too few answers per person for a stable curve.",
-        "Meta-d′ needs even more [[trial]]s, so use Brier first and meta-d′ only when you have many. [s2]",
-        "People also use confidence scales differently: some never say 'certain'."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "A short wisker gives too few answers per person for a stable curve. One or two wrong answers can swing the picture a lot.",
+         "example": "8 answers spread across 3 bands leaves about 3 per band. One mistake changes a band's result by a third."
+        },
+        {
+         "label": "Meta-d′ and scale habits",
+         "text": "Meta-d′ needs even more [[trial]]s, so use Brier first and meta-d′ only when you have many. [s2] People also use confidence scales differently: some never say 'certain'.",
+         "example": "Two equally calibrated people: one uses all four steps, the other never goes above 'fairly sure'. Compare each person with themselves over time."
+        }
        ]
       }
      ],
@@ -349,57 +641,169 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Two-way choices as evidence building up",
-       "bullets": [
-        "The [[drift-diffusion model]] sees a two-way choice as noisy evidence accumulating over time until it reaches a [[threshold]]. [s2]",
-        "The speed of pile-up is the [[drift rate]]: how clear the evidence is. The gap between the thresholds is caution. [s2]",
-        "[[EZ-diffusion]] is a shortcut that computes these from three numbers: mean [[response time]], its [[variance]] and accuracy. [s1]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Picture a bucket filling with drips of evidence, a little wobbly. When it reaches the top line you pick one card. When it reaches the bottom line you pick the other. How **fast** it fills and how **far apart** the lines are decide how long you take and how often you are right.",
+         "example": "A buyer sees two product cards. Each second, a few drips of 'card A looks better' or 'card B looks better' arrive. The first line reached decides the click."
+        },
+        {
+         "label": "Connected",
+         "text": "The [[drift-diffusion model]] sees a two-way choice as noisy evidence accumulating over time until it reaches a [[threshold]]. [s2] The speed of pile-up is the [[drift rate]]: how clear the evidence is. The gap between the two thresholds is the [[boundary]]: how careful the person is. [s2]",
+         "example": "Clear favourite: evidence flows fast in one direction (high drift). Two near-identical cards: it wanders (low drift). Someone who wants to be sure sets the lines far apart (wide boundary)."
+        },
+        {
+         "label": "The shortcut",
+         "text": "[[EZ-diffusion]] is a shortcut that computes these numbers from three summaries: mean [[response time]], its [[variance]] and accuracy. No heavy fitting is needed. [s1]",
+         "example": "Inputs: mean response time 1.2 s, spread of times, 80% correct. Outputs: a drift rate and a boundary for that person or group."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "Separating difficulty from caution in slow answers",
-       "bullets": [
-        "Two people with equal accuracy and equal speed can still differ in how they got there. [s1]",
-        "A wide threshold gap means slow, careful answers with fewer errors. A low drift rate means slow answers with more errors. [s2]",
-        "Accuracy alone, or speed alone, cannot split these two."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Slow can mean two different things. The choice may be hard, or the person may be taking care. Accuracy alone cannot tell you which. Speed alone cannot either. Together, with a model, they can.",
+         "example": "Imagine two buyers, each taking about 3 seconds. Buyer A found the two cards almost identical. Buyer B could tell them apart but wanted to be sure."
+        },
+        {
+         "label": "Two ways to be slow",
+         "text": "Two people with equal accuracy and equal speed can still differ in how they got there. [s1] A wide boundary means slow, careful answers with fewer errors. A low drift rate means slow answers with **more** errors. [s2]",
+         "example": "Illustrative: Buyer A (low drift) picks the 'right' card 70% of the time. Buyer B (wide boundary) picks it 95% of the time. Both are slow."
+        },
+        {
+         "label": "Why you need both numbers",
+         "text": "Accuracy alone, or speed alone, cannot split these two. The spread of response times carries the extra clue, which is why the model uses it. [s1]",
+         "example": "Many very fast and a few very slow answers look different from everything bunched at 3 s, even if both average 3 s."
+        }
        ]
       },
       {
+       "id": "maths",
        "kind": "maths",
        "head": "Drift rate and boundary from response times",
-       "bullets": [
-        "P_c is the proportion correct, VRT the variance of response times, and s a fixed scaling constant (0.1 by convention). [s1]",
-        "Illustrative example: 80% correct gives [[logit]] = ln(4) = 1.39. If the fitted drift rate is v = 0.2, [[boundary]] a = 0.1² × 1.39 / 0.2 = 0.07. With v = 0.1, a = 0.14.",
-        "The paper gives the exact working for v. The boundary line shows the point: higher accuracy at the same drift needs a wider boundary. [s1]"
-       ],
-       "formula": "<i>v</i> = sign(<i>P</i><sub>c</sub> − ½) × <i>s</i> × [ logit(<i>P</i><sub>c</sub>) × (<i>P</i><sub>c</sub><sup>2</sup>·logit(<i>P</i><sub>c</sub>) − <i>P</i><sub>c</sub>·logit(<i>P</i><sub>c</sub>) + <i>P</i><sub>c</sub> − ½) / <i>VRT</i> ]<sup>1/4</sup><br><i>a</i> = <i>s</i><sup>2</sup> × logit(<i>P</i><sub>c</sub>) / <i>v</i>"
+       "rungs": [
+        {
+         "label": "1 · What goes in",
+         "text": "Three numbers go in: the share correct (P_c), the variance of response times (VRT) and a fixed scaling constant s, set to 0.1 by convention. [s1] One of the steps uses a [[logit]], so here is that first.",
+         "example": "Example inputs: P_c = 0.80, VRT = some spread, s = 0.1.",
+         "rungs": [
+          {
+           "label": "What is a logit?",
+           "text": "A logit turns a chance into 'how many times likelier right than wrong, on a log scale'. Take the odds (right divided by wrong) and take the natural log.",
+           "example": "P_c = 0.80. Odds = 0.8 / 0.2 = 4. Logit = ln(4) = 1.39. At P_c = 0.90: odds 9, logit = ln(9) = 2.20.",
+           "formula": "logit(<i>P</i><sub>c</sub>) = ln( <i>P</i><sub>c</sub> / (1 − <i>P</i><sub>c</sub>) )"
+          }
+         ]
+        },
+        {
+         "label": "2 · Drift rate v",
+         "text": "The drift rate comes from accuracy and the spread of times. The sign is positive when the person is right more than half the time. The paper gives the exact working. The shape matters more than the algebra: more clear-cut accuracy and tighter times mean a higher drift. [s1]",
+         "example": "You rarely work this by hand. A tool takes P_c and VRT and returns v. Say it returns v = 0.2 for a buyer with 80% correct.",
+         "formula": "<i>v</i> = sign(<i>P</i><sub>c</sub> − ½) × <i>s</i> × [ logit(<i>P</i><sub>c</sub>) × (<i>P</i><sub>c</sub><sup>2</sup>·logit(<i>P</i><sub>c</sub>) − <i>P</i><sub>c</sub>·logit(<i>P</i><sub>c</sub>) + <i>P</i><sub>c</sub> − ½) / <i>VRT</i> ]<sup>1/4</sup>"
+        },
+        {
+         "label": "3 · Boundary a",
+         "text": "Once you have v, the boundary follows. Illustrative numbers: higher accuracy at the same drift needs a wider boundary. [s1]",
+         "example": "P_c = 0.80, logit 1.39. With v = 0.2: a = 0.1² × 1.39 / 0.2 = 0.0139 / 0.2 = 0.07. With v = 0.1: a = 0.14. At P_c = 0.90 (logit 2.20) and v = 0.2: a = 0.0220 / 0.2 = 0.11.",
+         "formula": "<i>a</i> = <i>s</i><sup>2</sup> × logit(<i>P</i><sub>c</sub>) / <i>v</i>"
+        }
+       ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Reading response speed in a product choice",
-       "bullets": [
-        "In a B2B ad, a buyer chooses between two product cards.",
-        "The model can say one buyer had high drift (the choice was clear) and the other a wide boundary (deliberated and was cautious).",
-        "The same split applies to a learner answering the loop-the-loop prediction."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "In a B2B ad, a buyer chooses between two product cards. We can time how long it takes from the cards appearing to the click.",
+         "example": "Buyer 1 clicks card A in 1.5 s. Buyer 2 clicks card A in 4 s."
+        },
+        {
+         "label": "What the model adds",
+         "text": "The model can say one buyer had high drift (the choice was clear) and the other a wide boundary (deliberated and was cautious). The same split applies to a learner answering the loop-the-loop prediction.",
+         "example": "Buyer 1: high drift, quick, confident. Buyer 2: same final choice, but a cautious boundary. Same click, different story."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Recording when choices appear and get made",
-       "bullets": [
-        "Timestamp the moment a choice appears and the moment it is made.",
-        "Cap response times that include someone leaving their desk."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Timestamp the moment a choice appears and the moment it is made. The gap is the response time.",
+         "example": "Card pair shown at 12:00:05.200. Click at 12:00:06.900. Response time = 1.7 s."
+        },
+        {
+         "label": "Clean the edges",
+         "text": "Cap response times that include someone leaving their desk. A 5 minute 'decision' is not a decision.",
+         "example": "Drop or cap anything beyond, say, 10 s for a quick two-way choice, and say what the cap was."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "The trial counts this model needs",
-       "bullets": [
-        "It assumes a quick two-way choice. Slower, many-option or open choices break the model. [s2]",
-        "With few [[trial]]s the estimates are unstable, so report groups, not individuals."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "The model assumes a quick two-way choice. Slower, many-option or open choices break it. [s2]",
+         "example": "Picking one card of two within seconds fits. Choosing among six pages after a long read does not."
+        },
+        {
+         "label": "Few answers, shaky numbers",
+         "text": "With few [[trial]]s the estimates are unstable, so report groups, not individuals.",
+         "example": "One buyer's 6 choices are too few. 200 buyers' choices pooled give a stable group drift and boundary."
+        }
        ]
+      },
+      {
+       "id": "recap",
+       "kind": "recap",
+       "head": "Three profiles on the same two-card choice",
+       "recap": {
+        "cols": [
+         "High drift, narrow gap",
+         "High drift, wide gap",
+         "Low drift"
+        ],
+        "rows": [
+         [
+          "What it is",
+          "Clear evidence, little caution",
+          "Clear evidence, lots of caution",
+          "Murky evidence"
+         ],
+         [
+          "Speed",
+          "Fast",
+          "Slower",
+          "Slow"
+         ],
+         [
+          "Errors",
+          "Few",
+          "Fewest",
+          "More"
+         ],
+         [
+          "Plain reading",
+          "Obvious choice, taken quickly",
+          "Could tell, made sure",
+          "Hard to tell the cards apart"
+         ]
+        ]
+       }
       }
      ],
      "terms": {
@@ -455,56 +859,159 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Time until a box is closed, including unfinished reads",
-       "bullets": [
-        "[[Survival analysis]] describes the time until an event ends something. Here the event is closing a box or leaving. [s1]",
-        "A [[censored]] case is one where the event hadn't happened when observation stopped, such as someone still reading when the session ended. [s1]",
-        "The standard tool is the Kaplan–Meier curve: the share still going after each moment. [s1]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Put a stopwatch on every box someone opens. It stops when they close it. Some people are still reading when you have to stop watching (the session ends). You do not know how long they would have stayed, only that it was **at least this long**.",
+         "example": "10 buyers open the pricing card. 9 close it within a minute. 1 is still reading at 60 s when the session ends. That last buyer is 'still going', not 'zero seconds'."
+        },
+        {
+         "label": "Connected",
+         "text": "[[Survival analysis]] describes the time until an event ends something. Here the event is closing a box or leaving. [s1] A [[censored]] case is one where the event hadn't happened when observation stopped. [s1]",
+         "example": "The buyer still reading at 60 s is censored at 60 s: we know they lasted at least 60 s."
+        },
+        {
+         "label": "The standard tool",
+         "text": "The [[Kaplan–Meier curve]] shows the share still going after each moment. It steps down each time someone closes. [s1]",
+         "example": "After 10 s: 80% still reading. After 20 s: 69%. Read left to right, the curve only goes down."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "Averages of time spent and who is left out",
-       "bullets": [
-        "Dropping the people still reading throws away exactly the longest [[dwell]]s. [s1]",
-        "The [[Kaplan–Meier curve]] keeps them in until they leave the data, then stops counting them.",
-        "The shape of the curve tells the story: a steep early drop means people leave fast, a slow [[tail]] means a few stay long."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "The tempting shortcut is to average the times of people who closed the box. But that quietly drops the people who read the longest, so the average comes out too short.",
+         "example": "6 people close at 10, 10, 12, 14, 18 and 20 s: total 84 s, average 14 s. 4 more are still reading at 60 s. Their times are at least 60, so the true average is at least (84 + 240) / 10 = 32.4 s."
+        },
+        {
+         "label": "Keep them in the count",
+         "text": "Dropping the people still reading throws away exactly the longest [[dwell]]s. [s1] The [[Kaplan–Meier curve]] keeps them in until they leave the data, then stops counting them.",
+         "example": "A reader censored at 15 s counts as 'still reading' for every moment up to 15 s, and not after."
+        },
+        {
+         "label": "Reading the shape",
+         "text": "The curve tells the story. A steep early drop means people leave fast. A slow [[tail]] means a few stay long.",
+         "example": "A curve that falls to 30% by 10 s and then sits there: most bounce quickly, a few are engaged."
+        }
        ]
       },
       {
+       "id": "maths",
        "kind": "maths",
        "head": "Building the survival curve step by step",
-       "bullets": [
-        "S(t) is the share still open at time t. d is the number who closed at a moment, n the number still being watched at that moment. [s1]",
-        "Worked example: 10 readers. 2 close at 10 s: S = 1 × 8/10 = 0.80. One reader is still reading when the session ends at 15 s (censored). 1 closes at 20 s with 7 still watched: S = 0.80 × 6/7 = 0.69.",
-        "Ignoring the censored reader would give 0.80 × 7/8 = 0.70, close here, but the gap grows as censoring does."
-       ],
-       "formula": "<i>S</i>(<i>t</i>) = Π<sub><i>t</i><sub><i>i</i></sub> ≤ <i>t</i></sub> (1 − <i>d</i><sub><i>i</i></sub> / <i>n</i><sub><i>i</i></sub>)"
+       "rungs": [
+        {
+         "label": "1 · Start with everyone",
+         "text": "At time 0 nobody has closed the box yet. So the share still open, S, is 1 (100%). [s1]",
+         "example": "10 readers open the box. S = 1."
+        },
+        {
+         "label": "2 · Each closing shrinks it",
+         "text": "At each moment someone closes, multiply S by the share who stayed among those still being watched. Write d for the number who closed and n for the number still watched. [s1]",
+         "example": "2 close at 10 s with 10 watched: S = 1 × 8/10 = 0.80."
+        },
+        {
+         "label": "3 · Censored readers leave quietly",
+         "text": "A censored reader is not a closing, so S does not step down for them. They just stop being counted among those watched from then on.",
+         "example": "One of the 8 left is still reading when their session ends at 15 s. So 7 are watched. 1 closes at 20 s: S = 0.80 × 6/7 = 0.686, about 0.69."
+        },
+        {
+         "label": "4 · Why it matters",
+         "text": "Pretending the censored reader was still being watched at 20 s gives 0.80 × 7/8 = 0.70. Close here, but the gap grows as censoring does.",
+         "example": "0.69 against 0.70 with one censored reader. With 5 censored readers the gap would be much wider."
+        }
+       ]
       },
       {
+       "id": "maths2",
+       "kind": "maths",
+       "head": "The survival formula, piece by piece",
+       "unpack": {
+        "formula": "S(t) = Π (1 − d / n), over every closing moment up to t",
+        "parts": [
+         {
+          "t": "S(t)",
+          "plain": "The share still open at time t.",
+          "example": "S(20 s) = 0.69 means about 69 in 100 are still reading at 20 s.",
+          "more": {
+           "t": "t",
+           "plain": "A moment in time, such as 20 seconds after opening."
+          }
+         },
+         {
+          "t": "Π",
+          "plain": "Greek capital pi: 'multiply together everything that follows', once per closing moment.",
+          "example": "0.80 × 6/7 multiplies two steps."
+         },
+         {
+          "t": "d",
+          "plain": "How many closed at that moment.",
+          "example": "2 closed at 10 s, so d = 2."
+         },
+         {
+          "t": "n",
+          "plain": "How many were still being watched just before that moment. Censored readers are gone from n after they drop out of view.",
+          "example": "n = 10 at the first step, and n = 7 at the second."
+         }
+        ]
+       }
+      },
+      {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Reading drop-off on the product card",
-       "bullets": [
-        "For the product-card box in a B2B ad, plot the share of buyers still reading each card after 10, 20 and 40 seconds.",
-        "Compare curves across cards to see which holds attention and which loses it.",
-        "Pair it with what happened next: did they open another card, or leave?"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "For the product-card box in a B2B ad, we can plot the share of buyers still reading each card as time passes.",
+         "example": "After 10 s, 20 s and 40 s: say 85%, 60% and 30% of buyers are still reading card A."
+        },
+        {
+         "label": "Compare and follow up",
+         "text": "Compare curves across cards to see which holds attention and which loses it. Pair it with what happened next: did they open another card, or leave?",
+         "example": "Card A holds 30% at 40 s but card B only 10%. If B's readers then open card C, B may have done its job quickly."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Logging open, close and session-end times",
-       "bullets": [
-        "Log an 'end of session' time so still-open boxes can be marked censored.",
-        "Plot one curve per box, with the number of people shown."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Log an 'end of session' time as well as open and close times, so boxes still open can be marked censored.",
+         "example": "Box opened at 12:00:30, session ended at 12:01:10, no close logged: record 'censored at 40 s'."
+        },
+        {
+         "label": "Show who is in each curve",
+         "text": "Plot one curve per box, and show the number of people so readers can judge it.",
+         "example": "'Pricing card (n = 38)' tells the reader how steady the curve is."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "Long dwell times that aren't interest",
-       "bullets": [
-        "A person who left their desk makes a very long dwell. Cap and clean the data first.",
-        "A drop in the curve says people closed it, not why."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "A person who left their desk makes a very long dwell. Cap and clean the data first, or the long tail fills with absent people.",
+         "example": "A box 'open' for 22 minutes is probably a forgotten tab, not 22 minutes of attention."
+        },
+        {
+         "label": "What a drop means",
+         "text": "A drop in the curve says people closed it, not why.",
+         "example": "A steep drop at 5 s could mean 'found what they needed' or 'bored'. Pair with other signals before concluding."
+        }
        ]
       }
      ],
@@ -553,55 +1060,156 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Recording the order of boxes people open",
-       "bullets": [
-        "A [[Markov chain]] records, for each place someone might be, the chance of moving to each other place next. [s1]",
-        "Counted from real paths, it becomes a [[transition matrix]]: rows are 'from', columns are 'to'.",
-        "In the field, path data predicted purchasers with over 40% accuracy after six page views, against a 7% [[base rate]]. [s1]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Write down where each person goes next. After many people, you can say 'most people who look at Pricing go to Security next'. That is a map of the common routes.",
+         "example": "20 people leave the Pricing box. 12 open Security next, 6 open Integrations, 2 open Case study."
+        },
+        {
+         "label": "Connected",
+         "text": "A [[Markov chain]] records, for each place someone might be, the chance of moving to each other place next. [s1] Counted from real paths, it becomes a [[transition matrix]]: rows are 'from', columns are 'to'.",
+         "example": "Row Pricing: Security 0.60, Integrations 0.30, Case study 0.10. Each row adds up to 1."
+        },
+        {
+         "label": "Does it work in the field?",
+         "text": "In a field study, path data predicted purchasers with over 40% accuracy after six page views, against a 7% [[base rate]]. [s1]",
+         "example": "Guessing purchasers at random would be right about 7 times in 100. Using the path, over 40 times in 100."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "Spotting common routes and dead ends at a glance",
-       "bullets": [
-        "A strong route, like 60% of people moving from Pricing to Security, stands out. So does a route nobody takes.",
-        "[[Entropy]] measures how predictable the next step is: low when one route dominates, high when everything is equally likely. [s2]",
-        "The chain only looks one step back, which is a simplification."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "A strong route, like 60% of people going from Pricing to Security, stands out. So does a route nobody takes. The table shows both at a glance.",
+         "example": "Pricing → Security: 60%. Pricing → Integrations: 30%. Pricing → Case study: 10%."
+        },
+        {
+         "label": "How predictable is the next step?",
+         "text": "[[Entropy]] measures how predictable the next step is. It is low when one route dominates and high when everything is equally likely. [s2]",
+         "example": "Row A: 95% go one way: easy to guess, low entropy. Row B: split evenly three ways: hard to guess, high entropy."
+        },
+        {
+         "label": "A simplification",
+         "text": "The chain only looks one step back. It ignores where people were before the current place.",
+         "example": "Someone who came from Security to Pricing may behave differently from someone who came from the home page. The table treats them alike."
+        }
        ]
       },
       {
+       "id": "maths",
        "kind": "maths",
        "head": "Transition probabilities and entropy in bits",
-       "bullets": [
-        "P(i → j) = count(i then j) / count(i then anything). Entropy H = −Σ p log₂ p, in [[bit]]s. [s2]",
-        "Worked example: 20 people leave Pricing. 12 go to Security, 6 to Integrations, 2 to Case study: 0.6, 0.3, 0.1.",
-        "H = 0.6×0.74 + 0.3×1.74 + 0.1×3.32 = 1.30 bits. The most unpredictable case with three exits is log₂3 = 1.58."
-       ],
-       "formula": "<i>P</i>(<i>i</i> → <i>j</i>) = count(<i>i</i> then <i>j</i>) / count(<i>i</i> then anything)<br>Entropy <i>H</i> = −Σ <i>p</i><sub><i>j</i></sub> × log<sub>2</sub> <i>p</i><sub><i>j</i></sub>"
+       "rungs": [
+        {
+         "label": "1 · Count and divide",
+         "text": "Count the people at each place and where they went next. Divide each count by the row total to get probabilities. [s2]",
+         "example": "20 people leave Pricing: 12 Security, 6 Integrations, 2 Case study. 12/20 = 0.6, 6/20 = 0.3, 2/20 = 0.1. They sum to 1.",
+         "formula": "<i>P</i>(<i>i</i> → <i>j</i>) = count(<i>i</i> then <i>j</i>) / count(<i>i</i> then anything)"
+        },
+        {
+         "label": "2 · Surprise in bits",
+         "text": "Entropy needs a unit for 'how much uncertainty'. A [[bit]] is the uncertainty of one fair coin flip. This is counted with a log, base 2. [s2]",
+         "example": "Fair coin: 2 equal outcomes = 1 bit. 4 equal outcomes = 2 bits. 3 equal outcomes = log₂3 = 1.58 bits. One certain outcome = 0 bits."
+        },
+        {
+         "label": "3 · Add it up",
+         "text": "Take each exit's probability times the bits of surprise it carries (−log₂ p), and add. [s2]",
+         "example": "0.6 × 0.74 = 0.44. 0.3 × 1.74 = 0.52. 0.1 × 3.32 = 0.33. Total H = 1.30 bits (after rounding). The most unpredictable case with three exits is log₂3 = 1.58.",
+         "formula": "Entropy <i>H</i> = −Σ <i>p</i><sub><i>j</i></sub> × log<sub>2</sub> <i>p</i><sub><i>j</i></sub>"
+        }
+       ]
       },
       {
+       "id": "maths2",
+       "kind": "maths",
+       "head": "The entropy formula, piece by piece",
+       "unpack": {
+        "formula": "H = −Σ p × log₂ p",
+        "parts": [
+         {
+          "t": "H",
+          "plain": "Entropy: one number for how unpredictable the next step is. Zero is certain.",
+          "example": "Pricing row: H = 1.30 bits."
+         },
+         {
+          "t": "Σ",
+          "plain": "Greek capital sigma: 'add up over every exit'.",
+          "example": "Three exits, so three terms added."
+         },
+         {
+          "t": "p",
+          "plain": "The probability of one exit.",
+          "example": "Security: p = 0.6."
+         },
+         {
+          "t": "log₂ p",
+          "plain": "How surprising that exit is, in bits. Rarer exits are more surprising, and the minus sign at the front makes the total positive.",
+          "example": "log₂ 0.6 = −0.74, so its surprise is 0.74 bits. log₂ 0.1 = −3.32, so 3.32 bits.",
+          "more": {
+           "t": "log₂",
+           "plain": "The power of 2 that gives the number. log₂ 8 = 3 because 2 × 2 × 2 = 8."
+          }
+         }
+        ]
+       }
+      },
+      {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Reading the transition matrix across cards",
-       "bullets": [
-        "It might show pricing as the common last stop, and few people ever reaching the integrations card.",
-        "That is a design fix for the ad, not a score for any person."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Once many people have opened cards, we can see the common routes between them.",
+         "example": "It might show pricing as the common last stop, and few people ever reaching the integrations card."
+        },
+        {
+         "label": "What it is for",
+         "text": "That is a design fix for the ad, not a score for any person. If nobody reaches Integrations, maybe it is hidden or poorly labelled.",
+         "example": "Move the Integrations card up, then check whether its share rises."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Recording open order and labelling sparse rows",
-       "bullets": [
-        "Record the order of opens, not only which opened.",
-        "Include a 'left' column so endings are visible."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Record the order of opens, not only which opened. A set of opened boxes cannot give you any routes.",
+         "example": "Log 'Pricing, Security, Case study', not 'opened: 3 boxes'."
+        },
+        {
+         "label": "Show where it ends",
+         "text": "Include a 'left' column so endings are visible.",
+         "example": "Row Case study: left 70%, Pricing 20%, Security 10%. Now you see where people end."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "Cell counts when the group is small",
-       "bullets": [
-        "Each row needs many visits to be reliable. Show counts, not percentages alone.",
-        "A path that is common may be common because of the layout, not interest."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Each row needs many visits to be reliable. Show counts, not percentages alone. [s1]",
+         "example": "'75% go to Security' could be 3 of 4 or 300 of 400. Only the counts tell you which."
+        },
+        {
+         "label": "Common is not the same as liked",
+         "text": "A path that is common may be common because of the layout, not interest.",
+         "example": "If the Security button is the biggest on the page, many people may click it just because it is there."
+        }
        ]
       }
      ],
@@ -655,56 +1263,122 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Following scent and leaving patches",
-       "bullets": [
-        "[[Information foraging]] borrows from animal biology: people follow information '[[scent]]' and treat sources as patches. [s1]",
-        "The [[marginal value theorem]] says when a [[forager]] should leave a patch. [s2]",
-        "A page or box is a [[patch]], and your attention is the energy being spent."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "An animal picking berries from a bush finds lots at first, then less as it strips the bush. At some point it is better to walk to a fresh bush. People reading are similar: the first seconds in a box give a lot, later seconds give less, and at some point they move on.",
+         "example": "Reading a product card: the headline and first line give you most of what you need. The fine print gives less."
+        },
+        {
+         "label": "Connected",
+         "text": "[[Information foraging]] borrows this from animal biology: people follow information '[[scent]]' and treat sources as patches. [s1] A page or box is a [[patch]], and your attention is the energy being spent.",
+         "example": "A card with a concrete label ('Cuts onboarding from 6 weeks to 3') has stronger scent than one labelled 'More'."
+        },
+        {
+         "label": "The leaving rule",
+         "text": "The [[marginal value theorem]] says when a [[forager]] should leave a patch. [s2]",
+         "example": "It will say: leave when the patch pays no better than the average, not when it is empty. The next section shows why."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "Diminishing returns and the best time to leave",
-       "bullets": [
-        "The first seconds in a box give a lot; later seconds add less. [s2]",
-        "The best time to leave is when the current rate of [[gain]] falls to the average rate across everything on offer, including travel. [s2]",
-        "People who stay far longer or leave far sooner than that are telling you something."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "The first seconds in a box give a lot. Later seconds add less. [s2] Staying until it is empty wastes time you could spend somewhere richer.",
+         "example": "A card gives 6 units of value in its first 10 s (0.6 per second), 3 in the next 10 s (0.3 per second) and 1 in the next (0.1 per second)."
+        },
+        {
+         "label": "The best time to leave",
+         "text": "The best time to leave is when the current rate of [[gain]] falls to the average rate across everything on offer, including travel. [s2]",
+         "example": "Suppose the average rate over all cards is 0.18 per second. 0.6 and 0.3 beat it, so stay. 0.1 is below it, so leave after about 20 s."
+        },
+        {
+         "label": "What people tell you",
+         "text": "People who stay far longer or leave far sooner than that are telling you something.",
+         "example": "Someone who leaves after 3 s may not have found scent. Someone who stays 90 s may be stuck, or may have found more than you expected."
+        }
        ]
       },
       {
+       "id": "maths",
        "kind": "maths",
        "head": "The marginal value rule, worked through",
-       "bullets": [
-        "R = total gain / (travel time + time spent in patches). Stay while the current rate beats R. [s2]",
-        "Worked example: 3 cards give 12 units of value in 60 s of reading plus 6 s of moving between them. R = 12 / 66 = 0.18 per second.",
-        "A card that is now giving 0.10 per second is below average, so the best move is to leave."
-       ],
-       "formula": "Leave when: current rate of gain = overall average rate <i>R</i><br><i>R</i> = total gain / (travel time + time spent in patches)"
+       "rungs": [
+        {
+         "label": "1 · The rate right now",
+         "text": "Look at how much the person gains per second at this moment, not in total. That is the current rate. [s2]",
+         "example": "In the last 10 s, a card gave 1 unit: 1 / 10 = 0.10 per second."
+        },
+        {
+         "label": "2 · The average rate",
+         "text": "Add up the gain from all cards. Divide by all the time spent: reading time in the patches plus travel time between them. Call it R. [s2]",
+         "example": "3 cards give 12 units in 60 s of reading, plus 6 s of moving between them. R = 12 / (6 + 60) = 12 / 66 = 0.18 per second.",
+         "formula": "<i>R</i> = total gain / (travel time + time spent in patches)"
+        },
+        {
+         "label": "3 · Compare and decide",
+         "text": "Stay while the current rate beats R. Leave when it falls to R or below. [s2]",
+         "example": "A card now giving 0.10 per second is below 0.18, so the best move is to leave.",
+         "formula": "Leave when: current rate of gain = overall average rate <i>R</i>"
+        }
+       ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Comparing dwell on long and thin cards",
-       "bullets": [
-        "In an open-explore wisker, each product card is a patch.",
-        "The first may have found what they needed. The second may be stuck.",
-        "Compare [[dwell]] with what the card actually offered."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "In an open-explore wisker, each product card is a patch. We can see how long each person stays on each card.",
+         "example": "Buyer A spends 8 s on card 1 and moves on. Buyer B spends 45 s on card 1."
+        },
+        {
+         "label": "Reading the difference",
+         "text": "The first may have found what they needed. The second may be stuck. Compare [[dwell]] with what the card actually offered.",
+         "example": "If card 1 has one short fact, 45 s is odd. If it has a long table, 45 s may be fair."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Stating what each card offers in advance",
-       "bullets": [
-        "Mark in advance what each card offers, so 'gain' is a stated [[assumption]].",
-        "Keep the cost of moving between cards low and constant."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Mark in advance what each card offers, so 'gain' is a stated [[assumption]], not a guess made afterwards.",
+         "example": "Card 1: 3 facts. Card 2: 1 fact and a demo. Write it down before launch."
+        },
+        {
+         "label": "Keep moving cheap",
+         "text": "Keep the cost of moving between cards low and constant, so travel time is the same for everyone.",
+         "example": "If every card is one tap away, the 'travel' part of R is the same for every buyer."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "Whether gain can be measured at all",
-       "bullets": [
-        "You have to assume what counts as valuable to the person.",
-        "A person lingering may have found more than you assumed."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "You have to assume what counts as valuable to the person. The model cannot discover that for you.",
+         "example": "'One point per fact on the card' is an assumption. Someone hunting for pricing values one fact far more."
+        },
+        {
+         "label": "What it misses",
+         "text": "A person lingering may have found more than you assumed. Treat the result as a question to ask, not a verdict.",
+         "example": "A long stay on a thin card might mean they found a hidden detail you did not count."
+        }
        ]
       }
      ],
@@ -768,55 +1442,124 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "What test-retest reliability checks",
-       "bullets": [
-        "[[Test-retest reliability]] checks if people score similarly when they repeat a task a week apart.",
-        "The [[intraclass correlation]] (ICC) is the standard number: 0 is pure [[noise]], 1 is perfect. [s2]",
-        "The '[[reliability paradox]]' is that tasks which show strong group effects often rank individuals poorly. [s1]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Imagine timing someone over 100 metres today and again next week. If the two times are close, and the fastest person stays the fastest, the timing is **trustworthy**. Test-retest reliability asks the same question of a task: do people score similarly when they repeat it?",
+         "example": "Five people do a reaction task twice. Ana 300 then 305, Ben 340 then 335, Cy 380 then 385, Di 420 then 415, Eli 460 then 465. Everyone keeps their place, so this task is reliable."
+        },
+        {
+         "label": "The number",
+         "text": "Scores that repeat well have high [[test-retest reliability]]. It is usually reported as the [[intraclass correlation]] (ICC). 0 is pure [[noise]], 1 is perfect repeatability. [s2]",
+         "example": "Same five people, but the second round comes out Ana 460, Ben 300, Cy 420, Di 340, Eli 380. The order is scrambled, so the ICC would be very low: for ranking people, this task is mostly noise."
+        },
+        {
+         "label": "The surprise",
+         "text": "The '[[reliability paradox]]': tasks that show strong group effects often rank individuals poorly. [s1]",
+         "example": "Picture a task where everyone is 40 to 60 ms slower on hard trials than easy ones. The group effect is rock solid. But if each person's own gap wobbles between 30 and 70 ms from week to week, you cannot use it to rank people."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "Group effects versus individual rankings",
-       "bullets": [
-        "A task can show the same effect in nearly everyone yet have little spread between people, so differences are mostly noise. [s1]",
-        "Hedge et al. found [[Stroop]] and [[flanker]] test-retest ICCs of about .40 to .66. [s1]",
-        "Koo & Li suggest reading .75 and above as good, and below .5 as poor. [s2]"
+       "rungs": [
+        {
+         "label": "A thought picture",
+         "text": "Imagine a class where every child is 150 cm tall, give or take a millimetre of measuring wobble. Height still 'works' as a measurement, but it cannot tell the children apart: the wobble is as big as the differences. A task can be like that.",
+         "example": "Fifty people all show the effect, but the gaps between people (say 40 versus 60 ms) are about the size of one person's week-to-week wobble."
+        },
+        {
+         "label": "What the studies found",
+         "text": "A task can show the same effect in nearly everyone yet have little spread between people, so differences are mostly noise. [s1] Hedge et al. found [[Stroop]] and [[flanker]] test-retest ICCs of about .40 to .66. [s1]"
+        },
+        {
+         "label": "How to read the number",
+         "text": "Koo & Li suggest reading .75 and above as good, and below .5 as poor. [s2] Between the two is a middle zone, so Stroop and flanker, at .40 to .66, sit from poor to middling.",
+         "example": "ICC .82: good. ICC .61: middling. ICC .35: poor."
+        }
        ]
       },
       {
+       "id": "maths",
        "kind": "maths",
        "head": "The intraclass correlation formula",
-       "bullets": [
-        "ICC = [[variance]] between people / (variance between people + error variance). [s2]",
-        "Worked example: between-person variance 80, error 20: ICC = 80 / 100 = .80. Between 20, error 80: ICC = .20.",
-        "There are several ICC forms. Report which one you used."
-       ],
-       "formula": "ICC = variance between people / (variance between people + error variance)"
+       "rungs": [
+        {
+         "label": "1 · Split a score in two",
+         "text": "Every score mixes two things: real differences between people, and wobble. The ICC is the **share of the total spread that is real differences between people**. A share of .80 means 80% of what you see is people genuinely differing.",
+         "example": "Spread between people is 80 units, wobble is 20 units. Total 100. Real share: 80 out of 100 = .80."
+        },
+        {
+         "label": "2 · Measure each part",
+         "text": "ICC = [[variance]] between people / (variance between people + error variance). [s2] The error variance is the wobble, the between-people variance is the real differences.",
+         "example": "Between 80, error 20: ICC = 80 / 100 = .80. Between 20, error 80: ICC = 20 / 100 = .20.",
+         "rungs": [
+          {
+           "label": "Variance in one minute",
+           "text": "Variance is how spread out numbers are. Take each number's distance from the average, square it, then average the squares.",
+           "example": "Numbers 2, 4, 6. Average 4. Distances: -2, 0, 2. Squares: 4, 0, 4. Add: 8. Divide by 3: 2.67."
+          }
+         ]
+        },
+        {
+         "label": "3 · The exact form",
+         "text": "There are several ICC forms. Report which one you used.",
+         "formula": "ICC = variance between people / (variance between people + error variance)"
+        }
+       ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Running the readiness check twice",
-       "bullets": [
-        "If the ICC is below .5, report that measure for teams only, not for individuals.",
-        "Do the same for any new score before showing it to a person."
+       "rungs": [
+        {
+         "label": "The rule in plain words",
+         "text": "Before we show a person a score, we check that the score repeats. We run the readiness check twice and work out a repeatability number from 0 to 1. Under .5, the score is **for teams only**, never for one person.",
+         "example": "Suppose buyers pick cards in an interactive ad. Their 'curiosity score' repeats at .72: fine to show a person. Their 'speed of first pick' repeats at .31: show team averages only."
+        },
+        {
+         "label": "Connected",
+         "text": "If the [[ICC]] is below .5, report that measure for teams only, not for individuals. The cut-off follows Koo & Li reading .5 as poor. [s2] Do the same for any new score before showing it to a person."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Planning a retest group before launch",
-       "bullets": [
-        "Keep a link between each person's two runs, and compute ICC for each score.",
-        "Report the ICC and its range beside the score."
+       "rungs": [
+        {
+         "label": "Who and how",
+         "text": "Pick a group who will do the task twice. Keep a link between each person's two runs (an anonymous ID is enough), or you cannot compare them. Work out the repeatability number for each score separately.",
+         "example": "20 people, IDs P01 to P20. Each run is logged with the ID. Score A and Score B each get their own ICC."
+        },
+        {
+         "label": "What to show",
+         "text": "Report the ICC and its range beside the score. The range is the [[confidence interval]].",
+         "example": "'Curiosity score: ICC .72, 95% interval .45 to .87.'"
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "Reading the interval around a reliability estimate",
-       "bullets": [
-        "Always look at the 95% [[confidence interval]], not just the single estimate. [s2]",
-        "A week apart can mix real learning with noise: the second attempt is not the same test."
+       "rungs": [
+        {
+         "label": "Two warnings",
+         "text": "One number can fool you. An estimate from a small group may be luck, so look at the range around it. And a week is long enough for people to really change, which is not noise.",
+         "example": "An ICC of .60 from 10 people could come with a range from .10 to .88: anywhere from poor to good."
+        },
+        {
+         "label": "Exact",
+         "text": "Always look at the 95% [[confidence interval]], not just the single estimate. [s2] A week apart can mix real learning with noise: the second attempt is not the same test."
+        }
        ]
       }
      ],
@@ -869,52 +1612,104 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Measuring how much noise sits in a score",
-       "bullets": [
-        "The [[standard error of measurement]] (SEM) is the typical wobble in a score from [[noise]] alone, derived from [[reliability]]. [s1]",
-        "The [[minimum detectable change]] (MDC) is a threshold: a smaller change for one person cannot be told from noise. [s1]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Weigh yourself three mornings: 70.2, 70.8, 70.4 kg. Nothing changed, yet the number wobbles. That wobble is what to expect from the **measuring alone**. A change only counts as real if it is bigger than the wobble.",
+         "example": "If your scale wobbles by about half a kilo, a 0.3 kg drop means nothing. A 3 kg drop does."
+        },
+        {
+         "label": "Two named numbers",
+         "text": "The [[standard error of measurement]] (SEM) is the typical wobble in a score from [[noise]] alone, derived from [[reliability]]. [s1] The [[minimum detectable change]] (MDC) is a threshold: a smaller change for one person cannot be told from noise. [s1]",
+         "example": "SEM = 5 points: scores typically wobble about 5 points. MDC = 13.9: one person needs to move about 14 points to count."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "Judging whether a score change is real",
-       "bullets": [
-        "Scores jump around between sessions even when nothing has changed. [s1]",
-        "Using the threshold stops you telling someone they improved when they had a good day."
+       "rungs": [
+        {
+         "label": "The good-day problem",
+         "text": "Scores jump around between sessions even when nothing has changed. [s1] If you told everyone who scored higher that they improved, you would often be praising a good day.",
+         "example": "Sam scores 62 on Monday and 66 on Friday. With a threshold of about 14 points, that is within the wobble: no real change shown."
+        },
+        {
+         "label": "Both directions",
+         "text": "The threshold stops you telling someone they improved when they had a good day. The same wobble works the other way: a bad day can hide a real gain, and a wide threshold means small real gains stay invisible for one person."
+        }
        ]
       },
       {
+       "id": "maths",
        "kind": "maths",
        "head": "The SEM and MDC formulas, worked through",
-       "bullets": [
-        "SEM = [[SD]] × √(1 − [[ICC]]). MDC₉₅ = 1.96 × √2 × SEM. The √2 allows for noise in both scores. [s1]",
-        "Worked example: SD = 10, ICC = .75. SEM = 10 × √.25 = 5. MDC₉₅ = 1.96 × 1.41 × 5 = 13.9.",
-        "So 62 to 66 is not a real change. 62 to 78 is."
-       ],
-       "formula": "SEM = <i>SD</i> × √(1 − ICC)<br>MDC<sub>95</sub> = 1.96 × √2 × SEM"
+       "rungs": [
+        {
+         "label": "1 · How big is the wobble?",
+         "text": "Start with two things you know: how spread out scores are across people (the [[SD]]) and how repeatable they are (the [[ICC]], 0 to 1). The less repeatable, the more of the spread is wobble. [s1]",
+         "example": "SD = 10, ICC = .75. SEM = 10 × √.25 = 10 × .5 = 5.",
+         "formula": "SEM = <i>SD</i> × √(1 − ICC)"
+        },
+        {
+         "label": "2 · Allow for two scores",
+         "text": "A change compares two scores, and each has its own wobble. Two wobbles combine to √2 times one. The 1.96 makes it a 95% cut-off. The √2 allows for noise in both scores. [s1]",
+         "example": "MDC95 = 1.96 × 1.41 × 5 = 13.9.",
+         "formula": "MDC<sub>95</sub> = 1.96 × √2 × SEM"
+        },
+        {
+         "label": "3 · Read a change",
+         "text": "Compare the change with the MDC. Bigger: it is beyond noise at the 95% level. Smaller: you cannot tell it from noise.",
+         "example": "62 to 66 is a change of 4, below 13.9: not a real change. 62 to 78 is 16, above 13.9: real."
+        }
+       ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Setting a change threshold for the pilot",
-       "bullets": [
-        "Run the check twice in week 0 to get the ICC.",
-        "Report the share who changed beyond noise, at team level."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "In our first run with real teams we want to say who changed for real. We run the check twice in week 0 to learn how repeatable it is. That gives us a threshold. Then, at team level, we report the share of people whose before-to-after change beats the threshold.",
+         "example": "A team of 12, threshold 14 points. Three people moved by more than 14, nine did not. We report: 3 of 12 (25%) changed beyond noise."
+        },
+        {
+         "label": "Connected",
+         "text": "The week 0 ICC gives the SEM, the SEM gives the MDC, and the MDC is applied to the [[pilot]]'s before and after scores. Report the share who changed beyond noise, at team level."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Running a retest before the pilot starts",
-       "bullets": [
-        "Keep the [[pilot]]'s before and after on the same version of the task."
+       "rungs": [
+        {
+         "label": "Retest first, keep the task fixed",
+         "text": "Do the retest before the pilot, not during it. Then keep the pilot's before and after on the same version of the task, so a score change is not just a changed task.",
+         "example": "Week 0: run the task twice to measure the wobble. Weeks 1 and 6: same task, same questions. If you edit a question in week 3, the threshold no longer applies."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "How reliability limits the change threshold",
-       "bullets": [
-        "A poor test-retest study means a wide, honest MDC. [s1]",
-        "A 95% threshold is a convention, not a law."
+       "rungs": [
+        {
+         "label": "A noisy test gives a wide threshold",
+         "text": "A poor test-retest study means a wide, honest MDC. [s1] That is the truth about the test, not a flaw to hide. And 95% is a habit, not a law.",
+         "example": "SD = 10. ICC .50: SEM = 10 × √.5 = 7.07, MDC = 1.96 × 1.41 × 7.07 = 19.6. ICC .90: SEM = 10 × √.1 = 3.16, MDC = 1.96 × 1.41 × 3.16 = 8.8."
+        },
+        {
+         "label": "The 95% choice",
+         "text": "A 95% threshold is a convention, not a law. A 90% threshold would use about 1.64 in place of 1.96, and give a smaller MDC but more false alarms."
+        }
        ]
       }
      ],
@@ -964,54 +1759,140 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Chance of spotting a real effect",
-       "bullets": [
-        "For before and after scores on the same people, you use a [[paired t-test]]. [s1]",
-        "The [[effect size]] [[d_z]] is the average change divided by the spread of the changes. [s1]",
-        "[[Statistical power]] of 80% is the usual target."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "You test the same people before and after a training. Scores go up on average. Is that real, or luck? Whether your test can **notice a real improvement** depends on how many people you have and how big the improvement is. The chance of noticing a real effect is called power.",
+         "example": "Five people gain +2, +9, -3, +6, +1. Average: 15 / 5 = +3. But the gains bounce around a lot, so with five people you cannot be sure."
+        },
+        {
+         "label": "Name the pieces",
+         "text": "For before and after scores on the same people, you use a [[paired t-test]]. [s1] The [[effect size]] [[d_z]] is the average change divided by the spread (SD) of the changes. [s1] [[Statistical power]] of 80% is the usual target: an 80% chance to spot the effect if it is real.",
+         "example": "Gains +2, +9, -3, +6, +1: mean 3. Distances from 3: -1, 6, -6, 3, -2. Squares: 1, 36, 36, 9, 4 = 86. Divide by 4: 21.5. SD = 4.64. d_z = 3 / 4.64 = 0.65."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "How effect size drives the number of people",
-       "bullets": [
-        "The smaller the effect, the more people you need, and the need grows with the square.",
-        "Planning before the pilot tells you whether a team of 12 can say anything."
+       "rungs": [
+        {
+         "label": "Small effects need many people",
+         "text": "A big, obvious improvement shows up with a handful of people. A small one hides in the wobble, so you need more people to see it. And the need grows with the **square**: half the effect needs four times the people.",
+         "example": "By the approximate formula below, d_z = 0.8 needs about 12 people, and d_z = 0.4 needs about 49: four times as many."
+        },
+        {
+         "label": "Plan before the pilot",
+         "text": "Planning before the pilot tells you whether a team of 12 can say anything.",
+         "example": "A team of 12 and a medium effect (d_z = 0.5) needs 34 people: not enough, so we plan to say so."
+        }
        ]
       },
       {
+       "id": "maths",
        "kind": "maths",
        "head": "The sample size formula, worked through",
-       "bullets": [
-        "[[Normal approximation]]: n ≈ ((1.96 + 0.84) / d_z)², for [[α]] = .05 [[two-sided]] and 80% power. [s1]",
-        "Worked example: d_z = 0.5 gives (2.8 / 0.5)² = 31.4. The exact paired t-test needs n = 34. For d_z = 0.8: 12.3 by approximation, 15 exact.",
-        "The exact figures are slightly higher because the [[t distribution]] has fatter tails than the normal."
-       ],
-       "formula": "<i>d</i><sub>z</sub> = mean change / <i>SD</i> of the changes<br><i>n</i> ≈ ((<i>z</i><sub>1−α/2</sub> + <i>z</i><sub>power</sub>) / <i>d</i><sub>z</sub>)<sup>2</sup> + a small correction"
+       "rungs": [
+        {
+         "label": "1 · The effect size",
+         "text": "Take each person's change, average the changes, and divide by the SD of those changes. [s1] This measures the change in 'wobble units'.",
+         "example": "Mean change 3, SD of changes 6: d_z = 3 / 6 = 0.5.",
+         "formula": "<i>d</i><sub>z</sub> = mean change / <i>SD</i> of the changes"
+        },
+        {
+         "label": "2 · Turn it into people",
+         "text": "Using the [[normal approximation]]: n ≈ ((1.96 + 0.84) / d_z)², for [[α]] = .05 [[two-sided]] and 80% power. [s1] The 1.96 sets the false-alarm rate and the 0.84 sets the 80% power.",
+         "example": "d_z = 0.5: (2.8 / 0.5)² = 5.6² = 31.4. d_z = 0.8: (2.8 / 0.8)² = 3.5² = 12.25, about 12.3.",
+         "formula": "<i>n</i> ≈ ((<i>z</i><sub>1−α/2</sub> + <i>z</i><sub>power</sub>) / <i>d</i><sub>z</sub>)<sup>2</sup> + a small correction",
+         "rungs": [
+          {
+           "label": "What 1.96 and 0.84 mean",
+           "text": "They are cut-offs on the bell curve. 95% of a bell curve lies within 1.96 spreads of the middle. A point 0.84 spreads above the middle has 80% of the curve below it."
+          }
+         ]
+        },
+        {
+         "label": "3 · Exact answers are a bit higher",
+         "text": "The exact paired t-test needs n = 34 for d_z = 0.5 and 15 for d_z = 0.8. The exact figures are slightly higher because the [[t distribution]] has fatter tails than the normal.",
+         "example": "31.4 becomes 34. 12.3 becomes 15."
+        }
+       ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Sample sizes for team-sized groups",
-       "bullets": [
-        "About 15 people are needed for a large change (d_z = 0.8) and about 34 for a medium one (d_z = 0.5).",
-        "So for teams of 12, report plain before and after numbers and say the study cannot confirm small effects."
+       "rungs": [
+        {
+         "label": "Our rule for small teams",
+         "text": "About 15 people are needed to see a large change and about 34 for a medium one. A team of 12 is below both. So for teams of 12 we show plain before and after numbers and say the study **cannot confirm small effects**.",
+         "example": "A team of 12: before average 54, after 61. We print '54 then 61' and 'too few people to confirm'."
+        },
+        {
+         "label": "Connected",
+         "text": "'Large' here is d_z = 0.8 (15 people) and 'medium' is d_z = 0.5 (34 people). [s1]"
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Choosing the smallest change worth detecting",
-       "bullets": [
-        "Pool several teams if one team is too small."
+       "rungs": [
+        {
+         "label": "Pick the smallest change that matters",
+         "text": "Decide the smallest improvement that would matter, before you count people. That fixes the effect size you plan for. If one team is too small, pool several teams.",
+         "example": "Smallest change worth knowing: d_z = 0.5, which needs 34 people. Three teams of 12 pooled give 36."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "Effect size estimates from small studies",
-       "bullets": [
-        "'Medium' is [[Cohen's convention]], not a fact about your training. [s1]",
-        "A study that is too small can miss a real effect, and say so."
+       "rungs": [
+        {
+         "label": "Words are rules of thumb",
+         "text": "Small, medium and large are rules of thumb. Your training may behave differently. And a study with too few people can miss a real effect: 'no change found' does not mean 'no change'."
+        },
+        {
+         "label": "Exact",
+         "text": "'Medium' is [[Cohen's convention]], not a fact about your training. [s1] A study that is too small can miss a real effect, and say so.",
+         "example": "12 people and a true d_z of 0.5: power is well under 80%, so a 'no significant change' result says little."
+        }
        ]
+      },
+      {
+       "id": "recap",
+       "kind": "recap",
+       "head": "Large and medium effects side by side",
+       "recap": {
+        "cols": [
+         "Large change (d_z 0.8)",
+         "Medium change (d_z 0.5)"
+        ],
+        "rows": [
+         [
+          "People needed, approximate formula",
+          "12.3",
+          "31.4"
+         ],
+         [
+          "People needed, exact paired t-test",
+          "15",
+          "34"
+         ],
+         [
+          "Can a team of 12 confirm it?",
+          "Not quite: needs 15",
+          "No: needs 34"
+         ]
+        ]
+       }
       }
      ],
      "terms": {
@@ -1071,54 +1952,108 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Tracking mastery probability after each answer",
-       "bullets": [
-        "[[Bayesian knowledge tracing]] (BKT) updates that [[probability]] after every answer. [s1]",
-        "It allows for a lucky [[guess]] and a [[slip]]: knowing it but getting it wrong. [s1]",
-        "Each practice step also gives a chance to learn."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "A tutor wants to know whether you have learned a skill, but can only see your answers. Each answer is a clue, not proof. A right answer could be a lucky guess. A wrong one could be a slip. So the tutor keeps a running **chance that you know it** and nudges it after every answer.",
+         "example": "Skill: 'the height of a ramp'. Before any answer the tutor is 40% sure you know it. You answer right: now about 75%. Had you answered wrong instead: about 8%."
+        },
+        {
+         "label": "Named",
+         "text": "[[Bayesian knowledge tracing]] (BKT) updates that [[probability]] after every answer. [s1] It allows for a lucky [[guess]] and a [[slip]]: knowing it but getting it wrong. [s1] Each practice step also gives a chance to learn.",
+         "example": "Guess .20: one in five people who do not know it still get it right. Slip .10: one in ten who do know it still get it wrong."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "Guessing and belief after a correct answer",
-       "bullets": [
-        "After a correct answer belief rises, but a guess could explain it.",
-        "After a wrong one belief falls, but they might have slipped. [s1]",
-        "Evidence adds up across answers, which one answer never does alone."
+       "rungs": [
+        {
+         "label": "One answer is never enough",
+         "text": "After a correct answer belief rises, but a guess could explain it. After a wrong one belief falls, but they might have slipped. [s1] So no single answer settles it.",
+         "example": "Three right answers in a row are much harder to explain by guessing: .20 × .20 × .20 = .008."
+        },
+        {
+         "label": "Evidence adds up",
+         "text": "Evidence adds up across answers, which one answer never does alone. Each answer shifts belief from wherever it stands.",
+         "example": "Start .40. After a right answer, .79. After a second right answer, .95: .79 × .9 = .711 and .21 × .2 = .042, so .711 / .753 = .944, then add the learning step to reach about .95."
+        }
        ]
       },
       {
+       "id": "maths",
        "kind": "maths",
        "head": "Bayes' update and the learning step",
-       "bullets": [
-        "s is the slip chance, g the guess chance, T the chance of learning on each step. [s1]",
-        "Worked example: [[P(L)]] = .40, s = .10, g = .20, T = .15. After a right answer: .40×.90 / (.40×.90 + .60×.20) = .36 / .48 = .75. Add learning: .75 + .25×.15 = .79.",
-        "After a wrong answer from the same start: .04 / (.04 + .48) = .08. Add learning: .08 + .92×.15 = .22."
-       ],
-       "formula": "<i>P</i>(<i>L</i> | right) = <i>P</i>(<i>L</i>)(1 − <i>s</i>) / [ <i>P</i>(<i>L</i>)(1 − <i>s</i>) + (1 − <i>P</i>(<i>L</i>)) <i>g</i> ]<br><i>P</i>(<i>L</i><sub>next</sub>) = <i>P</i>(<i>L</i> | answer) + (1 − <i>P</i>(<i>L</i> | answer)) × <i>T</i>"
+       "rungs": [
+        {
+         "label": "1 · Name the dials",
+         "text": "Three dials. s (slip): the chance of getting it wrong even if you know it. g (guess): the chance of getting it right even if you do not. T: the chance of learning the skill at each practice step. [s1]",
+         "example": "s = .10, g = .20, T = .15, and a starting belief of .40."
+        },
+        {
+         "label": "2 · After a right answer",
+         "text": "Ask: of all the ways to get it right, what share come from people who know it? Knowers who answer right: P(L) × (1 − s). Non-knowers who guess right: (1 − P(L)) × g. The belief is the knowers' share. [s1]",
+         "example": ".40 × .90 = .36. .60 × .20 = .12. Total .48. .36 / .48 = .75.",
+         "formula": "<i>P</i>(<i>L</i> | right) = <i>P</i>(<i>L</i>)(1 − <i>s</i>) / [ <i>P</i>(<i>L</i>)(1 − <i>s</i>) + (1 − <i>P</i>(<i>L</i>)) <i>g</i> ]"
+        },
+        {
+         "label": "3 · After a wrong answer",
+         "text": "Same idea with the wrong answers: knowers who slip, P(L) × s, against non-knowers who miss, (1 − P(L)) × (1 − g).",
+         "example": ".40 × .10 = .04. .60 × .80 = .48. .04 / (.04 + .48) = .04 / .52 = .08.",
+         "formula": "<i>P</i>(<i>L</i> | wrong) = <i>P</i>(<i>L</i>) <i>s</i> / [ <i>P</i>(<i>L</i>) <i>s</i> + (1 − <i>P</i>(<i>L</i>))(1 − <i>g</i>) ]"
+        },
+        {
+         "label": "4 · Add the chance to learn",
+         "text": "Whatever the answer, practising can teach. Add T times the part not yet known. [s1]",
+         "example": "After right: .75 + .25 × .15 = .79. After wrong: .08 + .92 × .15 = .22.",
+         "formula": "<i>P</i>(<i>L</i><sub>next</sub>) = <i>P</i>(<i>L</i> | answer) + (1 − <i>P</i>(<i>L</i> | answer)) × <i>T</i>"
+        }
+       ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Mastery estimates across the physics lesson",
-       "bullets": [
-        "In the loop-the-loop lesson, a learner meets a ramp's height, then a loop's radius, then a combination.",
-        "Stop when the probability passes a set level, say .95."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "In the loop-the-loop lesson, a learner meets a ramp's height, then a loop's radius, then a combination of both. We keep a mastery chance for each skill. We stop teaching a skill when its chance passes a set level, say .95.",
+         "example": "Ramp height: .40, then .79, then .95 after two right answers. Stop there and move on to the loop's radius."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Tagging questions and setting starting values",
-       "bullets": [
-        "Start with fixed, sensible slip, guess and learn values, and write them down."
+       "rungs": [
+        {
+         "label": "Tag, then set and record",
+         "text": "Tag every question with the one skill it tests, or the tutor cannot tell which belief to move. Start with fixed, sensible slip, guess and learn values, and write them down.",
+         "example": "Question 7, 'which ramp is taller?', is tagged 'ramp height'. Slip .10, guess .20, learn .15 for every skill at first, kept in one settings table."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "Estimating slip, guess and learn rates",
-       "bullets": [
-        "Fixed values are an [[assumption]]. Say so.",
-        "The model treats skills as separate, which they rarely are."
+       "rungs": [
+        {
+         "label": "Numbers that are our choice",
+         "text": "Slip, guess and learn values are chosen by us, not measured. And the model treats skills as separate, while real skills lean on each other.",
+         "example": "Ramp height and loop radius both need 'a bigger number means more'. Someone shaky on one is probably shaky on the other, yet the model updates them apart."
+        },
+        {
+         "label": "Exact",
+         "text": "Fixed values are an [[assumption]]. Say so. The model treats skills as separate, which they rarely are. Estimating the rates properly needs real answer data.",
+         "example": "Change g from .20 to .30 for the same right answer: .36 / (.36 + .60 × .30) = .36 / .54 = .67, not .75."
+        }
        ]
       }
      ],
@@ -1169,53 +2104,128 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Learning rate and choice randomness per person",
-       "bullets": [
-        "These models describe how someone adjusts their expectations after outcomes: the [[learning rate]]. [s2]",
-        "They also describe how expectations become choices through the [[softmax]] '[[temperature]]'. [s2]",
-        "Together they give a 'learn fast, explore little' style of fingerprint."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Picture choosing between two lunch spots. After each meal you update how good you think the place is. Two habits are personal: how far one meal moves your opinion, and how often you still try the other spot instead of the best one. Those two habits make a **fingerprint** of how someone learns from outcomes.",
+         "example": "Priya has one great meal and her rating jumps a lot. Sam's rating moves only a little. Different learning speeds. Priya always goes to her top spot. Sam sometimes tries the other. Different exploring."
+        },
+        {
+         "label": "Named",
+         "text": "These models describe how someone adjusts their expectations after outcomes: the [[learning rate]]. [s2] They also describe how expectations become choices through the [[softmax]] '[[temperature]]'. [s2] Together they give a 'learn fast, explore little' style of fingerprint.",
+         "example": "Fast learner who rarely explores. Slow learner who explores a lot. Those are two different fingerprints."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "How expected value shifts after each result",
-       "bullets": [
-        "Value moves toward the latest result by a fraction. A higher learning rate makes bigger jumps. [s2]",
-        "Softmax picks in proportion to value, so people still try worse options now and then. [s2]"
+       "rungs": [
+        {
+         "label": "Opinion moves toward the result",
+         "text": "Your value for an option moves toward the latest result by a fraction of the gap. A higher learning rate makes bigger jumps. [s2]",
+         "example": "Value 0.5, result 1, so the gap is 0.5. At rate .5: new value .75. At rate .1: new value .55."
+        },
+        {
+         "label": "Choices stay a little random",
+         "text": "Softmax picks in proportion to value, so people still try worse options now and then. [s2]",
+         "example": "Option A is rated .65 and B .40. A is picked most of the time, but B still gets some picks."
+        }
        ]
       },
       {
+       "id": "maths",
        "kind": "maths",
-       "head": "The value update and softmax choice rule",
-       "bullets": [
-        "[[Q]] ← Q + [[α]](r − Q). The choice chance is e^(βQ) for that option, divided by the sum over all options. [s2]",
-        "Worked example: Q = 0.5, α = 0.3, [[reward]] r = 1: new Q = 0.5 + 0.3×0.5 = 0.65.",
-        "With β = 2, Q_A = .65, Q_B = .40: P(A) = e^1.3 / (e^1.3 + e^0.8) = .62. With β = 5, P(A) = .78. With β = 0, it is .50."
-       ],
-       "formula": "<i>Q</i> ← <i>Q</i> + <i>α</i> × (<i>r</i> − <i>Q</i>)<br><i>P</i>(<i>a</i>) = <i>e</i><sup><i>β</i><i>Q</i><sub><i>a</i></sub></sup> / Σ<sub><i>b</i></sub> <i>e</i><sup><i>β</i><i>Q</i><sub><i>b</i></sub></sup>"
+       "head": "The value update",
+       "rungs": [
+        {
+         "label": "How an opinion moves",
+         "text": "New value = old value + learning rate × (result − old value). Here Q is your current opinion of an option, α the learning rate and r the result, the [[reward]]. [s2]",
+         "example": "Q = 0.5, α = 0.3, r = 1. Gap: 1 − 0.5 = 0.5. Step: 0.3 × 0.5 = 0.15. New Q = 0.65.",
+         "formula": "<i>Q</i> ← <i>Q</i> + <i>α</i> × (<i>r</i> − <i>Q</i>)"
+        }
+       ]
       },
       {
+       "id": "maths2",
+       "kind": "maths",
+       "head": "The softmax choice rule, piece by piece",
+       "unpack": {
+        "formula": "P(a) = e<sup>βQ<sub>a</sub></sup> / Σ<sub>b</sub> e<sup>βQ<sub>b</sub></sup>",
+        "parts": [
+         {
+          "t": "P(a)",
+          "plain": "The chance of picking option a. It is a number from 0 to 1.",
+          "example": "P(A) = .62 means A is picked 62 times in 100 similar choices."
+         },
+         {
+          "t": "β",
+          "plain": "A dial for how decisive the person is. Bigger β: sticks to the best option. β = 0: a coin flip.",
+          "example": "Q_A = .65, Q_B = .40. β = 0 gives P(A) = .50. β = 2 gives .62. β = 5 gives .78.",
+          "more": {
+           "t": "temperature",
+           "plain": "The same dial flipped over: temperature is about 1 / β. High temperature means more random choices."
+          }
+         },
+         {
+          "t": "e",
+          "plain": "A fixed number, about 2.718. e to the power x grows fast as x grows, so higher values get much bigger shares, and no option ever gets zero.",
+          "example": "e^0 = 1, e^1 = 2.7, e^2 = 7.4."
+         },
+         {
+          "t": "Σ",
+          "plain": "Add up over every option. Dividing by that total makes all the chances add to 1.",
+          "example": "β = 2: e^1.3 = 3.67 and e^0.8 = 2.23. Total 5.90. P(A) = 3.67 / 5.90 = .62 and P(B) = .38."
+         }
+        ]
+       }
+      },
+      {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Budget choices that pay off differently",
-       "bullets": [
-        "In a consequence scene, the fitted learning rate would say whether someone adapts fast or clings to their first idea.",
-        "Only trust it if our own test-retest [[ICC]] passes .5."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "In a consequence scene, a viewer chooses between options that pay off differently. The fitted learning rate would say whether someone adapts fast or clings to their first idea. But we only trust it if our own repeat test says it repeats.",
+         "example": "Suppose three budget cards, and card B pays well from round 3. A fast learner moves to B by round 4. A slow learner is still on card A in round 8."
+        },
+        {
+         "label": "Connected",
+         "text": "Only trust it if our own test-retest [[ICC]] passes .5. Below that, report at team level only."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Simple behavioural measures before fitted ones",
-       "bullets": [
-        "For instance, the share of switches after a loss is easy to compute and explain."
+       "rungs": [
+        {
+         "label": "Count something simple first",
+         "text": "Before fitting a model, count something simple. For instance, the share of switches after a loss is easy to compute and easy to explain.",
+         "example": "A viewer has 5 losses and switches card after 3 of them: 3 / 5 = 60% switch after a loss."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "Test-retest reliability of these parameters",
-       "bullets": [
-        "Schaaf et al. (2024) found [[reinforcement-learning]] [[parameter]]s generally had poor [[test-retest reliability]]. [s1]",
-        "Use them for group effects and ideas, not for judgements about one person."
+       "rungs": [
+        {
+         "label": "Same person, different number",
+         "text": "These fitted numbers often do not repeat well: the same person tested twice can get a different learning rate. So they suit describing groups, and are shaky for judging one person.",
+         "example": "Ana's learning rate comes out .6 in week 1 and .2 in week 2. Which one is 'Ana'?"
+        },
+        {
+         "label": "Exact",
+         "text": "Schaaf et al. (2024) found [[reinforcement-learning]] [[parameter]]s generally had poor [[test-retest reliability]]. [s1] Use them for group effects and ideas, not for judgements about one person."
+        }
        ]
       }
      ],
@@ -1274,52 +2284,104 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Picking the next question from answers so far",
-       "bullets": [
-        "It chooses the [[item]] with the most [[Fisher information]] at the current ability [[estimate]]. [s1]",
-        "The result is that fewer, better-aimed questions give the same [[precision]]. [s2]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Think of a high-jump coach. A bar you always clear teaches nothing, and neither does one you never clear. The best next jump is one you might make or miss. An adaptive test does this with questions: it picks each next one to be neither too easy nor too hard for you **right now**.",
+         "example": "Someone answers three easy questions right. The test jumps to a medium one, then a harder one, instead of asking a fourth easy one."
+        },
+        {
+         "label": "Named",
+         "text": "It chooses the [[item]] with the most [[Fisher information]] at the current ability [[estimate]]. [s1] The result is that fewer, better-aimed questions give the same [[precision]]. [s2]",
+         "example": "Instead of the same fixed set for everyone, each person gets a shorter set aimed at their level."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "Which questions carry the most information",
-       "bullets": [
-        "Four easy ones right, then a fifth easy one: almost no new information.",
-        "Information peaks where the chance of a right answer is near 50%. [s1]"
+       "rungs": [
+        {
+         "label": "Predictable answers teach little",
+         "text": "Four easy ones right, then a fifth easy one: almost no new information, because you already expect the answer to be right.",
+         "example": "If you are 90% sure a person will get it right, a right answer barely moves your view. A 50-50 question moves it most."
+        },
+        {
+         "label": "The 50% sweet spot",
+         "text": "Information peaks where the chance of a right answer is near 50%. [s1]",
+         "example": "With a = 1.5, a question at P = .5 gives .56 and one at P = .9 gives .20: about a third as much."
+        }
        ]
       },
       {
+       "id": "maths",
        "kind": "maths",
        "head": "Fisher information and standard error, worked through",
-       "bullets": [
-        "I = a² × P × (1 − P). [[SE(θ)]] = 1 / √(sum of I over answered items). [s1]",
-        "Worked example: a = 1.5. At P = .5: I = 2.25 × .25 = .56. At P = .9: 2.25 × .09 = .20.",
-        "Four items at P = .5 sum to 2.25. SE = 1 / √2.25 = 0.67."
-       ],
-       "formula": "<i>I</i>(<i>θ</i>) = <i>a</i><sup>2</sup> × <i>P</i>(<i>θ</i>) × (1 − <i>P</i>(<i>θ</i>))<br>SE(<i>θ</i>) = 1 / √(Σ <i>I</i><sub><i>i</i></sub>(<i>θ</i>))"
+       "rungs": [
+        {
+         "label": "1 · Information from one question",
+         "text": "How much one question teaches you: a² × P × (1 − P). Here a says how sharply the question separates stronger from weaker people, and P is the chance this person answers right. [s1]",
+         "example": "a = 1.5, so a² = 2.25. At P = .5: 2.25 × .25 = .56. At P = .9: 2.25 × .09 = .20.",
+         "formula": "<i>I</i>(<i>θ</i>) = <i>a</i><sup>2</sup> × <i>P</i>(<i>θ</i>) × (1 − <i>P</i>(<i>θ</i>))"
+        },
+        {
+         "label": "2 · Add up, then turn into an error",
+         "text": "Information adds across the answered items. The uncertainty left is [[SE(θ)]] = 1 / √(sum of I). More information, smaller error. [s1]",
+         "example": "Four items at P = .5 sum to 4 × .5625 = 2.25. SE = 1 / √2.25 = 1 / 1.5 = 0.67.",
+         "formula": "SE(<i>θ</i>) = 1 / √(Σ <i>I</i><sub><i>i</i></sub>(<i>θ</i>))"
+        },
+        {
+         "label": "3 · What more items buy",
+         "text": "Doubling the number of equally good items cuts the error by a factor of √2, not 2. So aim every question well rather than just asking more.",
+         "example": "Eight items at P = .5: sum 4.5. SE = 1 / √4.5 = 1 / 2.12 = 0.47, compared with 0.67 for four."
+        }
+       ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Fewer tasks chosen to match each person",
-       "bullets": [
-        "A future readiness check could pick the next task to match the person.",
-        "It needs a calibrated [[item bank]] first."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "A future readiness check could pick the next task to match the person, so each person does fewer tasks. It needs a calibrated pool of tasks first: one where the difficulty of each was measured from real answers.",
+         "example": "Instead of every buyer doing all 12 tasks, one who clears the first two easy ones jumps straight to the harder ones."
+        },
+        {
+         "label": "Connected",
+         "text": "It needs a calibrated [[item bank]] first."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Writing items spread across difficulty",
-       "bullets": [
-        "Aim for items spread across difficulty."
+       "rungs": [
+        {
+         "label": "Spread the difficulty",
+         "text": "Aim for items spread across difficulty, so there is always a good next question whether someone is strong or weak.",
+         "example": "Ten items: 3 easy, 4 medium, 3 hard, rather than 10 medium."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "Calibrated items and the respondents needed",
-       "bullets": [
-        "See [[item response theory]]: the difficulty and discrimination values have to come from data.",
-        "Until then, use it to design the test, not to run it live."
+       "rungs": [
+        {
+         "label": "Numbers must come from people",
+         "text": "How hard each question is, and how sharply it separates people, has to be measured from many real answers. Until you have them, you are only guessing which question is 'medium'."
+        },
+        {
+         "label": "Exact",
+         "text": "See [[item response theory]]: the difficulty and discrimination values have to come from data. Until then, use it to design the test, not to run it live."
+        }
        ]
       }
      ],
@@ -1382,53 +2444,161 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Personal baselines alongside a shared effect",
-       "bullets": [
-        "A [[mixed-effects model]] lets each person, and each team, have their own starting level. [s1]",
-        "It copes with uneven numbers of answers per person. [s1]",
-        "A person's own offset is a [[random effect]]; the design change is a [[fixed effect]]."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Some people read fast and some read slowly, whatever you show them. A good model gives **each person their own starting speed**, then looks for the effect of your change on top of that. The same idea works for teams: each team can start from its own level too.",
+         "example": "Maya usually takes 15 seconds on a card. Dev usually takes 25. A new wording cuts about 3 seconds off for both. The model sees that: 12 and 22, each person's own level minus the same 3."
+        },
+        {
+         "label": "Connected",
+         "text": "A [[mixed-effects model]] lets each person, and each team, have their own starting level. [s1] It also copes with uneven numbers of answers per person. [s1] Nobody has to answer the same number of times for the model to work.",
+         "example": "Maya answers 5 cards, Dev answers 2, Ana answers 8. That is 15 answers from 3 people. Each person's own average is estimated from their own answers, however few or many they gave."
+        },
+        {
+         "label": "Two kinds of effect",
+         "text": "A person's own offset from the average is a [[random effect]]. The design change you want to measure is a [[fixed effect]]. Fixed means the same for everyone: version B is 3 seconds faster for all. Random means it differs by person, like Dev being 5 seconds slower than average."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "Repeated answers from the same person",
-       "bullets": [
-        "Some people are just slower or more cautious. Treating every answer as [[independent]] counts that habit many times over. [s1]",
-        "The model estimates the effect after allowing for each person's own level."
+       "rungs": [
+        {
+         "label": "The double-counting problem",
+         "text": "If one cautious person gives you ten slow answers, you have **one cautious person, not ten**. Treat the ten as strangers and you feel far surer than you should.",
+         "example": "You collect 20 answers: 10 from Dev and 10 from Maya. If you count them as 20 separate people, your result looks like 20 voices. It is really 2 voices, each repeated."
+        },
+        {
+         "label": "Connected",
+         "text": "Some people are just slower or more cautious. Treating every answer as [[independent]] counts that habit many times over. [s1] The model estimates the effect after allowing for each person's own level."
+        }
        ]
       },
       {
+       "id": "maths",
+       "kind": "maths",
+       "head": "The model equation in words",
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Every time you measure is built from four pieces added together: a **starting level** for everyone, the **effect of the version** shown, the **person's own quirk**, and **leftover chance**. Next, you tap each symbol to see what it stands for.",
+         "example": "A reading time of 23 seconds = 20 (everyone's start) − 3 (version B helps) + 6 (this reader is slow) + 0 (no chance wobble this time)."
+        }
+       ]
+      },
+      {
+       "id": "maths2",
        "kind": "maths",
        "head": "The model equation, term by term",
-       "bullets": [
-        "y_ij is answer j from person i. β₀ is the [[baseline]], β₁ the effect of x, u_i the person's offset, e_ij [[noise]]. [s1]",
-        "Worked example: baseline 20 s, version B effect β₁ = −3 s, a slow reader with u = +6: version B gives 20 − 3 + 6 = 23 s, plus noise.",
-        "Without the u term, that person's slowness would be mistaken for noise and the effect would look less certain than it is."
-       ],
-       "formula": "<i>y</i><sub><i>ij</i></sub> = <i>β</i><sub>0</sub> + <i>β</i><sub>1</sub><i>x</i><sub><i>ij</i></sub> + <i>u</i><sub><i>i</i></sub> + <i>e</i><sub><i>ij</i></sub>"
+       "unpack": {
+        "formula": "<i>y</i><sub>ij</sub> = β₀ + β₁<i>x</i> + <i>u</i><sub>i</sub> + <i>e</i><sub>ij</sub>",
+        "parts": [
+         {
+          "t": "y",
+          "plain": "The measurement itself: answer number j from person number i. [s1] The little i and j are just counters.",
+          "example": "Person 3's second answer: 21 seconds."
+         },
+         {
+          "t": "β₀",
+          "plain": "The [[baseline]]: the typical level before anything changes. [s1]",
+          "example": "20 seconds for version A."
+         },
+         {
+          "t": "β₁",
+          "plain": "The effect of the change you test. x says which version was shown (0 for A, 1 for B), so β₁ is the shift B causes. [s1]",
+          "example": "β₁ = −3 seconds: B is 3 seconds quicker."
+         },
+         {
+          "t": "u",
+          "plain": "This person's own offset from the average, the [[random effect]]. [s1]",
+          "example": "A slow reader has u = +6 seconds."
+         },
+         {
+          "t": "e",
+          "plain": "[[noise]]: everything else that moves a single answer, such as a distraction. [s1]",
+          "example": "This one answer came out 1 second quicker than predicted: e = −1."
+         }
+        ]
+       }
       },
       {
+       "id": "maths3",
+       "kind": "maths",
+       "head": "Worked example: a slow reader on version B",
+       "rungs": [
+        {
+         "label": "1 · Predict from the baseline",
+         "text": "Start from the baseline: 20 seconds. Version A for an average reader would be 20.",
+         "example": "20 s"
+        },
+        {
+         "label": "2 · Add the effect and the person",
+         "text": "Version B adds β₁ = −3, and this slow reader adds u = +6.",
+         "example": "20 − 3 + 6 = 23 s, plus noise."
+        },
+        {
+         "label": "3 · Why the person term matters",
+         "text": "Without the u term, the model would predict 17 s for every reader on B (20 − 3). This reader's 6 extra seconds would be dumped into noise, making the effect look **less certain than it is**. [s1]",
+         "example": "Prediction with u: 23. Without u: 17. Gap of 6 s mistaken for chance."
+        }
+       ]
+      },
+      {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Comparing two ad versions with personal pace",
-       "bullets": [
-        "In a wisker [[A/B test]], each buyer opens several cards.",
-        "The model gives an honest range for the difference between versions."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "A buyer opens several cards in one wisker. Some buyers are quick and some are careful. We want to know if version B beats version A, **without being fooled by who happened to see which**."
+        },
+        {
+         "label": "Connected",
+         "text": "In a wisker [[A/B test]], each buyer opens several cards. The model gives an honest range for the difference between versions, with each buyer's own pace allowed for.",
+         "example": "Imagine the model says B is faster by between 1 and 5 seconds. That range, not a single number, is what we report. If it ran from −1 to 5, we could not yet say B wins."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Recording person IDs and randomising versions",
-       "bullets": [
-        "[[Randomise]] which version a person sees, once per person."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Two jobs before launch. First, tag every answer with who gave it, so the model knows which answers belong together. Second, decide by chance, **once per person**, which version they see.",
+         "example": "Buyer 41 gets version B by a coin flip. Every card they open shows B. Their next visit still shows B."
+        },
+        {
+         "label": "Connected",
+         "text": "[[randomise]] which version a person sees, once per person. That keeps hidden differences between people from favouring one version, and it keeps each person's answers under one version."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "Fitting random effects on small samples",
-       "bullets": [
-        "Start simple: one [[random intercept]] per person. [s1]",
-        "Check the model's warnings, and report the range, not only the estimate."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "With few people, a fancy model can have more moving parts than your data can support. **Keep it simple first** and be honest about how unsure you are."
+        },
+        {
+         "label": "Start simple",
+         "text": "Start simple: one [[random intercept]] per person. [s1] That is just a separate starting level for each person, and nothing more.",
+         "example": "Reading time = baseline + effect + the person's own level + noise. No extra layers yet."
+        },
+        {
+         "label": "Check and report",
+         "text": "Check the model's warnings, and report the range, not only the estimate. Treat a warning as a sign the model is asking for more data than you have."
+        }
        ]
       }
      ],
@@ -1482,52 +2652,112 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Comparing change in two groups over time",
-       "bullets": [
-        "What is left after subtracting the shared [[trend]] is the [[estimate]] of the effect. [s1]",
-        "The group that gets the change is '[[treated]]'; the other is the [[comparison group]]."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "You train one team and their scores rise. But scores might have risen anyway, from practice or an easier month. So also watch a team that was **not** trained, and see how much more your trained team improved.",
+         "example": "Trained team: 50 → 62. Untrained team: 50 → 56. Both rose. The trained team rose 6 points more."
+        },
+        {
+         "label": "Connected",
+         "text": "The group that gets the change is '[[treated]]'; the other is the [[comparison group]]. What is left after subtracting the shared [[trend]] is the [[estimate]] of the effect. [s1]"
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "Removing a shared trend from a before-and-after",
-       "bullets": [
-        "Subtracting the comparison group's [[drift]] removes movement shared by both groups. [s1]",
-        "It rests on the [[parallel trends]] [[assumption]]. [s1]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "A before-and-after on one team can't tell training from time passing. A second team gives you a picture of **what time alone does**. Take that away and what remains is the training.",
+         "example": "Everyone gains 6 points over the month just from getting used to the task. Training adds 6 more for one team."
+        },
+        {
+         "label": "Connected",
+         "text": "Subtracting the comparison group's [[drift]] removes movement shared by both groups. [s1] It rests on the [[parallel trends]] [[assumption]]: without the training, both groups would have moved the same way. [s1]"
+        }
        ]
       },
       {
+       "id": "maths",
        "kind": "maths",
        "head": "The difference-in-differences formula",
-       "bullets": [
-        "[[DiD]] = (after_T − before_T) − (after_C − before_C). [s1]",
-        "Worked example: trained 50 → 62 (+12). Comparison 50 → 56 (+6). DiD = 12 − 6 = 6.",
-        "So 6 of the 12 points are plausibly due to the training, and 6 to drift."
-       ],
-       "formula": "DiD = (<i>after</i><sub>T</sub> − <i>before</i><sub>T</sub>) − (<i>after</i><sub>C</sub> − <i>before</i><sub>C</sub>)"
+       "rungs": [
+        {
+         "label": "1 · Change in the trained group",
+         "text": "Take the after score and subtract the before score.",
+         "example": "62 − 50 = +12"
+        },
+        {
+         "label": "2 · Change in the comparison group",
+         "text": "Do the same sum for the team that was not trained. This is the drift you are going to remove.",
+         "example": "56 − 50 = +6"
+        },
+        {
+         "label": "3 · Subtract the two changes",
+         "text": "Take the comparison change away from the trained change. What is left is the part plausibly due to training.",
+         "example": "12 − 6 = 6. So 6 of the 12 points are plausibly due to the training, and 6 to drift."
+        },
+        {
+         "label": "The exact form",
+         "text": "The two sums, written as one formula. [s1] The name says it: a difference (after minus before) of differences between groups. [[DiD]] is short for that.",
+         "example": "(62 − 50) − (56 − 50) = 12 − 6 = 6",
+         "formula": "DiD = (<i>after</i><sub>T</sub> − <i>before</i><sub>T</sub>) − (<i>after</i><sub>C</sub> − <i>before</i><sub>C</sub>)"
+        }
+       ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Staggering the start across the team",
-       "bullets": [
-        "Between weeks 1 and 3, the second half is the comparison group.",
-        "Report it as [[descriptive evidence]] at team level, not proof of cause."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Don't start everyone at once. Start half the team in week 1 and the other half in week 3. In between, the second half hasn't started, so they are your **untrained comparison**.",
+         "example": "Weeks 1 to 3: first half is training, second half is waiting. Compare how each half's scores change over those two weeks."
+        },
+        {
+         "label": "Connected",
+         "text": "Between weeks 1 and 3, the second half is the comparison group. Report it as [[descriptive evidence]] at team level, not proof of cause. It shows what happened, and it does not rule out other explanations."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Two baselines and fair group assignment",
-       "bullets": [
-        "Assign who starts first without choosing the keenest people."
+       "rungs": [
+        {
+         "label": "Fair assignment",
+         "text": "Assign who starts first without choosing the keenest people. If the eager ones go first, they might have improved faster anyway.",
+         "example": "Draw names from a hat. Don't let people volunteer for week 1."
+        },
+        {
+         "label": "Two baselines",
+         "text": "Measure everyone twice before anyone starts. Two early points show whether both groups were already moving at the same pace. That check matters in the next section."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "The parallel-trends assumption behind the estimate",
-       "bullets": [
-        "If the trained group was already improving faster, the estimate is too big. [s1]",
-        "With two [[baseline]]s you can at least check the trends look parallel before the start."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "The method assumes both teams would have moved the same way with no training. If one team was **already improving faster**, that head start gets credited to the training.",
+         "example": "Trained team was already gaining 4 points a period before training. Comparison team gained 1. That gap of 3 points is not the training's doing."
+        },
+        {
+         "label": "Connected",
+         "text": "If the trained group was already improving faster, the estimate is too big. [s1] With two [[baseline]]s you can at least check the trends look parallel before the start.",
+         "example": "In the example above the estimate was 6. If 3 of those points are the head start, only about 3 may be the training."
+        }
        ]
       }
      ],
@@ -1581,53 +2811,185 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Reporting on groups instead of people",
-       "bullets": [
-        "[[k-anonymity]]: every combination of [[identifying details]] (team, role, site) matches at least k people. [s1]",
-        "[[Differential privacy]] adds measured random [[noise]] so one person being in or out barely changes the published answer. [s2]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "The goal is to share useful numbers without pointing at any one person. Two tricks: **hide groups that are too small**, and **blur the numbers a little** so no single person's data shows through.",
+         "example": "'Finance team, 2 people, average score 40' tells everyone who the two are. 'All teams, 120 people, average score 55' tells them nothing about any one person."
+        },
+        {
+         "label": "k-anonymity",
+         "text": "[[k-anonymity]]: every combination of [[identifying details]] (team, role, site) matches at least k people. [s1] Facts that look harmless alone can single someone out when combined.",
+         "example": "With k = 5, a row for 'finance, analyst, Leeds' is only shown if 5 or more people match it. If 2 match, it is hidden."
+        },
+        {
+         "label": "Differential privacy",
+         "text": "[[Differential privacy]] adds measured random [[noise]] so one person being in or out barely changes the published answer. [s2]",
+         "example": "True count: 12 people. Published count: 11 or 13. Whether you joined the data or not, the published number would look much the same."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "Group size thresholds and identifiability",
-       "bullets": [
-        "'Finance team, 2 people' tells everyone who it is. Groups of five or more hide individuals. [s1]",
-        "Differential privacy gives a mathematical guarantee, bought with a little noise. [s2]"
+       "rungs": [
+        {
+         "label": "Small groups give people away",
+         "text": "'Finance team, 2 people' tells everyone who it is. Groups of five or more hide individuals. [s1]",
+         "example": "Group of 2: each person can guess the other's answer. Group of 5 or more: a result could belong to any of them."
+        },
+        {
+         "label": "A guarantee, for a price",
+         "text": "Differential privacy gives a mathematical guarantee, bought with a little noise. [s2] The guarantee holds however clever the reader is. The price is that published figures are slightly off."
+        }
        ]
       },
       {
+       "id": "maths",
        "kind": "maths",
-       "head": "The differential privacy bound, epsilon explained",
-       "bullets": [
-        "Smaller [[ε]] means more privacy and more noise. [s2]",
-        "Worked example: ε = 1 allows a factor of e¹ = 2.7. ε = 0.1 allows e^0.1 = 1.11.",
-        "For counts, [[Laplace noise]] has scale 1/ε: about ±1 at ε = 1, about ±10 at ε = 0.1. [s2]"
-       ],
-       "formula": "k-anonymity: every group size ≥ <i>k</i><br>ε-differential privacy: Pr[<i>M</i>(<i>D</i>) ∈ <i>S</i>] ≤ <i>e</i><sup>ε</sup> × Pr[<i>M</i>(<i>D′</i>) ∈ <i>S</i>]"
+       "head": "How much noise, and what the dial means",
+       "rungs": [
+        {
+         "label": "A privacy dial",
+         "text": "There is a setting called [[ε]] (epsilon). **Smaller ε means more privacy and more noise.** [s2] Think of it as a volume knob for blur.",
+         "example": "ε = 0.1: very blurry, very private. ε = 1: lightly blurry, less private."
+        },
+        {
+         "label": "How big the blur is",
+         "text": "For counts, [[Laplace noise]] has scale 1/ε. [s2] A bigger scale means bigger typical jumps.",
+         "example": "ε = 1: scale 1/1 = 1, so a count is typically off by about ±1.\nε = 0.1: scale 1/0.1 = 10, so about ±10."
+        },
+        {
+         "label": "What ε allows",
+         "text": "ε caps how much one person can shift any published result. The cap is a factor of e^ε. [s2]",
+         "example": "ε = 1: e¹ = 2.7, so the chance of any published outcome can differ by at most a factor of 2.7.\nε = 0.1: e^0.1 = 1.11, almost no difference."
+        },
+        {
+         "label": "The exact statements",
+         "text": "Both rules in symbols. [s1][s2]",
+         "formula": "k-anonymity: every group size ≥ <i>k</i><br>ε-differential privacy: Pr[<i>M</i>(<i>D</i>) ∈ <i>S</i>] ≤ <i>e</i><sup>ε</sup> × Pr[<i>M</i>(<i>D′</i>) ∈ <i>S</i>]"
+        }
+       ]
       },
       {
+       "id": "maths2",
+       "kind": "maths",
+       "head": "The differential privacy bound, piece by piece",
+       "unpack": {
+        "formula": "Pr[M(D) ∈ S] ≤ e<sup>ε</sup> × Pr[M(D′) ∈ S]",
+        "parts": [
+         {
+          "t": "M(D)",
+          "plain": "The published answer, worked out from the real data D by a noisy method M. [s2]",
+          "example": "D is the full list of 120 answers. M adds noise to the count, then publishes it."
+         },
+         {
+          "t": "M(D′)",
+          "plain": "The same method run on D′: the same data with one person's row removed or changed. [s2]",
+          "example": "D′ is the list with your row taken out."
+         },
+         {
+          "t": "ε",
+          "plain": "The dial. It limits how far apart those two chances can be. [s2]",
+          "example": "ε = 1: the chance can differ by at most about 2.7 times.",
+          "more": {
+           "t": "Laplace noise",
+           "plain": "To meet the bound for counts, you add Laplace noise of scale 1/ε. Smaller ε, wider noise, stricter bound. [s2]"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Hiding small groups on a team dashboard",
-       "bullets": [
-        "For anything public, such as [[benchmark]]s across customers, add Laplace noise to counts before publishing.",
-        "It also makes it easier to explain to employees what is and isn't seen."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "On a team dashboard, small groups stay hidden so nobody can be picked out. People can also be told plainly what is and isn't shown.",
+         "example": "A team of 3 shows as 'fewer than 5'. Everyone can see the rule."
+        },
+        {
+         "label": "Connected",
+         "text": "For anything public, such as [[benchmark]]s across customers, add Laplace noise to counts before publishing. It also makes it easier to explain to employees what is and isn't seen.",
+         "example": "'Customers who opened the pricing card: 47.' Published as 46 or 48. A reader still gets the picture, and no single customer is exposed."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Deciding group size and noise before collecting",
-       "bullets": [
-        "Tell people up front what is reported and to whom."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Decide the rules before you collect anything. **Tell people up front** what is reported and to whom.",
+         "example": "Before a pilot: 'Results are shown for groups of 5 or more, to managers, once a month.'"
+        },
+        {
+         "label": "Connected",
+         "text": "Pick k and ε first, then collect. Changing the rules after seeing the data is how small groups slip through."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "Subtraction attacks on small hidden groups",
-       "bullets": [
-        "If the total is 30 and the other groups sum to 26, the hidden group is 4.",
-        "Check totals as well as cells, and take legal advice for workplace monitoring."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Hiding one number doesn't help if other numbers on the page give it away. A reader can **work it out by subtraction**.",
+         "example": "Total: 30. Other groups: 26. Hidden group: 30 − 26 = 4."
+        },
+        {
+         "label": "Connected",
+         "text": "Check totals as well as cells. If every other cell and the total are visible, the hidden cell is visible too. Take legal advice for workplace monitoring."
+        }
        ]
+      },
+      {
+       "id": "recap",
+       "kind": "recap",
+       "head": "Two privacy tools side by side",
+       "recap": {
+        "cols": [
+         "k-anonymity",
+         "Differential privacy"
+        ],
+        "rows": [
+         [
+          "Core idea",
+          "Every group has at least k people. [s1]",
+          "Random noise so one person barely changes the answer. [s2]"
+         ],
+         [
+          "What you publish",
+          "Group results, small groups hidden",
+          "Counts with noise added"
+         ],
+         [
+          "The price",
+          "Small groups vanish from the report",
+          "A little inaccuracy"
+         ],
+         [
+          "The dial",
+          "k, for example 5",
+          "ε: smaller means more privacy and more noise"
+         ],
+         [
+          "Example",
+          "'Finance team, 2 people' is hidden at k = 5",
+          "A count of 12 published as 11 or 13"
+         ]
+        ]
+       }
       }
      ],
      "terms": {

@@ -20,46 +20,98 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Working memory limits and screen layout",
-       "bullets": [
-        "[[cognitive load]] theory starts from one claim: new information has to pass through a small [[working memory]] before it can be stored for good. [s1][s2]",
-        "Sweller (1988) argued that ordinary problem solving uses up that capacity on the search for an answer, leaving little for building a [[schema]] (a stored pattern for a type of problem). [s1]",
-        "The later account splits load into the difficulty of the material itself, the load added by how it is presented, and the effort that goes into learning. [s2]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Your head can only hold a few new things at once. Try working out 47 × 6 while someone reads you a phone number: something drops. **A task that asks for too much at once teaches nothing.**",
+         "example": "A screen with a chart, a paragraph, a video and a quiz all at once. You glance at each and keep none."
+        },
+        {
+         "label": "The small bottleneck",
+         "text": "[[cognitive load]] theory starts from one claim: new information has to pass through a small [[working memory]] before it can be stored for good. [s1][s2] So for any screen the question is how much of that small space it uses up.",
+         "example": "Hearing a phone number and typing it straight away is easy. Hearing it while counting backwards in sevens is not."
+        },
+        {
+         "label": "What fills it",
+         "text": "Sweller (1988) argued that ordinary problem solving uses up that capacity on the search for an answer, leaving little for building a [[schema]] (a stored pattern for a type of problem). [s1]"
+        },
+        {
+         "label": "Three kinds of load",
+         "text": "The later account splits load into three: the difficulty of the material itself, the load added by how it is presented, and the effort that goes into learning. [s2]",
+         "example": "Material: how energy works in a loop. Presentation: instructions placed far from the thing they describe. Learning effort: the work of seeing the pattern."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "Where solution search uses up working memory",
-       "bullets": [
-        "In Sweller's account, a [[novice]] working a problem compares the goal with the current state and tries to cut the gap. That search is what fills working memory. [s1]",
-        "Learning needs capacity spent on spotting structure, and that is the capacity the search takes. [s1]",
-        "So an experience can be hard in a way that teaches nothing: effort is spent, but not on the thing you want learned. [s2]"
+       "rungs": [
+        {
+         "label": "Hard is not the same as useful",
+         "text": "Some effort teaches you and some just burns you out. **Effort only counts if it goes into the thing you want learned.**",
+         "example": "Ten tidy examples show you a pattern. Hunting for the answer through a messy page of ten clues spends all your effort on the hunt."
+        },
+        {
+         "label": "Search eats the space",
+         "text": "In Sweller's account, a [[novice]] working a problem compares the goal with the current state and tries to cut the gap. That search is what fills working memory. [s1] Learning needs capacity spent on spotting structure, and that is the capacity the search takes. [s1]"
+        },
+        {
+         "label": "So hard can teach nothing",
+         "text": "An experience can be hard in a way that teaches nothing: effort is spent, but not on the thing you want learned. [s2]"
+        }
        ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Reading dwell time against overload",
-       "bullets": [
-        "In the AI readiness check, a long pause on the sprint-task sort could be deep thought or plain [[overload]]. Time on its own does not say which.",
-        "Pair it with other behaviour in the same task: changes of mind, and whether the person goes back to re-read the instructions.",
-        "A person who re-reads the same card three times while the other seven sit untouched is showing a different pattern from one who pauses on the hard-to-call tasks."
+       "rungs": [
+        {
+         "label": "A long pause is ambiguous",
+         "text": "In the AI readiness check, someone pauses a long time on the sprint-task sort. Were they thinking deeply, or lost? The clock cannot say.",
+         "example": "A 40 second pause could be careful thought or plain confusion."
+        },
+        {
+         "label": "Pair time with other behaviour",
+         "text": "A long pause could be deep thought or plain [[overload]]. Time on its own does not say which. Pair it with other behaviour in the same task: changes of mind, and whether the person goes back to re-read the instructions.",
+         "example": "One person re-reads the same card three times while the other seven sit untouched. Another pauses only on the hard-to-call tasks. These are different patterns."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Cutting screen content to the core idea",
-       "bullets": [
-        "Put one idea per scene and keep the instruction text next to the item it refers to. This follows from the capacity argument in [s2]; the layout rules themselves are our build choice, not a finding.",
-        "In the loop-the-loop lesson, let the person guess the height before any formula appears, so the formula arrives with something to attach to."
+       "rungs": [
+        {
+         "label": "One idea per scene",
+         "text": "Show one new idea at a time and put the instruction right next to the thing it talks about. Then nothing has to be held in mind while you hunt for the matching part."
+        },
+        {
+         "label": "Why we build it this way",
+         "text": "This follows from the capacity argument in [s2]; the layout rules themselves are our build choice, not a finding.",
+         "example": "In the loop-the-loop lesson, let the person guess the height before any formula appears, so the formula arrives with something to attach to."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "How load gets inferred from proxies",
-       "bullets": [
-        "Load is usually [[inferred]] from test scores, effort ratings or timing, none of which is the load itself. [s2]",
-        "A slow scene can be slow because it is confusing, because it is interesting, or because the person was interrupted."
+       "rungs": [
+        {
+         "label": "You cannot see effort",
+         "text": "Nobody can watch effort inside someone's head. We see scores, ratings and timings, and guess from those."
+        },
+        {
+         "label": "Proxies are not the load",
+         "text": "Load is usually [[inferred]] from test scores, effort ratings or timing, none of which is the load itself. [s2]",
+         "example": "A slow scene can be slow because it is confusing, because it is interesting, or because the person was interrupted."
+        }
        ]
       }
      ],
@@ -113,44 +165,97 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Studying solutions compared with attempting them",
-       "bullets": [
-        "Sweller and Cooper (1985) ran five experiments with school algebra students. Those who studied [[worked examples]] did better than those who solved the same problems themselves. [s1]",
-        "The result is called the [[worked-example effect]], and it is one of the main findings of [[cognitive load theory]]. [s1]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "When you are new to a kind of problem, is it better to struggle with it, or to first see someone solve one properly? For beginners, **seeing a solved one first usually wins.**",
+         "example": "Cooking from a recipe where each step is shown and explained, against guessing from a list of ingredients."
+        },
+        {
+         "label": "The 1985 experiments",
+         "text": "Sweller and Cooper (1985) ran five experiments with school algebra students. Those who studied [[worked examples]] did better than those who solved the same problems themselves. [s1]"
+        },
+        {
+         "label": "Its name and place",
+         "text": "The result is called the [[worked-example effect]], and it is one of the main findings of [[cognitive load theory]]. [s1] The usual reasoning: solving from scratch fills working memory with searching, while a solved example lets a beginner spend it on seeing the pattern."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "How the benefit shifts with expertise",
-       "bullets": [
-        "The [[expertise reversal effect]]: teaching methods that help [[novice]]s lose their benefit, or get worse, as learners gain knowledge. [s2]",
-        "An [[expert]] already holds the pattern, so a full worked example is redundant and spends attention on explaining what they already know. [s2]",
-        "This is why one experience cannot be right for everyone on a team: what helps a newcomer can slow a veteran. [s2]"
+       "rungs": [
+        {
+         "label": "Beginners and veterans differ",
+         "text": "What helps a beginner can bore someone who knows the job. A step-by-step walkthrough is a gift on day one and a drag on day one hundred.",
+         "example": "A newcomer gains from a review done step by step. A veteran is slowed by the same walkthrough."
+        },
+        {
+         "label": "The reversal",
+         "text": "This is the [[expertise reversal effect]]: teaching methods that help [[novice]]s lose their benefit, or get worse, as learners gain knowledge. [s2]"
+        },
+        {
+         "label": "Why it happens",
+         "text": "An [[expert]] already holds the pattern, so a full worked example is redundant and spends attention on explaining what they already know. [s2]"
+        },
+        {
+         "label": "The consequence",
+         "text": "This is why one experience cannot be right for everyone on a team: what helps a newcomer can slow a veteran. [s2]"
+        }
        ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Using a first sort to choose the example",
-       "bullets": [
-        "In the AI readiness check, the sort of the 8 sprint tasks gives a first read on how familiar someone is with AI work.",
-        "Someone who sorts confidently could skip a worked example of reviewing AI-written acceptance criteria and go straight to spotting the planted flaw.",
-        "Someone who hesitates throughout could first see one criterion reviewed step by step, then be asked to do the next themselves."
+       "rungs": [
+        {
+         "label": "Read the start, pick the help",
+         "text": "In the AI readiness check, the sort of the 8 sprint tasks gives a first read on how familiar someone is with AI work. We use it to choose what help to show next."
+        },
+        {
+         "label": "Two routes",
+         "text": "Someone who sorts confidently could skip a worked example of reviewing AI-written acceptance criteria and go straight to spotting the planted flaw. Someone who hesitates throughout could first see one criterion reviewed step by step, then be asked to do the next themselves."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Fading solved steps into full problems",
-       "bullets": [
-        "Build the sequence as a full example, then an example with a step left blank, then a problem left to the person. [[Fading]] the steps is a standard instructional design from the cognitive load literature; the exact schedule needs testing for us.",
-        "Use the person's own first-scene behaviour to choose the starting point, because the reversal effect says one fixed route will bore some and lose others. [s2]"
+       "rungs": [
+        {
+         "label": "Three steps from shown to alone",
+         "text": "Build the sequence as a full example, then an example with a step left blank, then a problem left to the person.",
+         "example": "Reviewing an acceptance criterion: first we review 'loads fast' together and note it has no number. Then you spot what is missing in 'works on mobile'. Then you review 'easy to use' alone."
+        },
+        {
+         "label": "The name and the caveat",
+         "text": "Gradually removing steps is called [[fading]], a standard instructional design from the cognitive load literature. The exact schedule needs testing for us."
+        },
+        {
+         "label": "Where to start",
+         "text": "Use the person's own first-scene behaviour to choose the starting point, because the reversal effect says one fixed route will bore some and lose others. [s2]"
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "Which learners the evidence covers",
-       "bullets": [
-        "The 1985 experiments were with algebra students. [s1] Nothing in these two sources measures the size of the effect for adults learning an AI workflow, so treat that as to be tested."
+       "rungs": [
+        {
+         "label": "Whose results are these?",
+         "text": "The experiments we lean on used school students doing algebra, not adults at work. How well that carries over is still open."
+        },
+        {
+         "label": "What is not measured",
+         "text": "The 1985 experiments were with algebra students. [s1] Nothing in these two sources measures the size of the effect for adults learning an AI workflow, so treat that as to be tested."
+        }
        ]
       }
      ],
@@ -207,45 +312,107 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Practice performance and what lasts",
-       "bullets": [
-        "Soderstrom and Bjork (2015) review the long-standing split between [[performance]] (what you can do now, in the session) and [[learning]] (a lasting change). [s1]",
-        "Improvements in performance can fail to produce real learning, and some methods push the two in opposite directions. [s1]",
-        "Bjork's term for the second case is [[desirable difficulties]]: conditions that make practice feel harder but help later. [s1]"
+       "rungs": [
+        {
+         "label": "Doing well is not learning",
+         "text": "Doing well in a session and actually learning are different things. You can ace a practice with the answers on screen and remember little next week. **Learning shows up later, not now.**",
+         "example": "Copying answers from the page scores 10 out of 10 today. A week later, the same person scores 3 out of 10."
+        },
+        {
+         "label": "The two words",
+         "text": "Soderstrom and Bjork (2015) review the long-standing split between [[performance]] (what you can do now, in the session) and [[learning]] (a lasting change). [s1]"
+        },
+        {
+         "label": "They can pull apart",
+         "text": "Improvements in performance can fail to produce real learning, and some methods push the two in opposite directions. [s1]"
+        },
+        {
+         "label": "Helpful friction",
+         "text": "Bjork's term for methods that make practice feel harder but help later is [[desirable difficulties]]. [s1]",
+         "example": "Guessing an answer before it is shown. It is slower and more error-prone now, and can help later."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "Practice cues and what gets stored",
-       "bullets": [
-        "[[Fluent]], easy practice can reflect what is still on screen or fresh in mind, not what has been stored. [s1]",
-        "Because the two can diverge, the learner and the designer both get a misleading signal from how well the session is going. [s1][s2]"
+       "rungs": [
+        {
+         "label": "Easy feels like learning",
+         "text": "When practice is smooth and the answer is right there, everything feels familiar. But familiar is not the same as stored."
+        },
+        {
+         "label": "What easy practice reflects",
+         "text": "Easy, [[fluent]] practice can reflect what is still on screen or fresh in mind, not what has been stored. [s1]"
+        },
+        {
+         "label": "A misleading signal",
+         "text": "Because the two can diverge, the learner and the designer both get a misleading signal from how well the session is going. [s1][s2]",
+         "example": "Imagine a smooth version scoring 9 out of 10 in the session and a rougher one scoring 6. A week later the rougher one might hold up better."
+        }
        ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Comparing in-session and delayed performance",
-       "bullets": [
-        "In the loop-the-loop lesson, the guess-first step is a difficulty added on purpose: the person commits to a height before seeing the test.",
-        "A wisker can then measure the thing that matters: re-ask a similar question a week later and compare it with the [[in-session score]].",
-        "If a version of the scene scores lower in the session but higher a week later, that is the signature of a desirable difficulty."
+       "rungs": [
+        {
+         "label": "A difficulty on purpose, a check later",
+         "text": "In the loop-the-loop lesson, we ask for a guess first on purpose. Then we check later whether it paid off."
+        },
+        {
+         "label": "Measure what matters",
+         "text": "The guess-first step is a difficulty added on purpose: the person commits to a height before seeing the test. A wisker can then measure the thing that matters: re-ask a similar question a week later and compare it with the [[in-session score]]."
+        },
+        {
+         "label": "The signature",
+         "text": "If a version of the scene scores lower in the session but higher a week later, that is the signature of a desirable difficulty.",
+         "example": "Version A: 8 of 10 in the session, 4 of 10 a week later. Version B: 6 of 10 in the session, 6 of 10 a week later. B is the better teacher."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Adding difficulty on purpose, then delaying",
-       "bullets": [
-        "Candidate moves from this literature are [[guess-before-reveal]], mixing question types, and spacing repeats. [s1] Each is a [[hypothesis]] for a wisker to test, not a guarantee.",
-        "Do not judge a version by its in-session score alone; that is the number the theory says to distrust."
+       "rungs": [
+        {
+         "label": "Harder on purpose, then test",
+         "text": "Make a step a little harder on purpose, then check later whether it paid off."
+        },
+        {
+         "label": "Candidate moves",
+         "text": "Candidate moves from this literature are [[guess-before-reveal]], mixing question types, and spacing repeats. [s1] Each is a [[hypothesis]] for a wisker to test, not a guarantee."
+        },
+        {
+         "label": "Do not trust the session score",
+         "text": "Do not judge a version by its in-session score alone; that is the number the theory says to distrust."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "Telling helpful difficulty from harmful",
-       "bullets": [
-        "The review stresses that some difficulties simply hurt. A difficulty counts as desirable only if it improves later performance. [s1]",
-        "Adding [[friction]] to a wisker without a [[delayed re-test]] just makes it worse and hides the cost."
+       "rungs": [
+        {
+         "label": "Not every hard thing helps",
+         "text": "Making something harder does not make it better. Some hard things are just hard."
+        },
+        {
+         "label": "The test of a good difficulty",
+         "text": "The review stresses that some difficulties simply hurt. A difficulty counts as desirable only if it improves later performance. [s1]"
+        },
+        {
+         "label": "The cost of skipping the re-test",
+         "text": "Adding [[friction]] to a wisker without a [[delayed re-test]] just makes it worse and hides the cost.",
+         "example": "An extra confirm tap on every card slows everyone down. Without a re-test a week later, you never learn whether it helped."
+        }
        ]
       }
      ],
@@ -307,44 +474,103 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Blocked and mixed practice orders",
-       "bullets": [
-        "[[Blocked practice]] does all of one type before the next. [[Interleaved practice]] mixes the types in one sequence. [s1][s2]",
-        "Rohrer and Taylor (2007) compared textbook-style blocked maths practice with shuffled practice, and reported that shuffling improved learning. [s1]",
-        "A [[meta-analysis]] of 59 studies (238 [[effect size]]s) found an overall interleaving effect of [[Hedges' g]] = 0.42. [s2]"
+       "rungs": [
+        {
+         "label": "Two ways to order practice",
+         "text": "Say you practise three kinds of sum, A, B and C. Blocked means all of one kind, then the next. Interleaved means they are shuffled together.",
+         "example": "Blocked: AAA BBB CCC. Interleaved: ACB BAC CBA. Same nine sums, three of each, in a different order."
+        },
+        {
+         "label": "Definitions",
+         "text": "[[Blocked practice]] does all of one type before the next. [[Interleaved practice]] mixes the types in one sequence. [s1][s2]"
+        },
+        {
+         "label": "A first test",
+         "text": "Rohrer and Taylor (2007) compared textbook-style blocked maths practice with shuffled practice, and reported that shuffling improved learning. [s1]"
+        },
+        {
+         "label": "Many studies pooled",
+         "text": "A [[meta-analysis]] of 59 studies (238 [[effect size]]s) found an overall interleaving effect of [[Hedges' g]] = 0.42. [s2]",
+         "example": "Read g = 0.42 as: mixed practice beat blocked practice by a bit under half a standard deviation."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "What moderates the benefit of mixing",
-       "bullets": [
-        "The effect was larger when categories looked more alike to each other, smaller when items within a category looked more alike, and larger for more complex material. [s2]",
-        "By material, interleaving worked best with paintings (g = 0.67). With words, blocking came out ahead (g = -0.39). [s2]",
-        "Much of the variation between studies was real differences, not just [[sampling noise]]. [s2]"
+       "rungs": [
+        {
+         "label": "It helps most when you must tell things apart",
+         "text": "Mixing is not equally good everywhere. It helps most when the job is learning to tell the types apart."
+        },
+        {
+         "label": "Similarity and complexity",
+         "text": "The effect was larger when categories looked more alike to each other, smaller when items within a category looked more alike, and larger for more complex material. [s2]",
+         "example": "Two painters whose styles look alike: shuffling their works forces you to look for what differs."
+        },
+        {
+         "label": "It depends on the material",
+         "text": "By material, interleaving worked best with paintings (g = 0.67). With words, blocking came out ahead (g = -0.39). [s2]",
+         "example": "The minus sign in -0.39 means blocked practice beat mixed practice for words."
+        },
+        {
+         "label": "Real differences",
+         "text": "Much of the variation between studies was real differences, not just [[sampling noise]]. [s2] So the answer depends on the situation."
+        }
        ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Randomising order inside the wisker",
-       "bullets": [
-        "In the AI readiness check, one group could review three kinds of AI-written output in blocks and another in mixed order, then everyone gets a fresh sample at the end.",
-        "The telemetry that matters is the delayed or end-of-session result, not how smooth the practice felt."
+       "rungs": [
+        {
+         "label": "A test we can run",
+         "text": "In the AI readiness check, one group sees practice in blocks and another sees it mixed. Then everyone gets a fresh sample at the end."
+        },
+        {
+         "label": "What we read",
+         "text": "One group could review three kinds of AI-written output in blocks and another in mixed order, then everyone gets a fresh sample at the end. The telemetry that matters is the delayed or end-of-session result, not how smooth the practice felt."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Choosing when to interleave and testing it",
-       "bullets": [
-        "Per [s2], similarity between categories is the [[moderator]] to design around: items like plausible-but-wrong AI drafts versus correct ones are the kind where telling them apart is the skill.",
-        "[[Randomise]] the order across people so the comparison is fair. With 20 to 40 people per team, expect only large differences to show."
+       "rungs": [
+        {
+         "label": "Mix where telling apart is the skill",
+         "text": "Mix the order where the skill is telling things apart."
+        },
+        {
+         "label": "Design around similarity",
+         "text": "Per [s2], similarity between categories is the [[moderator]] to design around: items like plausible-but-wrong AI drafts versus correct ones are the kind where telling them apart is the skill."
+        },
+        {
+         "label": "Make the comparison fair",
+         "text": "Always [[randomise]] the order across people so the comparison is fair. With 20 to 40 people per team, expect only large differences to show.",
+         "example": "Flip a coin per person: heads gets blocked order, tails gets mixed."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "How mixed practice is felt by learners",
-       "bullets": [
-        "The two sources here do not address how it feels; that link is the fluency-illusion concept. Treat in-session ratings of the two orders as unreliable evidence about which taught more."
+       "rungs": [
+        {
+         "label": "Feelings are not the evidence",
+         "text": "Mixed practice feels messier, so people rate it lower. That feeling tells you little about what they learned."
+        },
+        {
+         "label": "What these sources do not cover",
+         "text": "The two sources here do not address how it feels; that link is the fluency-illusion concept. Treat in-session ratings of the two orders as unreliable evidence about which taught more."
+        }
        ]
       }
      ],
@@ -403,44 +629,103 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Explaining examples to yourself while studying",
-       "bullets": [
-        "Chi and colleagues (1989) studied how students study [[worked examples]] in physics, and reported that how they explained the examples to themselves was a mark of how well they went on to learn. [s1]",
-        "[[Self-explanation]] means generating your own reasons for why a step or fact is the way it is, instead of just reading it. [s1][s2]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "When you read a solved example, you can nod along, or you can stop and say why each step is right. The second is called self-explanation, and it is the one that tends to teach.",
+         "example": "Reading 'divide both sides by 3' is nodding. Asking 'why 3?' and answering 'because 3 is stuck to x' is explaining."
+        },
+        {
+         "label": "The physics study",
+         "text": "Chi and colleagues (1989) studied how students study [[worked examples]] in physics, and reported that how they explained the examples to themselves was a mark of how well they went on to learn. [s1]"
+        },
+        {
+         "label": "The definition",
+         "text": "[[Self-explanation]] means generating your own reasons for why a step or fact is the way it is, instead of just reading it. [s1][s2]"
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "Prompting strength and meta-analysis evidence",
-       "bullets": [
-        "A [[meta-analysis]] found 69 effect sizes from 64 research reports, with an overall [[weighted mean]] [[effect size]] of g = 0.55 for inducing self-explanation. [s2]",
-        "The authors coded 20 [[moderator]]s, such as task type, subject and education level. [s2]",
-        "The vast majority of the studies used undergraduates, so the evidence for working adults is thinner. [s2]"
+       "rungs": [
+        {
+         "label": "Does prompting it work?",
+         "text": "Later researchers asked people to do it and measured the result across many studies. The answer was a clear benefit on average."
+        },
+        {
+         "label": "The pooled number",
+         "text": "A [[meta-analysis]] found 69 effect sizes from 64 research reports, with an overall [[weighted mean]] [[effect size]] of g = 0.55 for inducing self-explanation. [s2]",
+         "example": "Studies differ in size, so the average counts bigger ones more.",
+         "rungs": [
+          {
+           "label": "What a weighted mean is",
+           "text": "A normal average treats every study the same. A weighted mean lets bigger or more precise studies count for more.",
+           "example": "Study A: 400 people, effect 0.3. Study B: 100 people, effect 0.8. Plain average: (0.3 + 0.8) / 2 = 0.55. Weighted by size: (400 × 0.3 + 100 × 0.8) / 500 = (120 + 80) / 500 = 0.40."
+          }
+         ]
+        },
+        {
+         "label": "What changes the size",
+         "text": "The authors coded 20 [[moderator]]s, such as task type, subject and education level. [s2] A moderator is something that changes how big the effect is."
+        },
+        {
+         "label": "Who was studied",
+         "text": "The vast majority of the studies used undergraduates, so the evidence for working adults is thinner. [s2]"
+        }
        ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "A one-line reason after each choice",
-       "bullets": [
-        "After the planted-flaw review in the AI readiness check, ask the person to say in a line why the criterion is or is not acceptable.",
-        "The act of answering is the learning [[prompt]]. The content of the answer shows whether they spotted the real issue or only a surface one.",
-        "Keep it optional and short: typed text is slower than a tap, and the wisker can still use the tap."
+       "rungs": [
+        {
+         "label": "Ask why, in a line",
+         "text": "After a choice, we ask the person to say in one line why. Saying it is the learning, and what they say shows what they noticed."
+        },
+        {
+         "label": "What we do",
+         "text": "After the planted-flaw review in the AI readiness check, ask the person to say in a line why the criterion is or is not acceptable. The act of answering is the learning [[prompt]]. The content of the answer shows whether they spotted the real issue or only a surface one."
+        },
+        {
+         "label": "Keep it light",
+         "text": "Keep it optional and short: typed text is slower than a tap, and the wisker can still use the tap."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Timing the reason prompt after choosing",
-       "bullets": [
-        "The prompt style matters in the meta-analysis because moderators were coded; check [s2] for the specific prompt types before copying one.",
-        "Treat free text as a signal for a person to read or for a later model to score; do not turn it into a number without checking the scoring against a human first."
+       "rungs": [
+        {
+         "label": "Prompt style matters",
+         "text": "The prompt style matters in the meta-analysis because moderators were coded; check [s2] for the specific prompt types before copying one."
+        },
+        {
+         "label": "Treat free text with care",
+         "text": "Treat free text as a signal for a person to read or for a later model to score; do not turn it into a number without checking the scoring against a human first."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "Explanations and the true cause of choices",
-       "bullets": [
-        "Self-explanation helps learning, but it is a different claim from saying the explanation reports the true cause of the choice. The telemetry thesis notes that reasons for actions are often reconstructed. Use the answer as evidence of understanding, not of motive."
+       "rungs": [
+        {
+         "label": "Helps learning, not proof of motive",
+         "text": "Explaining a step helps you learn. It does not prove that your reason is the reason you actually chose as you did."
+        },
+        {
+         "label": "Two different claims",
+         "text": "Self-explanation helps learning, but it is a different claim from saying the explanation reports the true cause of the choice. The telemetry thesis notes that reasons for actions are often reconstructed. Use the answer as evidence of understanding, not of motive."
+        }
        ]
       }
      ],
@@ -498,45 +783,101 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Predicting memory from how easy it feels",
-       "bullets": [
-        "A [[judgement of learning]] is a learner's own prediction of whether they will remember something later. [s1]",
-        "Koriat and Bjork (2005) argue learners are open to a [[foresight bias]]: while studying, they cannot discount what they currently know because the answer is in front of them, so they [[overpredict]] later [[recall]]. [s1]",
-        "The pattern is called an [[illusion of competence]]. It is part of [[metacognition]], thinking about your own knowing. [s1]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "While you study with the answer in front of you, everything feels known. Then at the test the answer is gone and you blank. **We predict our own future memory badly, and it is not random: we guess too high.**",
+         "example": "You study 'tiger - stripes' with both words showing and think 'obviously I will remember'. At the test you see 'tiger - ?' and have to produce the second word."
+        },
+        {
+         "label": "Predicting your own memory",
+         "text": "A [[judgement of learning]] is a learner's own prediction of whether they will remember something later. [s1]"
+        },
+        {
+         "label": "Why we guess too high",
+         "text": "Koriat and Bjork (2005) argue learners are open to a [[foresight bias]]: while studying, they cannot discount what they currently know because the answer is in front of them, so they [[overpredict]] later [[recall]]. [s1]"
+        },
+        {
+         "label": "The name",
+         "text": "The pattern is called an [[illusion of competence]]. It is part of [[metacognition]], thinking about your own knowing. [s1]"
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "The gap between study and test conditions",
-       "bullets": [
-        "Koriat and Bjork trace the bias to a built-in gap between study conditions ([[cue]] and answer together) and test conditions (cue alone). [s1]",
-        "In their [[paired-associate]] experiments, the strength of the cue-target link affected predicted recall less than it affected actual recall. [s1]",
-        "Re-reading creates the same feeling: familiarity is mistaken for knowledge. [s2]"
+       "rungs": [
+        {
+         "label": "Two different situations",
+         "text": "At study you see the question and the answer together. At the test you see only the question. We forget that difference when we judge ourselves."
+        },
+        {
+         "label": "The built-in gap",
+         "text": "Koriat and Bjork trace the bias to a built-in gap between study conditions ([[cue]] and answer together) and test conditions (cue alone). [s1]"
+        },
+        {
+         "label": "What the experiments showed",
+         "text": "In their [[paired-associate]] experiments, the strength of the cue-target link affected predicted recall less than it affected actual recall. [s1]",
+         "example": "Strongly linked pairs really are easier to recall later, but learners' predictions did not rise as much as the real recall did."
+        },
+        {
+         "label": "Re-reading does the same",
+         "text": "Re-reading creates the same feeling: familiarity is mistaken for knowledge. [s2]"
+        }
        ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Confidence before the test, then the result",
-       "bullets": [
-        "In the loop-the-loop lesson, the guess-first step can carry a confidence slider: how sure are you of this height?",
-        "In the AI readiness check, ask how confident the person is that their sort of the sprint tasks is right, then compare with an answer key or later behaviour.",
-        "A gap between confidence and result is the fluency illusion made visible, and it costs one tap, not an extra item."
+       "rungs": [
+        {
+         "label": "One tap to see the gap",
+         "text": "We can ask how sure someone is, then compare it with what happened."
+        },
+        {
+         "label": "Where we ask",
+         "text": "In the loop-the-loop lesson, the guess-first step can carry a confidence slider: how sure are you of this height? In the AI readiness check, ask how confident the person is that their sort of the sprint tasks is right, then compare with an answer key or later behaviour."
+        },
+        {
+         "label": "The gap is the illusion",
+         "text": "A gap between confidence and result is the fluency illusion made visible, and it costs one tap, not an extra item."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Hiding the answer until commitment",
-       "bullets": [
-        "Hiding the answer until a [[commitment]] is made removes the cue that causes the overprediction. [s1] Koriat and Bjork also report remedies that make learners more sensitive to retrieval conditions at test. [s3]",
-        "Put the confidence rating after the try, not before; a rating made with the answer in view is the biased one."
+       "rungs": [
+        {
+         "label": "Lock in before the reveal",
+         "text": "Hiding the answer until a [[commitment]] is made removes the cue that causes the overprediction. [s1] Koriat and Bjork also report remedies that make learners more sensitive to retrieval conditions at test. [s3]"
+        },
+        {
+         "label": "Rate after the try",
+         "text": "Put the confidence rating after the try, not before; a rating made with the answer in view is the biased one."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "How well confidence tracks accuracy",
-       "bullets": [
-        "Confidence tracks accuracy only loosely in self-assessment research, and the telemetry thesis puts the mean [[correlation]] at about .29 (Zell and Krizan 2014). That figure is about self-assessment of ability, a related but different claim from judgements of learning."
+       "rungs": [
+        {
+         "label": "Confidence is a rough guide",
+         "text": "How sure someone feels is only a loose guide to whether they are right."
+        },
+        {
+         "label": "The size of the link",
+         "text": "Confidence tracks accuracy only loosely in self-assessment research, and the telemetry thesis puts the mean [[correlation]] at about .29 (Zell and Krizan 2014). That figure is about self-assessment of ability, a related but different claim from judgements of learning.",
+         "example": "On a scale where 0 means no link and 1 means a perfect link, .29 means a confident person is only somewhat more likely to be right."
+        }
        ]
       }
      ],
@@ -605,45 +946,99 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Near and far application of learning",
-       "bullets": [
-        "[[Near transfer]] is applying learning to something very similar. [[Far transfer]] is applying it to a quite different case. [s1]",
-        "Barnett and Ceci (2002) built a [[taxonomy]] around two factors: content (how specific or general the learned skill is) and context (setting, social context, and how it is assessed). [s1]",
-        "They argue that asking for one [[effect size]] for far transfer is misguided, because it depends on the distance along those dimensions. [s1]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Learning something is one thing. Using it somewhere else is another. **The further the new place is from where you learned, the harder it is.**",
+         "example": "You learn a rule for sorting this sprint's tasks. Sorting next sprint's with the same rule is close. Using the same thinking to judge a supplier contract is far."
+        },
+        {
+         "label": "Near and far",
+         "text": "[[Near transfer]] is applying learning to something very similar. [[Far transfer]] is applying it to a quite different case. [s1]"
+        },
+        {
+         "label": "Measuring distance",
+         "text": "Barnett and Ceci (2002) built a [[taxonomy]] around two factors: content (how specific or general the learned skill is) and context (setting, social context, and how it is assessed). [s1]"
+        },
+        {
+         "label": "No single number",
+         "text": "They argue that asking for one [[effect size]] for far transfer is misguided, because it depends on the distance along those dimensions. [s1]"
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "Spotting that an old solution fits",
-       "bullets": [
-        "Gick and Holyoak (1980) used a story about a general capturing a fortress as an [[analogy]] for a medical radiation problem. People who read the story tended to produce the analogous solution. [s2]",
-        "Transfer dropped under some conditions, for example when the story was presented in a recall task with [[distractor]] stories, or alone. [s2]",
-        "So whether learning transfers depends on how the original and the new case relate, not only on whether it was learned. [s1][s2]"
+       "rungs": [
+        {
+         "label": "Seeing the same shape",
+         "text": "Transfer means noticing that a new problem has the same shape as one you already solved. That noticing can fail even when you learned the first one well."
+        },
+        {
+         "label": "The fortress story",
+         "text": "Gick and Holyoak (1980) used a story about a general capturing a fortress as an [[analogy]] for a medical radiation problem. People who read the story tended to produce the analogous solution. [s2]"
+        },
+        {
+         "label": "When it dropped",
+         "text": "Transfer dropped under some conditions, for example when the story was presented in a recall task with [[distractor]] stories, or alone. [s2]"
+        },
+        {
+         "label": "What follows",
+         "text": "So whether learning transfers depends on how the original and the new case relate, not only on whether it was learned. [s1][s2]"
+        }
        ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "What a sort pattern can and can't show",
-       "bullets": [
-        "Teach a principle in the AI readiness check, then change the surface: a different team, different tasks, a different tool. Does the person still sort the tasks by the same rule?",
-        "In the loop-the-loop lesson, a transfer test is a different shape, say a hill-and-dip track, asked after the loop lesson.",
-        "Whether any of this reaches real work needs a follow-up outside the wisker; a wisker alone shows near transfer at best."
+       "rungs": [
+        {
+         "label": "Change the surface, keep the rule",
+         "text": "Teach something, then change how it looks, and see whether the person still applies it."
+        },
+        {
+         "label": "Our two tests",
+         "text": "Teach a principle in the AI readiness check, then change the surface: a different team, different tasks, a different tool. Does the person still sort the tasks by the same rule? In the loop-the-loop lesson, a transfer test is a different shape, say a hill-and-dip track, asked after the loop lesson."
+        },
+        {
+         "label": "What it cannot show",
+         "text": "Whether any of this reaches real work needs a follow-up outside the wisker; a wisker alone shows near transfer at best."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Changing one surface feature at a time",
-       "bullets": [
-        "Use the taxonomy's dimensions in [s1] as a checklist: change the content, then the setting, then the way it is assessed, one at a time.",
-        "Train with more than one example. Gick and Holyoak found that how the source case was presented mattered for whether people used it. [s2]"
+       "rungs": [
+        {
+         "label": "One change at a time",
+         "text": "Use the taxonomy's dimensions in [s1] as a checklist: change the content, then the setting, then the way it is assessed, one at a time. That way you know which change broke it."
+        },
+        {
+         "label": "More than one example",
+         "text": "Train with more than one example. Gick and Holyoak found that how the source case was presented mattered for whether people used it. [s2]"
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "Training scores and on-the-job use",
-       "bullets": [
-        "Training that works in the training context is near transfer. Claiming it carries to everyday work is a far-transfer claim, and per [s1] it needs its own evidence, which is why the [[telemetry]] plan keeps the real-world agreement test separate."
+       "rungs": [
+        {
+         "label": "Passing training is not using it at work",
+         "text": "Doing well in training shows you learned it there. It does not show you will use it on the job."
+        },
+        {
+         "label": "Two different claims",
+         "text": "Training that works in the training context is near transfer. Claiming it carries to everyday work is a far-transfer claim, and per [s1] it needs its own evidence, which is why the [[telemetry]] plan keeps the real-world agreement test separate."
+        }
        ]
       }
      ],
@@ -702,45 +1097,102 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Stored patterns that shape new learning",
-       "bullets": [
-        "A [[schema]] is a stored pattern for a kind of thing or problem; new material is understood by fitting it to existing patterns. [s1]",
-        "Simonsmeier and colleagues (2022) pooled 8,776 [[effect size]]s on [[prior knowledge]] and learning in a [[meta-analysis]]. [s2]",
-        "They report a [[pretest]]-[[posttest]] [[correlation]] of r = .534: people who know more at the start tend to know more at the end. [s2]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "People arrive knowing different things, and that decides how easily new things stick. **What you already know is the hook the new idea hangs on.**",
+         "example": "A mechanic hears an engine knock and knows what to check. A newcomer hears only noise."
+        },
+        {
+         "label": "Stored patterns",
+         "text": "A [[schema]] is a stored pattern for a kind of thing or problem; new material is understood by fitting it to existing patterns. [s1]"
+        },
+        {
+         "label": "The big meta-analysis",
+         "text": "Simonsmeier and colleagues (2022) pooled 8,776 [[effect size]]s on [[prior knowledge]] and learning in a [[meta-analysis]]. [s2]"
+        },
+        {
+         "label": "The headline number",
+         "text": "They report a [[pretest]]-[[posttest]] [[correlation]] of r = .534: people who know more at the start tend to know more at the end. [s2]",
+         "rungs": [
+          {
+           "label": "What r = .534 means",
+           "text": "A correlation runs from 0 (no link) to 1 (a perfect link). .534 is a clear link with plenty of exceptions.",
+           "example": "Start-of-lesson score predicts end-of-lesson score fairly well, but some low starters still finish high and some high starters still finish low."
+          }
+         ]
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "How existing knowledge steers attention",
-       "bullets": [
-        "Cognitive load theory explains part of this: a stored schema lets an expert treat a complex pattern as one [[chunk]], leaving working memory free. [s1]",
-        "A novice has to hold the same pattern as many separate pieces. [s1]",
-        "So the same scene is a light load for one person and a heavy one for another. [s1]"
+       "rungs": [
+        {
+         "label": "Same scene, different weight",
+         "text": "The same scene can be easy for one person and heavy for another, because of what each already holds."
+        },
+        {
+         "label": "Chunks",
+         "text": "Cognitive load theory explains part of this: a stored schema lets an expert treat a complex pattern as one [[chunk]], leaving working memory free. [s1]"
+        },
+        {
+         "label": "Pieces for a novice",
+         "text": "A novice has to hold the same pattern as many separate pieces. [s1] So the same scene is a light load for one person and a heavy one for another. [s1]"
+        }
        ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "An opening probe that fits the rest",
-       "bullets": [
-        "The 8-task sort in the AI readiness check is itself a prior-knowledge [[probe]]: how someone splits tasks between AI, AI-and-check, and human shows what they bring.",
-        "In the loop-the-loop lesson, the first height guess shows whether the person has an intuition for energy at all.",
-        "In a B2B ad, which product cards a buyer opens first shows what they already know about the category."
+       "rungs": [
+        {
+         "label": "Start with a short probe",
+         "text": "Each wisker can open with a short task that shows what the person already brings."
+        },
+        {
+         "label": "Three places we do it",
+         "text": "The 8-task sort in the AI readiness check is itself a prior-knowledge [[probe]]: how someone splits tasks between AI, AI-and-check, and human shows what they bring. In the loop-the-loop lesson, the first height guess shows whether the person has an intuition for energy at all."
+        },
+        {
+         "label": "In a B2B ad",
+         "text": "In a B2B ad, which product cards a buyer opens first shows what they already know about the category."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Measuring the start and reporting change",
-       "bullets": [
-        "Record the opening probe for every person so later results can be read against where they started.",
-        "Use it to choose the route: the expertise-reversal finding says the best path depends on prior knowledge. [s3]"
+       "rungs": [
+        {
+         "label": "Record where they started",
+         "text": "Record the opening probe for every person so later results can be read against where they started."
+        },
+        {
+         "label": "Use it to choose the route",
+         "text": "Use it to choose the route: the expertise-reversal finding says the best path depends on prior knowledge. [s3]"
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "Starting level and the size of gains",
-       "bullets": [
-        "Report gain against a [[baseline]] carefully: the telemetry plan warns that one-group before-and-after designs are weak."
+       "rungs": [
+        {
+         "label": "Gains need a starting line",
+         "text": "A result only means progress if you know where the person began."
+        },
+        {
+         "label": "Be careful with before and after",
+         "text": "Report gain against a [[baseline]] carefully: the telemetry plan warns that one-group before-and-after designs are weak."
+        }
        ]
       }
      ],
