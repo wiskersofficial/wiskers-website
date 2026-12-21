@@ -341,6 +341,17 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
 @media (max-width: 640px) { .sbody { padding: 2px 16px 20px 16px; } .ros { grid-template-columns: 1fr; } .ros .h:first-child { display: none; } }
 @media (hover: hover) and (pointer: fine) { .rung > button.rh:hover .n { background: var(--lo); color: var(--on-lo); } }
 @media (prefers-reduced-motion: reduce) { .sec.open::before, .card.fl::before { animation: none; } }
+
+/* ===== v8: spoken text (words arrive one by one, from the echoes-spoken-text primitive) and openable examples ===== */
+.spk { display: block; } .sww { opacity: 0; transition: opacity .18s, color .5s; white-space: pre-wrap; } .sww.on { opacity: 1; } .sww.seen { transition: none; } .sww.cur { color: #0b6b9a; }
+[data-variant="seaweed"] .sww.cur { color: #0c5a47; }
+.exb { margin-top: 10px; max-width: 64ch; }
+.exh { display: flex; align-items: center; gap: 8px; width: 100%; height: 38px; padding: 0 14px; border: 0; border-radius: 12px; background: rgba(255,255,255,.34); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 3px 0 0 var(--lo); color: var(--on); font: 650 13px/1 var(--body); cursor: pointer; text-align: left; transition: border-radius 300ms ease; }
+.exh .t { font: 700 10.5px/1 var(--body); letter-spacing: .07em; text-transform: uppercase; opacity: .6; } .exh .ct { margin-left: auto; font: 500 12px var(--body); opacity: .6; font-variant-numeric: tabular-nums; }
+.exh .chev { width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform 260ms cubic-bezier(.23,1,.32,1); opacity: .7; } .exb.open .chev { transform: rotate(45deg); } .exb.open .exh { border-radius: 12px 12px 0 0; }
+.exp { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 420ms cubic-bezier(.33,0,.15,1); } .exb.open .exp { grid-template-rows: 1fr; } .exp > div { overflow: hidden; min-height: 0; }
+.exin { padding: 10px 15px 13px; border-radius: 0 0 12px 12px; background: rgba(255,255,255,.34); font-size: 14px; line-height: 1.55; box-shadow: inset 3px 0 0 var(--lo); }
+@media (prefers-reduced-motion: reduce) { .sww { opacity: 1; transition: none; } }
 </style>
 </head>
 <body>
@@ -500,9 +511,9 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
     return words((sec.bullets || []).join(" ")) + (sec.formula ? 12 : 0);
   }
   function secExpect(id, k) { var sec = C[id].secs[k]; return Math.max(4000, secWords(sec, (cs(id).sec[k] || {})) / WPM * 60000); }
-  function secDepth(id, k) { var s = (cs(id).sec[k] || {}).ms || 0; if (!s) return 0; var r = s / secExpect(id, k); return r < .25 ? 1 : r < .7 ? 2 : r < 1.6 ? 3 : 4; }
+  function secDepth(id, k) { if (C[id].c.spoken) { var q = spProg(id, k); if (q.n) { if (!q.p) return 0; var f = q.p / q.n; return f >= .98 ? 4 : f >= .6 ? 3 : f >= .25 ? 2 : 1; } } var s = (cs(id).sec[k] || {}).ms || 0; if (!s) return 0; var r = s / secExpect(id, k); return r < .25 ? 1 : r < .7 ? 2 : r < 1.6 ? 3 : 4; }
   var DEPTHW = ["not opened", "glanced", "skimmed", "read", "studied"];
-  function secLabel(id, k, live) { var s = (cs(id).sec[k] || {}).ms || 0; if (!s && !live) return "unopened"; return fmt(s) + " · " + DEPTHW[secDepth(id, k)]; }
+  function secLabel(id, k, live) { if (C[id].c.spoken) { var q = spProg(id, k); if (q.n) { if (!q.p && !live) return "unopened"; return q.p + "/" + q.n + " words \u00b7 " + DEPTHW[secDepth(id, k)]; } } var s = (cs(id).sec[k] || {}).ms || 0; if (!s && !live) return "unopened"; return fmt(s) + " · " + DEPTHW[secDepth(id, k)]; }
   function coverage(id) { var ks = Object.keys(C[id].secs), n = 0; ks.forEach(function (k) { if (secDepth(id, k) >= 2) n++; }); return ks.length ? n / ks.length : 0; }
   function opened(id) { var ks = Object.keys(C[id].secs), n = 0; ks.forEach(function (k) { if ((cs(id).sec[k] || {}).opens) n++; }); return n; }
   /* mastery: a Beta-binomial over check answers, weighted by confidence, plus a reading term. Intuitive labels on top. */
@@ -702,6 +713,64 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
   }).catch(function () { W = null; }); }
   function slabSvg(h) { var sc = h / 108.2, vw = 4000 / sc; return '<svg viewBox="15.6 -106.8 ' + vw.toFixed(1) + ' 108.2" preserveAspectRatio="xMinYMin meet" aria-hidden="true"><g mask="url(#wk-pill-cut)"><path d="' + W.d + '"/><path style="stroke:var(--lo);stroke-width:1.6" d="M180.6 -50 V-47.8 Q180.6 -24.4 168.4 -11.5 Q156.2 1.4 133.4 1.4 V4 H186 V-50 Z"/><rect x="176" y="-108" width="' + vw.toFixed(0) + '" height="112"/></g></svg>'; }
 
+
+  /* ---------- v8: spoken text. Words arrive one at a time while the box is open, the tab is visible and you are active.
+   * We record exactly how far you got (word index) in each paragraph and example, what paused it, and where you were when you went deeper. ---------- */
+  var SP = [], spSave = 0;
+  function spWords(html) {
+    var tpl = document.createElement("template"); tpl.innerHTML = html; var ws = [];
+    (function walk(n) { [].slice.call(n.childNodes).forEach(function (ch) { if (ch.nodeType === 3) { var parts = ch.nodeValue.match(/\S+\s*/g); if (!parts) return; var fr = document.createDocumentFragment(); parts.forEach(function (t) { var w = document.createElement("span"); w.className = "sww"; w.textContent = t; ws.push(w); fr.appendChild(w); }); n.replaceChild(fr, ch); } else if (ch.nodeType === 1) walk(ch); }); })(tpl.content);
+    return { frag: tpl.content, words: ws };
+  }
+  function spGate(node, extra) {
+    if (!node.isConnected) return "left"; if (extra && !extra.classList.contains("open")) return "example"; var n = node;
+    while (n) { if (n.classList && n.classList.contains("rung") && !n.classList.contains("open")) return "rung"; n = n.parentElement; }
+    var sec = node.closest(".sec"); if (!sec || !sec.classList.contains("open")) return "section"; if (hidden) return "hidden"; if (!active()) return "idle"; return "";
+  }
+  function spokenText(root, html, o) {
+    var W = spWords(html), words = W.words, n = words.length, pos = 0, nextAt = 0, running = false, finished = false;
+    root.classList.add("spk"); root.appendChild(W.frag);
+    var ss = secState(o.id, o.k); ss.rd = ss.rd || {}; var st = ss.rd[o.key] || (ss.rd[o.key] = { p: 0, r: 0 }); st.n = n;
+    var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    for (var i = 0; i < st.p && i < n; i++) words[i].className = "sww on seen"; pos = Math.min(st.p, n); finished = n === 0 || pos >= n;
+    var c = { root: root, len: n, opened: false, pos: function () { return pos; }, live: function () { return running; } };
+    function paint() { if (o.onTick) o.onTick(pos, n); }
+    function pause(why) { if (!running) return; running = false; log("pause", { id: o.id, sec: o.k, rung: o.key, pos: pos, len: n, why: why }); }
+    c.flush = function (why) { pause(why); };
+    c.skip = function () { if (finished) return; var from = pos; for (var j = pos; j < n; j++) words[j].classList.add("on"); if (pos > 0) words[pos - 1].classList.remove("cur"); pos = n; finished = true; pause("skip"); st.p = n; st.s = from; log("skip", { id: o.id, sec: o.k, rung: o.key, pos: from, len: n }); paint(); };
+    c.step = function (now) {
+      if (finished) { running = false; return; }
+      var why = o.gate();
+      if (why) { pause(why); return; }
+      if (!running) { running = true; nextAt = now + 140; if (st.began) st.r = (st.r || 0) + 1; st.began = 1; return; }
+      if (now < nextAt) return;
+      if (reduced) { while (pos < n) words[pos++].classList.add("on"); }
+      else { if (pos > 0) words[pos - 1].classList.remove("cur"); var w = words[pos]; w.classList.add("on", "cur"); pos++; nextAt = now + (/[.,;:!?]$/.test(w.textContent.trim()) ? 460 : 205); }
+      st.p = Math.max(st.p, pos); paint();
+      if (pos >= n) { finished = true; running = false; setTimeout(function () { if (words[n - 1]) words[n - 1].classList.remove("cur"); }, 700); log("done", { id: o.id, sec: o.k, rung: o.key, len: n }); }
+    };
+    root.addEventListener("click", function (e) { if (e.target.closest("button,a")) return; c.skip(); });
+    paint(); SP.push(c); return c;
+  }
+  setInterval(function () { var now = performance.now(); SP.forEach(function (c) { c.step(now); }); SP = SP.filter(function (c) { return c.root.isConnected || c.live(); }); if (now - spSave > 2000) { spSave = now; save(); } }, 50);
+  window.addEventListener("pagehide", function () { SP.forEach(function (c) { c.flush("unload"); }); save(); });
+  function exampleBox(host, html, o, nodeForGate, tctl) {
+    var b = el("div", "exb"), h = el("button", "exh", '<span class="t">Example</span><span class="ct"></span><i class="chev"></i>'); h.type = "button"; h.setAttribute("aria-expanded", "false");
+    var pn = el("div", "exp"), w = el("div"), inn = el("div", "exin"), sp = el("div"); inn.appendChild(sp); w.appendChild(inn); pn.appendChild(w); b.appendChild(h); b.appendChild(pn); host.appendChild(b);
+    var ct = h.querySelector(".ct"), x = spokenText(sp, html, { id: o.id, k: o.k, key: o.key + ":x", gate: function () { return spGate(nodeForGate, b); }, onTick: function (p, n) { ct.textContent = p ? p + "/" + n : ""; } });
+    var st = secState(o.id, o.k).rd[o.key + ":x"];
+    h.addEventListener("click", function () { var on = b.classList.toggle("open"); h.setAttribute("aria-expanded", String(on)); x.opened = on;
+      if (on) { st.o = (st.o || 0) + 1; if (st.at == null) st.at = tctl ? tctl.pos() : null; log("ex_open", { id: o.id, sec: o.k, rung: o.key, tpos: tctl ? tctl.pos() : null, tlen: tctl ? tctl.len : null, xpos: x.pos(), xlen: x.len, n: st.o }); }
+      else log("ex_close", { id: o.id, sec: o.k, rung: o.key, xpos: x.pos(), xlen: x.len }); });
+    return x;
+  }
+  function spProg(id, k) {
+    var sec = C[id].secs[k], rd = (secState(id, k).rd) || {}, p = 0, n = 0, keys = [];
+    (function walk(rs, pre) { (rs || []).forEach(function (r, i) { var q = pre + i; keys.push([q, r.text]); if (r.example) keys.push([q + ":x", r.example]); walk(r.rungs, q + "."); }); })(sec.rungs, "");
+    ((sec.unpack || {}).parts || []).forEach(function (pt, i) { keys.push(["p" + i, pt.plain]); if (pt.example) keys.push(["p" + i + ":x", pt.example]); });
+    keys.forEach(function (kv) { var st = rd[kv[0]] || {}; n += st.n || words(kv[1]); p += st.p || 0; });
+    return { p: Math.min(p, n), n: n };
+  }
   /* ---------- section bodies: ladder (rungs), unpack, recap; old bullets still render ---------- */
   function rg(id, k, key) { var ss = secState(id, k); ss.rg = ss.rg || {}; if (!ss.rg[key]) { ss.rg[key] = 1; log("rung", { id: id, sec: k, rung: key }); } }
   function coinsBox() {
@@ -715,13 +784,14 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
     var d = el("div", "rung" + (path === "0" ? " open" : ""));
     var h = el("button", "rh", '<span class="n">' + (path.split(".").pop() * 1 + 1) + "</span><span>" + rich(r.label, id) + "</span>"); h.type = "button";
     var rb = el("div", "rb"), w = el("div"), ri = el("div", "ri");
-    ri.appendChild(el("p", "", rich(r.text, id)));
+    var spk = !!C[id].c.spoken, ctl = {};
+    if (spk) { var pe = el("p", ""); ri.appendChild(pe); ctl.t = spokenText(pe, rich(r.text, id), { id: id, k: k, key: path, gate: function () { return spGate(d, null); } }); } else ri.appendChild(el("p", "", rich(r.text, id)));
     if (r.formula) ri.appendChild(el("div", "formula", r.formula));
-    if (r.example) ri.appendChild(el("div", "lv-ex", '<b class="t">Example</b>' + rich(r.example, id)));
+    if (r.example) { if (spk) ctl.x = exampleBox(ri, rich(r.example, id), { id: id, k: k, key: path }, d, ctl.t); else ri.appendChild(el("div", "lv-ex", '<b class="t">Example</b>' + rich(r.example, id))); }
     if (r.viz === "coins") ri.appendChild(coinsBox());
     var kids = [];
     if (r.rungs) { var sub = el("div"); sub.style.marginTop = "10px"; r.rungs.forEach(function (x, i) { var e = rungEl(x, id, k, path + "." + i, i === r.rungs.length - 1, null); kids.push(e); sub.appendChild(e); }); wireLadder(kids, function (i) { rg(id, k, path + "." + i); }); ri.appendChild(sub); }
-    if (!isLast && openNext) { var b = el("button", "deeper", "Go deeper \u2193"); b.type = "button"; b.addEventListener("click", function (e) { e.stopPropagation(); openNext(); }); ri.appendChild(b); }
+    if (!isLast && openNext) { var b = el("button", "deeper", "Go deeper \u2193"); b.type = "button"; b.addEventListener("click", function (e) { e.stopPropagation(); if (spk) { var dd = { id: id, sec: k, rung: path, tpos: ctl.t.pos(), tlen: ctl.t.len, xo: ctl.x && ctl.x.opened ? 1 : 0, xpos: ctl.x ? ctl.x.pos() : null, xlen: ctl.x ? ctl.x.len : null }; log("deeper", dd); var rs = secState(id, k).rd[path]; if (rs) rs.d = { tp: dd.tpos, xo: dd.xo, xp: dd.xpos }; } openNext(); }); ri.appendChild(b); }
     w.appendChild(ri); rb.appendChild(w); d.appendChild(h); d.appendChild(rb); d._h = h; return d;
   }
   function wireLadder(els, onOpen) {
@@ -742,7 +812,11 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
       u.parts.forEach(function (p, i) { if (!used[i]) html += ' <button type="button" data-p="' + i + '">' + p.t + "</button>"; });
       fm.innerHTML = html;
       fm.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { var pi = +b.dataset.p, p = u.parts[pi], on = b.getAttribute("aria-pressed") === "true"; b.setAttribute("aria-pressed", String(!on)); var ex = un.querySelector('[data-p="' + pi + '"]'); if (on) { if (ex) ex.remove(); return; } rg(id, k, "p" + pi);
-        var d = el("div", ""); d.dataset.p = pi; d.innerHTML = "<b>" + esc(p.t) + ".</b> " + rich(p.plain, id) + (p.example ? ' <span class="lv-ex" style="display:block"><b class="t">Example</b>' + rich(p.example, id) + "</span>" : "") + (p.more ? ' <button type="button" class="sub">what is \u201c' + esc(p.more.t) + '\u201d?</button>' : ""); un.appendChild(d); var sb = d.querySelector(".sub"); if (sb) sb.addEventListener("click", function () { sb.outerHTML = "<br><i>" + rich(p.more.plain, id) + "</i>"; }); }); });
+        var d = el("div", ""); d.dataset.p = pi;
+        if (C[id].c.spoken) { d.innerHTML = "<b>" + esc(p.t) + '.</b> <span class="pl"></span>'; un.appendChild(d); var pt = spokenText(d.querySelector(".pl"), rich(p.plain, id), { id: id, k: k, key: "p" + pi, gate: function () { return spGate(d, null); } });
+          if (p.example) exampleBox(d, rich(p.example, id), { id: id, k: k, key: "p" + pi }, d, pt);
+          if (p.more) { var sbb = el("button", "sub", "what is \u201c" + esc(p.more.t) + "\u201d?"); sbb.type = "button"; d.appendChild(el("br")); d.appendChild(sbb); sbb.addEventListener("click", function () { var mi = el("i", ""); sbb.replaceWith(mi); spokenText(mi, rich(p.more.plain, id), { id: id, k: k, key: "p" + pi + ":m", gate: function () { return spGate(d, null); } }); }); } return; }
+        d.innerHTML = "<b>" + esc(p.t) + ".</b> " + rich(p.plain, id) + (p.example ? ' <span class="lv-ex" style="display:block"><b class="t">Example</b>' + rich(p.example, id) + "</span>" : "") + (p.more ? ' <button type="button" class="sub">what is \u201c' + esc(p.more.t) + '\u201d?</button>' : ""); un.appendChild(d); var sb = d.querySelector(".sub"); if (sb) sb.addEventListener("click", function () { sb.outerHTML = "<br><i>" + rich(p.more.plain, id) + "</i>"; }); }); });
       lv.appendChild(fm); lv.appendChild(un);
     } else if (sec.recap) {
       var r = sec.recap, h = '<div class="ros" style="--nc:' + r.cols.length + '"><div class="h"></div>' + r.cols.map(function (c, i) { return '<div class="h"><button type="button" aria-pressed="false" data-c="' + i + '">' + esc(c) + "</button></div>"; }).join("");
@@ -849,7 +923,7 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
     var cal = el("div", "card"); cal.appendChild(el("h3", "", 'Your calibration <span class="lvl">L3</span>')); cal.appendChild(calibration(checks)); g2.appendChild(cal);
     var sp = el("div", "card"); sp.appendChild(el("h3", "", "Shelves")); sp.appendChild(shelfProgress()); g2.appendChild(sp); w.appendChild(g2);
     var ev = el("div", "card"); ev.style.marginTop = "14px"; ev.appendChild(el("h3", "", "Raw events, newest first"));
-    var bx = el("div", "scrollbox"); bx.innerHTML = '<table class="ev"><thead><tr><th>Time</th><th>Event</th><th>Book</th><th>Detail</th></tr></thead><tbody>' + S.events.slice(-200).reverse().map(function (e) { var d = []; ["sec", "ms", "why", "page", "term", "pick", "right", "conf", "by", "to", "rel", "n"].forEach(function (k) { if (e[k] != null) d.push(k + "=" + (k === "ms" ? fmt(e[k]) : e[k])); }); return "<tr><td>" + new Date(e.t).toLocaleTimeString("en-GB") + "</td><td>" + e.type + "</td><td>" + (e.id && C[e.id] ? esc(C[e.id].c.title) : "") + "</td><td>" + esc(d.join(" · ")) + "</td></tr>"; }).join("") + "</tbody></table>";
+    var bx = el("div", "scrollbox"); bx.innerHTML = '<table class="ev"><thead><tr><th>Time</th><th>Event</th><th>Book</th><th>Detail</th></tr></thead><tbody>' + S.events.slice(-200).reverse().map(function (e) { var d = []; ["sec", "rung", "pos", "len", "tpos", "tlen", "xo", "xpos", "xlen", "ms", "why", "page", "term", "pick", "right", "conf", "by", "to", "rel", "n"].forEach(function (k) { if (e[k] != null) d.push(k + "=" + (k === "ms" ? fmt(e[k]) : e[k])); }); return "<tr><td>" + new Date(e.t).toLocaleTimeString("en-GB") + "</td><td>" + e.type + "</td><td>" + (e.id && C[e.id] ? esc(C[e.id].c.title) : "") + "</td><td>" + esc(d.join(" · ")) + "</td></tr>"; }).join("") + "</tbody></table>";
     ev.appendChild(bx);
     var bt = el("div"); bt.style.cssText = "display:flex;gap:8px;margin-top:12px";
     var dl = el("button", "btn", "Download the data"); dl.type = "button"; dl.onclick = exportData; var im = el("button", "btn ghost", "Import"); im.type = "button"; im.onclick = importData; var rs = el("button", "btn ghost", "Reset everything"); rs.type = "button"; rs.onclick = function () { if (confirm("Wipe all reading data from this browser?")) { S = fresh(); S.visits = 1; save(); render(); } };
