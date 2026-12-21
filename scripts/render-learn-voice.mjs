@@ -39,10 +39,14 @@ function num(s) { // "0.73" -> "zero point seven three"
   return int(+m[1]) + (m[2] ? " point " + m[2].split("").map((d) => ONES[+d]).join(" ") : "");
 }
 /** One display token -> the words to say (trailing punctuation kept so Kokoro still pauses). */
-function speak(tok) {
+function speak(tok, prev = "", next = "") {
   const lead = (tok.match(/^[("'\u2018\u201c]+/) || [""])[0], trail = (tok.match(/[).,;:!?"'\u2019\u201d]+$/) || [""])[0];
   let core = tok.slice(lead.length, tok.length - trail.length);
-  if (core === "=") core = "equals"; else if (core === "+") core = "plus"; else if (core === "/") core = "over"; else if (core === "×") core = "times";
+  // A capital A mid-sentence is the letter (Question A), not the article; a lone letter before "(" gets a beat so it is not swallowed by the word before it.
+  const atStart = !prev || /[.!?]["')\u2019\u201d]*$/.test(prev);
+  if (/^[A-HJ-Z]$/.test(core) && !(core === "A" && atStart)) { core = core === "A" ? "A" : core; if (!trail && (core === "A" || /^\(/.test(next))) core = core + ","; }
+  else if (/^S-/.test(core)) core = "ess " + core.slice(2).replace(/-/g, " ");
+  else if (core === "=") core = "equals"; else if (core === "+") core = "plus"; else if (core === "/") core = "over"; else if (core === "×") core = "times";
   else if (/^e[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+$/.test(core)) { const x = [...core.slice(1)].map((c) => SUP[c]).join(""); core = "e to the " + (x.startsWith("-") ? "minus " + int(+x.slice(1)) : int(+x)); }
   else if (/^e²$/.test(core)) core = "e squared";
   else if (/^[−+]\d/.test(core)) core = (core[0] === "−" ? "minus " : "plus ") + num(core.slice(1));
@@ -66,7 +70,7 @@ function frames(a, ms = 5) { const n = Math.round(RATE * ms / 1000), r = []; for
 function trim(a) { // cut leading/trailing silence; return audio and nothing else
   const f = frames(a), pk = Math.max(...f), th = pk * 0.03; let s = 0, e = f.length - 1;
   while (s < e && f[s] < th) s++; while (e > s && f[e] < th) e--;
-  const n = Math.round(RATE * 0.005); return a.slice(Math.max(0, (s - 2) * n), Math.min(a.length, (e + 3) * n));
+  const n = Math.round(RATE * 0.005); return a.slice(Math.max(0, (s - 2) * n), Math.min(a.length, (e + 14) * n));
 }
 function silences(a, minMs = 70) { // internal silent runs, in seconds
   const f = frames(a), pk = Math.max(...f), th = pk * 0.02, runs = []; let st = -1;
@@ -112,8 +116,8 @@ for (const shelf of SHELVES) {
   for (const g of data.groups) for (const c of g.concepts) {
     if (ONLY ? !ONLY.includes(c.id) : !c.spoken) continue;
     for (const [sid, key, raw] of blocks(c)) {
-      const src = plain(raw), toks = src.match(/\S+\s*/g) || [], saySrc = toks.map((t) => speak(t.trim()));
-      const sig = createHash("sha1").update(VOICE + "|" + saySrc.join(" ")).digest("hex").slice(0, 12), file = "v" + sig + ".m4a", mk = `${c.id}|${sid}|${key}`;
+      const src = plain(raw), toks = src.match(/\S+\s*/g) || [], saySrc = toks.map((t, i) => speak(t.trim(), (toks[i - 1] || "").trim(), (toks[i + 1] || "").trim()));
+      const sig = createHash("sha1").update(VOICE + "|v2|" + saySrc.join(" ")).digest("hex").slice(0, 12), file = "v" + sig + ".m4a", mk = `${c.id}|${sid}|${key}`;
       want.add(file);
       if (manifest[mk] && manifest[mk].f === file && existsSync(join(out, file))) continue;
       tts ??= await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { dtype: "q8", device: "cpu" });
