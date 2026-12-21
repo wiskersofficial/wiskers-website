@@ -218,6 +218,7 @@ kbd { padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, curre
 [data-style="brand"] .conf button, [data-style="brand"] .side { background: rgba(255,255,255,.07); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-radius: 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 0 0 1px rgba(255,255,255,.12), 0 8px 18px -8px rgba(0,0,0,.5); }
 [data-style="brand"] .side.pick { background: rgba(240,163,160,.85); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 0 22px -2px rgba(240,163,160,.6); }
 [data-style="brand"] .jar { filter: drop-shadow(0 16px 16px rgba(0,0,0,.5)); } [data-style="brand"] .jar .glass { fill: rgba(255,255,255,.07); stroke: rgba(255,255,255,.4); }
+.slab .fx { filter: url(#wk-edge); }
 </style>
 </head>
 <body>
@@ -283,9 +284,17 @@ kbd { padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, curre
     var d = new DOMParser().parseFromString(t, "image/svg+xml"), w = d.querySelector("symbol path").getAttribute("d"), cuts = [].map.call(d.querySelectorAll("mask path"), function (p) { return p.getAttribute("d"); });
     var defs = document.createElementNS("http://www.w3.org/2000/svg", "svg"); defs.setAttribute("width", "0"); defs.setAttribute("height", "0"); defs.style.position = "absolute";
     defs.innerHTML = '<defs><linearGradient id="wk-whisker-fade" gradientUnits="userSpaceOnUse" x1="179" y1="0" x2="199" y2="0"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="wk-pill-cut" maskUnits="userSpaceOnUse" x="-100" y="-120" width="20000" height="140"><rect x="-100" y="-120" width="20000" height="140" fill="#fff"/>' + cuts.map(function (c) { return '<path d="' + c + '" fill="url(#wk-whisker-fade)"/>'; }).join("") + "</mask></defs>";
+
+    var fx = document.createElementNS("http://www.w3.org/2000/svg", "svg"); fx.setAttribute("width", "0"); fx.setAttribute("height", "0"); fx.style.position = "absolute";
+    /* W2: the blue shape (w and slab together) gets a lit edge top-left and a shaded edge bottom-right, measured on the already-masked shape so the whisker fade is lit too */
+    fx.innerHTML = '<defs><filter id="wk-edge" x="-1%" y="-12%" width="102%" height="130%" color-interpolation-filters="sRGB">'
+      + '<feOffset in="SourceAlpha" dx="1.4" dy="1.8" result="o1"/><feComposite in="SourceAlpha" in2="o1" operator="out" result="e1"/><feGaussianBlur in="e1" stdDeviation=".5" result="e1b"/><feFlood flood-color="#fff" flood-opacity=".5"/><feComposite in2="e1b" operator="in" result="hl0"/><feComposite in="hl0" in2="SourceAlpha" operator="in" result="hl"/>'
+      + '<feOffset in="SourceAlpha" dx="-1.4" dy="-1.8" result="o2"/><feComposite in="SourceAlpha" in2="o2" operator="out" result="e2"/><feGaussianBlur in="e2" stdDeviation=".5" result="e2b"/><feFlood flood-color="#06205a" flood-opacity=".34"/><feComposite in2="e2b" operator="in" result="sh0"/><feComposite in="sh0" in2="SourceAlpha" operator="in" result="sh"/>'
+      + '<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="hl"/><feMergeNode in="sh"/></feMerge></filter></defs>';
+    document.body.appendChild(fx);
     document.body.appendChild(defs); W = { d: w };
   }); }
-  function slabSvg(h) { var s = h / 108.2, vw = 4000 / s; return '<svg viewBox="15.6 -106.8 ' + vw.toFixed(1) + ' 108.2" preserveAspectRatio="xMinYMin meet" aria-hidden="true"><g mask="url(#wk-pill-cut)"><path d="' + W.d + '"/><path style="stroke:var(--lo);stroke-width:1.6" d="M180.6 -50 V-47.8 Q180.6 -24.4 168.4 -11.5 Q156.2 1.4 133.4 1.4 V4 H186 V-50 Z"/><rect x="176" y="-108" width="' + vw.toFixed(0) + '" height="112"/></g></svg>'; }
+  function slabSvg(h) { var s = h / 108.2, vw = 4000 / s; return '<svg viewBox="15.6 -106.8 ' + vw.toFixed(1) + ' 108.2" preserveAspectRatio="xMinYMin meet" aria-hidden="true"><g class="fx"><g mask="url(#wk-pill-cut)"><path d="' + W.d + '"/><path style="stroke:var(--lo);stroke-width:1.6" d="M180.6 -50 V-47.8 Q180.6 -24.4 168.4 -11.5 Q156.2 1.4 133.4 1.4 V4 H186 V-50 Z"/><rect x="176" y="-108" width="' + vw.toFixed(0) + '" height="112"/></g></g></svg>'; }
   function rich(s, c) { return esc(s).replace(/\[\[([^\]]+)\]\]/g, function (_, t) { return '<button type="button" class="term" data-term="' + t + '">' + t + "</button>"; }).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\[(s\d+)\]/g, function (_, sid) { var src = (c.sources || []).filter(function (x) { return x.id === sid; })[0]; return src ? '<a class="ref" href="' + esc(src.url) + '" target="_blank" rel="noopener" title="' + esc(src.label) + '">' + (c.sources.indexOf(src) + 1) + "</a>" : ""; }); }
   function vRead(sec) {
     var c = DATA[CONCEPT[cur.t]]; sec.appendChild(el("h2", "", esc(c.title)));
