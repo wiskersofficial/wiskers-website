@@ -205,23 +205,75 @@ section[hidden] { display: none; }
 .P6 .go { border-radius: 16px; width: 100%; box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 12px 20px -10px rgba(0,0,0,.6); }
 .P7 .chip, .P7 .go { border-radius: 16px; padding: 0 46px; color: var(--on); background: linear-gradient(var(--lo), var(--lo)) 6px 50% / 30px calc(100% - 12px) no-repeat, var(--hi); box-shadow: 7px 7px 14px rgba(0,0,0,.4), -5px -5px 12px rgba(255,255,255,.05), inset 0 1px 0 rgba(255,255,255,.4); transition: background-position 620ms linear(0, .15 8%, .5 18%, .9 30%, 1.06 42%, 1.02 55%, 1 70%), transform 140ms var(--out); }
 .P7 .chip[aria-pressed="true"], .P7 .go.on { background-position: calc(100% - 6px) 50%, 0 0; } .P7 .go { background-color: var(--hi); }
+
+/* ============ round 3 ============ */
+.stage { position: relative; }
+/* T5: T2's bubble slider, and the stage border lights up (twin sweep) when you let go of the thumb or press the rocker */
+.T5 { --trk: rgba(255,255,255,.14); --th: 6px; } .T5 .rng output { display: block; } .T5 .rk { border-radius: 12px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+.T5::before { content: ""; position: absolute; inset: 0; padding: 2.5px; border-radius: inherit; pointer-events: none; opacity: 0; background: conic-gradient(from var(--ang), transparent 0 18%, #fff 25%, transparent 32%, transparent 50%, rgba(255,255,255,.85) 75%, transparent 82%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.T5.fl::before { animation: sweep2 1200ms cubic-bezier(.4,0,.25,1) both; }
+
+/* Dashboard: glass */
+.D9, .D10, .D11, .D12 { --mx: 0; --my: 0; background: #0a1448; overflow: hidden; }
+.D9::before, .D10::before, .D11::before, .D12::before { content: ""; position: absolute; inset: -25%; pointer-events: none; filter: blur(14px); transition: transform 320ms ease-out;
+  background: radial-gradient(38% 46% at 22% 32%, rgba(59,147,191,.85), transparent 70%), radial-gradient(34% 44% at 80% 72%, rgba(240,163,160,.7), transparent 70%), radial-gradient(24% 30% at 58% 16%, rgba(124,195,230,.45), transparent 70%); }
+.D10::before { transform: translate(calc(var(--mx) * -34px), calc(var(--my) * -22px)); } .D9::before, .D11::before, .D12::before { transform: translate(calc(var(--mx) * -14px), calc(var(--my) * -10px)); }
+.D9 .dv, .D10 .dv, .D11 .dv, .D12 .dv { position: relative; z-index: 1; }
+.D9 .st, .D9 .rad, .D10 .st, .D10 .rad, .D11 .st, .D11 .rad, .D12 .st, .D12 .rad { position: relative; color: #fff; border-radius: 22px; background: rgba(255,255,255,.08); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.2), inset 0 1px 0 rgba(255,255,255,.4), 0 20px 36px -20px rgba(0,0,20,.7); }
+.D9 .st small, .D10 .st small, .D11 .st small, .D12 .st small { opacity: .75; } .D9 .gauge, .D10 .gauge, .D11 .gauge, .D12 .gauge { display: block; background: conic-gradient(#fff calc(var(--pr) * 1%), rgba(255,255,255,.16) 0); filter: drop-shadow(0 0 8px rgba(255,255,255,.35)); }
+.D9 .rad text, .D10 .rad text, .D11 .rad text, .D12 .rad text { fill: #fff; opacity: .85; } .D9 .rs polygon, .D10 .rs polygon, .D11 .rs polygon, .D12 .rs polygon { fill: rgba(255,255,255,.35); stroke: #fff; } .D9 .rg, .D10 .rg, .D11 .rg, .D12 .rg { color: #fff; }
+.D10 .st, .D10 .rad { background: radial-gradient(circle at calc(50% + var(--mx) * 70%) calc(50% + var(--my) * 70%), rgba(255,255,255,.26), rgba(255,255,255,.04) 60%), rgba(255,255,255,.05); }
+.D10 .st strong { text-shadow: calc(var(--mx) * -4px) calc(var(--my) * -4px + 6px) 12px rgba(0,0,40,.5); }
+.D11 .st::before, .D11 .rad::before { content: ""; position: absolute; inset: 0; padding: 2px; border-radius: inherit; pointer-events: none; opacity: 0; background: conic-gradient(from var(--ang), transparent 0 18%, #fff 25%, transparent 32%, transparent 50%, rgba(255,255,255,.85) 75%, transparent 82%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+@media (hover: hover) and (pointer: fine) { .D11 .st:hover::before, .D11 .rad:hover::before { animation: sweep2 1200ms cubic-bezier(.4,0,.25,1) both; } }
+.D12 .dv { grid-template-columns: 1fr 1fr 1fr 1.7fr; } .D12 .rad { margin-left: -74px; transform: translateY(-16px); padding: 14px; background: rgba(255,255,255,.1); -webkit-backdrop-filter: blur(26px) saturate(1.7); backdrop-filter: blur(26px) saturate(1.7); z-index: 2; box-shadow: inset 0 0 0 1px rgba(255,255,255,.28), inset 0 1px 0 rgba(255,255,255,.5), 0 30px 44px -22px rgba(0,0,20,.8); }
+.D12 .st:nth-child(3) { transform: translateY(10px); } .D12 .st:nth-child(1) { transform: translateY(-6px); }
+
+/* Levels: how a concept steps up from plain words to the exact statement */
+.lvb { opacity: 0; transform: translateY(6px); } .tile.open .lvb { opacity: 1; transform: none; transition: opacity 420ms ease 340ms, transform 520ms var(--out) 340ms; }
+.lvb p { margin: 0; max-width: 62ch; } .lvb strong { font-weight: 650; }
+.lvb .tc2 { padding: 0; }
+.lv-seg { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; border-radius: 13px; background: rgba(9,21,64,.14); box-shadow: inset 0 2px 5px rgba(9,21,64,.25); max-width: 460px; }
+.lv-seg button { position: relative; z-index: 1; height: 36px; border: 0; background: none; border-radius: 9px; color: var(--on); font: 600 13px/1 var(--body); cursor: pointer; transition: color 240ms ease; } .lv-seg button[aria-pressed="true"] { color: var(--hi); }
+.lv-ind { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 9px; background: var(--on); box-shadow: 0 4px 10px -3px rgba(9,21,64,.6); transition: transform 460ms linear(0, .2 8%, .6 18%, .95 30%, 1.05 42%, 1.01 55%, 1 70%); }
+.lv-card { margin-top: 16px; transition: opacity 160ms ease; }
+.lv-ex { margin-top: 12px; padding: 12px 16px; max-width: 62ch; border-radius: 12px; background: rgba(255,255,255,.34); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 3px 0 0 var(--lo); font-size: 14px; line-height: 1.55; }
+.lv-ex b { display: inline-block; margin-right: 6px; font: 700 11px/1 var(--body); letter-spacing: .07em; text-transform: uppercase; opacity: .6; }
+.rung { margin-bottom: 8px; border-radius: 14px; background: rgba(255,255,255,.28); box-shadow: inset 0 1px 0 rgba(255,255,255,.5); overflow: hidden; }
+.rung > button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 16px; border: 0; background: none; color: var(--on); text-align: left; font: 650 14px/1.2 var(--body); cursor: pointer; }
+.rung .n { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--on); color: var(--hi); font-size: 11px; flex: none; } .rung.done .n { background: var(--lo); color: var(--on); }
+.rung .rb { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 420ms cubic-bezier(.33,0,.15,1); } .rung.open .rb { grid-template-rows: 1fr; } .rung .rb > div { overflow: hidden; min-height: 0; } .rung .ri { padding: 0 16px 14px 48px; }
+.deeper { margin-top: 12px; height: 38px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--on); color: var(--hi); font: 650 13px/1 var(--body); cursor: pointer; transition: transform 140ms var(--out); } .deeper:active { transform: scale(.97); }
+.fm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; font: 500 18px/1 'Iowan Old Style', Palatino, Georgia, serif; }
+.fm button { padding: 9px 13px; border: 0; border-radius: 10px; background: rgba(255,255,255,.4); color: var(--on); font: inherit; cursor: pointer; box-shadow: inset 0 -2px 0 rgba(9,21,64,.18), inset 0 1px 0 rgba(255,255,255,.6); transition: transform 140ms var(--out); } .fm button:active { transform: scale(.97); } .fm button[aria-pressed="true"] { background: var(--on); color: var(--hi); box-shadow: none; }
+.un { display: grid; gap: 8px; } .un > div { padding: 11px 14px; border-radius: 12px; background: rgba(255,255,255,.34); box-shadow: inset 3px 0 0 var(--lo); font-size: 14px; max-width: 62ch; animation: uin 360ms var(--out) both; } @keyframes uin { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+.un .sub { padding: 0; border: 0; background: none; font: inherit; font-weight: 650; border-bottom: 1.5px dotted var(--on); color: var(--on); cursor: pointer; }
+.coins { display: grid; grid-template-columns: repeat(20, 1fr); gap: 5px; max-width: 360px; margin: 6px 0 12px; } .coins i { aspect-ratio: 1; border-radius: 50%; background: var(--lo); transition: opacity 420ms ease, transform 420ms var(--out); } .coins i.two { background: var(--on); } .coins i.off { opacity: .16; transform: scale(.7); }
+.fcap { min-height: 46px; max-width: 62ch; font-size: 14.5px; } .row4 { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 4px; }
+.ros { display: grid; grid-template-columns: 170px repeat(3, 1fr); gap: 8px; } .ros > * { padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.3); font-size: 13.5px; line-height: 1.45; transition: opacity 320ms ease; } .ros .h { background: none; padding: 0; } .ros .h button { width: 100%; height: 38px; border: 0; border-radius: 10px; background: rgba(9,21,64,.14); color: var(--on); font: 650 13px/1 var(--body); cursor: pointer; } .ros .h button[aria-pressed="true"] { background: var(--on); color: var(--hi); } .ros .k { background: none; font-weight: 650; opacity: .75; padding-left: 2px; } .ros .dim { opacity: .28; }
+.trail { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; } .trail i { width: 28px; height: 6px; border-radius: 3px; background: rgba(9,21,64,.18); transition: background-color 300ms ease; } .trail i.on { background: var(--on); } .trail i.done { background: var(--lo); } .trail span { margin-left: 8px; font: 650 12px/1 var(--body); opacity: .7; }
+.lg { display: flex; gap: 10px; margin-top: 14px; } .lg button { height: 40px; padding: 0 20px; border: 0; border-radius: 11px; font: 650 14px/1 var(--body); cursor: pointer; transition: transform 140ms var(--out); } .lg button:active { transform: scale(.97); } .lg .lost { background: rgba(9,21,64,.14); color: var(--on); } .lg .got { background: var(--on); color: var(--hi); }
 @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } .dv { grid-template-columns: 1fr 1fr; } .pv { grid-template-columns: 110px 1fr; } .top small { display: none; } main { padding: 22px 14px 60px; } }
 @media (prefers-reduced-motion: reduce) { .slab, .tt, .tb { transition-duration: 1ms !important; } .R3 .tile::after { animation: none; } }
 </style>
 </head>
 <body>
-<div class="top"><b>variants</b><div class="tabs" id="tabs"></div><span class="sp"></span><small>tell me the letters you like: e.g. R2, T3, P1, D3</small></div>
+<div class="top"><b>variants</b><div class="tabs" id="tabs"></div><span class="sp"></span><small>tell me the letters you like, e.g. L2, D10</small></div>
 <main id="main"></main>
 <script>
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var main = $("#main"), tabs = $("#tabs"), cur = (location.hash || "#read").slice(1);
-  var TABS = [["read", "Read"], ["tool", "Tool"], ["play", "Play"], ["dash", "Dashboard"]];
+  var TABS = [["read", "Read"], ["tool", "Tool"], ["play", "Play"], ["dash", "Dashboard"], ["levels", "Levels"]];
   var VARS = {
-    read: [["R0", "Today", "the version you have now"], ["R4", "Soft pair", "your pick: lit from both sides, sinks in when open"], ["R6", "Spring", "your pick: today's surface, the w overshoots and settles"], ["R8", "Orbit", "R4 + R6, and a white light runs once around the border as it opens"], ["R9", "Glint", "R4 + R6, a glint slides across the border as it opens"], ["R10", "Twin", "R4 + R6, two lights leave the top and meet at the bottom"], ["R11", "Flare", "R4 + R6, a blue-white comet round the border and a soft flash inside"]],
-    tool: [["T1", "Plain", "today's weight"], ["T2", "Bubble", "fill clipped to the value, value rides above the thumb · yairEO/ui-range"], ["T3", "Clay", "pressed-in trough, soft round thumb · TactileCSS"], ["T4", "Keycaps", "inset trough, keycap rocker · skeuos-css"]],
-    play: [["P4", "Glass", "glossy jar, frosted chips, glowing go"], ["P5", "Slide", "a segmented control; the pink thumb springs between choices"], ["P6", "Cards", "big choice cards that lift when picked"], ["P7", "Pills", "buttons built like the w pills: the blue slab slides across when picked"]],
-    dash: [["D2", "Clay", "your base: soft tiles, ring gauges"], ["D5", "Float", "tiles tilt with your pointer; numbers, gauges and the radar sit at different heights"], ["D6", "Terrace", "the radar becomes a 3D terrace you can turn with the pointer"], ["D7", "Wells", "tiles pressed into the page, contents shift against each other"], ["D8", "Deck", "the stats are a stack of cards; click to bring the next forward"]]
+    read: [["R10", "Twin", "chosen: R4 soft pair + R6 spring, two lights meet at the bottom as it opens"]],
+    tool: [["T2", "Bubble", "chosen: fill clipped to the value, value rides above the thumb"], ["T5", "Bubble + flare", "T2, and the border lights up when you let go or press the rocker"]],
+    play: [["P4", "Glass", "chosen: glossy jar, frosted chips, glowing go"]],
+    dash: [["D9", "Frost", "frosted panels over a soft blue and coral glow"], ["D10", "Specular", "as D9; the glow and a highlight on each panel follow your pointer"], ["D11", "Edge light", "as D9; hover a panel and the twin light runs round its edge"], ["D12", "Layered", "the radar panel overlaps the tiles, so you see them blurred through it"]],
+    levels: [["L1", "Dial", "one switch: plain, connected, exact. The same example restated each time"], ["L2", "Ladder", "three rungs, plain first; 'go deeper' opens the next and ticks the last"], ["L3", "Unpack", "start from the exact formula and tap any piece to unpack it into plain words"], ["L4", "One example, three skins", "the same coins; see it, name it, write it"], ["L5", "Side by side", "plain, connected and exact in aligned columns; focus any one"], ["L6", "Lost me / got it", "starts plain; you say which, and it steps down or up"]]
   };
   var SECS = [
     { head: "A belief is a range, not a number", b: ["A **prior** is where you start, written as a range.", "Each answer moves the range; the more it holds, the less it moves."] },
@@ -240,13 +292,71 @@ section[hidden] { display: none; }
   function slabSvg(h) { var s = h / 108.2, vw = 4000 / s; return '<svg viewBox="15.6 -106.8 ' + vw.toFixed(1) + ' 108.2" preserveAspectRatio="xMinYMin meet" aria-hidden="true"><g mask="url(#wk-pill-cut)"><path d="' + W.d + '"/><path style="stroke:var(--lo);stroke-width:1.6" d="M180.6 -50 V-47.8 Q180.6 -24.4 168.4 -11.5 Q156.2 1.4 133.4 1.4 V4 H186 V-50 Z"/><rect x="176" y="-108" width="' + vw.toFixed(0) + '" height="112"/></g></svg>'; }
   function md(s) { return s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>"); }
 
-  function pills(box) {
+
+  /* ---- Levels ---- */
+  var LV = { head: "A belief meets evidence", names: ["In plain words", "Connected", "Exact"],
+    txt: ["You start with a hunch. You see something. You change the hunch: a lot if what you saw was surprising, barely if it wasn't. That is all updating is.",
+      "Give the pieces names. The hunch you start with is the **prior**. How well each story predicted what you saw is the **likelihood**. The new hunch is the **posterior**: weigh each story by prior × likelihood, then rescale so they add to 100%.",
+      "P(H | E) = P(E | H) · P(H) / P(E), where P(E) = P(E | H)P(H) + P(E | ¬H)P(¬H). In odds: posterior odds = prior odds × likelihood ratio."],
+    ex: ["A bag holds 100 coins. 10 have two heads; 90 are fair. You pull one out and flip it 3 times: heads, heads, heads. Of the 10 two-headed coins, all 10 do that. Of the 90 fair ones, about 11 do. So about 10 of the 21 coins that do it are two-headed: roughly **47%**, up from 10%.",
+      "Prior: 10% two-headed. Likelihood of 3 heads: 100% if two-headed, 12.5% if fair. Weigh: 10 × 1 = 10, and 90 × .125 ≈ 11. Rescale: 10 ÷ 21 ≈ **47%**, the posterior.",
+      "P(H) = .1, P(E | H) = 1, P(E | ¬H) = 1/8. P(H | E) = .1 / (.1 + .9 · .125) = .1 / .2125 ≈ **.471**. In odds: (1/9) × 8 = 8/9, which is 47%."],
+    step0: ["Step 0: 'out of 100'", "A 10% chance just means 10 out of every 100 look like this. A fair coin lands 3 heads in a row 1 time in 8, so out of 90 fair coins about 11 will. Hold on to those two numbers: 10 and 11."] };
+  function ex(l) { return '<div class="lv-ex"><b>Example</b>' + md(LV.ex[l]) + "</div>"; }
+  var FILL = {
+    L1: function (b) {
+      b.innerHTML = '<div class="lv-seg" role="group" aria-label="level">' + LV.names.map(function (n, i) { return '<button type="button" aria-pressed="' + (i === 0) + '">' + n + "</button>"; }).join("") + '<i class="lv-ind"></i></div><div class="lv-card"></div>';
+      var card = $(".lv-card", b), ind = $(".lv-ind", b), bs = b.querySelectorAll("button");
+      function set(i, first) { bs.forEach(function (x, j) { x.setAttribute("aria-pressed", String(i === j)); }); ind.style.transform = "translateX(" + (i * 100) + "%)"; var paint = function () { card.innerHTML = "<p>" + md(LV.txt[i]) + "</p>" + ex(i); card.style.opacity = 1; }; if (first) paint(); else { card.style.opacity = 0; setTimeout(paint, 150); } }
+      bs.forEach(function (x, i) { x.addEventListener("click", function () { set(i); }); }); set(0, true);
+    },
+    L2: function (b) {
+      b.innerHTML = [0, 1, 2].map(function (i) { return '<div class="rung' + (i === 0 ? " open" : "") + '"><button type="button"><span class="n">' + (i + 1) + "</span>" + LV.names[i] + '</button><div class="rb"><div><div class="ri"><p>' + md(LV.txt[i]) + "</p>" + ex(i) + (i < 2 ? '<button type="button" class="deeper">Go deeper ↓</button>' : "") + "</div></div></div></div>"; }).join("");
+      var R = [].slice.call(b.querySelectorAll(".rung"));
+      function open(i) { R.forEach(function (r, j) { r.classList.toggle("open", i === j); if (j < i) r.classList.add("done"); }); }
+      R.forEach(function (r, i) { r.querySelector(":scope > button").addEventListener("click", function () { open(r.classList.contains("open") ? -1 : i); }); var d = r.querySelector(".deeper"); if (d) d.addEventListener("click", function () { open(i + 1); }); });
+    },
+    L3: function (b) {
+      var T = { "posterior odds": ["Your odds <em>after</em> the flips: two-headed against fair. About 8 to 9, which is 47%.", ["odds", "'8 to 9' means 8 two-headed for every 9 fair. It is the same information as a percentage: 8 ÷ 17 ≈ 47%."]], "prior odds": ["Your odds <em>before</em> the flips: 10 two-headed to 90 fair, so 1 to 9.", ["odds", "'1 to 9' means 1 two-headed for every 9 fair. As a percentage, 1 ÷ 10 = 10%."]], "likelihood ratio": ["How much better 'two-headed' predicted three heads than 'fair' did: 100% ÷ 12.5% = 8. It is the evidence's weight: 8× more likely.", null], "×": ["Multiply the two: 1/9 × 8 = 8/9. That is the whole update.", null] };
+      b.innerHTML = '<div class="fm"><button type="button">posterior odds</button> = <button type="button">prior odds</button><button type="button" style="padding:9px 11px">×</button><button type="button">likelihood ratio</button></div><div class="un"></div>';
+      var un = $(".un", b);
+      b.querySelectorAll(".fm button").forEach(function (x) { x.addEventListener("click", function () { var k = x.textContent, on = x.getAttribute("aria-pressed") === "true"; x.setAttribute("aria-pressed", String(!on)); var ex = un.querySelector('[data-k="' + k + '"]'); if (on) { if (ex) ex.remove(); return; } var d = document.createElement("div"); d.dataset.k = k; d.innerHTML = "<b>" + k + ".</b> " + T[k][0] + (T[k][1] ? ' <button type="button" class="sub">what is "' + T[k][1][0] + '"?</button>' : ""); un.appendChild(d); var sb = d.querySelector(".sub"); if (sb) sb.addEventListener("click", function () { sb.outerHTML = "<br><i>" + T[k][1][1] + "</i>"; }); }); });
+    },
+    L4: function (b) {
+      var cells = "", i; for (i = 0; i < 100; i++) cells += '<i class="' + (i < 10 ? "two" : "") + '"></i>';
+      b.innerHTML = '<div class="row4"><div class="lv-seg" style="width:340px">' + ["See it", "Name it", "Write it"].map(function (n, j) { return '<button type="button" aria-pressed="' + (j === 0) + '">' + n + "</button>"; }).join("") + '<i class="lv-ind"></i></div><button type="button" class="deeper" style="margin:0">Flip each coin 3×</button></div><div class="coins">' + cells + '</div><div class="fcap"></div>';
+      var C = b.querySelectorAll(".coins i"), cap = $(".fcap", b), bs = b.querySelectorAll(".lv-seg button"), ind = $(".lv-ind", b), flipped = false, lvl = 0;
+      var fair = [].slice.call(C, 10); var lit = []; for (i = 0; i < 11; i++) lit.push(fair[i * 8 + 3]);
+      var words = ["Pink-dark coins have two heads. Flip every coin three times and the ones that still show three heads stay lit.", "<b>Prior</b>: 10 of 100 are two-headed. <b>Likelihood</b>: all of those stay lit; only about 1 in 8 fair ones do. <b>Posterior</b>: of the lit coins, the two-headed share.", "P(H) = 10/100 · P(E | H) = 1 · P(E | ¬H) = 1/8 &nbsp;→&nbsp; P(H | E) = 10 / (10 + 90 · 1/8) ≈ .47"];
+      function paint() { cap.innerHTML = "<p style='margin:0'>" + words[lvl] + (flipped ? (lvl === 0 ? " <b>21 lit, 10 two-headed: about 47%.</b>" : "") : "") + "</p>"; }
+      function set(j) { lvl = j; bs.forEach(function (x, k) { x.setAttribute("aria-pressed", String(k === j)); }); ind.style.transform = "translateX(" + (j * 100) + "%)"; paint(); }
+      bs.forEach(function (x, j) { x.addEventListener("click", function () { set(j); }); });
+      $(".deeper", b).addEventListener("click", function () { flipped = !flipped; C.forEach(function (c, k) { var keep = k < 10 || lit.indexOf(c) >= 0; setTimeout(function () { c.classList.toggle("off", flipped && !keep); }, k * 9); }); paint(); });
+      set(0);
+    },
+    L5: function (b) {
+      var rows = [["Start", "Begin with how much you believed it.", "Prior: 10% two-headed.", "P(H) = 0.1"], ["See", "Something happens: three heads.", "Evidence E: three heads in a row.", "E = HHH"], ["Weigh", "Two-headed always does that. A fair coin does it 1 time in 8.", "Likelihoods: 100% against 12.5%.", "P(E | H) = 1, P(E | ¬H) = 1/8"], ["Rescale", "Share it out again so it adds to 100%.", "Posterior = 10 ÷ (10 + 11) ≈ 47%.", "P(H | E) = P(E | H)P(H) / P(E) ≈ 0.471"]];
+      var h = '<div class="ros"><div class="h"></div>' + LV.names.map(function (n, i) { return '<div class="h"><button type="button" aria-pressed="false" data-c="' + i + '">' + n + "</button></div>"; }).join("");
+      rows.forEach(function (r) { h += '<div class="k">' + r[0] + "</div>" + [1, 2, 3].map(function (c) { return '<div data-c="' + (c - 1) + '">' + r[c] + "</div>"; }).join(""); }); b.innerHTML = h + "</div>";
+      var foc = -1; b.querySelectorAll("button").forEach(function (x) { x.addEventListener("click", function () { var c = +x.dataset.c; foc = foc === c ? -1 : c; b.querySelectorAll("button").forEach(function (y) { y.setAttribute("aria-pressed", String(+y.dataset.c === foc)); }); b.querySelectorAll(".ros > [data-c]").forEach(function (cell) { if (!cell.querySelector("button")) cell.classList.toggle("dim", foc >= 0 && +cell.dataset.c !== foc); }); }); });
+    },
+    L6: function (b) {
+      var l = 0; b.innerHTML = '<div class="trail"></div><div class="lv-card"></div><div class="lg"><button type="button" class="lost">Lost me</button><button type="button" class="got">Got it</button></div>';
+      var tr = $(".trail", b), card = $(".lv-card", b), lost = $(".lost", b), got = $(".got", b);
+      function paint() { tr.innerHTML = [-1, 0, 1, 2].map(function (i) { return '<i class="' + (i < l ? "done" : i === l ? "on" : "") + '"></i>'; }).join("") + "<span>" + (l < 0 ? "Step 0" : LV.names[l]) + "</span>"; card.style.opacity = 1;
+        card.innerHTML = l < 0 ? "<p><strong>" + LV.step0[0] + "</strong></p><p>" + LV.step0[1] + "</p>" : "<p>" + md(LV.txt[l]) + "</p>" + ex(l); lost.style.display = l < 0 ? "none" : ""; got.textContent = l === 2 ? "Got it ✓" : "Got it"; }
+      function go(n) { card.style.opacity = 0; setTimeout(function () { l = Math.max(-1, Math.min(2, n)); paint(); }, 150); }
+      lost.addEventListener("click", function () { go(l - 1); }); got.addEventListener("click", function () { if (l < 2) go(l + 1); }); paint();
+    }
+  };
+  function pills(box, secs) {
+    secs = secs || SECS;
     var H = 58, WW = 165 * H / 108.2, IN = 14, open = null, list = document.createElement("div"); list.className = "tiles"; box.appendChild(list);
-    var T = SECS.map(function (s, i) {
+    var T = secs.map(function (s, i) {
       var t = document.createElement("div"); t.className = "tile";
       t.style.setProperty("--pl", (IN + WW + 16) + "px"); t.style.setProperty("--tx", -(WW + 6) + "px"); t.style.setProperty("--pr", (WW + 34) + "px");
-      t.innerHTML = '<div class="slab">' + slabSvg(H) + '</div><button type="button" class="th" aria-expanded="false"><span class="tt">' + s.head + '</span></button><div class="tb"><div><div class="tc"><ul>' + s.b.map(function (b, j) { return '<li style="transition-delay:' + (340 + j * 60) + 'ms">' + md(b) + "</li>"; }).join("") + "</ul></div></div></div>";
-      list.appendChild(t); var r = { t: t, slab: t.querySelector(".slab"), h: t.querySelector(".th") };
+      t.innerHTML = '<div class="slab">' + slabSvg(H) + '</div><button type="button" class="th" aria-expanded="false"><span class="tt">' + s.head + '</span></button><div class="tb"><div><div class="tc">' + (s.fill ? '<div class="lvb"></div>' : "<ul>" + s.b.map(function (b, j) { return '<li style="transition-delay:' + (340 + j * 60) + 'ms">' + md(b) + "</li>"; }).join("") + "</ul>") + "</div></div></div>";
+      list.appendChild(t); if (s.fill) s.fill(t.querySelector(".lvb")); var r = { t: t, slab: t.querySelector(".slab"), h: t.querySelector(".th") };
       r.h.addEventListener("click", function () { toggle(i); }); return r;
     });
     function place(i, inst) { var r = T[i], o = r.t.classList.contains("open"), x = o ? r.t.offsetWidth - WW - IN : IN; if (inst) r.slab.style.transition = "none"; r.slab.style.transform = "translateX(" + x.toFixed(1) + "px)"; if (inst) { void r.slab.offsetWidth; r.slab.style.transition = ""; } }
@@ -260,6 +370,7 @@ section[hidden] { display: none; }
   var thumbCss = {
     T1: ["18px", "50%", "background:var(--lo);box-shadow:0 1px 3px rgba(0,0,0,.4)"],
     T2: ["20px", "50%", "background:var(--ink);box-shadow:0 0 0 3px var(--lo),0 3px 8px rgba(0,0,0,.4)"],
+    T5: ["20px", "50%", "background:var(--ink);box-shadow:0 0 0 3px var(--lo),0 3px 8px rgba(0,0,0,.4)"],
     T3: ["30px", "50%", "background:var(--lo);box-shadow:4px 5px 9px rgba(0,0,0,.5),inset 3px 3px 6px rgba(255,255,255,.45),inset -3px -3px 6px rgba(0,50,80,.35)"],
     T4: ["28px", "8px", "background:var(--lo);box-shadow:inset 0 -4px 0 rgba(0,40,70,.3),inset 0 2px 0 rgba(255,255,255,.45),0 4px 0 #24698a"]
   };
@@ -272,7 +383,9 @@ section[hidden] { display: none; }
     var rng = $(".rng", box), inp = $("input", box), out = $("output", box), sh = $(".sh", box), rk = $(".rk", box);
     function upd() { rng.style.setProperty("--p", inp.value); rng.style.setProperty("--pp", inp.value + "%"); sh.style.setProperty("--pp", inp.value + "%"); out.textContent = inp.value + "%"; }
     inp.addEventListener("input", upd); upd();
-    rk.querySelectorAll("button").forEach(function (b, i) { b.addEventListener("click", function () { rk.classList.remove("tl", "tr"); void rk.offsetWidth; rk.classList.add(i ? "tr" : "tl"); }); });
+    function flare() { if (!box.classList.contains("T5")) return; box.classList.remove("fl"); void box.offsetWidth; box.classList.add("fl"); }
+    inp.addEventListener("change", flare);
+    rk.querySelectorAll("button").forEach(function (b, i) { b.addEventListener("click", function () { rk.classList.remove("tl", "tr"); void rk.offsetWidth; rk.classList.add(i ? "tr" : "tl"); flare(); }); });
   }
 
   /* ---- Play ---- */
@@ -325,6 +438,7 @@ section[hidden] { display: none; }
     if (id === "D5") inner = '<div class="tilt3"><div class="dv">' + statsHtml() + '<div class="rad">' + radar2() + "</div></div></div>";
     else if (id === "D6") inner = '<div class="tilt3"><div class="dv">' + statsHtml() + '<div class="rad">' + isoRadar() + "</div></div></div>";
     else if (id === "D7") inner = '<div class="dv">' + statsHtml() + '<div class="rad">' + radar2() + "</div></div>";
+    else if (/^D(9|10|11|12)$/.test(id)) inner = '<div class="dv">' + statsHtml() + '<div class="rad">' + radar2() + "</div></div>";
     else inner = '<div class="dv"><div class="deck">' + statsHtml() + '</div><div class="rad">' + radar2() + "</div></div>";
     box.innerHTML = inner;
     if (id === "D8") { var cards = [].slice.call(box.querySelectorAll(".deck .st")), order = [0, 1, 2]; var apply = function () { cards.forEach(function (cd, i) { cd.style.setProperty("--i", order.indexOf(i)); }); }; apply(); $(".deck", box).addEventListener("click", function () { order = order.map(function (x) { return (x + 2) % 3; }); apply(); }); }
@@ -332,7 +446,7 @@ section[hidden] { display: none; }
     box.addEventListener("pointerleave", function () { box.style.setProperty("--mx", 0); box.style.setProperty("--my", 0); });
   }
   function dash(box, id) {
-    if (/^D(5|6|7|8)$/.test(id)) return dash3d(box, id);
+    if (/^D(5|6|7|8|9|10|11|12)$/.test(id)) return dash3d(box, id);
     var stats = '<div class="st"><small>Time read</small><strong>42 min</strong><span class="gauge" style="--pr:70"></span></div><div class="st"><small>Sections read</small><strong>31 / 48</strong><span class="gauge" style="--pr:65"></span></div><div class="st"><small>Calibration</small><strong>0.18</strong><span class="gauge" style="--pr:82"></span></div>';
     box.innerHTML = '<div class="dv">' + stats + '<div class="rad">' + (id === "D4" ? radarClip() : radarSvg()) + "</div></div>";
   }
@@ -344,6 +458,7 @@ section[hidden] { display: none; }
       var d = document.createElement("div"); d.className = "v" + (cur === "dash" || cur === "tool" ? "" : ""); d.innerHTML = '<div class="vh"><span class="id">' + v[0] + "</span><span>" + v[1] + "</span><em>" + v[2] + '</em></div><div class="stage ' + v[0] + '"></div>';
       g.appendChild(d); var st = $(".stage", d);
       if (cur === "read") { if (/^R(8|9|10|11)$/.test(v[0])) st.classList.add("RB"); pills(st); }
+      else if (cur === "levels") { st.classList.add("RB", "R10"); pills(st, [{ head: LV.head, fill: FILL[v[0]] }]); d.classList.add("wide"); }
       else if (cur === "tool") tool(st); else if (cur === "play") play(st); else dash(st, v[0]);
       if (cur === "dash") d.classList.add("wide");
     });
