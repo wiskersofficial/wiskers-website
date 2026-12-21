@@ -246,7 +246,7 @@
         {
          "label": "Connected",
          "text": "A starting belief is called a [[prior]]. It works like [[pseudo-counts]]: [[Beta]](1, 1) means 'one hit and one miss seen before I start'. After the answers arrive you hold a whole curve of plausible rates, not a single number. That curve is the [[posterior]]. [s1]",
-         "example": "Buyers: 3 picked technical, 1 did not. Starting from Beta(1, 1), the curve now leans toward 'more than half pick it' but still allows anything from about 20% to 95%."
+         "example": "Buyers: 3 picked technical, 1 did not. Starting from Beta(1, 1), the curve now leans toward 'more than half pick it' but still allows anything from about 30% to 95%."
         }
        ]
       },
@@ -386,7 +386,7 @@
       "prior": "Your starting belief about a rate, before the new answers arrive, written as pretend past results. Beta(1, 1) means 'one hit and one miss seen before I start', a shrug. Beta(20, 20) means 'I have already seen 40 answers', which is a strong opinion. A weak prior lets real answers take over quickly.",
       "pseudo-counts": "Pretend past results used to express a starting belief. 'Two pretend hits and two pretend misses' says the rate is probably middling but I am unsure. They are added to the real counts, so real data gradually outweighs them.",
       "Beta": "A curve over rates between 0 and 1, described by two counts: hits and misses so far. See the [[Beta distribution]]. Beta(4, 2) leans high but stays wide.",
-      "posterior": "Your belief after the answers are folded in. It is a curve of which rates are plausible, taller where they are likelier. With 3 right out of 4 from a flat start it peaks around two-thirds but stays wide. Each extra answer narrows it.",
+      "posterior": "Your belief after the answers are folded in. It is a curve of which rates are plausible, taller where they are likelier. With 3 right out of 4 from a flat start its average is about two-thirds (0.67), it peaks at 0.75, and it stays wide. Each extra answer narrows it.",
       "binomial": "The pattern for counting hits across a fixed number of tries where each try is a hit or a miss, like 3 right out of 4. For a given underlying rate it gives the chance of each possible count. Beta and binomial fit together as a [[conjugate prior]] pair.",
       "conjugate prior": "A prior whose updated belief keeps the same shape, so updating is just adding. For hit-or-miss data, a hit adds 1 to one count and a miss adds 1 to the other. It can run in a browser with no heavy computation. Not every prior has this convenient property.",
       "flat prior": "A prior that favours no rate over another, here Beta(1, 1). It is the 'no opinion' start. It still counts as one pretend hit and one pretend miss, which is why 3 out of 3 reads as less than 100%."
@@ -1658,7 +1658,7 @@
         {
          "label": "2 · Allow for two scores",
          "text": "A change compares two scores, and each has its own wobble. Two wobbles combine to √2 times one. The 1.96 makes it a 95% cut-off. The √2 allows for noise in both scores. [s1]",
-         "example": "MDC95 = 1.96 × 1.41 × 5 = 13.9.",
+         "example": "MDC95 = 1.96 × 1.414 × 5 = 13.9.",
          "formula": "MDC<sub>95</sub> = 1.96 × √2 × SEM"
         },
         {
@@ -1704,7 +1704,7 @@
         {
          "label": "A noisy test gives a wide threshold",
          "text": "A poor test-retest study means a wide, honest MDC. [s1] That is the truth about the test, not a flaw to hide. And 95% is a habit, not a law.",
-         "example": "SD = 10. ICC .50: SEM = 10 × √.5 = 7.07, MDC = 1.96 × 1.41 × 7.07 = 19.6. ICC .90: SEM = 10 × √.1 = 3.16, MDC = 1.96 × 1.41 × 3.16 = 8.8."
+         "example": "SD = 10. ICC .50: SEM = 10 × √.5 = 7.07, MDC = 1.96 × 1.414 × 7.07 = 19.6. ICC .90: SEM = 10 × √.1 = 3.16, MDC = 1.96 × 1.414 × 3.16 = 8.8."
         },
         {
          "label": "The 95% choice",
@@ -1783,7 +1783,7 @@
         {
          "label": "Small effects need many people",
          "text": "A big, obvious improvement shows up with a handful of people. A small one hides in the wobble, so you need more people to see it. And the need grows with the **square**: half the effect needs four times the people.",
-         "example": "By the approximate formula below, d_z = 0.8 needs about 12 people, and d_z = 0.4 needs about 49: four times as many."
+         "example": "By the approximate formula below, d_z = 0.8 needs about 13 people by this approximation (15 by the exact test), and d_z = 0.4 needs about 49: four times as many."
         },
         {
          "label": "Plan before the pilot",
@@ -2401,7 +2401,7 @@
        "The hardest one in the bank"
       ],
       "answer": 1,
-      "why": "Information is a × P × (1 − P), which peaks when P is 0.5."
+      "why": "Information is a² × P × (1 − P), which peaks when P is 0.5."
      },
      "next": [
       "mixed-effects"
