@@ -12,12 +12,17 @@
  *   9 replay(a=length)  10 ex_open(a=text word, b=text length)  11 ex_close(a=ex word, b=ex length)
  *   12 deeper(a=text word, b=ex word, c=example opened)  13 queue  14 voice(a=1 on / 0 off)  15 speed(a=1..5)
  *   16 view(a=ms in view, b=% visible)  17 select(a=chars)  18 blocked(voice refused by the browser)  19 focus(a=1/0)
+ * Actions, so a session can be rebuilt from the rows alone (no recording of the screen):
+ *   20 set(key ui: a=voice, b=speed, c=scheme 0 night/1 paper/2 seaweed, at session start)  21 vp(a=width, b=height, c=dpr*100)
+ *   22 nav(key = route like c/irt, shelf/maths, log)  24 rung(key id|sec|rung, a=1 open/0 close)  25 part(key id|sec|pN, a=1/0)
+ *   26 more(key id|sec|pN:m)  27 scheme(a=idx)  28 track(a=1/0)  29 term(key term|name)  30 termx  31 check(key id, a=pick, b=conf idx, c=right)
+ *   32 scroll(key view, a=scrollTop)  33 ptr(key p, a=x, b=y)  34 click(key p, a=x, b=y)  35 search(key q|text)
  * Why codes (pause): 1 rung closed, 2 section closed, 3 example closed, 4 tab hidden, 5 idle, 6 left page, 7 unload, 8 skip.
  */
 (function () {
   "use strict";
-  var V = 1, DBN = "wk-learn-telemetry", FLUSH_MS = 2500, BUF = "wkt-unflushed-v1", PRESENCE_MS = 300000;
-  var T = { sec_open: 1, sec_close: 2, rung_open: 3, trace: 4, pause: 5, resume: 6, done: 7, skip: 8, replay: 9, ex_open: 10, ex_close: 11, deeper: 12, queue: 13, voice: 14, speed: 15, view: 16, select: 17, blocked: 18, focus: 19 };
+  var REPLAY = /[?&]replay=/.test(location.search), V = 1, DBN = "wk-learn-telemetry", FLUSH_MS = 2500, BUF = "wkt-unflushed-v1", PRESENCE_MS = 300000;
+  var T = { sec_open: 1, sec_close: 2, rung_open: 3, trace: 4, pause: 5, resume: 6, done: 7, skip: 8, replay: 9, ex_open: 10, ex_close: 11, deeper: 12, queue: 13, voice: 14, speed: 15, view: 16, select: 17, blocked: 18, focus: 19, set: 20, vp: 21, nav: 22, rung: 24, part: 25, more: 26, scheme: 27, track: 28, term: 29, termx: 30, check: 31, scroll: 32, ptr: 33, click: 34, search: 35 };
   var TN = {}; Object.keys(T).forEach(function (k) { TN[T[k]] = k; });
   var WHY = { rung: 1, section: 2, example: 3, hidden: 4, idle: 5, left: 6, unload: 7, skip: 8 }, WN = {}; Object.keys(WHY).forEach(function (k) { WN[WHY[k]] = k; });
   var now = function () { return Math.round((performance.timeOrigin || Date.now() - performance.now()) + performance.now()); };
@@ -53,6 +58,7 @@
   /* ---- the log: integer rows, batched ---- */
   var rows = [], base = 0, last = 0, seq = 0, recentBuf = [], flushers = [], timer = 0;
   function ev(type, key, a, b, c) {
+    if (REPLAY) return;
     try {
       var t = now(); if (!rows.length) { base = t; last = t; }
       var cd = code(key), r = [t - last, type, cd];
@@ -101,7 +107,7 @@
   }
   var flushed = {};
   function mirror() { try { if (rows.length) localStorage.setItem(BUF, JSON.stringify({ b: base, s: sid, r: rows })); } catch (e) {} }
-  document.addEventListener("visibilitychange", function () { if (document.hidden) { mirror(); flush(); } });
+  if (!REPLAY) document.addEventListener("visibilitychange", function () { if (document.hidden) { mirror(); flush(); } });
   window.addEventListener("pagehide", function () { mirror(); flush(); });
 
   /* ---- presence: real input, or something being read or spoken to the reader right now ---- */
@@ -125,9 +131,37 @@
   document.addEventListener("mouseup", function () { setTimeout(function () { try { var s = getSelection(), t = s && s.toString(); if (!t || t.length < 4) return; var n = s.anchorNode && (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement), b = n && n.closest && n.closest("[data-wk]"); if (b) ev(T.select, b.dataset.wk, t.length); } catch (e) {} }, 0); });
   addEventListener("blur", function () { ev(T.focus, "page", 0); }); addEventListener("focus", function () { ev(T.focus, "page", 1); });
 
+  /* ---- pointer path (about 4 per second while moving), clicks, and scroll position ---- */
+  var px = -1, py = -1, lx = -1, ly = -1;
+  if (!REPLAY) {
+    addEventListener("pointermove", function (e) { px = e.clientX; py = e.clientY; }, { passive: true, capture: true });
+    addEventListener("pointerdown", function (e) { ev(T.click, "p", e.clientX, e.clientY); }, { passive: true, capture: true });
+    setInterval(function () { if (document.hidden || px < 0) return; if (Math.abs(px - lx) + Math.abs(py - ly) > 8) { lx = px; ly = py; ev(T.ptr, "p", px, py); } }, 250);
+  }
+  function attachScroll(el) { if (REPLAY || !el) return; var tm = 0, lastTop = -1; el.addEventListener("scroll", function () { clearTimeout(tm); tm = setTimeout(function () { var t = Math.round(el.scrollTop / 8) * 8; if (t !== lastTop) { lastTop = t; ev(T.scroll, "view", t); } }, 220); }, { passive: true }); }
+
   /* ---- reading the data back ---- */
   function decode(r, base0) { var o = { t: base0, type: TN[r[1]] || r[1], key: dict[r[2]] || r[2], a: r[3], b: r[4], c: r[5] }; return o; }
   function allBatches() { return ready.then(function () { return new Promise(function (res) { if (!db) return res([]); var out = []; var tx = db.transaction(["ev"], "readonly"), c = tx.objectStore("ev").openCursor(); c.onsuccess = function () { var cur = c.result; if (cur) { out.push(cur.value); cur.continue(); } }; tx.oncomplete = function () { res(out); }; tx.onerror = function () { res(out); }; }); }); }
+  /** one entry per page load: when, how long, how many actions, which concepts */
+  function sessions() {
+    flush();
+    return allBatches().then(function (bs) {
+      var m = {}; bs.forEach(function (b) { var x = m[b.s] || (m[b.s] = { sid: b.s, start: b.b, end: b.b, rows: 0, acts: 0, concepts: {} }), t = b.b; if (b.b < x.start) x.start = b.b;
+        b.r.forEach(function (r) { t += r[0]; if (t > x.end) x.end = t; x.rows++; var ty = r[1]; if (ty !== 4 && ty !== 33 && ty !== 32 && ty !== 16 && ty !== 19) x.acts++; var k = dict[r[2]]; if (k && /^[a-z0-9-]+\|/.test(k) && ty >= 1 && ty <= 13) x.concepts[k.split("|")[0]] = 1; }); });
+      return Object.keys(m).map(function (k) { var x = m[k]; x.concepts = Object.keys(x.concepts); return x; }).filter(function (x) { return x.rows > 2; }).sort(function (a, b) { return b.start - a.start; });
+    });
+  }
+  /** every row of one session as {t (epoch ms), type, key, a, b, c}, in time order; with before = the earlier rows of the same device (to rebuild what was already read) */
+  function rowsOf(sid) {
+    flush();
+    return allBatches().then(function (bs) {
+      var out = [], before = [], start = Infinity; bs.forEach(function (b) { if (b.s === sid && b.b < start) start = b.b; });
+      bs.forEach(function (b) { var t = b.b, tgt = b.s === sid ? out : (b.b < start ? before : null); if (!tgt) return; b.r.forEach(function (r) { t += r[0]; tgt.push(decodeAt(r, t)); }); });
+      out.sort(function (x, y) { return x.t - y.t; }); return { rows: out, before: before };
+    });
+  }
+  function decodeAt(r, t) { return { t: t, type: r[1], key: dict[r[2]] || String(r[2]), a: r[3], b: r[4], c: r[5] }; }
   function exportNdjson() {
     flush();
     return allBatches().then(function (batches) {
@@ -149,6 +183,6 @@
     ev: ev, hold: hold, holding: holding, watch: watch, flush: flush,
     stat: function (key) { return stats[code(key)] || null; }, stats: function () { return stats; }, dict: function () { return dict; },
     recent: function (n) { return recentBuf.slice(-(n || 100)); },
-    exportNdjson: exportNdjson, download: download, clear: clear
+    exportNdjson: exportNdjson, download: download, clear: clear, sessions: sessions, rowsOf: rowsOf, attachScroll: attachScroll, replaying: REPLAY
   };
 })();
