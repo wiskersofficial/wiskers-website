@@ -352,6 +352,12 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
 .exp { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 420ms cubic-bezier(.33,0,.15,1); } .exb.open .exp { grid-template-rows: 1fr; } .exp > div { overflow: hidden; min-height: 0; }
 .exin { padding: 10px 15px 13px; border-radius: 0 0 12px 12px; background: rgba(255,255,255,.34); font-size: 14px; line-height: 1.55; box-shadow: inset 3px 0 0 var(--lo); }
 @media (prefers-reduced-motion: reduce) { .sww { opacity: 1; transition: none; } }
+
+.speed { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px; color: var(--muted); font-size: 13px; }
+.s5 { display: inline-grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 3px; border-radius: 10px; background: var(--sheet); box-shadow: inset 0 0 0 1px var(--sheet-edge); }
+.s5 button { width: 24px; height: 24px; border: 0; border-radius: 7px; background: none; color: var(--muted); font: 600 12px/1 var(--body); cursor: pointer; transition: background-color 200ms ease, color 200ms ease, transform 140ms cubic-bezier(.23,1,.32,1); }
+.s5 button:active { transform: scale(.94); } .s5 button[aria-pressed="true"] { background: var(--hi); color: var(--on-hi); }
+@media (hover: hover) and (pointer: fine) { .s5 button:not([aria-pressed="true"]):hover { color: var(--ink); } }
 </style>
 </head>
 <body>
@@ -370,6 +376,7 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
     <a class="nl" href="/practice/learn-telemetry/lab/"><span class="ico">⚗</span>Lab<span class="n">new</span></a>
     <details class="keybox" id="keybox"><summary><span class="ico">⌗</span>Key<span class="chev">›</span></summary><div id="keylist"></div></details>
     <div class="navfoot">
+      <div class="speed" id="speed" role="group" aria-label="Reading speed"><span>Reading speed</span><div class="s5"><button type="button" data-s="1">1</button><button type="button" data-s="2">2</button><button type="button" data-s="3">3</button><button type="button" data-s="4">4</button><button type="button" data-s="5">5</button></div></div>
       <button type="button" class="toggle" id="tracktoggle" role="switch" aria-checked="true">Show reading times<span class="sw"></span></button>
       <span class="live" id="live">Reading</span>
       <div class="switch" id="switch" role="group" aria-label="Colour scheme"><button type="button" data-v="night">Night</button><button type="button" data-v="paper">Paper</button><button type="button" data-v="seaweed">Seaweed</button></div>
@@ -473,7 +480,7 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
   function fresh() { return { v: 2, visits: 0, first: Date.now(), activeMs: 0, awayMs: 0, idleMs: 0, c: {}, terms: {}, events: [], scheme: null, showTrack: true }; }
   try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch (e) { S = fresh(); }
   if (!S.c || !S.events) S = fresh();
-  S.awayMs = S.awayMs || 0; S.idleMs = S.idleMs || 0; if (S.showTrack == null) S.showTrack = true;
+  S.awayMs = S.awayMs || 0; S.idleMs = S.idleMs || 0; if (S.showTrack == null) S.showTrack = true; if (!S.speed) S.speed = 2;
   S.visits++;
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function cs(id) { return S.c[id] || (S.c[id] = { ms: 0, views: 0, sec: {}, terms: {}, src: {}, checks: [], box: 0, due: 0 }); }
@@ -716,7 +723,7 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
 
   /* ---------- v8: spoken text. Words arrive one at a time while the box is open, the tab is visible and you are active.
    * We record exactly how far you got (word index) in each paragraph and example, what paused it, and where you were when you went deeper. ---------- */
-  var SP = [], spSave = 0;
+  var SP = [], spSave = 0, SPD = { 1: [300, 660], 2: [205, 460], 3: [150, 340], 4: [105, 235], 5: [65, 150] };
   function spWords(html) {
     var tpl = document.createElement("template"); tpl.innerHTML = html; var ws = [];
     (function walk(n) { [].slice.call(n.childNodes).forEach(function (ch) { if (ch.nodeType === 3) { var parts = ch.nodeValue.match(/\S+\s*/g); if (!parts) return; var fr = document.createDocumentFragment(); parts.forEach(function (t) { var w = document.createElement("span"); w.className = "sww"; w.textContent = t; ws.push(w); fr.appendChild(w); }); n.replaceChild(fr, ch); } else if (ch.nodeType === 1) walk(ch); }); })(tpl.content);
@@ -735,9 +742,9 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
     for (var i = 0; i < st.p && i < n; i++) words[i].className = "sww on seen"; pos = Math.min(st.p, n); finished = n === 0 || pos >= n;
     var c = { root: root, len: n, opened: false, pos: function () { return pos; }, live: function () { return running; } };
     function paint() { if (o.onTick) o.onTick(pos, n); }
-    function pause(why) { if (!running) return; running = false; log("pause", { id: o.id, sec: o.k, rung: o.key, pos: pos, len: n, why: why }); }
+    function pause(why) { if (!running) return; running = false; log("pause", { id: o.id, sec: o.k, rung: o.key, pos: pos, len: n, why: why, spd: S.speed }); }
     c.flush = function (why) { pause(why); };
-    c.skip = function () { if (finished) return; var from = pos; for (var j = pos; j < n; j++) words[j].classList.add("on"); if (pos > 0) words[pos - 1].classList.remove("cur"); pos = n; finished = true; pause("skip"); st.p = n; st.s = from; log("skip", { id: o.id, sec: o.k, rung: o.key, pos: from, len: n }); paint(); };
+    c.skip = function () { if (finished) return; var from = pos; for (var j = pos; j < n; j++) words[j].classList.add("on"); if (pos > 0) words[pos - 1].classList.remove("cur"); pos = n; finished = true; pause("skip"); st.p = n; st.s = from; log("skip", { id: o.id, sec: o.k, rung: o.key, pos: from, len: n, spd: S.speed }); paint(); };
     c.step = function (now) {
       if (finished) { running = false; return; }
       var why = o.gate();
@@ -745,9 +752,9 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
       if (!running) { running = true; nextAt = now + 140; if (st.began) st.r = (st.r || 0) + 1; st.began = 1; return; }
       if (now < nextAt) return;
       if (reduced) { while (pos < n) words[pos++].classList.add("on"); }
-      else { if (pos > 0) words[pos - 1].classList.remove("cur"); var w = words[pos]; w.classList.add("on", "cur"); pos++; nextAt = now + (/[.,;:!?]$/.test(w.textContent.trim()) ? 460 : 205); }
+      else { if (pos > 0) words[pos - 1].classList.remove("cur"); var w = words[pos]; w.classList.add("on", "cur"); pos++; var sd = SPD[S.speed] || SPD[2]; nextAt = now + (/[.,;:!?]$/.test(w.textContent.trim()) ? sd[1] : sd[0]); }
       st.p = Math.max(st.p, pos); paint();
-      if (pos >= n) { finished = true; running = false; setTimeout(function () { if (words[n - 1]) words[n - 1].classList.remove("cur"); }, 700); log("done", { id: o.id, sec: o.k, rung: o.key, len: n }); }
+      if (pos >= n) { finished = true; running = false; setTimeout(function () { if (words[n - 1]) words[n - 1].classList.remove("cur"); }, 700); log("done", { id: o.id, sec: o.k, rung: o.key, len: n, spd: S.speed }); }
     };
     root.addEventListener("click", function (e) { if (e.target.closest("button,a")) return; c.skip(); });
     paint(); SP.push(c); return c;
@@ -923,7 +930,7 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
     var cal = el("div", "card"); cal.appendChild(el("h3", "", 'Your calibration <span class="lvl">L3</span>')); cal.appendChild(calibration(checks)); g2.appendChild(cal);
     var sp = el("div", "card"); sp.appendChild(el("h3", "", "Shelves")); sp.appendChild(shelfProgress()); g2.appendChild(sp); w.appendChild(g2);
     var ev = el("div", "card"); ev.style.marginTop = "14px"; ev.appendChild(el("h3", "", "Raw events, newest first"));
-    var bx = el("div", "scrollbox"); bx.innerHTML = '<table class="ev"><thead><tr><th>Time</th><th>Event</th><th>Book</th><th>Detail</th></tr></thead><tbody>' + S.events.slice(-200).reverse().map(function (e) { var d = []; ["sec", "rung", "pos", "len", "tpos", "tlen", "xo", "xpos", "xlen", "ms", "why", "page", "term", "pick", "right", "conf", "by", "to", "rel", "n"].forEach(function (k) { if (e[k] != null) d.push(k + "=" + (k === "ms" ? fmt(e[k]) : e[k])); }); return "<tr><td>" + new Date(e.t).toLocaleTimeString("en-GB") + "</td><td>" + e.type + "</td><td>" + (e.id && C[e.id] ? esc(C[e.id].c.title) : "") + "</td><td>" + esc(d.join(" · ")) + "</td></tr>"; }).join("") + "</tbody></table>";
+    var bx = el("div", "scrollbox"); bx.innerHTML = '<table class="ev"><thead><tr><th>Time</th><th>Event</th><th>Book</th><th>Detail</th></tr></thead><tbody>' + S.events.slice(-200).reverse().map(function (e) { var d = []; ["sec", "rung", "pos", "len", "spd", "tpos", "tlen", "xo", "xpos", "xlen", "ms", "why", "page", "term", "pick", "right", "conf", "by", "to", "rel", "n"].forEach(function (k) { if (e[k] != null) d.push(k + "=" + (k === "ms" ? fmt(e[k]) : e[k])); }); return "<tr><td>" + new Date(e.t).toLocaleTimeString("en-GB") + "</td><td>" + e.type + "</td><td>" + (e.id && C[e.id] ? esc(C[e.id].c.title) : "") + "</td><td>" + esc(d.join(" · ")) + "</td></tr>"; }).join("") + "</tbody></table>";
     ev.appendChild(bx);
     var bt = el("div"); bt.style.cssText = "display:flex;gap:8px;margin-top:12px";
     var dl = el("button", "btn", "Download the data"); dl.type = "button"; dl.onclick = exportData; var im = el("button", "btn ghost", "Import"); im.type = "button"; im.onclick = importData; var rs = el("button", "btn ghost", "Reset everything"); rs.type = "button"; rs.onclick = function () { if (confirm("Wipe all reading data from this browser?")) { S = fresh(); S.visits = 1; save(); render(); } };
@@ -972,6 +979,8 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
     grp("Ladder level", LEVELS.slice(1).map(function (l, i) { return ["L" + (i + 1) + " · " + l, "Level " + (i + 1) + " of the telemetry ladder in our thesis doc: " + esc(l.toLowerCase()) + ". Higher levels need more design and more data, and say more.", null]; }));
   }
   var tg = $("#tracktoggle");
+  function applySpeed() { document.querySelectorAll("#speed .s5 button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.s === S.speed)); }); }
+  document.querySelectorAll("#speed .s5 button").forEach(function (b) { b.onclick = function () { var to = +b.dataset.s; if (to === S.speed) return; var from = S.speed; S.speed = to; applySpeed(); save(); log("speed", { by: from, to: to }); }; }); applySpeed();
   function applyTrack() { document.documentElement.classList.toggle("hide-track", !S.showTrack); tg.setAttribute("aria-checked", S.showTrack ? "true" : "false"); }
   tg.onclick = function () { S.showTrack = !S.showTrack; applyTrack(); save(); log("track-ui", { by: S.showTrack ? "on" : "off" }); };
   applyTrack();
