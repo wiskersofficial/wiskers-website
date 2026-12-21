@@ -32,7 +32,11 @@
         {
          "label": "Connected",
          "text": "This method is called [[model]]-based scoring: item response theory (IRT). It gives the chance that a given person gets a given question right. The link between [[ability]] and that chance is an [[S-shaped curve]]: flat and low for weak people, climbing in the middle, flat and high for strong people. [s1]",
-         "example": "For the contract clause question, a beginner's chance might be 5%, a middling person's 50% and an expert's 95%. Join those dots and you get the S."
+         "example": "For the contract clause question, a beginner's chance might be 5%, a middling person's 50% and an expert's 95%. Join those dots and you get the S.",
+         "cue": {
+          "target": "diagram",
+          "text": "Look at the picture on your screen. Those S-shaped lines are item curves, one for an easy question and one for a hard one. Have a look at where each curve starts to climb."
+         }
         },
         {
          "label": "Exact",
@@ -172,7 +176,11 @@
         {
          "label": "What to do meanwhile",
          "text": "Until there is enough data, count how many people got each task right and treat that as a rough difficulty. Say plainly that it is rough.",
-         "example": "'27 of 40 sorted the clause task right' is an honest label: it is a count, not a fitted curve."
+         "example": "'27 of 40 sorted the clause task right' is an honest label: it is a count, not a fitted curve.",
+         "cue": {
+          "target": "check",
+          "text": "Now try the question on your screen, in the box at the bottom of the page. Pick an answer, then say how sure you are."
+         }
         }
        ]
       }

@@ -358,6 +358,11 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
 .s5 button { width: 24px; height: 24px; border: 0; border-radius: 7px; background: none; color: var(--muted); font: 600 12px/1 var(--body); cursor: pointer; transition: background-color 200ms ease, color 200ms ease, transform 140ms cubic-bezier(.23,1,.32,1); }
 .s5 button:active { transform: scale(.94); } .s5 button[aria-pressed="true"] { background: var(--hi); color: var(--on-hi); }
 @media (hover: hover) and (pointer: fine) { .s5 button:not([aria-pressed="true"]):hover { color: var(--ink); } }
+
+.spk .ref { opacity: 0; transition: opacity .18s; } .spk .ref.on { opacity: 1; } .spk .ref.seen { transition: none; }
+.cue { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; max-width: 64ch; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--lo) 24%, transparent); box-shadow: inset 3px 0 0 var(--lo); font-size: 14px; line-height: 1.55; }
+.cue .cuei { position: relative; flex: none; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; background: var(--on); } .cue .cuei::after { content: ""; position: absolute; left: 7px; top: 5px; border-left: 6px solid var(--hi); border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
+.card.cuehl { box-shadow: 0 0 0 2px var(--hi), 0 0 34px -2px color-mix(in srgb, var(--hi) 75%, transparent); transition: box-shadow 400ms ease; } .card.cuehl::before { animation: sweep2 1400ms cubic-bezier(.4,0,.25,1) both; }
 </style>
 </head>
 <body>
@@ -376,6 +381,7 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
     <a class="nl" href="/practice/learn-telemetry/lab/"><span class="ico">⚗</span>Lab<span class="n">new</span></a>
     <details class="keybox" id="keybox"><summary><span class="ico">⌗</span>Key<span class="chev">›</span></summary><div id="keylist"></div></details>
     <div class="navfoot">
+      <button type="button" class="toggle" id="voicetoggle" role="switch" aria-checked="true">Voice<span class="sw"></span></button>
       <div class="speed" id="speed" role="group" aria-label="Reading speed"><span>Reading speed</span><div class="s5"><button type="button" data-s="1">1</button><button type="button" data-s="2">2</button><button type="button" data-s="3">3</button><button type="button" data-s="4">4</button><button type="button" data-s="5">5</button></div></div>
       <button type="button" class="toggle" id="tracktoggle" role="switch" aria-checked="true">Show reading times<span class="sw"></span></button>
       <span class="live" id="live">Reading</span>
@@ -480,7 +486,7 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
   function fresh() { return { v: 2, visits: 0, first: Date.now(), activeMs: 0, awayMs: 0, idleMs: 0, c: {}, terms: {}, events: [], scheme: null, showTrack: true }; }
   try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch (e) { S = fresh(); }
   if (!S.c || !S.events) S = fresh();
-  S.awayMs = S.awayMs || 0; S.idleMs = S.idleMs || 0; if (S.showTrack == null) S.showTrack = true; if (!S.speed) S.speed = 2;
+  S.awayMs = S.awayMs || 0; S.idleMs = S.idleMs || 0; if (S.showTrack == null) S.showTrack = true; if (!S.speed) S.speed = 2; if (S.voice == null) S.voice = true;
   S.visits++;
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function cs(id) { return S.c[id] || (S.c[id] = { ms: 0, views: 0, sec: {}, terms: {}, src: {}, checks: [], box: 0, due: 0 }); }
@@ -700,8 +706,8 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
     main.appendChild(cn);
 
     var rc = el("div", "card"); rc.appendChild(el("h3", "", "At a glance")); rc.insertAdjacentHTML("beforeend", radar(c.ratings, 0, true)); rail.appendChild(rc);
-    rail.appendChild(checkCard(id));
-    if (c.diagram && DG[c.diagram]) { var dc = el("div", "card"); dc.appendChild(el("h3", "", "Picture it")); dc.insertAdjacentHTML("beforeend", '<svg class="dg" viewBox="0 0 240 142" role="img" aria-label="' + esc(DCAP[c.diagram] || "") + '">' + DG[c.diagram](id) + "</svg>"); dc.appendChild(el("p", "cap", DCAP[c.diagram] || "")); rail.appendChild(dc); }
+    var cc = checkCard(id); cc.dataset.cue = "check"; rail.appendChild(cc);
+    if (c.diagram && DG[c.diagram]) { var dc = el("div", "card"); dc.dataset.cue = "diagram"; dc.appendChild(el("h3", "", "Picture it")); dc.insertAdjacentHTML("beforeend", '<svg class="dg" viewBox="0 0 240 142" role="img" aria-label="' + esc(DCAP[c.diagram] || "") + '">' + DG[c.diagram](id) + "</svg>"); dc.appendChild(el("p", "cap", DCAP[c.diagram] || "")); rail.appendChild(dc); }
     var nx = (c.next || []).filter(function (x) { return C[x]; }), pr = (c.prereq || []).filter(function (x) { return C[x]; });
     if (nx.length || pr.length) { var nc = el("div", "card nextlist"); nc.appendChild(el("h3", "", 'Connected <span class="lvl">L6</span>'));
       pr.forEach(function (x) { var b = el("button", "", "<small>Read first · " + status(x)[1] + "</small>" + esc(C[x].c.title)); b.type = "button"; b.onclick = function () { log("link", { id: id, to: x, rel: "prereq" }); go("#/c/" + x); }; nc.appendChild(b); });
@@ -725,36 +731,74 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
    * We record exactly how far you got (word index) in each paragraph and example, what paused it, and where you were when you went deeper. ---------- */
   var SP = [], spSave = 0, SPD = { 1: [300, 660], 2: [205, 460], 3: [150, 340], 4: [105, 235], 5: [65, 150] };
   function spWords(html) {
-    var tpl = document.createElement("template"); tpl.innerHTML = html; var ws = [];
-    (function walk(n) { [].slice.call(n.childNodes).forEach(function (ch) { if (ch.nodeType === 3) { var parts = ch.nodeValue.match(/\S+\s*/g); if (!parts) return; var fr = document.createDocumentFragment(); parts.forEach(function (t) { var w = document.createElement("span"); w.className = "sww"; w.textContent = t; ws.push(w); fr.appendChild(w); }); n.replaceChild(fr, ch); } else if (ch.nodeType === 1) walk(ch); }); })(tpl.content);
-    return { frag: tpl.content, words: ws };
+    var tpl = document.createElement("template"); tpl.innerHTML = html; var ws = [], refs = [];
+    (function walk(n) { [].slice.call(n.childNodes).forEach(function (ch) { if (ch.nodeType === 3) { var parts = ch.nodeValue.match(/\S+\s*/g); if (!parts) return; var fr = document.createDocumentFragment(); parts.forEach(function (t) { var w = document.createElement("span"); w.className = "sww"; w.textContent = t; ws.push(w); fr.appendChild(w); }); n.replaceChild(fr, ch); } else if (ch.nodeType === 1) { if (ch.classList.contains("ref")) { refs.push({ el: ch, idx: ws.length - 1 }); return; } walk(ch); } }); })(tpl.content);
+    return { frag: tpl.content, words: ws, refs: refs };
   }
   function spGate(node, extra) {
     if (!node.isConnected) return "left"; if (extra && !extra.classList.contains("open")) return "example"; var n = node;
     while (n) { if (n.classList && n.classList.contains("rung") && !n.classList.contains("open")) return "rung"; n = n.parentElement; }
     var sec = node.closest(".sec"); if (!sec || !sec.classList.contains("open")) return "section"; if (hidden) return "hidden"; if (!active()) return "idle"; return "";
   }
+  var VM = null, RATE = { 1: .85, 2: 1, 3: 1.2, 4: 1.45, 5: 1.75 };
+  fetch("/practice/learn-telemetry/voice/manifest.json").then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { VM = j; }).catch(function () { VM = {}; });
+  function voicePlain(t) { return String(t).replace(/\[s\d+\]/g, "").replace(/\[\[([^\]]+)\]\]/g, "$1").replace(/\*\*/g, ""); }
   function spokenText(root, html, o) {
-    var W = spWords(html), words = W.words, n = words.length, pos = 0, nextAt = 0, running = false, finished = false;
+    var W = spWords(html), words = W.words, refs = W.refs, n = words.length, pos = 0, nextAt = 0, running = false, finished = false;
     root.classList.add("spk"); root.appendChild(W.frag);
     var ss = secState(o.id, o.k); ss.rd = ss.rd || {}; var st = ss.rd[o.key] || (ss.rd[o.key] = { p: 0, r: 0 }); st.n = n;
     var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    for (var i = 0; i < st.p && i < n; i++) words[i].className = "sww on seen"; pos = Math.min(st.p, n); finished = n === 0 || pos >= n;
-    var c = { root: root, len: n, opened: false, pos: function () { return pos; }, live: function () { return running; } };
+    var au = null, domT = null, vFail = false, modeA = false, clipC;
+    function showWord(i) { words[i].classList.add("on"); refs.forEach(function (r) { if (r.idx === i) r.el.classList.add("on"); }); }
+    refs.forEach(function (r) { if (r.idx < 0) r.el.classList.add("on"); });
+    for (var i = 0; i < st.p && i < n; i++) { words[i].className = "sww on seen"; refs.forEach(function (r) { if (r.idx === i) r.el.classList.add("on", "seen"); }); }
+    pos = Math.min(st.p, n); finished = n === 0 || pos >= n;
+    var c = { root: root, len: n, opened: false, pos: function () { return pos; }, live: function () { return running; }, done: function () { return finished; } };
     function paint() { if (o.onTick) o.onTick(pos, n); }
-    function pause(why) { if (!running) return; running = false; log("pause", { id: o.id, sec: o.k, rung: o.key, pos: pos, len: n, why: why, spd: S.speed }); }
+    function runFlag(on) { if (o.onRun) o.onRun(on); }
+    function pause(why) { if (!running) return; running = false; if (au) au.pause(); runFlag(false); log("pause", { id: o.id, sec: o.k, rung: o.key, pos: pos, len: n, why: why, spd: S.speed, v: modeA ? 1 : 0 }); }
     c.flush = function (why) { pause(why); };
-    c.skip = function () { if (finished) return; var from = pos; for (var j = pos; j < n; j++) words[j].classList.add("on"); if (pos > 0) words[pos - 1].classList.remove("cur"); pos = n; finished = true; pause("skip"); st.p = n; st.s = from; log("skip", { id: o.id, sec: o.k, rung: o.key, pos: from, len: n, spd: S.speed }); paint(); };
+    function finish() { finished = true; running = false; if (au) au.pause(); runFlag(false); setTimeout(function () { if (words[n - 1]) words[n - 1].classList.remove("cur"); }, 700); log("done", { id: o.id, sec: o.k, rung: o.key, len: n, spd: S.speed, v: modeA ? 1 : 0 }); }
+    c.skip = function () { if (finished) return; var from = pos; for (var j = pos; j < n; j++) showWord(j); if (pos > 0) words[pos - 1].classList.remove("cur"); pos = n; finished = true; pause("skip"); st.p = n; st.s = from; log("skip", { id: o.id, sec: o.k, rung: o.key, pos: from, len: n, spd: S.speed, v: modeA ? 1 : 0 }); paint(); };
+    /* the recorded voice: Kokoro clip + per-word start times; our words may split a little differently, so map by character position */
+    function clip() {
+      if (clipC !== undefined) return clipC; if (!VM) return null;
+      var m = o.vkey && VM[o.vkey]; clipC = m && o.src != null && m.p === voicePlain(o.src) ? m : null; if (!clipC || domT) return clipC;
+      var toks = m.p.match(/\S+\s*/g) || [];
+      if (toks.length === n) domT = m.t; else {
+        var ts = [], tc = 0; toks.forEach(function (t) { ts.push(tc); tc += t.length; }); var wc = 0, ws = words.map(function (w) { var s0 = wc; wc += w.textContent.length; return s0; });
+        domT = ws.map(function (s0) { var f = wc ? s0 / wc * tc : 0, j = 0; while (j + 1 < ts.length && ts[j + 1] <= f) j++; var span = (ts[j + 1] === undefined ? tc : ts[j + 1]) - ts[j], fr = span ? (f - ts[j]) / span : 0, t0 = m.t[j], t1 = j + 1 < m.t.length ? m.t[j + 1] : m.dur; return t0 + (t1 - t0) * fr; });
+      }
+      return clipC;
+    }
+    function stepAudio(m) {
+      if (!au) { au = new Audio("/practice/learn-telemetry/voice/" + m.f); au.preload = "auto"; au.preservesPitch = true; }
+      au.playbackRate = RATE[S.speed] || 1;
+      if (!running || !modeA) {
+        var fresh = !running; modeA = true; running = true;
+        if (fresh) { runFlag(true); if (st.began) st.r = (st.r || 0) + 1; st.began = 1; }
+        if (pos < n) { try { au.currentTime = Math.max(0, domT[pos] - 0.05); } catch (e) {} }
+        var pr = au.play(); if (pr && pr.catch) pr.catch(function () { vFail = true; modeA = false; running = false; runFlag(false); log("voice_blocked", { id: o.id, sec: o.k, rung: o.key }); });
+        return;
+      }
+      var tc = au.currentTime, idx = pos; while (idx < n && domT[idx] <= tc + 0.03) idx++; if (au.ended || tc >= m.dur - 0.06) idx = n;
+      if (idx > pos) { if (pos > 0) words[pos - 1].classList.remove("cur"); for (var j = pos; j < idx; j++) showWord(j); words[idx - 1].classList.add("cur"); pos = idx; st.p = Math.max(st.p, pos); paint(); }
+      if (pos >= n) finish();
+    }
     c.step = function (now) {
       if (finished) { running = false; return; }
-      var why = o.gate();
+      var why = o.gate(); if (!why && o.after && !o.after.done()) why = "wait";
+      if (why === "wait") { if (running) { running = false; runFlag(false); } return; }
       if (why) { pause(why); return; }
-      if (!running) { running = true; nextAt = now + 140; if (st.began) st.r = (st.r || 0) + 1; st.began = 1; return; }
+      var m = clip(), useA = !!(S.voice && m && !vFail);
+      if (useA) { stepAudio(m); return; }
+      if (modeA) { if (au) au.pause(); modeA = false; running = false; }
+      if (!running) { running = true; runFlag(true); nextAt = now + 140; if (st.began) st.r = (st.r || 0) + 1; st.began = 1; return; }
       if (now < nextAt) return;
-      if (reduced) { while (pos < n) words[pos++].classList.add("on"); }
-      else { if (pos > 0) words[pos - 1].classList.remove("cur"); var w = words[pos]; w.classList.add("on", "cur"); pos++; var sd = SPD[S.speed] || SPD[2]; nextAt = now + (/[.,;:!?]$/.test(w.textContent.trim()) ? sd[1] : sd[0]); }
+      if (reduced) { while (pos < n) showWord(pos++); }
+      else { if (pos > 0) words[pos - 1].classList.remove("cur"); var w = words[pos]; showWord(pos); w.classList.add("cur"); pos++; var sd = SPD[S.speed] || SPD[2]; nextAt = now + (/[.,;:!?]$/.test(w.textContent.trim()) ? sd[1] : sd[0]); }
       st.p = Math.max(st.p, pos); paint();
-      if (pos >= n) { finished = true; running = false; setTimeout(function () { if (words[n - 1]) words[n - 1].classList.remove("cur"); }, 700); log("done", { id: o.id, sec: o.k, rung: o.key, len: n, spd: S.speed }); }
+      if (pos >= n) finish();
     };
     root.addEventListener("click", function (e) { if (e.target.closest("button,a")) return; c.skip(); });
     paint(); SP.push(c); return c;
@@ -764,7 +808,7 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
   function exampleBox(host, html, o, nodeForGate, tctl) {
     var b = el("div", "exb"), h = el("button", "exh", '<span class="t">Example</span><span class="ct"></span><i class="chev"></i>'); h.type = "button"; h.setAttribute("aria-expanded", "false");
     var pn = el("div", "exp"), w = el("div"), inn = el("div", "exin"), sp = el("div"); inn.appendChild(sp); w.appendChild(inn); pn.appendChild(w); b.appendChild(h); b.appendChild(pn); host.appendChild(b);
-    var ct = h.querySelector(".ct"), x = spokenText(sp, html, { id: o.id, k: o.k, key: o.key + ":x", gate: function () { return spGate(nodeForGate, b); }, onTick: function (p, n) { ct.textContent = p ? p + "/" + n : ""; } });
+    var ct = h.querySelector(".ct"), x = spokenText(sp, html, { id: o.id, k: o.k, key: o.key + ":x", vkey: o.id + "|" + o.k + "|" + o.key + ":x", src: o.src, gate: function () { return spGate(nodeForGate, b); }, onTick: function (p, n) { ct.textContent = p ? p + "/" + n : ""; } });
     var st = secState(o.id, o.k).rd[o.key + ":x"];
     h.addEventListener("click", function () { var on = b.classList.toggle("open"); h.setAttribute("aria-expanded", String(on)); x.opened = on;
       if (on) { st.o = (st.o || 0) + 1; if (st.at == null) st.at = tctl ? tctl.pos() : null; log("ex_open", { id: o.id, sec: o.k, rung: o.key, tpos: tctl ? tctl.pos() : null, tlen: tctl ? tctl.len : null, xpos: x.pos(), xlen: x.len, n: st.o }); }
@@ -773,7 +817,7 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
   }
   function spProg(id, k) {
     var sec = C[id].secs[k], rd = (secState(id, k).rd) || {}, p = 0, n = 0, keys = [];
-    (function walk(rs, pre) { (rs || []).forEach(function (r, i) { var q = pre + i; keys.push([q, r.text]); if (r.example) keys.push([q + ":x", r.example]); walk(r.rungs, q + "."); }); })(sec.rungs, "");
+    (function walk(rs, pre) { (rs || []).forEach(function (r, i) { var q = pre + i; keys.push([q, r.text]); if (r.cue) keys.push([q + ":c", r.cue.text]); if (r.example) keys.push([q + ":x", r.example]); walk(r.rungs, q + "."); }); })(sec.rungs, "");
     ((sec.unpack || {}).parts || []).forEach(function (pt, i) { keys.push(["p" + i, pt.plain]); if (pt.example) keys.push(["p" + i + ":x", pt.example]); });
     keys.forEach(function (kv) { var st = rd[kv[0]] || {}; n += st.n || words(kv[1]); p += st.p || 0; });
     return { p: Math.min(p, n), n: n };
@@ -792,9 +836,12 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
     var h = el("button", "rh", '<span class="n">' + (path.split(".").pop() * 1 + 1) + "</span><span>" + rich(r.label, id) + "</span>"); h.type = "button";
     var rb = el("div", "rb"), w = el("div"), ri = el("div", "ri");
     var spk = !!C[id].c.spoken, ctl = {};
-    if (spk) { var pe = el("p", ""); ri.appendChild(pe); ctl.t = spokenText(pe, rich(r.text, id), { id: id, k: k, key: path, gate: function () { return spGate(d, null); } }); } else ri.appendChild(el("p", "", rich(r.text, id)));
+    if (spk) { var pe = el("p", ""); ri.appendChild(pe); ctl.t = spokenText(pe, rich(r.text, id), { id: id, k: k, key: path, vkey: id + "|" + k + "|" + path, src: r.text, gate: function () { return spGate(d, null); } }); } else ri.appendChild(el("p", "", rich(r.text, id)));
     if (r.formula) ri.appendChild(el("div", "formula", r.formula));
-    if (r.example) { if (spk) ctl.x = exampleBox(ri, rich(r.example, id), { id: id, k: k, key: path }, d, ctl.t); else ri.appendChild(el("div", "lv-ex", '<b class="t">Example</b>' + rich(r.example, id))); }
+    if (spk && r.cue) { var cb = el("div", "cue", '<i class="cuei"></i><span></span>'); ri.appendChild(cb); var tg = null;
+      ctl.c = spokenText(cb.querySelector("span"), rich(r.cue.text, id), { id: id, k: k, key: path + ":c", vkey: id + "|" + k + "|" + path + ":c", src: r.cue.text, after: ctl.t, gate: function () { return spGate(d, null); },
+        onRun: function (on) { tg = tg || document.querySelector('.rail .card[data-cue="' + r.cue.target + '"]'); if (!tg) return; tg.classList.toggle("cuehl", on); if (on) { var rc = tg.getBoundingClientRect(), vr = $("#view").getBoundingClientRect(); if (rc.top < vr.top || rc.bottom > vr.bottom) tg.scrollIntoView({ block: "nearest", behavior: "smooth" }); } } }); }
+    if (r.example) { if (spk) ctl.x = exampleBox(ri, rich(r.example, id), { id: id, k: k, key: path, src: r.example }, d, ctl.t); else ri.appendChild(el("div", "lv-ex", '<b class="t">Example</b>' + rich(r.example, id))); }
     if (r.viz === "coins") ri.appendChild(coinsBox());
     var kids = [];
     if (r.rungs) { var sub = el("div"); sub.style.marginTop = "10px"; r.rungs.forEach(function (x, i) { var e = rungEl(x, id, k, path + "." + i, i === r.rungs.length - 1, null); kids.push(e); sub.appendChild(e); }); wireLadder(kids, function (i) { rg(id, k, path + "." + i); }); ri.appendChild(sub); }
@@ -820,9 +867,9 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
       fm.innerHTML = html;
       fm.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { var pi = +b.dataset.p, p = u.parts[pi], on = b.getAttribute("aria-pressed") === "true"; b.setAttribute("aria-pressed", String(!on)); var ex = un.querySelector('[data-p="' + pi + '"]'); if (on) { if (ex) ex.remove(); return; } rg(id, k, "p" + pi);
         var d = el("div", ""); d.dataset.p = pi;
-        if (C[id].c.spoken) { d.innerHTML = "<b>" + esc(p.t) + '.</b> <span class="pl"></span>'; un.appendChild(d); var pt = spokenText(d.querySelector(".pl"), rich(p.plain, id), { id: id, k: k, key: "p" + pi, gate: function () { return spGate(d, null); } });
-          if (p.example) exampleBox(d, rich(p.example, id), { id: id, k: k, key: "p" + pi }, d, pt);
-          if (p.more) { var sbb = el("button", "sub", "what is \u201c" + esc(p.more.t) + "\u201d?"); sbb.type = "button"; d.appendChild(el("br")); d.appendChild(sbb); sbb.addEventListener("click", function () { var mi = el("i", ""); sbb.replaceWith(mi); spokenText(mi, rich(p.more.plain, id), { id: id, k: k, key: "p" + pi + ":m", gate: function () { return spGate(d, null); } }); }); } return; }
+        if (C[id].c.spoken) { d.innerHTML = "<b>" + esc(p.t) + '.</b> <span class="pl"></span>'; un.appendChild(d); var pt = spokenText(d.querySelector(".pl"), rich(p.plain, id), { id: id, k: k, key: "p" + pi, vkey: id + "|" + k + "|p" + pi, src: p.plain, gate: function () { return spGate(d, null); } });
+          if (p.example) exampleBox(d, rich(p.example, id), { id: id, k: k, key: "p" + pi, src: p.example }, d, pt);
+          if (p.more) { var sbb = el("button", "sub", "what is \u201c" + esc(p.more.t) + "\u201d?"); sbb.type = "button"; d.appendChild(el("br")); d.appendChild(sbb); sbb.addEventListener("click", function () { var mi = el("i", ""); sbb.replaceWith(mi); spokenText(mi, rich(p.more.plain, id), { id: id, k: k, key: "p" + pi + ":m", vkey: id + "|" + k + "|p" + pi + ":m", src: p.more.plain, gate: function () { return spGate(d, null); } }); }); } return; }
         d.innerHTML = "<b>" + esc(p.t) + ".</b> " + rich(p.plain, id) + (p.example ? ' <span class="lv-ex" style="display:block"><b class="t">Example</b>' + rich(p.example, id) + "</span>" : "") + (p.more ? ' <button type="button" class="sub">what is \u201c' + esc(p.more.t) + '\u201d?</button>' : ""); un.appendChild(d); var sb = d.querySelector(".sub"); if (sb) sb.addEventListener("click", function () { sb.outerHTML = "<br><i>" + rich(p.more.plain, id) + "</i>"; }); }); });
       lv.appendChild(fm); lv.appendChild(un);
     } else if (sec.recap) {
@@ -979,6 +1026,9 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
     grp("Ladder level", LEVELS.slice(1).map(function (l, i) { return ["L" + (i + 1) + " · " + l, "Level " + (i + 1) + " of the telemetry ladder in our thesis doc: " + esc(l.toLowerCase()) + ". Higher levels need more design and more data, and say more.", null]; }));
   }
   var tg = $("#tracktoggle");
+  var vtg = document.getElementById("voicetoggle");
+  function applyVoice() { vtg.setAttribute("aria-checked", S.voice ? "true" : "false"); }
+  vtg.onclick = function () { S.voice = !S.voice; applyVoice(); save(); log("voice", { by: S.voice ? "on" : "off" }); }; applyVoice();
   function applySpeed() { document.querySelectorAll("#speed .s5 button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.s === S.speed)); }); }
   document.querySelectorAll("#speed .s5 button").forEach(function (b) { b.onclick = function () { var to = +b.dataset.s; if (to === S.speed) return; var from = S.speed; S.speed = to; applySpeed(); save(); log("speed", { by: from, to: to }); }; }); applySpeed();
   function applyTrack() { document.documentElement.classList.toggle("hide-track", !S.showTrack); tg.setAttribute("aria-checked", S.showTrack ? "true" : "false"); }
