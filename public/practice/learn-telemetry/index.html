@@ -363,6 +363,8 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
 .cue { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; max-width: 64ch; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--lo) 24%, transparent); box-shadow: inset 3px 0 0 var(--lo); font-size: 14px; line-height: 1.55; }
 .cue .cuei { position: relative; flex: none; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; background: var(--on); } .cue .cuei::after { content: ""; position: absolute; left: 7px; top: 5px; border-left: 6px solid var(--hi); border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
 .card.cuehl { box-shadow: 0 0 0 2px var(--hi), 0 0 34px -2px color-mix(in srgb, var(--hi) 75%, transparent); transition: box-shadow 400ms ease; } .card.cuehl::before { animation: sweep2 1400ms cubic-bezier(.4,0,.25,1) both; }
+
+.say { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 13px 0 10px; margin: 0 0 10px; border: 0; border-radius: 99px; background: var(--on); color: var(--hi); font: 650 12.5px/1 var(--body); cursor: pointer; transition: transform 140ms cubic-bezier(.23,1,.32,1); } .say svg { width: 14px; height: 14px; } .say:active { transform: scale(.97); }
 </style>
 </head>
 <body>
@@ -782,14 +784,20 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
         return;
       }
       var tc = au.currentTime, idx = pos; while (idx < n && domT[idx] <= tc + 0.03) idx++; if (au.ended || tc >= m.dur - 0.06) idx = n;
-      if (idx > pos) { if (pos > 0) words[pos - 1].classList.remove("cur"); for (var j = pos; j < idx; j++) showWord(j); words[idx - 1].classList.add("cur"); pos = idx; st.p = Math.max(st.p, pos); paint(); }
+      if (idx > pos) { if (pos > 0) words[pos - 1].classList.remove("cur"); for (var j = pos; j < idx; j++) showWord(j); words[idx - 1].classList.add("cur"); pos = idx; st.p = Math.max(st.p, pos); st.heard = 1; paint(); }
       if (pos >= n) finish();
     }
+    c.replay = function (auto) {
+      if (au) au.pause(); words.forEach(function (w) { w.className = "sww"; }); refs.forEach(function (r) { r.el.className = "ref" + (r.idx < 0 ? " on" : ""); });
+      pos = 0; finished = false; running = false; modeA = false; st.rp = (st.rp || 0) + 1; log("replay", { id: o.id, sec: o.k, rung: o.key, len: n, auto: auto ? 1 : 0 }); paint();
+    };
+    function instant() { if (au) au.pause(); modeA = false; if (running) { running = false; runFlag(false); } for (var j = pos; j < n; j++) { showWord(j); words[j].classList.add("seen"); } if (pos > 0) words[pos - 1].classList.remove("cur"); pos = n; finished = true; log("instant", { id: o.id, sec: o.k, rung: o.key, len: n }); paint(); }
     c.step = function (now) {
-      if (finished) { running = false; return; }
       var why = o.gate(); if (!why && o.after && !o.after.done()) why = "wait";
+      if (finished) { if (!why && S.voice && !st.heard && n && clip()) c.replay(true); else { running = false; return; } }
       if (why === "wait") { if (running) { running = false; runFlag(false); } return; }
       if (why) { pause(why); return; }
+      if (!S.voice) { instant(); return; }
       var m = clip(), useA = !!(S.voice && m && !vFail);
       if (useA) { stepAudio(m); return; }
       if (modeA) { if (au) au.pause(); modeA = false; running = false; }
@@ -836,7 +844,9 @@ html.hide-track .shd .st, html.hide-track .book .rd, html.hide-track .nl .n, htm
     var h = el("button", "rh", '<span class="n">' + (path.split(".").pop() * 1 + 1) + "</span><span>" + rich(r.label, id) + "</span>"); h.type = "button";
     var rb = el("div", "rb"), w = el("div"), ri = el("div", "ri");
     var spk = !!C[id].c.spoken, ctl = {};
-    if (spk) { var pe = el("p", ""); ri.appendChild(pe); ctl.t = spokenText(pe, rich(r.text, id), { id: id, k: k, key: path, vkey: id + "|" + k + "|" + path, src: r.text, gate: function () { return spGate(d, null); } }); } else ri.appendChild(el("p", "", rich(r.text, id)));
+    if (spk) { var lb = el("button", "say", '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6v4h3l4 3V3L5 6z" fill="currentColor"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Listen'); lb.type = "button"; ri.appendChild(lb);
+      lb.addEventListener("click", function (e) { e.stopPropagation(); if (!S.voice) { S.voice = true; applyVoice(); save(); log("voice", { by: "on" }); } ctl.t.replay(); if (ctl.c) ctl.c.replay(); });
+      var pe = el("p", ""); ri.appendChild(pe); ctl.t = spokenText(pe, rich(r.text, id), { id: id, k: k, key: path, vkey: id + "|" + k + "|" + path, src: r.text, gate: function () { return spGate(d, null); } }); } else ri.appendChild(el("p", "", rich(r.text, id)));
     if (r.formula) ri.appendChild(el("div", "formula", r.formula));
     if (spk && r.cue) { var cb = el("div", "cue", '<i class="cuei"></i><span></span>'); ri.appendChild(cb); var tg = null;
       ctl.c = spokenText(cb.querySelector("span"), rich(r.cue.text, id), { id: id, k: k, key: path + ":c", vkey: id + "|" + k + "|" + path + ":c", src: r.cue.text, after: ctl.t, gate: function () { return spGate(d, null); },
