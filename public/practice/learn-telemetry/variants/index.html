@@ -210,9 +210,10 @@ section[hidden] { display: none; }
 .stage { position: relative; }
 /* T5: T2's bubble slider, and the stage border lights up (twin sweep) when you let go of the thumb or press the rocker */
 .T5 { --trk: rgba(255,255,255,.14); --th: 6px; } .T5 .rng output { display: block; } .T5 .rk { border-radius: 12px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
-.T5::before { content: ""; position: absolute; inset: 0; padding: 2.5px; border-radius: inherit; pointer-events: none; opacity: 0; background: conic-gradient(from var(--ang), transparent 0 18%, #fff 25%, transparent 32%, transparent 50%, rgba(255,255,255,.85) 75%, transparent 82%);
+.T5 .rk button, .T5 .sh { position: relative; }
+.T5 .rk button::before, .T5 .sh::before { content: ""; position: absolute; inset: 0; z-index: 3; padding: 2px; border-radius: inherit; pointer-events: none; opacity: 0; background: conic-gradient(from var(--ang), transparent 0 18%, #fff 25%, transparent 32%, transparent 50%, rgba(255,255,255,.85) 75%, transparent 82%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-.T5.fl::before { animation: sweep2 1200ms cubic-bezier(.4,0,.25,1) both; }
+.T5 .rk .lit::before, .T5 .sh.lit::before { animation: sweep2 1200ms cubic-bezier(.4,0,.25,1) both; }
 
 /* Dashboard: glass */
 .D9, .D10, .D11, .D12 { --mx: 0; --my: 0; background: #0a1448; overflow: hidden; }
@@ -224,11 +225,11 @@ section[hidden] { display: none; }
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.2), inset 0 1px 0 rgba(255,255,255,.4), 0 20px 36px -20px rgba(0,0,20,.7); }
 .D9 .st small, .D10 .st small, .D11 .st small, .D12 .st small { opacity: .75; } .D9 .gauge, .D10 .gauge, .D11 .gauge, .D12 .gauge { display: block; background: conic-gradient(#fff calc(var(--pr) * 1%), rgba(255,255,255,.16) 0); filter: drop-shadow(0 0 8px rgba(255,255,255,.35)); }
 .D9 .rad text, .D10 .rad text, .D11 .rad text, .D12 .rad text { fill: #fff; opacity: .85; } .D9 .rs polygon, .D10 .rs polygon, .D11 .rs polygon, .D12 .rs polygon { fill: rgba(255,255,255,.35); stroke: #fff; } .D9 .rg, .D10 .rg, .D11 .rg, .D12 .rg { color: #fff; }
-.D10 .st, .D10 .rad { background: radial-gradient(circle at calc(50% + var(--mx) * 70%) calc(50% + var(--my) * 70%), rgba(255,255,255,.26), rgba(255,255,255,.04) 60%), rgba(255,255,255,.05); }
-.D10 .st strong { text-shadow: calc(var(--mx) * -4px) calc(var(--my) * -4px + 6px) 12px rgba(0,0,40,.5); }
+.D10 .st, .D10 .rad { background: radial-gradient(circle at var(--px, 50%) var(--py, -70%), rgba(255,255,255,.28), rgba(255,255,255,.04) 60%), rgba(255,255,255,.05); }
+.D10 .st strong { text-shadow: 0 6px 12px rgba(0,0,40,.5); }
 .D11 .st::before, .D11 .rad::before { content: ""; position: absolute; inset: 0; padding: 2px; border-radius: inherit; pointer-events: none; opacity: 0; background: conic-gradient(from var(--ang), transparent 0 18%, #fff 25%, transparent 32%, transparent 50%, rgba(255,255,255,.85) 75%, transparent 82%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-@media (hover: hover) and (pointer: fine) { .D11 .st:hover::before, .D11 .rad:hover::before { animation: sweep2 1200ms cubic-bezier(.4,0,.25,1) both; } }
+.D11 .st.fl::before, .D11 .rad.fl::before { animation: sweep2h 1200ms cubic-bezier(.4,0,.25,1) both; } @keyframes sweep2h { 0% { --ang: 0deg; opacity: 0; } 12% { opacity: .5; } 80% { opacity: .5; } 100% { --ang: 180deg; opacity: 0; } }
 .D12 .dv { grid-template-columns: 1fr 1fr 1fr 1.7fr; } .D12 .rad { margin-left: -74px; transform: translateY(-16px); padding: 14px; background: rgba(255,255,255,.1); -webkit-backdrop-filter: blur(26px) saturate(1.7); backdrop-filter: blur(26px) saturate(1.7); z-index: 2; box-shadow: inset 0 0 0 1px rgba(255,255,255,.28), inset 0 1px 0 rgba(255,255,255,.5), 0 30px 44px -22px rgba(0,0,20,.8); }
 .D12 .st:nth-child(3) { transform: translateY(10px); } .D12 .st:nth-child(1) { transform: translateY(-6px); }
 
@@ -272,7 +273,7 @@ section[hidden] { display: none; }
     read: [["R10", "Twin", "chosen: R4 soft pair + R6 spring, two lights meet at the bottom as it opens"]],
     tool: [["T2", "Bubble", "chosen: fill clipped to the value, value rides above the thumb"], ["T5", "Bubble + flare", "T2, and the border lights up when you let go or press the rocker"]],
     play: [["P4", "Glass", "chosen: glossy jar, frosted chips, glowing go"]],
-    dash: [["D9", "Frost", "frosted panels over a soft blue and coral glow"], ["D10", "Specular", "as D9; the glow and a highlight on each panel follow your pointer"], ["D11", "Edge light", "as D9; hover a panel and the twin light runs round its edge"], ["D12", "Layered", "the radar panel overlaps the tiles, so you see them blurred through it"]],
+    dash: [["D9", "Frost", "frosted panels over a soft blue and coral glow"], ["D10", "Specular", "as D9; each panel has its own highlight that follows your pointer"], ["D11", "Edge light", "as D9, edge light at half strength; click a panel and it runs round its edge"], ["D12", "Layered", "the radar panel overlaps the tiles, so you see them blurred through it"]],
     levels: [["L1", "Dial", "one switch: plain, connected, exact. The same example restated each time"], ["L2", "Ladder", "three rungs, plain first; 'go deeper' opens the next and ticks the last"], ["L3", "Unpack", "start from the exact formula and tap any piece to unpack it into plain words"], ["L4", "One example, three skins", "the same coins; see it, name it, write it"], ["L5", "Side by side", "plain, connected and exact in aligned columns; focus any one"], ["L6", "Lost me / got it", "starts plain; you say which, and it steps down or up"]]
   };
   var SECS = [
@@ -383,9 +384,9 @@ section[hidden] { display: none; }
     var rng = $(".rng", box), inp = $("input", box), out = $("output", box), sh = $(".sh", box), rk = $(".rk", box);
     function upd() { rng.style.setProperty("--p", inp.value); rng.style.setProperty("--pp", inp.value + "%"); sh.style.setProperty("--pp", inp.value + "%"); out.textContent = inp.value + "%"; }
     inp.addEventListener("input", upd); upd();
-    function flare() { if (!box.classList.contains("T5")) return; box.classList.remove("fl"); void box.offsetWidth; box.classList.add("fl"); }
-    inp.addEventListener("change", flare);
-    rk.querySelectorAll("button").forEach(function (b, i) { b.addEventListener("click", function () { rk.classList.remove("tl", "tr"); void rk.offsetWidth; rk.classList.add(i ? "tr" : "tl"); flare(); }); });
+    function flare(el) { if (!box.classList.contains("T5") || !el) return; el.classList.remove("lit"); void el.offsetWidth; el.classList.add("lit"); }
+    inp.addEventListener("change", function () { flare(sh); });
+    rk.querySelectorAll("button").forEach(function (b, i) { b.addEventListener("click", function () { rk.classList.remove("tl", "tr"); void rk.offsetWidth; rk.classList.add(i ? "tr" : "tl"); flare(b); }); });
   }
 
   /* ---- Play ---- */
@@ -442,7 +443,8 @@ section[hidden] { display: none; }
     else inner = '<div class="dv"><div class="deck">' + statsHtml() + '</div><div class="rad">' + radar2() + "</div></div>";
     box.innerHTML = inner;
     if (id === "D8") { var cards = [].slice.call(box.querySelectorAll(".deck .st")), order = [0, 1, 2]; var apply = function () { cards.forEach(function (cd, i) { cd.style.setProperty("--i", order.indexOf(i)); }); }; apply(); $(".deck", box).addEventListener("click", function () { order = order.map(function (x) { return (x + 2) % 3; }); apply(); }); }
-    var raf = 0; box.addEventListener("pointermove", function (e) { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; var r = box.getBoundingClientRect(); box.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3)); box.style.setProperty("--my", ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3)); }); });
+    var raf = 0; box.addEventListener("pointermove", function (e) { if (id === "D10") { var t = e.target.closest(".st, .rad"); box.querySelectorAll(".st, .rad").forEach(function (x) { if (x !== t) { x.style.removeProperty("--px"); x.style.removeProperty("--py"); } }); if (t) { var tr = t.getBoundingClientRect(); t.style.setProperty("--px", ((e.clientX - tr.left) / tr.width * 100).toFixed(1) + "%"); t.style.setProperty("--py", ((e.clientY - tr.top) / tr.height * 100).toFixed(1) + "%"); } } if (raf) return; raf = requestAnimationFrame(function () { raf = 0; var r = box.getBoundingClientRect(); box.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3)); box.style.setProperty("--my", ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3)); }); });
+    box.addEventListener("pointerdown", function (e) { var t = e.target.closest(".st, .rad"); if (!t || id !== "D11") return; t.classList.remove("fl"); void t.offsetWidth; t.classList.add("fl"); });
     box.addEventListener("pointerleave", function () { box.style.setProperty("--mx", 0); box.style.setProperty("--my", 0); });
   }
   function dash(box, id) {

@@ -20,50 +20,155 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Stated preferences compared with actual choices",
-       "bullets": [
-        "**Stated** preference is what someone says they would do. [[Revealed preference]] is what they actually choose when a choice costs them something.",
-        "The gap usually runs one way: people overstate. In a [[meta-analysis]] of 28 studies, the [[median]] stated value was about 1.35 times the real one. [s1]",
-        "Across 47 experiments, a change of 0.66 [[standard deviation]]s in [[intention]] produced only 0.36 in behaviour. [s2]",
-        "The meta-analysis drew on 83 observations of hypothetical against actual value; the distribution of the ratio was strongly [[skewed]], so the median (1.35) is the fair summary. [s1]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Ask a friend if they would pay £10 for a gadget and they say yes. Put the gadget in front of them with a real £10 price and they hesitate. **What people actually choose** tells you more than what they say they would choose.",
+         "example": "You ask 100 buyers: 'Would you open the pricing card?' 80 say yes. In the live ad, 35 open it. The 80 was talk. The 35 was a choice."
+        },
+        {
+         "label": "Connected",
+         "text": "**Stated** preference is what someone says they would do. [[Revealed preference]] is what they actually pick when the choice costs them something. The gap usually runs one way: people overstate. A [[meta-analysis]] of 28 studies (one study that pools many) found the [[median]] stated value was about 1.35 times the real one. [s1]",
+         "example": "People say they would pay £13.50. The real figure is £10. 13.50 ÷ 10 = 1.35, so the claim is 35% too high."
+        },
+        {
+         "label": "Intentions too",
+         "text": "The same gap shows up for plans. Across 47 experiments, a change of 0.66 [[standard deviation]]s in [[intention]] (a typical step away from average) produced only 0.36 in behaviour. [s2]",
+         "example": "0.36 ÷ 0.66 is about 0.55. Push someone's intention up by a lot and their behaviour moves by only about half as much."
+        }
        ]
       },
       {
+       "id": "maths",
+       "kind": "maths",
+       "head": "Reading an overstatement ratio",
+       "unpack": {
+        "formula": "<i>ratio</i> = <i>stated value</i> ÷ <i>real value</i>",
+        "parts": [
+         {
+          "t": "stated value",
+          "plain": "What people said they would pay or do when asked an imaginary question.",
+          "example": "Say £13.50."
+         },
+         {
+          "t": "real value",
+          "plain": "What the same kind of people actually paid or did when it was real.",
+          "example": "Say £10."
+         },
+         {
+          "t": "ratio",
+          "plain": "Above 1 means people overstated. 1.00 means they were honest. The meta-analysis median was about 1.35. [s1]",
+          "example": "13.50 ÷ 10 = 1.35.",
+          "more": {
+           "t": "median",
+           "plain": "The middle ratio when you line all of them up smallest to largest. One huge outlier cannot drag it far."
+          }
+         }
+        ]
+       }
+      },
+      {
+       "id": "maths2",
+       "kind": "maths",
+       "head": "Why the median is the fair summary",
+       "rungs": [
+        {
+         "label": "The pile of ratios",
+         "text": "The meta-analysis drew on 83 observations of hypothetical against actual value. Each gave one ratio. Most were modest, a few were enormous. The result is [[skewed]]: a long tail on one side. [s1]",
+         "example": "Five ratios: 1.0, 1.1, 1.2, 1.3, 6.0. The average is (1.0 + 1.1 + 1.2 + 1.3 + 6.0) ÷ 5 = 10.6 ÷ 5 = 2.12. The median, the middle one, is 1.2."
+        },
+        {
+         "label": "Pick the median",
+         "text": "With a skewed pile, the [[mean]] gets pulled toward the tail and overstates how typical the typical case is. The median is the fair summary, which is why the figure to remember is 1.35. [s1]"
+        }
+       ]
+      },
+      {
+       "id": "why",
        "kind": "why",
        "head": "Cost, talk and the information in choices",
-       "bullets": [
-        "A choice costs something, even if only attention or a forgone option. Talk costs nothing, so it is cheap to inflate.",
-        "This is called [[hypothetical bias]] when people are asked what they would pay or do in an imaginary situation. [s1]",
-        "Intentions are a weak lever on action: moving someone's intention a lot moves their behaviour a good deal less. [s2]"
+       "rungs": [
+        {
+         "label": "Talk is free",
+         "text": "Saying you will do something costs nothing, so it is easy to inflate. A choice costs something, even if only a click, some attention, or the thing you gave up.",
+         "example": "A buyer says they will read all six product cards. If they may open only three, the three they pick show what matters to them."
+        },
+        {
+         "label": "Connected",
+         "text": "Asking about an imaginary situation causes [[hypothetical bias]]: people overstate because nothing real is at stake. [s1] Intentions are also a weak lever on action, since moving someone's intention a lot moves their behaviour a good deal less. [s2]"
+        }
        ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Ranking through which cards a buyer opens",
-       "bullets": [
-        "In a B2B ad wisker a buyer sees six product cards and can open only three.",
-        "Which three, and in what order, is a revealed ranking of their priorities. Asking them to rank six features would give a stated one.",
-        "Same idea in the AI readiness check: what a person does with the 8 sprint tasks beats what they say about their AI habits."
+       "rungs": [
+        {
+         "label": "Three of six",
+         "text": "In a B2B ad wisker a buyer sees six product cards and can open only three. Which three, and in what order, is a ranking of what they care about.",
+         "example": "A buyer opens Pricing, then Security, then Integrations, and leaves Team, Roadmap and Support closed. That ranks their top three and puts the rest below."
+        },
+        {
+         "label": "Stated vs revealed",
+         "text": "Asking the buyer to rank six features would give a **stated** ranking. The cards give a revealed one, because opening one means not opening another.",
+         "example": "Asked, a buyer might say 'Security first'. If they open Pricing first, that gap is worth knowing."
+        },
+        {
+         "label": "The readiness check",
+         "text": "The same idea runs in the AI readiness check: what a person does with the 8 sprint tasks beats what they say about their AI habits.",
+         "example": "Someone says 'I always check AI output', then hands 6 of 8 tasks to AI with no check. What they did is the answer."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Turning every action into a costed choice",
-       "bullets": [
-        "Make each action cost something: open this, not that.",
-        "Log the order and what was left closed, not a star rating.",
-        "Compare a stated answer with the revealed one in the same session, and treat the gap as data."
+       "rungs": [
+        {
+         "label": "1 · Make it cost",
+         "text": "Make each action cost something: open this, not that. No cost, no signal.",
+         "example": "Six cards, three opens. Each open is a small bet."
+        },
+        {
+         "label": "2 · Log choices",
+         "text": "Record the order and what was left closed, not a star rating.",
+         "example": "Log: Pricing, Security, Integrations opened; Team, Roadmap, Support never opened."
+        },
+        {
+         "label": "3 · Compare with talk",
+         "text": "Compare a stated answer with the revealed one in the same session, and treat the gap as data.",
+         "example": "Stated top feature: Security. Revealed first open: Pricing. Note the gap, do not hide it."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "When toy choices drift back to surveys",
-       "bullets": [
-        "A choice only reveals preference if it feels real. With nothing at stake, people answer as they would in a survey. [s1]",
-        "The 28-study set only covered studies that measured both a hypothetical and an actual value, so the 1.35 figure is for [[willingness to pay]], not for every kind of choice. [s1]",
-        "The authors also say their results depend heavily on how the model is specified, and that an [[elicitation]] based on choice reduced the bias. [s1]",
-        "A choice can reflect layout, card order or a rushed moment as much as a preference, so read patterns across many choices, not one click."
+       "rungs": [
+        {
+         "label": "Nothing at stake",
+         "text": "A choice only reveals preference if it feels real. With nothing at stake, people answer as they would in a survey. [s1]",
+         "example": "If a card is free to open and you may open all six, opening one tells you very little."
+        },
+        {
+         "label": "What 1.35 covers",
+         "text": "The 28-study set only included studies that measured both a hypothetical and an actual value, so 1.35 is for [[willingness to pay]] (the most someone would hand over). It is not for every kind of choice. [s1]"
+        },
+        {
+         "label": "Method matters",
+         "text": "The authors say their results depend heavily on how the model is specified. They also say an [[elicitation]] (the way you ask or set up the choice) based on choice reduced the bias. [s1]"
+        },
+        {
+         "label": "One click is not a preference",
+         "text": "A choice can reflect layout, card order or a rushed moment as much as a preference. Read patterns across many choices, not one click.",
+         "example": "A card in the top left gets opened by 60% of buyers whatever it says. That is layout, not liking."
+        }
        ]
       }
      ],
@@ -122,48 +227,102 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Confident reasons compared with outside observers",
-       "bullets": [
-        "Nisbett and Wilson reviewed studies where people explained their choices or judgements and were wrong, or no more accurate than an outside observer guessing. [s1]",
-        "Their claim: people can report what they think about how they think, but not reliably how they really think. [s1]",
-        "Separately, people shade answers to look good. This is [[social desirability bias]]. [s2]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Ask someone why they chose something and they will give a clear, confident reason. Often that reason is a story made up afterwards. They cannot see what really drove the choice, so a stranger guessing would do about as well.",
+         "example": "A buyer clicks the first card in a row. Asked why, they say 'it looked most relevant'. Position may have done the work, and they cannot see that."
+        },
+        {
+         "label": "Connected",
+         "text": "Nisbett and Wilson reviewed studies where people explained their choices or judgements and were wrong, or no more accurate than an outside observer guessing. [s1] Their claim: people can report **what** they think about how they think, but not reliably how they really think. [s1]"
+        },
+        {
+         "label": "A second problem",
+         "text": "People also shade answers to look good. This is [[social desirability bias]]. [s2]",
+         "example": "Asked 'how often do you skip checking AI output?', many say 'never'. The honest number is higher."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "Access to our own mental processes",
-       "bullets": [
-        "There is no direct window onto why we chose. We watch our own behaviour, build an explanation and report that. [s1]",
-        "The story feels like [[introspection]], so it is believed, by us and by whoever asks.",
-        "Add an audience and the story gets tidier: sensitive topics get the most editing. [s2]"
+       "rungs": [
+        {
+         "label": "No window",
+         "text": "There is no direct window onto why we chose. We watch what we did, build an explanation and report that. [s1]",
+         "example": "Like a commentator on your own match: you saw the moves, then you explain them."
+        },
+        {
+         "label": "Connected",
+         "text": "The story feels like [[introspection]], looking inward and reading off the answer, so we believe it, and so does whoever asked. Add an audience and the story gets tidier: sensitive topics get the most editing. [s2]"
+        }
        ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Handing people a flawed draft to judge",
-       "bullets": [
-        "In the AI readiness check the person sorts 8 sprint tasks into 'hand it to AI', 'AI drafts, I check' or 'keep it human'.",
-        "They then review AI-written [[acceptance criteria]] with a [[planted flaw]]. Whether they catch it is the answer.",
-        "We never ask 'how good are you at spotting flawed AI drafts?', because a [[self-rating]] is the weakest evidence on offer. See the calibration concept for how weak ([[mean]] r about .29)."
+       "rungs": [
+        {
+         "label": "1 · Sort the tasks",
+         "text": "In the AI readiness check the person sorts 8 sprint tasks into 'hand it to AI', 'AI drafts, I check' or 'keep it human'.",
+         "example": "Task 'write release notes': one person picks 'AI drafts, I check', another picks 'hand it to AI'."
+        },
+        {
+         "label": "2 · Judge a flawed draft",
+         "text": "They then review AI-written [[acceptance criteria]] (the list a finished task must meet) with a [[planted flaw]] (a mistake we put in on purpose). Whether they catch it is the answer.",
+         "example": "The draft says 'done when it loads'. It forgets 'and when it fails to load'. Did they spot the missing line?"
+        },
+        {
+         "label": "3 · Never ask for a rating",
+         "text": "We never ask 'how good are you at spotting flawed AI drafts?', because a [[self-rating]] is the weakest evidence on offer. See the calibration concept for how weak ([[mean]] r about .29)."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Asking what people did, right after acting",
-       "bullets": [
-        "Ask 'what did you do?' right after the action, while it is fresh.",
-        "Also ask 'what would you do?' and treat the difference as data, not as an error.",
-        "Keep self-ratings, but never let them stand alone."
+       "rungs": [
+        {
+         "label": "1 · Ask what they did",
+         "text": "Ask 'what did you do?' right after the action, while it is fresh.",
+         "example": "After the sort: 'Which task did you hand to AI first?'"
+        },
+        {
+         "label": "2 · Ask what they would do",
+         "text": "Also ask 'what would you do?' and treat the difference as data, not as an error.",
+         "example": "Said they would check every draft. Did they check 2 of 8? The gap is the finding."
+        },
+        {
+         "label": "3 · Never alone",
+         "text": "Keep self-ratings, but never let them stand alone. Pair each with something the person did."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "Types of self-report and their reliability",
-       "bullets": [
-        "The claim is that reasons and self-ratings are weak, not that all reports are useless. Descriptions of what someone did are often fine. [s1]",
-        "Nisbett and Wilson's paper has been challenged: later work (for example Ericsson and Simon, 1980) argued that reports are more accurate when taken in the moment and about content, not causes. [s1]",
-        "So: ask about actions, close to the time, and treat explanations of why as a story to test, not a fact."
+       "rungs": [
+        {
+         "label": "Not all reports are bad",
+         "text": "The claim is that reasons and self-ratings are weak, not that all reports are useless. Descriptions of what someone did are often fine. [s1]"
+        },
+        {
+         "label": "The paper was challenged",
+         "text": "Nisbett and Wilson's paper has been challenged: later work (for example Ericsson and Simon, 1980) argued that reports are more accurate when taken in the moment and about content, not causes. [s1]"
+        },
+        {
+         "label": "The rule",
+         "text": "Ask about actions, close to the time, and treat explanations of why as a story to test, not a fact.",
+         "example": "Good: 'What did you open first?' Weak: 'Why did you open it first?'"
+        }
        ]
       }
      ],
@@ -219,49 +378,96 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Behaviour change when people feel watched",
-       "bullets": [
-        "The [[Hawthorne effect]] is the idea that people act differently because they know they are being studied. [s2]",
-        "Orne showed that participants work out what the experimenter wants and quietly supply it. He called the cues [[demand characteristics]]. [s1]",
-        "Orne's point was methodological: the [[participant role]] is an active problem-solver trying to work out the purpose of the study, not a passive source of data. [s1]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "People act differently when they know they are being studied. They work out what the person watching wants, and they quietly give it to them.",
+         "example": "You tell a team 'we are measuring how carefully you work'. They work more carefully, for a week."
+        },
+        {
+         "label": "Hawthorne effect",
+         "text": "The [[Hawthorne effect]] is the name for the idea that people act differently because they know they are being studied. [s2]"
+        },
+        {
+         "label": "Demand characteristics",
+         "text": "Orne showed that participants work out what the experimenter wants and supply it. He called the cues [[demand characteristics]]. [s1] His point was methodological: the [[participant role]] is an active problem-solver trying to work out the purpose of the study, not a passive source of data. [s1]"
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "Participants playing the good-participant role",
-       "bullets": [
-        "People read the situation and try to play the part: good participant, good employee. [s1]",
-        "The more the setting looks like a test, the more cues it gives about what is wanted, and the stronger the performance. [s1]",
-        "Measuring a person is a social act, not a neutral reading, so the [[framing]] is part of the measurement."
+       "rungs": [
+        {
+         "label": "Playing a part",
+         "text": "People read the situation and try to play the part: good participant, good employee. [s1]",
+         "example": "A page headed 'Skills test' gets careful, show-your-best clicks."
+        },
+        {
+         "label": "More test, more cues",
+         "text": "The more the setting looks like a test, the more cues it gives about what is wanted, and the stronger the performance. [s1] Measuring a person is a social act, not a neutral reading, so the [[framing]] is part of the measurement."
+        }
        ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Framing a wisker as assessment or play",
-       "bullets": [
-        "A training wisker that looks like an assessment produces careful, show-your-best behaviour.",
-        "Framed as a scenario to explore, the same wisker produces looser paths.",
-        "A buyer who knows the ad is tracking them may open fewer cards."
+       "rungs": [
+        {
+         "label": "Same page, two framings",
+         "text": "A training wisker that looks like an assessment produces careful, show-your-best behaviour. Framed as a scenario to explore, the same wisker produces looser paths.",
+         "example": "Framed as a test: 3 careful clicks and out. Framed as a sandbox: 9 clicks, some into dead ends."
+        },
+        {
+         "label": "In a buyer ad",
+         "text": "A buyer who knows the ad is tracking them may open fewer cards. How the wisker is framed changes what the signal means."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Framing as play and stating what's collected",
-       "bullets": [
-        "Describe the wisker as a thing to try, not a test.",
-        "State what is recorded. Hiding it makes the effect worse and is an ethics problem.",
-        "Run two framings and compare behaviour to see how much the framing moves it."
+       "rungs": [
+        {
+         "label": "1 · Say 'try it'",
+         "text": "Describe the wisker as a thing to try, not a test."
+        },
+        {
+         "label": "2 · State what is recorded",
+         "text": "State what is recorded. Hiding it makes the effect worse and is an ethics problem.",
+         "example": "'We record which cards you open and in what order, nothing else.'"
+        },
+        {
+         "label": "3 · Run two framings",
+         "text": "Run two framings and compare behaviour to see how much the framing moves it.",
+         "example": "Half see 'Quick check', half see 'Have a look around'. Compare average cards opened."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "Strength of the evidence for this effect",
-       "bullets": [
-        "A 2014 [[systematic review]] found 19 studies: eight [[randomised trial]]s, five [[quasi-experimental]] studies and six [[observational]] evaluations. [s2]",
-        "Most reported some effect, but the authors judged significant [[bias]]es likely, and the studies were highly [[heterogeneous]]. [s2]",
-        "They concluded that research participation does affect behaviour, but little can be securely known about when, and called for new concepts. [s2]",
-        "Do not quote 'the Hawthorne effect' as proven. The demand-characteristics idea is the sturdier one."
+       "rungs": [
+        {
+         "label": "What the review covered",
+         "text": "A 2014 [[systematic review]] (a structured search that gathers every study it can find) found 19 studies: eight [[randomised trial]]s, five [[quasi-experimental]] studies and six [[observational]] evaluations. [s2]",
+         "example": "8 + 5 + 6 = 19. Only 8 of those 19 were randomised, the strongest design."
+        },
+        {
+         "label": "What it found",
+         "text": "Most reported some effect, but the authors judged significant [[bias]]es likely, and the studies were highly [[heterogeneous]] (so different from each other that they are hard to compare). [s2]"
+        },
+        {
+         "label": "How to quote it",
+         "text": "The authors concluded that research participation does affect behaviour, but little can be securely known about when, and called for new concepts. [s2] Do not quote 'the Hawthorne effect' as proven. The demand-characteristics idea is the sturdier one."
+        }
        ]
       }
      ],
@@ -321,50 +527,129 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Group effects versus individual scores",
-       "bullets": [
-        "Hedge and colleagues re-tested well-known cognitive tasks. Effects that appear every time in a group gave unstable scores for individuals. [s1]",
-        "[[Test-retest reliability]] for the classic [[Stroop]] and [[flanker]] difference scores was roughly .40 to .66. [s1]",
-        "That is below the .75 usually called good. [s1]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "A test can work perfectly for groups and still be useless for ranking people. Everyone shows the same effect, so the group average is rock solid. But who scores higher than whom changes from one day to the next.",
+         "example": "Everyone takes a quiz twice. In a good measure, whoever came 3rd the first time comes near 3rd the second time. Here they do not."
+        },
+        {
+         "label": "The actual finding",
+         "text": "Hedge and colleagues re-tested well-known cognitive tasks. Effects that appear every time in a group gave unstable scores for individuals. [s1]"
+        },
+        {
+         "label": "The numbers",
+         "text": "[[Test-retest reliability]] for the classic [[Stroop]] and [[flanker]] difference scores was roughly .40 to .66. That is below the .75 usually called good. [s1]",
+         "example": "At .50, about half of the differences you see between people is stable and half is noise."
+        }
        ]
       },
       {
+       "id": "maths",
+       "kind": "maths",
+       "head": "What reliability measures",
+       "unpack": {
+        "formula": "<i>reliability</i> = <i>between-person variance</i> ÷ (<i>between-person variance</i> + <i>noise variance</i>)",
+        "parts": [
+         {
+          "t": "between-person variance",
+          "plain": "How spread out people really are from each other. This is the part you want.",
+          "example": "If people truly differ a lot, this is big."
+         },
+         {
+          "t": "noise variance",
+          "plain": "How much one person's score wobbles from day to day by luck. This is the part you do not want.",
+          "example": "Same person, two weeks apart, different score.",
+          "more": {
+           "t": "variance",
+           "plain": "A number for how spread out a set of scores is. Bigger means more spread."
+          }
+         },
+         {
+          "t": "reliability",
+          "plain": "The share of the spread that is real. Near 1 means scores repeat. Near 0 means mostly luck.",
+          "example": "4 ÷ (4 + 4) = 0.50. With 9 and 1: 9 ÷ (9 + 1) = 0.90."
+         }
+        ]
+       }
+      },
+      {
+       "id": "why",
        "kind": "why",
        "head": "How group designs affect differences between people",
-       "bullets": [
-        "A good group experiment is built so everyone responds alike, which shrinks the spread between people.",
-        "A person-level measure needs the opposite: big stable differences between people and little noise within each. This is [[between-person variance]]. [s1]",
-        "A task tuned for the first can be weak at the second."
+       "rungs": [
+        {
+         "label": "Built to look alike",
+         "text": "A good group experiment is built so everyone responds alike. That shrinks the spread between people.",
+         "example": "A race where everyone finishes within 0.1 seconds: any ranking is mostly luck."
+        },
+        {
+         "label": "What a personal score needs",
+         "text": "A person-level measure needs the opposite: big stable differences between people and little noise within each. This is [[between-person variance]]. A task tuned for the first can be weak at the second. [s1]"
+        }
        ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Testing a personal score before showing it",
-       "bullets": [
-        "In the AI readiness check, a person might get a '[[confirmation bias]] score' of 0.62.",
-        "Before showing it, have 30 people take the check twice, a week apart, and compare their two scores.",
-        "If the scores do not agree with themselves, report the team, not the person.",
-        "Any [[difference score]] (one condition minus another) is especially noisy, and dwell-time and path measures need the same test: a neat number is not a measure until it has been repeated."
+       "rungs": [
+        {
+         "label": "1 · Test it twice",
+         "text": "In the AI readiness check, a person might get a '[[confirmation bias]] score' of 0.62. Before showing it, have 30 people take the check twice, a week apart, and compare their two scores.",
+         "example": "Maya scores 0.62, then 0.31. If many people move like that, the number is not a measure of Maya."
+        },
+        {
+         "label": "2 · If it fails",
+         "text": "If the scores do not agree with themselves, report the team, not the person."
+        },
+        {
+         "label": "3 · Difference scores",
+         "text": "Any [[difference score]] (one condition minus another) is especially noisy, and dwell-time and path measures need the same test: a neat number is not a measure until it has been repeated.",
+         "example": "Slow trials 820 ms, fast trials 790 ms: score 30. A week later 805 and 795: score 10. Same person."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Building test-retest into new measures",
-       "bullets": [
-        "Collect the same measure twice from the same people and compare.",
-        "If agreement is poor, [[aggregate]] to teams or drop the personal number.",
-        "See the [[ICC]] concept for how to compute and read the agreement."
+       "rungs": [
+        {
+         "label": "1 · Collect twice",
+         "text": "Collect the same measure twice from the same people and compare."
+        },
+        {
+         "label": "2 · If poor, step up a level",
+         "text": "If agreement is poor, [[aggregate]] (combine) to teams or drop the personal number."
+        },
+        {
+         "label": "3 · Read the agreement",
+         "text": "See the [[ICC]] concept for how to compute and read the agreement."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "Precision of a score versus its noise",
-       "bullets": [
-        "A score can look precise and still be mostly noise at the person level. [s1]",
-        "Hedge et al. tested seven tasks across three studies (Flanker, Stroop, stop-signal, go/no-go, Posner cueing, Navon, SNARC) and found reliabilities from 0 to .82, surprisingly low for most. [s1]",
-        "They put the cause down to low [[variance]] between people, not high measurement noise. [s1]",
-        "This is the biggest risk to any product that reports individual scores."
+       "rungs": [
+        {
+         "label": "Looks exact, is noise",
+         "text": "A score can look precise and still be mostly noise at the person level. [s1]",
+         "example": "A result of 0.62 to two decimals looks exact. If a week later it is 0.31, those decimals were decoration."
+        },
+        {
+         "label": "Seven tasks, three studies",
+         "text": "Hedge et al. tested seven tasks across three studies (Flanker, Stroop, stop-signal, go/no-go, Posner cueing, Navon, SNARC) and found reliabilities from 0 to .82, surprisingly low for most. [s1]"
+        },
+        {
+         "label": "The cause",
+         "text": "They put the cause down to low [[variance]] between people, not high measurement noise. [s1] This is the biggest risk to any product that reports individual scores."
+        }
        ]
       }
      ],
@@ -420,50 +705,118 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Curiosity as a felt gap in knowledge",
-       "bullets": [
-        "Loewenstein argued that curiosity arises when attention is drawn to an [[information gap]]. [s1]",
-        "It is felt as the distance from a [[reference point]], the knowledge you feel you ought to have. It feels like a mild itch, and closing the gap relieves it. [s1]",
-        "His 1994 paper is a review and reinterpretation: it brings together earlier [[curiosity]] theories under one idea, that of a gap in knowledge. [s1]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "You get curious when you notice a hole in what you know. Not when you know nothing, and not when you know it all. It feels like a mild itch: you feel you ought to know this, and you do not. Learning the answer **scratches the itch**. [s1]",
+         "example": "A card says 'cut onboarding time by half' but keeps the method hidden. You know the goal and not the how. That missing piece is what pulls you to look."
+        },
+        {
+         "label": "The idea",
+         "text": "Loewenstein argued that curiosity arises when attention is drawn to an [[information gap]]. [s1] The gap is felt as the distance from a [[reference point]], the knowledge you feel you ought to have. Closing the gap relieves the itch. [s1]",
+         "example": "Reference point: 'I should know how this works.' What you actually know: 'it exists.' The distance between those two is the curiosity."
+        },
+        {
+         "label": "Where it comes from",
+         "text": "His 1994 paper is a review and reinterpretation. It brings together earlier [[curiosity]] theories under **one idea: a gap in knowledge**. [s1]",
+         "example": "Many older theories said different things about why people want to know. This one says: look for the gap."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "When curiosity peaks with prior knowledge",
-       "bullets": [
-        "You need some knowledge to feel a gap. With none, there is nothing to miss. [s1]",
-        "With a lot, the gap is small. So curiosity is strongest in the middle. [s1]",
-        "Loewenstein also argued that focusing attention on what you do not know makes the gap feel bigger. [s1]",
-        "So it is a feeling about your own knowledge, not about the topic itself."
+       "rungs": [
+        {
+         "label": "1 · Too little: nothing to miss",
+         "text": "You need some knowledge to feel a gap. With none, there is nothing to miss, so there is no itch. [s1]",
+         "example": "An ad is about a field you have never heard of. You do not know what you are missing, so you scroll on."
+        },
+        {
+         "label": "2 · A little: the gap is big",
+         "text": "Know a little and you can see exactly what you do not know. That is where the pull is strongest.",
+         "example": "You know your onboarding takes six weeks and you want it shorter. A card promises to show how. Now you want to open it."
+        },
+        {
+         "label": "3 · A lot: the gap is small",
+         "text": "With a lot of knowledge, what is left to learn is small. So the pull fades. [s1]",
+         "example": "You already run the method the card describes. Opening it would teach you almost nothing, so you skim past."
+        },
+        {
+         "label": "Putting it together",
+         "text": "So curiosity is strongest in the middle, an [[inverted-U]]. [s1] Loewenstein also argued that focusing attention on what you do not know makes the gap feel bigger. [s1] It is **a feeling about your own knowledge**, not about the topic itself.",
+         "example": "Same card, three buyers. A knows nothing: shrug. B knows the problem but not the fix: opens it. C already uses the fix: skims."
+        }
        ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Hiding the method behind a closed box",
-       "bullets": [
-        "A product card says 'cut onboarding time' but keeps the method in a closed box.",
-        "Whether a buyer opens it, and how fast, shows real interest.",
-        "A card that shows everything gives nothing to open, and so gives no [[signal]].",
-        "In the loop-the-loop lesson, asking for a guess first creates the gap that the explanation then fills."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "A product card says 'cut onboarding time' but keeps the method in a closed box. Whether a buyer opens it, and how fast, shows **real interest**.",
+         "example": "Card: 'Cut onboarding time'. Box: 'See how'. Buyer A opens it in 2 seconds. Buyer B never does. Same ad, two levels of interest."
+        },
+        {
+         "label": "Why a full card tells us nothing",
+         "text": "A card that shows everything gives nothing to open, and so gives no [[signal]]. The closed box turns a private feeling into a choice we can log.",
+         "example": "If the method is printed on the card, every buyer sees it. We cannot tell who cared."
+        },
+        {
+         "label": "In the lessons",
+         "text": "In the loop-the-loop lesson, asking for a guess first creates the gap that the explanation then fills.",
+         "example": "Before the animation runs: 'Will the ball make it round the loop?' With a guess locked in, the gap is open and the answer lands when they want it."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Teasing one fact behind an optional action",
-       "bullets": [
-        "Reveal one concrete fact so the gap is felt.",
-        "Make opening optional and low cost, so opening is a clear choice and not a chore.",
-        "Log opens and time to open as the signal."
+       "rungs": [
+        {
+         "label": "1 · Show one concrete fact",
+         "text": "Reveal one concrete fact so the gap is felt. Keep the rest hidden.",
+         "example": "'Onboarding cut from 6 weeks to 3.' The result is visible. How we did it is not."
+        },
+        {
+         "label": "2 · Make opening optional and cheap",
+         "text": "Make opening optional and low cost, so opening is a clear choice and not a chore.",
+         "example": "A single 'See how' tap beats 'Enter your email to see how'."
+        },
+        {
+         "label": "3 · Log it",
+         "text": "Log opens and time to open as the signal.",
+         "example": "Per buyer: opened yes or no, and seconds from the card appearing to the tap. 2 seconds and 40 seconds are different stories."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "How firm the evidence for this idea is",
-       "bullets": [
-        "Loewenstein's account is an organising idea, not one tightly tested formula. [s1]",
-        "Predictions such as the [[inverted-U]] between knowledge and curiosity depend on what counts as 'a little knowledge' for a given topic.",
-        "A gap you open on purpose can annoy. [[Clickbait]] curiosity wears out trust."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "This is a good way to think, not a precise law. You cannot plug in numbers and get a curiosity score.",
+         "example": "It can explain why a teaser worked. It cannot tell you in advance by how much."
+        },
+        {
+         "label": "What the evidence is",
+         "text": "Loewenstein's account is an organising idea, not one tightly tested formula. [s1] The [[inverted-U]] depends on what counts as 'a little knowledge' for a given topic.",
+         "example": "'A little' for tax law might mean knowing what VAT is. For a gadget it might mean having used one."
+        },
+        {
+         "label": "A warning from the field",
+         "text": "A gap you open on purpose can annoy. [[Clickbait]] curiosity wears out trust.",
+         "example": "'You will not believe the pricing' that opens onto nothing wins one click and spends trust."
+        }
        ]
       }
      ],
@@ -515,51 +868,113 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Choosing not to open useful information",
-       "bullets": [
-        "Golman, Hagmann and Loewenstein review cases of [[information avoidance]]. [s1]",
-        "Their starting premise is that information is usually treated as a means to an end, yet it can enter people's [[utility]] (their wellbeing) directly. [s1]",
-        "That makes avoidance attractive even when the information is free, useful and carries no strategic cost. [s1]",
-        "Examples they discuss include investors checking portfolios less when markets fall, and at-risk people skipping free health tests. [s1]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Sometimes people choose not to look at something that is free and could help them. Looking costs nothing. What worries them is what they might find. [s1]",
+         "example": "A free health test is a few minutes away. Someone skips it, because a bad result would hurt more than not knowing."
+        },
+        {
+         "label": "The premise",
+         "text": "Golman, Hagmann and Loewenstein review cases of [[information avoidance]]. [s1] Information is usually treated as a means to an end, yet it can enter people's [[utility]] (their wellbeing) directly. [s1]",
+         "example": "Good news feels good and bad news hurts, even when you could do nothing about either."
+        },
+        {
+         "label": "What follows",
+         "text": "That makes avoidance attractive even when the information is free, useful and carries no strategic cost. [s1] Examples they discuss include investors checking portfolios less when markets fall, and at-risk people skipping free health tests. [s1]",
+         "example": "Markets are down. The portfolio app stays unopened. The number was free and could have helped, but seeing it would sting."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "Reasons behind deliberately looking away",
-       "bullets": [
-        "Economists once assumed more information is always welcome. The evidence says no. [s1]",
-        "Information can hurt: it can bring bad news, force a decision, or dent a belief the person likes. [s1]",
-        "Avoiding protects feelings, beliefs and options, even at a cost, and can feed [[confirmation bias]]. [s1]",
-        "The review also weighs the costly individual and societal consequences of avoidance. [s1]"
+       "rungs": [
+        {
+         "label": "1 · The old assumption",
+         "text": "Economists once assumed more information is always welcome. The evidence says no. [s1]",
+         "example": "If more information were always welcome, nobody would leave a worrying letter unopened for a week."
+        },
+        {
+         "label": "2 · Why information can hurt",
+         "text": "Information can hurt: it can bring bad news, force a decision, or dent a belief the person likes. [s1]",
+         "example": "A buyer who likes their current tool never opens 'How we compare'. Opening it might force a switch."
+        },
+        {
+         "label": "3 · What avoiding protects",
+         "text": "Avoiding protects feelings, beliefs and options, even at a cost, and can feed [[confirmation bias]]. [s1] The review also weighs the costly individual and societal consequences of avoidance. [s1]",
+         "example": "Reading only the case studies that praise your tool protects your belief, and leaves you blind to the case against it."
+        }
        ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Reading what a buyer never opens",
-       "bullets": [
-        "A buyer explores features and case studies but never opens the pricing or security box.",
-        "That tells us something a 'not interested' tick-box would hide.",
-        "In the AI readiness check, someone who never opens the 'check the AI's sources' step may be avoiding finding errors.",
-        "The [[signal]] is the box left closed while its neighbours were opened."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Sometimes the loudest thing a buyer does is **not open a box**. They explore features and case studies but never open pricing or security.",
+         "example": "Opened: features, case studies, integrations. Never opened: pricing, security. A 'not interested' tick-box would have hidden that."
+        },
+        {
+         "label": "In the readiness check",
+         "text": "In the AI readiness check, someone who never opens the 'check the AI's sources' step may be avoiding finding errors.",
+         "example": "Six steps, five opened. The skipped one is the step that could prove the AI wrong."
+        },
+        {
+         "label": "The signal",
+         "text": "The [[signal]] is the box left closed while its neighbours were opened. The neighbours show they were there and engaged, so the closed one looks like a choice.",
+         "example": "Pricing sits right next to a case study they spent a minute on. They saw it and passed."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Placing awkward panels in plain view",
-       "bullets": [
-        "Put the awkward panel (price, risk, accuracy check) in the open, equally easy to reach.",
-        "Log unopened boxes as a signal, not as [[missing data]].",
-        "Compare what they skip across people and across [[framing]]s to see whether it is the content or the layout."
+       "rungs": [
+        {
+         "label": "1 · Put it in the open",
+         "text": "Put the awkward panel (price, risk, accuracy check) in the open, equally easy to reach.",
+         "example": "The pricing box is the same size, the same distance and the same one tap as 'Features'."
+        },
+        {
+         "label": "2 · Log closed as a choice",
+         "text": "Log unopened boxes as a signal, not as [[missing data]].",
+         "example": "Record 'pricing: shown, closed'. Do not record 'pricing: blank'."
+        },
+        {
+         "label": "3 · Find out why",
+         "text": "Compare what they skip across people and across [[framing]]s to see whether it is the content or the layout.",
+         "example": "Version A labels it 'Pricing'. Version B says 'What it costs, plainly'. If B is opened more, the framing mattered. If both are skipped, it is the content."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "Three possible reasons for a closed box",
-       "bullets": [
-        "A closed box can mean avoidance, boredom or [[prior knowledge]]. Timing alone cannot separate them.",
-        "Pair it with other evidence, such as what they opened before and after, before reading it as fear.",
-        "The review concerns information that is free and useful; avoidance of costly information is ordinary good sense. [s1]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "A closed box does not say why it is closed. There are three common reasons: they are avoiding it, they are bored, or they already know what is inside.",
+         "example": "Security box unopened. Fear of bad news? Lost interest? Their IT team already checked you? Same click log, three stories."
+        },
+        {
+         "label": "How to separate them",
+         "text": "A closed box can mean avoidance, boredom or [[prior knowledge]]. Timing alone cannot separate them. Pair it with other evidence, such as what they opened before and after, before reading it as fear.",
+         "example": "Quick skim of everything, then gone: boredom fits. Five boxes read slowly and one skipped: worth suspecting avoidance, though it is not proof."
+        },
+        {
+         "label": "Scope of the research",
+         "text": "The review concerns information that is free and useful. Avoiding costly information is ordinary good sense. [s1]",
+         "example": "Skipping a 40 page report that costs a day to read is sensible. Skipping a free one-line result is the pattern the review studies."
+        }
        ]
       }
      ],
@@ -610,48 +1025,113 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Searching by value against cost of getting it",
-       "bullets": [
-        "Pirolli and Card modelled search as a [[trade-off]] between the value of what a source might give and the cost of getting it. [s1]",
-        "People follow [[information scent]], cues that suggest a link will pay off. [s1]",
-        "They leave a [[patch]] of information when the returns drop below what they could get elsewhere. [s1]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "When you hunt for information, you weigh what it might give you against the effort of getting it. It is like an animal choosing where to look for food. [s1]",
+         "example": "Two boxes: 'Security audit results' and 'More'. One promises something specific. You open the one that looks worth the effort first."
+        },
+        {
+         "label": "Scent and patches",
+         "text": "People follow [[information scent]], cues that suggest a link will pay off. [s1] They leave a [[patch]] of information when the returns drop below what they could get elsewhere. [s1]",
+         "example": "You open a pricing box. The first lines give numbers (rich). The rest is legal small print (poor). You close it and move on."
+        },
+        {
+         "label": "The model",
+         "text": "Pirolli and Card modelled search as a [[trade-off]] between the value of what a source might give and the cost of getting it. [s1]",
+         "example": "Box A: likely answer, 10 seconds to read. Box B: maybe an answer, 2 minutes. A sensible searcher tries A first."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "Where attention goes when it is scarce",
-       "bullets": [
-        "Attention is scarce, so a sensible searcher spends it where the expected gain per unit of effort is highest. [s1]",
-        "The model borrows from how animals [[forage]] for food, applied to how people move around information. [s1]",
-        "The mathematical cousin of this is the [[marginal value theorem]], covered in the foraging maths concept."
+       "rungs": [
+        {
+         "label": "1 · Attention is limited",
+         "text": "You cannot read everything, so a sensible searcher spends attention where the expected gain per unit of effort is highest. [s1]",
+         "example": "Eight boxes and one minute. Open the ones whose labels promise the most for the least reading."
+        },
+        {
+         "label": "2 · Borrowed from animals",
+         "text": "The model borrows from how animals [[forage]] for food, applied to how people move around information. [s1]",
+         "example": "A bird leaves a bush when the berries thin out. A reader leaves a page when the useful bits dry up."
+        },
+        {
+         "label": "3 · The maths cousin",
+         "text": "The mathematical cousin of this is the [[marginal value theorem]], covered in the foraging maths concept. It gives a rule for when to leave a patch: leave when your current rate of gain falls to the average rate you could get elsewhere.",
+         "example": "Berries come at 2 a minute here, and the average elsewhere is 3 a minute. Time to move."
+        }
        ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Reading order and stay times as a trail",
-       "bullets": [
-        "In a wisker with a map of eight boxes, the order someone opens them is their [[scent trail]].",
-        "A box with a vague label gets skipped. One with a concrete label gets visited first.",
-        "Time in each box, and when they move on, show how they valued what they found."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "In a wisker with a map of eight boxes, the order someone opens them shows what they thought was worth opening first.",
+         "example": "Opened in order: Pricing, Security, Integrations. Never opened: 'Extras'."
+        },
+        {
+         "label": "The trail",
+         "text": "That order is their [[scent trail]]. A box with a vague label gets skipped. One with a concrete label gets visited first.",
+         "example": "'Extras' loses to 'Cut onboarding from 6 weeks to 3' every time."
+        },
+        {
+         "label": "Stay times",
+         "text": "Time in each box, and when they move on, show how they valued what they found.",
+         "example": "40 seconds in Security and 5 in Integrations: Security paid off, Integrations did not."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Labelling boxes with specific honest promises",
-       "bullets": [
-        "Label every box with a specific, honest promise.",
-        "Read the order of opening as what the person thought was worth it.",
-        "Change one label between versions and see whether the order moves: that tests scent directly."
+       "rungs": [
+        {
+         "label": "1 · Label every box",
+         "text": "Label every box with a specific, honest promise.",
+         "example": "'Security audit results', not 'More'."
+        },
+        {
+         "label": "2 · Read the order",
+         "text": "Read the order of opening as what the person thought was worth it.",
+         "example": "Pricing first, then Security, then API: this person cares about cost before risk."
+        },
+        {
+         "label": "3 · Test scent directly",
+         "text": "Change one label between versions and see whether the order moves: that tests scent directly.",
+         "example": "Version A: 'Integrations'. Version B: 'Works with Salesforce and HubSpot'. If B moves up the order, the label's scent was the cause."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "Framework status and predictive limits",
-       "bullets": [
-        "It is a [[framework]], not a precise predictor. [s1]",
-        "A short visit means low scent or already satisfied, and timing alone cannot tell you which.",
-        "Treat the model as a way to ask better questions of the trail."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "It is a way of thinking, not a calculator. It helps you ask good questions about someone's trail, but it will not predict exactly what they do next. [s1]",
+         "example": "It can say 'they went for the strongest label first'. It cannot say what they will do on their next visit."
+        },
+        {
+         "label": "Short visits are ambiguous",
+         "text": "A short visit means low scent or already satisfied, and timing alone cannot tell you which.",
+         "example": "Someone leaves Pricing after 3 seconds. Either it did not deliver, or the answer was right at the top. Same timing."
+        },
+        {
+         "label": "How to use it",
+         "text": "It is a [[framework]], not a precise predictor. [s1] Treat the model as a way to ask better questions of the trail.",
+         "example": "Ask 'what did this label promise?' and 'did the box deliver?' rather than 'what will they do?'"
+        }
        ]
       }
      ],
@@ -703,48 +1183,108 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Dwell time as a cheap, common signal",
-       "bullets": [
-        "[[Dwell time]] is cheap to record and often used as a [[satisfaction signal]]. [s1]",
-        "In web search, Kim and colleagues estimated dwell-time distributions for satisfied and dissatisfied clicks and used them to build a [[click-level satisfaction]] [[classifier]]. [s1]",
-        "Their model beat [[baseline]]s that used dwell time and other [[predictor]]s as plain features. [s1]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Dwell time is how long someone stays on something. It costs almost nothing to record, so it is used a lot as a hint that people were satisfied. It is only a hint. [s1]",
+         "example": "A buyer keeps a card open for 45 seconds. We read that as 'probably useful'. We have not asked them."
+        },
+        {
+         "label": "How it was used in search",
+         "text": "In web search, Kim and colleagues estimated dwell-time distributions for satisfied and dissatisfied clicks. [s1] They used them to build a [[click-level satisfaction]] [[classifier]]. [s1]",
+         "example": "Picture two piles of clicks: happy ones and unhappy ones. Each pile has its own spread of stay times. A new click can be compared with both piles."
+        },
+        {
+         "label": "The result",
+         "text": "Their model beat [[baseline]]s that used dwell time and other [[predictor]]s as plain features. [s1] So modelling how long satisfied and dissatisfied visits tend to last did better than just feeding in the raw seconds.",
+         "example": "Raw seconds: '30 seconds, so satisfied?' The model asks: 'for this kind of page, is 30 seconds more like the happy pile or the unhappy one?'"
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "Several explanations behind one dwell number",
-       "bullets": [
-        "The same number has several stories: the content is rich, hard or confusing, or the person walked off.",
-        "In the Kim et al. work, the dwell needed for a click to count as satisfying depended on the query type, page topic, page length and how readable the page was. [s1]",
-        "So 'long' only means something relative to the content."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "One dwell number has several stories. The content is rich, or hard, or confusing, or the person walked off.",
+         "example": "Two minutes on a card: reading closely, or the tab was left open while they made tea."
+        },
+        {
+         "label": "'Long' depends on the content",
+         "text": "In the Kim et al. work, the dwell needed for a click to count as satisfying depended on the query type, page topic, page length and how readable the page was. [s1]",
+         "example": "30 seconds on a one-line card is a long look. 30 seconds on a long report is barely a glance."
+        },
+        {
+         "label": "The takeaway",
+         "text": "So 'long' only means something relative to the content. Compare like with like: the same box, different people.",
+         "example": "Typical time in the Pricing box is 12 seconds. Someone at 40 seconds stands out for that box, whatever the other boxes show."
+        }
        ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Reading a long pause on the physics hint",
-       "bullets": [
-        "A learner stays 90 seconds on the loop-the-loop physics hint.",
-        "That could be careful reading or being stuck.",
-        "A quick correct answer afterwards suggests learning; a guess afterwards suggests confusion."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "A learner stays 90 seconds on the loop-the-loop physics hint. That could be careful reading or being stuck. The time alone cannot say.",
+         "example": "90 seconds: reading the hint closely, or staring at it, lost."
+        },
+        {
+         "label": "What happens next tells you",
+         "text": "A quick correct answer afterwards suggests learning. A guess afterwards suggests confusion.",
+         "example": "Learner A: 90 seconds, then the right answer in 5. Learner B: 90 seconds, then a wild guess in 1. Same dwell, different stories."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "What to log alongside each dwell",
-       "bullets": [
-        "Store the action before and after each dwell, not just its length.",
-        "Set the 'long' [[threshold]] per box from how long the content takes to read.",
-        "Compare dwell within a box across people, not across boxes."
+       "rungs": [
+        {
+         "label": "1 · Log what came before and after",
+         "text": "Store the action before and after each dwell, not just its length.",
+         "example": "Not 'hint: 90s'. Instead: opened hint, 90s, then answered correctly."
+        },
+        {
+         "label": "2 · Set 'long' per box",
+         "text": "Set the 'long' [[threshold]] per box from how long the content takes to read.",
+         "example": "At about 200 words a minute, a 20 word hint takes 20 / 200 = 0.1 minutes, or 6 seconds. So 30 seconds is long. A 200 word explainer takes 60 seconds, so 30 seconds is short."
+        },
+        {
+         "label": "3 · Compare within the box",
+         "text": "Compare dwell within a box across people, not across boxes.",
+         "example": "Hint box: you are at 90s and the typical time is 40s, so long for this box. Pricing at 30s with a typical 30s is ordinary. Do not conclude Hint beats Pricing."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "Cut-offs and ranking people by dwell",
-       "bullets": [
-        "A single time threshold across different boxes confuses length with interest. [s1]",
-        "Never rank people by dwell alone.",
-        "Walking away from the screen looks identical to deep reading unless you log activity too."
+       "rungs": [
+        {
+         "label": "1 · One cut-off for every box",
+         "text": "A single time threshold across different boxes confuses length with interest. [s1]",
+         "example": "Cut-off 20 seconds. The long box: nobody passes, though everyone is reading. The short box: everyone passes."
+        },
+        {
+         "label": "2 · Ranking people",
+         "text": "Never rank people by dwell alone.",
+         "example": "A slow reader tops the 'most engaged' list. A sharp buyer who got it in 5 seconds sits at the bottom."
+        },
+        {
+         "label": "3 · Walking away",
+         "text": "Walking away from the screen looks identical to deep reading unless you log activity too.",
+         "example": "20 minutes on a card. With no taps, scrolls or mouse moves in the log, you can see it was idle."
+        }
        ]
       }
      ],
@@ -796,47 +1336,108 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Big menus and the cost of choosing",
-       "bullets": [
-        "The idea: a big menu can lead to [[choice overload]]: less choosing, less satisfaction or more [[regret]]. The jam study made it a staple of marketing talks.",
-        "Scheibehenne, Greifeneder and Todd pooled 63 conditions from 50 published and unpublished experiments, with 5,036 participants in total. [s1]",
-        "They found a [[mean]] [[effect size]] of virtually zero, but considerable [[variance]] between studies. [s1]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "The idea: give people too many options and they may choose less, enjoy their choice less, or regret it more. A jam study made it a staple of marketing talks.",
+         "example": "A page with 12 product cards. A buyer freezes, or grabs the first and leaves."
+        },
+        {
+         "label": "A big check",
+         "text": "Scheibehenne, Greifeneder and Todd pooled 63 conditions from 50 published and unpublished experiments, with 5,036 participants in total. [s1]",
+         "example": "Pooling is like merging 50 small polls into one big one, so no single quirky study decides the answer."
+        },
+        {
+         "label": "What they found",
+         "text": "They found a [[mean]] [[effect size]] of virtually zero, but considerable [[variance]] between studies. [s1] On average, more options neither helped nor hurt.",
+         "example": "Imagine half the studies show harm (-1) and half show help (+1). The average is (-1 + 1) / 2 = 0, yet every study saw a real effect."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "Comparison effort and fear of picking wrong",
-       "bullets": [
-        "More options raise the effort of comparing and the fear of picking wrong.",
-        "Against that, more options raise the chance one fits. Which wins depends on how clear preferences are and how easy options are to compare. [s1]",
-        "They found some [[moderator]]s, but no sufficient condition that guarantees overload. [s1]"
+       "rungs": [
+        {
+         "label": "1 · The costs of more options",
+         "text": "More options raise the effort of comparing and the fear of picking wrong.",
+         "example": "Three cards: easy to compare in your head. Twelve: you cannot hold them all, and you worry the best one was in the pile you skipped."
+        },
+        {
+         "label": "2 · The benefit of more options",
+         "text": "Against that, more options raise the chance that one fits.",
+         "example": "Of 3 cards, none fits your industry. Of 12, two do."
+        },
+        {
+         "label": "3 · What decides",
+         "text": "Which wins depends on how clear preferences are and how easy options are to compare. [s1] They found some [[moderator]]s, but no sufficient condition that guarantees overload. [s1]",
+         "example": "A buyer who knows exactly what they need scans 12 cards fast. A buyer with no clear need, facing cards that are hard to compare, is the one who freezes."
+        }
        ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Showing product cards in small batches",
-       "bullets": [
-        "A wisker offering 12 product cards at once may see people freeze or pick the first.",
-        "Offering 4 and then more shows whether they want breadth or got stuck.",
-        "Time to first open and total cards opened are the two numbers to compare across versions."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "A wisker offering 12 product cards at once may see people freeze or pick the first.",
+         "example": "Imagine 12 cards on screen. Many buyers open only the top one, and some open nothing."
+        },
+        {
+         "label": "Try smaller batches",
+         "text": "Offering 4 and then more shows whether they want breadth or got stuck.",
+         "example": "Show 4. If they tap 'show more' straight away, they wanted breadth. If they open none of the 4, something else is stuck."
+        },
+        {
+         "label": "Two numbers to compare",
+         "text": "Time to first open and total cards opened are the two numbers to compare across versions.",
+         "example": "Imagine version A (12 cards): first open at 14 seconds, 1.2 cards opened. Version B (4 then more): first open at 5 seconds, 2.1 cards. B gets people moving."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Testing option counts inside the wisker",
-       "bullets": [
-        "Test the number of options inside the wisker instead of trusting a rule of thumb.",
-        "Compare choice rate, time to first choice and completion across versions.",
-        "Keep everything else, such as card wording, the same between versions."
+       "rungs": [
+        {
+         "label": "1 · Do not trust a rule",
+         "text": "Test the number of options inside the wisker instead of trusting a rule of thumb.",
+         "example": "'Never show more than 7' is a rule of thumb. Your buyers may do fine with 12."
+        },
+        {
+         "label": "2 · Compare the numbers",
+         "text": "Compare choice rate, time to first choice and completion across versions.",
+         "example": "Choice rate is buyers who chose at least one, divided by all buyers. Version A: 40 of 100 is 40%. Version B: 52 of 100 is 52%."
+        },
+        {
+         "label": "3 · Change one thing",
+         "text": "Keep everything else, such as card wording, the same between versions.",
+         "example": "If B also has new wording, you cannot say whether the card count or the words moved the 12 points (52% minus 40%)."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "What the meta-analysis found on average",
-       "bullets": [
-        "A [[meta-analysis]] found the effect shows up in some settings and not others, and averages virtually zero. [s1]",
-        "Do not quote 'too much choice kills sales' as fact. [s1]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Do not quote 'too much choice kills sales' as fact. The big review does not support it as a general rule. [s1]",
+         "example": "Putting it in a deck as fact claims more than 50 experiments showed."
+        },
+        {
+         "label": "What the review shows",
+         "text": "A [[meta-analysis]] pools many studies to see the overall picture. This one found the effect shows up in some settings and not others, and averages virtually zero. [s1]",
+         "example": "Some settings: too many options hurt. Others: more options helped. Overall, a wash."
+        }
        ]
       }
      ],
@@ -891,61 +1492,164 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "The original pattern in self-rated test scores",
-       "bullets": [
-        "Kruger and Dunning (1999) found that low scorers on tests overrated themselves and high scorers slightly underrated. [s1]",
-        "[[Calibration]] is the broader idea: how well [[confidence]] matches how often you are right.",
-        "[[Metacognition]] is thinking about your own thinking."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "People who score lowest on a test tend to rate themselves well above where they really scored. People who score highest rate themselves a little below. That is the famous finding. [s1]",
+         "example": "Imagine a 20 question quiz. A low scorer gets 6 right and guesses 13. A top scorer gets 18 right and guesses 16."
+        },
+        {
+         "label": "Calibration",
+         "text": "[[calibration]] is the broader idea: how well [[confidence]] matches how often you are right.",
+         "example": "Say '90% sure' on 10 answers. If about 9 are right, you are well calibrated. If only 5 are right, you are overconfident."
+        },
+        {
+         "label": "Metacognition",
+         "text": "[[Metacognition]] is thinking about your own thinking: can you tell what you know and what you do not?",
+         "example": "You finish a draft and feel something is off. You check it. That feeling is metacognition at work."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "The skill needed to judge one's skill",
-       "bullets": [
-        "The original claim: the unskilled lack both the answers and the ability to see they are wrong. [s1]",
-        "Critics say much of the famous graph comes from [[regression to the mean]] and the [[better-than-average effect]], plus [[noise]]. [s2]",
-        "Gignac and Zajenkowski tested 929 community participants using the [[Glejser test]] and [[quadratic regression]], and concluded the effect is mostly statistical [[artefact]]. [s2]"
+       "rungs": [
+        {
+         "label": "1 · The original claim",
+         "text": "The unskilled lack both the answers and the ability to see they are wrong. [s1] The skill needed to do the task is the same skill needed to judge it.",
+         "example": "To spot a wrong grammar answer you need to know the rule. If you do not know the rule, the wrong answer looks fine."
+        },
+        {
+         "label": "2 · The critics' view",
+         "text": "Critics say much of the famous graph comes from [[regression to the mean]] and the [[better-than-average effect]], plus [[noise]]. [s2]",
+         "example": "Some low scorers were just unlucky, and would score higher next time, so their self-rating looks too high. Add everyone rating themselves above average, and the graph appears with no psychology needed."
+        },
+        {
+         "label": "3 · The test they ran",
+         "text": "Gignac and Zajenkowski tested 929 community participants using the [[Glejser test]] and [[quadratic regression]], and concluded the effect is mostly statistical [[artefact]]. [s2]",
+         "example": "An artefact is like a funhouse mirror: the odd shape comes from the glass, not from the person."
+        }
        ]
       },
       {
+       "id": "maths",
        "kind": "maths",
        "head": "Scoring confidence against outcomes",
-       "bullets": [
-        "Outcome is 1 if right, 0 if wrong. Lower is better calibrated.",
-        "Example: 90% sure and right gives (0.9 − 1)² = 0.01. 90% sure and wrong gives (0.9 − 0)² = 0.81.",
-        "Saying 50% every time gives 0.25 each time, whatever happens, which is the score of someone with no information.",
-        "Average over many answers: a person who is 90% sure and right 9 times in 10 scores (9 × 0.01 + 1 × 0.81) / 10 = 0.09."
-       ],
-       "formula": "Brier = (1/<i>n</i>) Σ (<i>confidence</i> − <i>outcome</i>)<sup>2</sup>"
+       "rungs": [
+        {
+         "label": "1 · Score one answer",
+         "text": "Turn confidence into a number from 0 to 1. Outcome is 1 if you were right and 0 if wrong. Square the gap between them. **Lower is better calibrated.**",
+         "example": "90% sure and right: (0.9 - 1)^2 = (-0.1)^2 = 0.01. 90% sure and wrong: (0.9 - 0)^2 = 0.81."
+        },
+        {
+         "label": "2 · The no-information score",
+         "text": "Saying 50% every time gives 0.25 each time, whatever happens. That is the score of someone with no information.",
+         "example": "Right: (0.5 - 1)^2 = 0.25. Wrong: (0.5 - 0)^2 = 0.25. Same either way."
+        },
+        {
+         "label": "3 · Average over many answers",
+         "text": "Add up the score for each answer and divide by how many answers there are. That average is the Brier score.",
+         "example": "90% sure on 10 answers, right 9 times. Nine scores of 0.01 and one of 0.81: (9 x 0.01 + 1 x 0.81) / 10 = 0.90 / 10 = 0.09. Well under the 0.25 of pure guessing."
+        }
+       ]
       },
       {
+       "id": "maths2",
+       "kind": "maths",
+       "head": "Reading the Brier formula piece by piece",
+       "unpack": {
+        "formula": "<i>Brier</i> = (1/<i>n</i>) Σ (<i>confidence</i> − <i>outcome</i>)<sup>2</sup>",
+        "parts": [
+         {
+          "t": "Σ",
+          "plain": "The Greek capital sigma. It means 'add up all of these', one for each answer.",
+          "example": "Three scores of 0.01, 0.01 and 0.81 add up to 0.83."
+         },
+         {
+          "t": "confidence",
+          "plain": "Your stated sureness as a number from 0 to 1. So 90% is 0.9.",
+          "example": "'Pretty sure' at 80% is entered as 0.8."
+         },
+         {
+          "t": "outcome",
+          "plain": "1 if you were right, 0 if you were wrong.",
+          "example": "Right answer: 1. Wrong answer: 0.",
+          "more": {
+           "t": "0 or 1",
+           "plain": "Because the outcome is only ever 0 or 1, a confident wrong answer costs far more than a hesitant one: 0.81 against 0.25."
+          }
+         }
+        ]
+       }
+      },
+      {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Confidence bets after each sorted task",
-       "bullets": [
-        "In the AI readiness check, after each sorted task the person gives a confidence.",
-        "We compare confidence with whether they caught the planted flaw.",
-        "The question is less whether they are skilled than whether they know when to check.",
-        "A person who is 90% sure and wrong is the most useful case to show feedback to."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "In the AI readiness check, after each sorted task the person gives a confidence. We then see whether they caught the planted flaw.",
+         "example": "Task 3: the person says 80% sure. The AI's answer had a planted flaw. Did they catch it? Yes or no, recorded next to the 80%."
+        },
+        {
+         "label": "What we are asking",
+         "text": "The question is less whether they are skilled than whether they know when to check.",
+         "example": "Someone who catches 5 of 10 flaws and says 50% each time is well calibrated. Someone who catches 5 of 10 and says 90% each time is not."
+        },
+        {
+         "label": "Who to show feedback to",
+         "text": "A person who is 90% sure and wrong is the most useful case to show feedback to.",
+         "example": "They said 90% and missed the flaw. That is the moment a correction is most worth showing."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Adding a confidence slider after key choices",
-       "bullets": [
-        "One slider, one tap, right after the key choice.",
-        "Score calibration (does confidence track being right), not 'Dunning-Kruger'.",
-        "Show the person their own calibration back; it is the part they can use."
+       "rungs": [
+        {
+         "label": "1 · One slider, one tap",
+         "text": "One slider, one tap, right after the key choice.",
+         "example": "They pick 'keep human'. A slider appears: 'How sure are you?' They tap once and move on."
+        },
+        {
+         "label": "2 · Score the right thing",
+         "text": "Score calibration (does confidence track being right), not 'Dunning-Kruger'.",
+         "example": "Of 20 answers marked 90%, 17 were right, which is 85%. Close to 90, so well calibrated."
+        },
+        {
+         "label": "3 · Show it back",
+         "text": "Show the person their own calibration back. It is the part they can use.",
+         "example": "'When you said 90%, you were right 85% of the time.' A sentence they can act on."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "The statistical-artefact debate",
-       "bullets": [
-        "A 2020 paper argued the effect is mostly a statistical artefact; defenders disagree. [s2]",
-        "Zell and Krizan pooled 22 meta-analyses: the mean [[correlation]] of self-ratings with performance was .29 (SD .11), range .09 to .63. [s3]",
-        "Self-insight was stronger for specific domains and for objective, familiar, low-complexity tasks. [s3]",
-        "So report calibration on your own task rather than quoting the famous graph."
+       "rungs": [
+        {
+         "label": "1 · A fight, not a verdict",
+         "text": "A 2020 paper argued the effect is mostly a statistical artefact. Defenders disagree. [s2]",
+         "example": "So 'Dunning-Kruger proves the unskilled are clueless' is a claim some researchers dispute."
+        },
+        {
+         "label": "2 · The wider picture",
+         "text": "Zell and Krizan pooled 22 meta-analyses: the mean [[correlation]] of self-ratings with performance was .29 ([[SD]] .11), range .09 to .63. [s3] A correlation of 0 is no link and 1 is a perfect one, so .29 is a modest link.",
+         "example": "Self-ratings and real scores rise together a bit. A person's self-rating is a rough guide, not a measure."
+        },
+        {
+         "label": "3 · Where insight is better",
+         "text": "Self-insight was stronger for specific domains and for objective, familiar, low-complexity tasks. [s3] So report calibration on your own task rather than quoting the famous graph.",
+         "example": "Judging 'did I get this quiz question right?' is easier than judging 'am I good at AI in general?'"
+        }
        ]
       }
      ],
@@ -1009,48 +1713,108 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Fast and slow routes to an answer",
-       "bullets": [
-        "[[Dual-process theory]] says we have a fast, automatic route and a slower, deliberate one. [s1]",
-        "Evans and Stanovich's 2013 paper defends the broad distinction while arguing that common criticisms target caricatures of it. [s1]",
-        "Konovalov and Krajbich use [[response time]] as a clue to how strongly a choice is held. [s2]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Sometimes you know the answer at once. Sometimes you have to work it out. Psychologists describe a fast, automatic route and a slower, deliberate one. [s1]",
+         "example": "A card for something you obviously do not need: no thanks, instantly. A card with three plans: you compare them carefully."
+        },
+        {
+         "label": "The theory and its defence",
+         "text": "[[Dual-process theory]] says we have a fast, automatic route and a slower, deliberate one. [s1] Evans and Stanovich's 2013 paper defends the broad distinction while arguing that common criticisms target caricatures of it. [s1]",
+         "example": "Treat 'fast versus slow' as a broad family of ideas, not one exact machine."
+        },
+        {
+         "label": "A clue from timing",
+         "text": "Konovalov and Krajbich use [[response time]] as a clue to how strongly a choice is held. [s2]",
+         "example": "Two people pick the same plan. One takes 1.5 seconds and one takes 9. The timing hints which one was surer."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "How close calls take longer to resolve",
-       "bullets": [
-        "In [[sequential sampling models]], such as the [[drift-diffusion model]], evidence accumulates until it reaches a [[threshold]]. [s2]",
-        "Strong [[preference]]s give a high [[drift rate]], so evidence accumulates fast and responses are quick. Close calls accumulate slowly. [s2]",
-        "So among people who pick the same option, those who answered faster tend to hold it more strongly. [s2]"
+       "rungs": [
+        {
+         "label": "1 · Evidence piles up",
+         "text": "Imagine your mind collecting reasons for each option bit by bit. When enough have piled up for one option, you choose.",
+         "example": "Choosing between 'keep human' and 'automate'. For a clear case the reasons pile up fast."
+        },
+        {
+         "label": "2 · The named models",
+         "text": "In [[sequential sampling models]], such as the [[drift-diffusion model]], evidence accumulates until it reaches a [[threshold]]. [s2]",
+         "example": "The threshold is how much evidence you need before you commit. A higher bar means slower, more careful answers."
+        },
+        {
+         "label": "3 · Strength sets the speed",
+         "text": "Strong [[preference]]s give a high [[drift rate]], so evidence accumulates fast and responses are quick. Close calls accumulate slowly. [s2] So among people who pick the same option, those who answered faster tend to hold it more strongly. [s2]",
+         "example": "Both pick 'keep human'. The 1.5 second person has a high drift rate. The 9 second person has a low one."
+        }
        ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Response times for the same answer",
-       "bullets": [
-        "Two people both pick 'keep human' for a task. One takes 1.5 seconds, the other 9.",
-        "The answer alone cannot say why.",
-        "The second is likelier to be torn and likelier to change their mind if asked again."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Two people give the same answer, but one is quick and one is slow. The answer alone cannot say why.",
+         "example": "Both pick 'keep human' for a task. One takes 1.5 seconds, the other 9."
+        },
+        {
+         "label": "Reading it",
+         "text": "The second is likelier to be torn, and likelier to change their mind if asked again.",
+         "example": "Ask both the same question next week. Bet on the 9 second person to switch."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Recording time to first action",
-       "bullets": [
-        "Record time to first action, not only the answer.",
-        "Compare people within the same task, not across tasks of different difficulty.",
-        "Test the link by asking a small sample the same item twice and checking whether the slow ones switch."
+       "rungs": [
+        {
+         "label": "1 · Record the time",
+         "text": "Record time to first action, not only the answer.",
+         "example": "Log: answer is 'keep human', time is 1.5 seconds."
+        },
+        {
+         "label": "2 · Compare like with like",
+         "text": "Compare people within the same task, not across tasks of different difficulty.",
+         "example": "A three word choice is always faster than a three paragraph one. Compare the 1.5 second and 9 second people on the same task."
+        },
+        {
+         "label": "3 · Test the link",
+         "text": "Test the link by asking a small sample the same item twice and checking whether the slow ones switch.",
+         "example": "20 people see the same item twice. If 6 of the 10 slowest switch but only 1 of the 10 fastest, timing is telling us something."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "How contested the framework is",
-       "bullets": [
-        "It is a contested [[framework]], not a settled map of the mind. [s1]",
-        "Konovalov and Krajbich note that response times are affected by many things other than preference strength; their results suggest the link is strong enough to use. [s2]",
-        "Slow can mean unsure, careful, distracted or a bad connection. Do not read a person's thinking style from one timing."
+       "rungs": [
+        {
+         "label": "1 · A contested picture",
+         "text": "It is a contested way of describing the mind, not a settled map. [s1]",
+         "example": "Use it as a rough picture, not as a diagram of what is really inside a head."
+        },
+        {
+         "label": "2 · Timing is noisy",
+         "text": "Konovalov and Krajbich note that response times are affected by many things other than preference strength. Their results suggest the link is strong enough to use. [s2]",
+         "example": "A slow answer could mean unsure, careful, distracted or a bad connection."
+        },
+        {
+         "label": "3 · What not to do",
+         "text": "Do not read a person's thinking style from one timing. This is a contested [[framework]], so hold it loosely.",
+         "example": "One 9 second answer does not make someone a slow thinker. Look across many answers first."
+        }
        ]
       }
      ],
@@ -1107,50 +1871,113 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Confident errors and how they get corrected",
-       "bullets": [
-        "Participants answered general-information questions and rated their confidence in each answer. [s1]",
-        "After feedback, a retest showed that [[hypercorrection]] occurs: high-confidence errors were more likely to be fixed than low-confidence errors. [s1]",
-        "This is surprising, because strong beliefs usually resist change, and the stronger the [[confidence]], the bigger the effect.",
-        "The authors showed it was not because high-confidence errors were absent from memory. [s1]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "You are very sure of an answer, and it turns out wrong. Oddly, you are then more likely to remember the right answer than if you had only half-guessed. [s1]",
+         "example": "You say 'Sydney' for the capital of Australia and are 95% sure. Told 'Canberra', it sticks."
+        },
+        {
+         "label": "The study",
+         "text": "Participants answered general-information questions and rated their confidence in each answer. [s1] After feedback, a retest showed that [[hypercorrection]] occurs: high-confidence errors were more likely to be fixed than low-confidence errors. [s1]",
+         "example": "Retest: errors made at 90% confidence were fixed more often than errors made at 20%."
+        },
+        {
+         "label": "Why it is surprising",
+         "text": "This is surprising, because strong beliefs usually resist change, and the stronger the [[confidence]], the bigger the effect. The authors showed it was not because high-confidence errors were absent from memory. [s1]",
+         "example": "You might expect 'I was certain' to make the old answer harder to shift. It does the opposite."
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "Surprise and attention to feedback",
-       "bullets": [
-        "Butterfield and Metcalfe's explanation: surprise at being wrong when sure draws extra attention to the [[feedback]]. [s1]",
-        "Attention [[encode]]s the right answer, so it sticks. [s1]",
-        "A competing account holds that high-confidence errors cluster in areas the person knows well, so there is more to attach the correction to.",
-        "Low-confidence errors were never taken seriously, so the correction slips by."
+       "rungs": [
+        {
+         "label": "1 · Surprise grabs attention",
+         "text": "Butterfield and Metcalfe's explanation: surprise at being wrong when sure draws extra attention to the [[feedback]]. [s1]",
+         "example": "You were certain, and the screen says 'Canberra'. You stare at it."
+        },
+        {
+         "label": "2 · Attention writes memory",
+         "text": "Attention [[encode]]s the right answer, so it sticks. [s1] Low-confidence errors were never taken seriously, so the correction slips by.",
+         "example": "A shrugged 'maybe Sydney?' meets 'Canberra' with a shrug, and the answer drifts away."
+        },
+        {
+         "label": "3 · A rival explanation",
+         "text": "A competing account holds that high-confidence errors cluster in areas the person knows well, so there is more to attach the correction to.",
+         "example": "A physics fan who is wrong about a loop has lots of physics around to hang the new fact on."
+        }
        ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Committing to a guess in the physics lesson",
-       "bullets": [
-        "In the loop-the-loop lesson, the learner commits to a guess and a confidence before seeing the answer.",
-        "Learners who were sure and wrong get the strongest feedback moment.",
-        "We log that gap as a teachable one, and can show it again later."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "In the loop-the-loop lesson, the learner commits to a guess and a confidence before seeing the answer.",
+         "example": "'Will the ball make the loop from this height?' The learner taps 'yes' and says 90% sure."
+        },
+        {
+         "label": "The strongest moment",
+         "text": "Learners who were sure and wrong get the strongest feedback moment.",
+         "example": "They guess 'yes' at 90%. The ball falls off the track. Surprise first, then the explanation lands."
+        },
+        {
+         "label": "Keeping it",
+         "text": "We log that gap as a teachable one, and can show it again later.",
+         "example": "Next visit, we bring back the question they got wrong at 90%."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Asking for commitment and confidence first",
-       "bullets": [
-        "Always ask for a [[commitment]] and a confidence before feedback, so the surprise has something to land on.",
-        "Make the commitment cheap and private.",
-        "Give the correct answer clearly straight afterwards."
+       "rungs": [
+        {
+         "label": "1 · Ask before showing",
+         "text": "Always ask for a locked-in guess and a confidence before the feedback, so the surprise has something to land on.",
+         "example": "They tap a guess, slide to say how sure, then press 'Run it'."
+        },
+        {
+         "label": "2 · Cheap and private",
+         "text": "Make the [[commitment]] cheap and private.",
+         "example": "One tap, and nobody else sees it."
+        },
+        {
+         "label": "3 · Answer clearly",
+         "text": "Give the correct answer clearly straight afterwards.",
+         "example": "Show the real result next to their guess: 'You said it would fall off. It made it.'"
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "What a sincere guess requires",
-       "bullets": [
-        "The effect needs a sincere guess and real feedback. A fake commitment gives nothing.",
-        "Shaming a confident error can backfire.",
-        "It has been [[replicated]] many times, in young adults and children, but the explanation (surprise or [[domain knowledge]]) is still debated."
+       "rungs": [
+        {
+         "label": "1 · It needs a real guess",
+         "text": "The effect needs a sincere guess and real feedback. A fake commitment gives nothing.",
+         "example": "A 'tap anything to continue' box is not a guess. No surprise, no effect."
+        },
+        {
+         "label": "2 · Handle with care",
+         "text": "Shaming a confident error can backfire.",
+         "example": "A red 'Wrong again!' gets remembered for the sting. 'A common mistake, here is why' keeps the focus on the answer."
+        },
+        {
+         "label": "3 · How solid is it",
+         "text": "It has been [[replicated]] many times, in young adults and children, but the explanation (surprise or [[domain knowledge]]) is still debated.",
+         "example": "Rely on the effect itself. Hold the 'why' loosely."
+        }
        ]
       }
      ],
@@ -1210,49 +2037,130 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Recall practice compared with rereading",
-       "bullets": [
-        "The [[testing effect]]: taking a memory test improves later [[recall]] more than [[restudying]]. [s1]",
-        "Roediger and Karpicke had students study prose passages, then take immediate [[free-recall]] tests without feedback, or restudy. Final tests came 5 minutes, 2 days or 1 week later. [s1]",
-        "At 5 minutes restudying won; at 2 days and 1 week the tested students recalled more. [s1]",
-        "The [[spacing effect]]: Cepeda and colleagues reviewed 839 assessments from 317 experiments in 184 articles and found spreading practice beats [[cramming]]. [s2]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Two ways to learn something: read it again, or close the page and **try to remember it**. Trying to remember feels harder, and it works better when you are tested days later.",
+         "example": "You study 20 French words. Friend A rereads the list. Friend B covers it and tries to write the words out. A week on, B usually remembers more."
+        },
+        {
+         "label": "Connected",
+         "text": "The [[testing effect]]: taking a memory test improves later [[recall]] more than [[restudying]]. [s1] The gain shows up after a delay, not straight afterwards."
+        }
        ]
       },
       {
+       "id": "what2",
+       "kind": "what",
+       "head": "The 2006 experiment: tests against restudying",
+       "rungs": [
+        {
+         "label": "1 · The setup",
+         "text": "Roediger and Karpicke had students study prose passages. Some then took an immediate [[free-recall]] test, writing what they remembered with no feedback. Others restudied the passage. [s1]"
+        },
+        {
+         "label": "2 · The delays",
+         "text": "Final tests came 5 minutes, 2 days or 1 week later. [s1]"
+        },
+        {
+         "label": "3 · The result",
+         "text": "At 5 minutes, restudying won. At 2 days and at 1 week, the tested students recalled more. [s1]",
+         "example": "5 minutes: restudy ahead.\n2 days: tested ahead.\n1 week: tested ahead."
+        }
+       ]
+      },
+      {
+       "id": "what3",
+       "kind": "what",
+       "head": "Spreading practice out over time",
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Say you have three hours to practise. Three one-hour sessions across a week usually beat three hours in one sitting. **Gaps help.**"
+        },
+        {
+         "label": "Connected",
+         "text": "The [[spacing effect]]: Cepeda and colleagues reviewed 839 assessments from 317 experiments in 184 articles and found spreading practice beats [[cramming]]. [s2]",
+         "example": "One long session the night before: cramming. Three short sessions on Monday, Wednesday and Saturday: spaced."
+        }
+       ]
+      },
+      {
+       "id": "why",
        "kind": "why",
        "head": "How recall strengthens memory over gaps",
-       "bullets": [
-        "Recall is not a replay; it rebuilds the memory and strengthens it. [s1]",
-        "Spaced attempts make recall harder at each point, and that [[desirable difficulty]] is what helps. [s2]",
-        "It feels worse, so learners prefer the less effective way, such as rereading."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Remembering isn't like playing back a recording. Each time you pull something out of memory, you **build it again**, and the rebuilt copy is stronger."
+        },
+        {
+         "label": "Connected",
+         "text": "Recall is not a replay; it rebuilds the memory and strengthens it. [s1] Spaced attempts make recall harder at each point, and that [[desirable difficulty]] is what helps. [s2]",
+         "example": "Day 1 you recall easily. After a gap of a few days it takes effort. That effort is the part that does the work."
+        },
+        {
+         "label": "Why we pick the worse way",
+         "text": "It feels worse, so learners prefer the less effective way, such as rereading.",
+         "example": "Rereading feels smooth and familiar, which feels like learning. Recalling feels bumpy, so many people avoid it."
+        }
        ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Return visit one week after sprint planning",
-       "bullets": [
-        "After a sprint-planning wisker, a return visit a week later asks the person to sort three new tasks without notes.",
-        "The improvement or loss tells us what stuck.",
-        "The return itself is a [[retrieval]], so measuring it also teaches."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "A week after someone does the sprint-planning wisker, we invite them back for a short task: sort three new tasks, with no notes.",
+         "example": "Monday: sprint-planning wisker. Next Monday: sort 3 new tasks from memory."
+        },
+        {
+         "label": "What we learn",
+         "text": "The improvement or loss tells us what stuck. The return itself is a [[retrieval]], so measuring it also teaches. One visit does two jobs: it measures and it helps the person remember."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Short recall sessions after a lesson",
-       "bullets": [
-        "Schedule a short recall wisker after the lesson instead of adding another page of explanation.",
-        "Keep it without notes, and space return visits over days.",
-        "Log first-try correctness, not just completion."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "After a lesson, don't add another page of explanation. Add a **short recall wisker**: a few questions to answer from memory.",
+         "example": "Lesson ends. A 3-question wisker follows. No notes allowed."
+        },
+        {
+         "label": "The details",
+         "text": "Keep it without notes, and space return visits over days. Log first-try correctness, not just completion.",
+         "example": "'Finished: yes' tells us little. 'Got 2 of 3 right on the first try' tells us what stuck."
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "Exam feel and the observer effect",
-       "bullets": [
-        "A test-heavy experience feels like an exam and triggers the [[observer effect]]. Keep stakes low and framing as practice.",
-        "Immediate tests favour restudying: at a 5-minute delay it beat testing in the 2006 study, so judge by delayed results. [s1]",
-        "Cepeda et al. covered verbal recall tasks; how well the findings carry to sorting or judging tasks is untested here. [s2]"
+       "rungs": [
+        {
+         "label": "Keep it light",
+         "text": "A test-heavy experience feels like an exam and triggers the [[observer effect]]. Keep stakes low and framing as practice.",
+         "example": "'Quick practice round' works better than 'Test'."
+        },
+        {
+         "label": "Judge by delayed results",
+         "text": "Immediate tests favour restudying: at a 5-minute delay it beat testing in the 2006 study, so judge by delayed results. [s1]",
+         "example": "Measure after 2 days or a week, not 5 minutes. The 5-minute check would have picked the wrong winner."
+        },
+        {
+         "label": "Limits of the evidence",
+         "text": "Cepeda et al. covered verbal recall tasks; how well the findings carry to sorting or judging tasks is untested here. [s2]"
+        }
        ]
       }
      ],
@@ -1313,50 +2221,112 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Attempting a problem before the method",
-       "bullets": [
-        "Kapur's [[productive failure]] design has learners try to solve a problem before being taught the method. [s1]",
-        "In the 2008 study, 11th-grade students in triads from seven Indian high schools solved ill- or well-structured physics problems in an online chat. [s1]",
-        "The design has a generation period (invent solutions) followed by a [[consolidation]] period ([[canonical instruction]]). [s1]",
-        "Learners usually fail the first attempt but then learn the method better, especially for deeper understanding. [s1]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "The usual order is: explain, then practise. This turns it around. **Give the problem first**, let people have a go and probably get it wrong, then teach the proper method.",
+         "example": "Ask: 'How would you fairly compare two teams' scores?' People try. Then you show how it is done."
+        },
+        {
+         "label": "Connected",
+         "text": "Kapur's [[productive failure]] design has learners try to solve a problem before being taught the method. [s1] It has a generation period (invent solutions) followed by a [[consolidation]] period ([[canonical instruction]]). [s1]"
+        }
        ]
       },
       {
+       "id": "what2",
+       "kind": "what",
+       "head": "The 2008 study",
+       "rungs": [
+        {
+         "label": "1 · Who and how",
+         "text": "In the 2008 study, 11th-grade students in triads from seven Indian high schools solved ill- or well-structured physics problems in an online chat. [s1]"
+        },
+        {
+         "label": "2 · What happened",
+         "text": "Learners usually fail the first attempt but then learn the method better, especially for deeper understanding. [s1]",
+         "example": "First attempt: wrong. Then teaching. Later, they understood why the method works, not just how to follow it."
+        }
+       ]
+      },
+      {
+       "id": "why",
        "kind": "why",
        "head": "What a failed first attempt reveals",
-       "bullets": [
-        "The failed attempt shows the learner the shape of the problem and what they are missing. [s1]",
-        "Teaching then fills a gap already felt, which is the [[curiosity gap]] at work.",
-        "The guess is a form of [[generation]]: producing an answer yourself, even a wrong one.",
-        "Prior attempts also activate related knowledge the teaching can build on."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "A wrong guess is useful. It shows you **what the problem looks like** and what you are missing, so when the teacher explains, you already want the answer."
+        },
+        {
+         "label": "Connected",
+         "text": "The failed attempt shows the learner the shape of the problem and what they are missing. [s1] Teaching then fills a gap already felt, which is the [[curiosity gap]] at work.",
+         "example": "You tried three ways to split a bill and none worked evenly. Now the proper method is exactly what you wanted."
+        },
+        {
+         "label": "Why guessing helps",
+         "text": "The guess is a form of [[generation]]: producing an answer yourself, even a wrong one. Prior attempts also activate related knowledge the teaching can build on."
+        }
        ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Guessing cart speed in the loop lesson",
-       "bullets": [
-        "In the loop-the-loop lesson, the learner first guesses how fast the cart must enter to survive the loop.",
-        "Most are wrong.",
-        "The lesson then shows why; the size and kind of the first guess is the [[telemetry]]."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "In the loop-the-loop lesson, a cart must go round a loop without falling off. **Before the lesson, you guess how fast it must enter.** Most guesses are wrong, and that is fine."
+        },
+        {
+         "label": "What we log",
+         "text": "The lesson then shows why. The size and kind of the first guess is the [[telemetry]].",
+         "example": "A guess far too slow tells us one thing about how someone thinks. A guess nearly right tells us another."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Problem first, explanation second",
-       "bullets": [
-        "Put the problem before the explanation.",
-        "Keep the first attempt cheap, private and clearly safe to get wrong.",
-        "Follow it quickly with clear teaching that refers back to what they tried."
+       "rungs": [
+        {
+         "label": "1 · Problem first",
+         "text": "Put the problem before the explanation.",
+         "example": "Open with the loop, not the formula."
+        },
+        {
+         "label": "2 · Make failure safe",
+         "text": "Keep the first attempt cheap, private and clearly safe to get wrong.",
+         "example": "'No marks for this bit. Just have a go.'"
+        },
+        {
+         "label": "3 · Teach quickly",
+         "text": "Follow it quickly with clear teaching that refers back to what they tried.",
+         "example": "'Most people guessed too slow. Here is why.'"
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "When failure without teaching frustrates",
-       "bullets": [
-        "Results vary with task and support. The original studies were small and in specific classrooms. [s1]",
-        "Check later [[effect size]]s before quoting numbers; I did not verify them here.",
-        "A failure with no follow-up teaching is just frustration."
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Struggling only helps if the answer comes. A failure with no follow-up teaching is just frustration."
+        },
+        {
+         "label": "Evidence limits",
+         "text": "Results vary with task and support. The original studies were small and in specific classrooms. [s1]"
+        },
+        {
+         "label": "Numbers",
+         "text": "Check later [[effect size]]s before quoting numbers; they have not been verified here."
+        }
        ]
       }
      ],
@@ -1415,49 +2385,109 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Claim, evidence, then task, in order",
-       "bullets": [
-        "[[Evidence-centred design]] is a [[framework]]: decide what to [[claim]] about a person, then what behaviour would be evidence, then design the task. [s1]",
-        "Mislevy, Steinberg and Almond describe an assessment as an argument from evidence to a claim. [s1]",
-        "[[Stealth assessment]] applies it inside games, scoring play instead of interrupting it. [s2]",
-        "Shute and Ventura present it as a way to measure and also support learning in video games. [s2]"
+       "rungs": [
+        {
+         "label": "1 · Decide what you want to know",
+         "text": "Before you build anything, write down one thing you want to know about a person, in one sentence. Everything else hangs off it.",
+         "example": "'Does this person check AI output before shipping it?'"
+        },
+        {
+         "label": "2 · Decide what would show it",
+         "text": "Ask: what would someone do, if it were true, that I could see? That visible behaviour is your evidence.",
+         "example": "They open the source card before they press Ship."
+        },
+        {
+         "label": "3 · Then design the task",
+         "text": "Only now build the activity, so that the evidence appears because of the thing you care about and for no other reason.",
+         "example": "A task where 'Ship' is available at any time, so opening the source first is a choice."
+        },
+        {
+         "label": "Named and sourced",
+         "text": "[[Evidence-centred design]] is a [[framework]] that follows this order: decide what to [[claim]] about a person, then what behaviour would be evidence, then design the task. [s1] Mislevy, Steinberg and Almond describe an assessment as an argument from evidence to a claim. [s1]"
+        },
+        {
+         "label": "Stealth assessment",
+         "text": "[[Stealth assessment]] applies this inside games, scoring play instead of interrupting it. [s2] Shute and Ventura present it as a way to measure and also support learning in video games. [s2]"
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "A test item as a checkable argument",
-       "bullets": [
-        "A test item is an argument: if the person can do X, they will do Y here. [s1]",
-        "Making the argument explicit lets you check each link.",
-        "Hiding the scoring in the activity lets people behave more naturally and reduces [[test anxiety]]. [s2]"
+       "rungs": [
+        {
+         "label": "Each question is a bet",
+         "text": "A test item is a small argument: if the person can do X, they will do Y here. Writing it out lets you check each link.",
+         "example": "If they check AI output, they will open the source. Does everyone who checks do that? Does anyone who does not check do it anyway?"
+        },
+        {
+         "label": "Connected",
+         "text": "Each task, each click and each score is a link. Make the argument explicit and you can find the weak one. [s1] Hiding the scoring in the activity lets people behave more naturally and reduces [[test anxiety]] (nerves that make people perform worse than they can). [s2]"
+        }
        ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Building the sort from one sentence claim",
-       "bullets": [
-        "Start from one sentence: 'we want to know whether this person checks AI output before shipping it.'",
-        "Ask what clicks would show that: that is the [[task model]].",
-        "Then build the 8-task sort so those clicks happen only for that reason."
+       "rungs": [
+        {
+         "label": "1 · The sentence",
+         "text": "Start from one sentence: 'we want to know whether this person checks AI output before shipping it.'"
+        },
+        {
+         "label": "2 · The clicks",
+         "text": "Ask what clicks would show that. That is the [[task model]]: the planned set of actions that count as evidence.",
+         "example": "Opening the source before choosing 'AI drafts, I check' counts. Dragging a card fast without opening anything does not."
+        },
+        {
+         "label": "3 · Build the sort",
+         "text": "Then build the 8-task sort so those clicks happen only for that reason. If a click can happen for another reason, change the task."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "One-page plan before building",
-       "bullets": [
-        "Write the claim, the evidence and the task on one page before building any wisker.",
-        "Drop any [[telemetry]] that supports no claim.",
-        "Check each link: does the claim need this evidence, and does this task produce it?"
+       "rungs": [
+        {
+         "label": "1 · One page",
+         "text": "Write the claim, the evidence and the task on one page before building any wisker.",
+         "example": "Claim: checks AI output. Evidence: opens the source first. Task: the 8-task sort."
+        },
+        {
+         "label": "2 · Cut the extras",
+         "text": "Drop any [[telemetry]] that supports no claim. If no claim needs it, do not collect it."
+        },
+        {
+         "label": "3 · Check each link",
+         "text": "Ask two questions: does the claim need this evidence, and does this task produce it?"
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "Validity and consent in hidden assessment",
-       "bullets": [
-        "It is a design discipline, not a guarantee of [[validity]].",
-        "Stealth does not remove the need for [[consent]]. Unseen scoring is an ethics problem, not a feature.",
-        "A game that is fun to play can produce behaviour unrelated to the skill you meant to measure."
+       "rungs": [
+        {
+         "label": "Method, not proof",
+         "text": "It is a design discipline, not a guarantee of [[validity]] (that the score really measures what you say it does)."
+        },
+        {
+         "label": "Stealth needs consent",
+         "text": "Stealth does not remove the need for [[consent]]. Unseen scoring is an ethics problem, not a feature."
+        },
+        {
+         "label": "Fun is not the same as measuring",
+         "text": "A game that is fun to play can produce behaviour unrelated to the skill you meant to measure.",
+         "example": "Players rush to the shiny reward. Their speed says little about whether they check AI output."
+        }
        ]
       }
      ],
@@ -1514,50 +2544,99 @@
      },
      "sections": [
       {
+       "id": "what",
        "kind": "what",
        "head": "Autonomy, competence and monitoring",
-       "bullets": [
-        "[[Self-determination theory]] says people do better and are more motivated when they feel [[autonomy, competence and relatedness]]. [s1]",
-        "Ryan and Deci review how social settings support or undermine [[intrinsic motivation]] and wellbeing. [s1]",
-        "In the UK, the [[ICO]]'s guidance sets out what employers must do when monitoring workers. [s2]"
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "People do better, and care more, when they feel they have a say, can do the thing well, and are connected to others. Being watched closely can take that away.",
+         "example": "Two teams do the same training. One is told 'this is for you, here is what we record'. The other is told nothing and sees a clock. Which tries harder in good faith?"
+        },
+        {
+         "label": "Self-determination theory",
+         "text": "[[Self-determination theory]] says people do better and are more motivated when they feel [[autonomy, competence and relatedness]]. [s1] Ryan and Deci review how social settings support or undermine [[intrinsic motivation]] (doing something because it is satisfying in itself) and wellbeing. [s1]"
+        },
+        {
+         "label": "The UK rules",
+         "text": "In the UK, the [[ICO]]'s guidance sets out what employers must do when monitoring workers. [s2]"
+        }
        ]
       },
       {
+       "id": "why",
        "kind": "why",
        "head": "How surveillance changes what an act means",
-       "bullets": [
-        "[[Surveillance]] changes the meaning of an act from 'I am exploring' to 'I am being judged'.",
-        "Controls that people feel as pressure tend to reduce autonomy. [s1]",
-        "That damages the honesty the [[telemetry]] needs.",
-        "It is also a rights question: a person is not just a data source."
+       "rungs": [
+        {
+         "label": "Exploring becomes being judged",
+         "text": "Being under [[surveillance]] changes the meaning of an act from 'I am exploring' to 'I am being judged'.",
+         "example": "Clicking an odd card out of curiosity feels fine. If it might count against you, you stop."
+        },
+        {
+         "label": "Connected",
+         "text": "Controls that people feel as pressure tend to reduce autonomy. [s1] That damages the honesty the [[telemetry]] needs. It is also a rights question: a person is not just a data source."
+        }
        ]
       },
       {
+       "id": "wisker",
        "kind": "wisker",
        "head": "Telling people what is recorded first",
-       "bullets": [
-        "A team training wisker tells people up front what is recorded and why.",
-        "It shows them their own results first.",
-        "It reports teams only in groups of five or more.",
-        "Nothing in it is used for [[appraisal]]."
+       "rungs": [
+        {
+         "label": "1 · Say it up front",
+         "text": "A team training wisker tells people up front what is recorded and why."
+        },
+        {
+         "label": "2 · Them first",
+         "text": "It shows people their own results first."
+        },
+        {
+         "label": "3 · Teams of five or more",
+         "text": "It reports teams only in groups of five or more. Nothing in it is used for [[appraisal]] (judging someone's performance for pay or promotion).",
+         "example": "A team of 4 is not reported, because one person's result could be guessed. A team of 5 is."
+        }
        ]
       },
       {
+       "id": "design",
        "kind": "design",
        "head": "Showing results first and reporting at team level",
-       "bullets": [
-        "Tell people what is collected before they start.",
-        "Give them their own view first, then report at team level.",
-        "Run a [[data protection impact assessment]] for anything systematic. [s2]"
+       "rungs": [
+        {
+         "label": "1 · Tell them first",
+         "text": "Tell people what is collected before they start."
+        },
+        {
+         "label": "2 · Their view, then the team's",
+         "text": "Give people their own view first, then report at team level.",
+         "example": "Maya sees her own path. The manager sees only 'team of 6: 4 of 6 checked AI output'."
+        },
+        {
+         "label": "3 · Assess the risk",
+         "text": "Run a [[data protection impact assessment]] (a written check of the risks to people) for anything systematic. [s2]"
+        }
        ]
       },
       {
+       "id": "trap",
        "kind": "trap",
        "head": "Consent tick-boxes in workplace settings",
-       "bullets": [
-        "A [[consent]] tick-box is not real choice at work: saying no can feel risky.",
-        "The ICO guidance says workers must usually be told before monitoring happens. [s2]",
-        "This is guidance, not legal advice for any given product."
+       "rungs": [
+        {
+         "label": "Not real choice",
+         "text": "A [[consent]] tick-box is not real choice at work: saying no can feel risky.",
+         "example": "If your manager sends the link and the box is pre-ticked, would you untick it?"
+        },
+        {
+         "label": "Tell before",
+         "text": "The ICO guidance says workers must usually be told before monitoring happens. [s2]"
+        },
+        {
+         "label": "A limit on this page",
+         "text": "This is guidance, not legal advice for any given product."
+        }
        ]
       }
      ],

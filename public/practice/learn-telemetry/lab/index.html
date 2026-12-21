@@ -198,6 +198,26 @@ kbd { padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, curre
 .conf button kbd { margin-left: 6px; color: var(--faint); }
 @media (hover: hover) and (pointer: fine) { .conf button:hover { background: var(--a-soft); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0ms !important; animation: none !important; } .tc li { opacity: 1; transform: none; } }
+
+/* ===== v7: R10 pill, per-element border light on the tool, glass play (P4) ===== */
+@property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+:root { --spring: linear(0, .05 4%, .2 9%, .45 15%, .7 22%, .9 30%, 1.03 40%, 1.07 48%, 1.04 58%, 1.01 70%, .995 82%, 1); }
+.tile { box-shadow: 7px 7px 16px rgba(0,0,0,.46), -7px -7px 16px rgba(255,255,255,.07), inset 0 0 0 0 transparent, inset 0 0 0 0 transparent, inset 0 0 0 1.5px rgba(255,255,255,0); transition: box-shadow 700ms ease; }
+.tile.open { box-shadow: 0 0 0 0 transparent, 0 0 0 0 transparent, inset 6px 6px 14px rgba(0,0,0,.22), inset -6px -6px 14px rgba(255,255,255,.4), inset 0 0 0 1.5px rgba(255,255,255,.55); }
+[data-style="archive"] .tile { box-shadow: 7px 7px 16px rgba(60,40,20,.3), -7px -7px 16px rgba(255,255,255,.8), inset 0 0 0 0 transparent, inset 0 0 0 0 transparent, inset 0 0 0 1.5px rgba(255,255,255,0); }
+[data-style="archive"] .tile.open { box-shadow: 0 0 0 0 transparent, 0 0 0 0 transparent, inset 6px 6px 14px rgba(60,40,20,.2), inset -6px -6px 14px rgba(255,255,255,.7), inset 0 0 0 1.5px rgba(255,255,255,.7); }
+.tile::after { display: none; }
+.tile::before, .rocker button::before, .share .bar::before { content: ""; position: absolute; inset: 0; z-index: 3; padding: 2.5px; border-radius: inherit; pointer-events: none; opacity: 0; background: conic-gradient(from var(--ang), transparent 0 18%, #fff 25%, transparent 32%, transparent 50%, rgba(255,255,255,.85) 75%, transparent 82%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.rocker button, .share .bar { position: relative; } .rocker button::before, .share .bar::before { padding: 2px; }
+.tile.open::before, .lit::before { animation: sweep2 1200ms cubic-bezier(.4,0,.25,1) both; }
+@keyframes sweep2 { 0% { --ang: 0deg; opacity: 0; } 12% { opacity: 1; } 80% { opacity: 1; } 100% { --ang: 180deg; opacity: 0; } }
+.slab { transition: transform 1000ms var(--spring); } .tt { transition: transform 1000ms var(--spring); } .tile.closing .slab, .tile.closing .tt { transition-duration: 640ms; }
+[data-style="brand"] .btn { background: linear-gradient(180deg, #5db0d8, var(--a)); color: var(--a-ink); border-radius: 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 24px -4px rgba(47,151,193,.8), 0 8px 16px -6px rgba(0,0,0,.5); transition: transform 140ms var(--out); } [data-style="brand"] .btn:active { transform: scale(.97); }
+[data-style="brand"] .btn.ghost { background: rgba(255,255,255,.07); color: var(--ink); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 0 0 1px rgba(255,255,255,.12); }
+[data-style="brand"] .conf button, [data-style="brand"] .side { background: rgba(255,255,255,.07); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-radius: 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 0 0 1px rgba(255,255,255,.12), 0 8px 18px -8px rgba(0,0,0,.5); }
+[data-style="brand"] .side.pick { background: rgba(240,163,160,.85); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 0 22px -2px rgba(240,163,160,.6); }
+[data-style="brand"] .jar { filter: drop-shadow(0 16px 16px rgba(0,0,0,.5)); } [data-style="brand"] .jar .glass { fill: rgba(255,255,255,.07); stroke: rgba(255,255,255,.4); }
 </style>
 </head>
 <body>
@@ -471,6 +491,14 @@ kbd { padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, curre
     .then(function (a) { a[1].groups.forEach(function (gr) { gr.concepts.forEach(function (c) { DATA[c.id] = c; }); }); for (var t in a[2].terms || {}) GLOSS[t.toLowerCase()] = a[2].terms[t];
       var h = location.hash.slice(1).split("/"); if (FORMS[h[0]]) { cur.t = h[0]; if (FORMS[cur.t].indexOf(h[1]) >= 0) cur.f = h[1]; } show(); });
   window.addEventListener("pagehide", save);
+})();
+
+/* v7: the border light runs on the thing you touched: the rocker pill you pressed, the share bar when it changes */
+(function () {
+  function lit(el) { if (!el) return; el.classList.remove("lit"); void el.offsetWidth; el.classList.add("lit"); clearTimeout(el._lt); el._lt = setTimeout(function () { el.classList.remove("lit"); }, 1300); }
+  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".rocker button"); if (b) lit(b); });
+  var seen = new WeakSet();
+  new MutationObserver(function () { document.querySelectorAll(".share .bar").forEach(function (bar) { if (seen.has(bar)) return; seen.add(bar); var last = ""; new MutationObserver(function () { var v = bar.innerHTML + [].map.call(bar.children, function (c) { return c.style.flexGrow; }).join(); if (v !== last) { if (last) lit(bar); last = v; } }).observe(bar, { attributes: true, subtree: true, childList: true }); }); }).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
 </body>
