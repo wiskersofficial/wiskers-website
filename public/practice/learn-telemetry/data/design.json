@@ -1,0 +1,1056 @@
+{
+ "groups": [
+  {
+   "name": "Teaching by showing",
+   "blurb": "Interfaces where the reader does the thing, and what that does to the signal.",
+   "concepts": [
+    {
+     "id": "explorable-explanations",
+     "title": "Explorable explanations and show-don't-tell",
+     "tagline": "Let the reader change the thing being explained instead of reading a paragraph about it.",
+     "purpose": "design",
+     "level": 2,
+     "diagram": "none",
+     "ratings": {
+      "ease": 3,
+      "signal": 3,
+      "data": 3,
+      "payoff": 4,
+      "evidence": 3
+     },
+     "sections": [
+      {
+       "kind": "what",
+       "head": "Explorable explanations and interactive articles",
+       "bullets": [
+        "Bret Victor (2011) proposed the [[explorable explanation]]: text that works as an environment to think in, where the reader can change assumptions and see results. [s1]",
+        "A [[reactive document]] embeds an adjustable model in the argument. Example: a sentence says 'at 20% churn you lose 12 buyers', and the 20% is a control. [s1]",
+        "Hohman, Conlen, Heer and Chau (2020) list five things interactive articles do: connect people and data, make systems playful, prompt self-reflection, personalise reading, reduce cognitive load. [s2]",
+        "[[Contextual information]] and [[details on demand]] sit in the fifth group: a tooltip or expandable note keeps the overview on screen while the reader asks for depth. [s1][s2]"
+       ]
+      },
+      {
+       "kind": "why",
+       "head": "Where readers' questions go in plain text",
+       "bullets": [
+        "Victor's complaint is that plain text shows only the author's argument, so the reader's doubts stay in their head. A control lets the doubt be tested in place. [s1]",
+        "A [[prediction prompt]] (guess first, then see the answer) is one of the self-reflection devices in the Distill review. [s2]",
+        "Showing a quantity moving teaches its direction and size faster than a sentence stating them, but that is a design claim from essays, not a measured result. [s1][s2]"
+       ]
+      },
+      {
+       "kind": "wisker",
+       "head": "Where this appears in our pages",
+       "bullets": [
+        "The belief-curve tool is the show version of 'what is a prior': the reader drags the curve and watches the summary numbers move.",
+        "The jar game is a [[prediction prompt]]: the guess is stored before the reveal, so the size of the miss is a number we can read.",
+        "The telemetry library's term tooltips are [[details on demand]]. Which terms get clicked says which words a paragraph should have shown instead.",
+        "In the AI readiness check, doing the 8 sprint tasks replaces asking people how they use AI."
+       ]
+      },
+      {
+       "kind": "design",
+       "head": "Turning one paragraph into one control",
+       "bullets": [
+        "Pick the sentence that states a quantity and replace it with a control that moves that quantity.",
+        "Ask for a guess before every reveal and store guess, answer and time together.",
+        "Keep a plain sentence next to each control for readers who never touch it.",
+        "Log which controls moved, in what order and how far, not a count of 'interactions'."
+       ]
+      },
+      {
+       "kind": "trap",
+       "head": "Why interaction does not prove understanding",
+       "bullets": [
+        "Dragging a slider is not understanding. A reader can play for a minute and leave with no model, so pair controls with a prediction or a check. [s2]",
+        "The sources here are an essay and a design review of published articles. Neither tests whether readers learn more. [s1][s2]",
+        "Forty slider moves can be one confused reader or forty small insights; read order and pauses, not the raw count."
+       ]
+      }
+     ],
+     "terms": {
+      "explorable explanation": "A piece of writing whose main claims can be tested by the reader, who changes an input and watches the result. Example: a page on conversion where the reader types their own traffic figure and sees the funnel resize. Bret Victor coined the term in 2011.",
+      "reactive document": "A document where changing one number updates the other numbers and charts that depend on it. Example: a budget paragraph whose totals change as the reader moves the headcount slider. It makes the author's model visible and open to challenge.",
+      "contextual information": "Related material shown next to the point where the reader needs it, so they do not have to leave the page. Example: the meaning of 'prior' appearing beside the sentence that uses it. It lowers the effort of checking a claim.",
+      "details on demand": "Extra depth that stays hidden until the reader asks for it. Example: a dotted-underlined word that opens a two-line definition on click. The overview stays visible, and each click is a record of who wanted more.",
+      "prediction prompt": "A request to guess before the answer is shown. Example: 'How many marbles are in the jar?' before the count appears. The distance between guess and truth is both a learning moment and a measurement."
+     },
+     "check": {
+      "q": "A page explains 'prior' with a paragraph. Which change moves it closest to an explorable explanation?",
+      "options": [
+       "Add a longer paragraph with more examples",
+       "Add a draggable curve that shows how the belief shifts as answers arrive",
+       "Add a glossary link at the bottom"
+      ],
+      "answer": 1,
+      "why": "The reader changes an input and sees the result, which is what makes an explanation explorable."
+     },
+     "next": [
+      "direct-manipulation",
+      "ladder-of-abstraction"
+     ],
+     "prereq": [
+      "cognitive-load"
+     ],
+     "sources": [
+      {
+       "id": "s1",
+       "label": "Victor, B. (2011). Explorable Explanations. worrydream.com.",
+       "url": "https://worrydream.com/ExplorableExplanations/"
+      },
+      {
+       "id": "s2",
+       "label": "Hohman, F., Conlen, M., Heer, J., & Chau, D. H. (2020). Communicating with Interactive Articles. Distill.",
+       "url": "https://distill.pub/2020/communicating-with-interactive-articles/"
+      }
+     ]
+    },
+    {
+     "id": "direct-manipulation",
+     "title": "Direct manipulation",
+     "tagline": "Act on the object itself and see the effect at once, so the interface needs no commands.",
+     "purpose": "design",
+     "level": 3,
+     "diagram": "none",
+     "ratings": {
+      "ease": 3,
+      "signal": 4,
+      "data": 4,
+      "payoff": 4,
+      "evidence": 4
+     },
+     "sections": [
+      {
+       "kind": "what",
+       "head": "Shneiderman's three properties of direct manipulation",
+       "bullets": [
+        "Ben Shneiderman named [[direct manipulation]] in 1983 as a style that replaces typed commands with acting on a picture of the object. [s1]",
+        "It is usually summarised as three properties: a [[continuous representation]] of the object, physical actions in place of [[command syntax]], and [[incremental action]] whose effect shows at once and can be undone. [s1][s2]",
+        "Example: resizing a photo by dragging its corner, watching it change, and dragging back if it is wrong.",
+        "[[Reversibility]] is what makes exploring safe: a reader who can undo will try more things."
+       ]
+      },
+      {
+       "kind": "why",
+       "head": "Why continuous feedback invites exploration",
+       "bullets": [
+        "With no syntax to learn, a first-time user can start acting immediately.",
+        "Because every step shows its result, the user learns the rule by watching it hold. That is how a toy teaches physics.",
+        "Nielsen's 2014 update to his response-time note applies the 0.1 s limit to this kind of manipulation: the result should simply appear. [s3]"
+       ]
+      },
+      {
+       "kind": "wisker",
+       "head": "What a drag gives us that a click cannot",
+       "bullets": [
+        "In the belief-curve tool the reader drags a curve. A drag is a [[trajectory]]: start, path, speed, hesitations and where it stops.",
+        "A click records one answer. A drag records how sure the person was on the way to it, which is closer to the belief than the endpoint.",
+        "In the jar game, the time between first touch and release separates a quick hunch from a worked estimate."
+       ]
+      },
+      {
+       "kind": "design",
+       "head": "Logging the path, not just the endpoint",
+       "bullets": [
+        "Sample the position about 10 times a second during a drag, and store it compressed.",
+        "Mark the [[commit event]] (release, or a 'done' tap) separately from exploring, so wandering is not read as an answer.",
+        "Keep an undo and log its use: undoing is a correction signal.",
+        "Do not sample when the page is in the background."
+       ]
+      },
+      {
+       "kind": "trap",
+       "head": "Where drags mislead and where the source is thin",
+       "bullets": [
+        "Hand tremor, trackpad habits and a phone's scroll gesture all shape a trajectory. Compare a person with their own earlier drags before comparing people.",
+        "The three-property list is normally quoted from Shneiderman's 1982–83 papers; I could confirm the 1983 citation, not the exact wording in the original. [s1][s2]",
+        "Direct manipulation suits things that have a spatial picture. Abstract choices, such as a policy, may need words."
+       ]
+      }
+     ],
+     "terms": {
+      "direct manipulation": "An interface style where you act on a visible object and see the change immediately. Example: dragging a slider handle and watching a number follow it. It replaces typed commands with actions on the thing itself.",
+      "continuous representation": "The object of interest stays on screen the whole time you work on it. Example: a curve that stays visible while you reshape it, instead of a form that submits and then shows a result.",
+      "command syntax": "The exact words and symbols you must remember to make a system act. Example: typing 'set prior 0.5 weight 4'. Direct manipulation tries to replace this with pointing and dragging.",
+      "incremental action": "A small step whose result you can see before taking the next. Example: nudging the curve a little and watching the estimate change. Small steps make mistakes cheap.",
+      "Reversibility": "The ability to undo what you just did easily. Example: a reset button on the curve that returns it to where it started. It lowers the cost of trying things.",
+      "trajectory": "The full path of a pointer during a gesture, with time attached to each position. Example: a drag that moves up fast, stalls, then slides back before release. It holds information that the end point alone does not.",
+      "commit event": "The moment a user signals that their answer is final, such as release or a confirm tap. Example: releasing the curve handle. Telemetry should mark it so earlier movement counts as exploring, not as the answer."
+     },
+     "check": {
+      "q": "In the belief-curve tool, someone drags a handle for 8 seconds, back and forth, then releases. What should telemetry store?",
+      "options": [
+       "Only the release position",
+       "The path and timing, with the release marked as the commit",
+       "Only the number of drags"
+      ],
+      "answer": 1,
+      "why": "The endpoint is one answer; the path shows hesitation, and marking the commit stops exploration being read as a final answer."
+     },
+     "next": [
+      "ladder-of-abstraction",
+      "affordances-signifiers"
+     ],
+     "prereq": [
+      "explorable-explanations"
+     ],
+     "sources": [
+      {
+       "id": "s1",
+       "label": "Shneiderman, B. (1983). Direct manipulation: a step beyond programming languages. IEEE Computer, 16(8), 57-69.",
+       "url": "https://doi.org/10.1109/MC.1983.1654471"
+      },
+      {
+       "id": "s2",
+       "label": "Hutchins, E., Hollan, J., & Norman, D. (1985). Direct manipulation interfaces. Human-Computer Interaction, 1(4). Attributes the three-property list to Shneiderman (seen via search only).",
+       "url": "https://vis.csail.mit.edu/classes/6.859/readings/pdfs/Hutchins-DirectManipulationInterfaces.pdf"
+      },
+      {
+       "id": "s3",
+       "label": "Nielsen, J. (1993). Response Times: The 3 Important Limits. Nielsen Norman Group (2014 update on direct manipulation).",
+       "url": "https://www.nngroup.com/articles/response-times-3-important-limits/"
+      }
+     ]
+    },
+    {
+     "id": "ladder-of-abstraction",
+     "title": "The ladder of abstraction",
+     "tagline": "Let people move between one concrete case and the pattern across all of them.",
+     "purpose": "design",
+     "level": 4,
+     "diagram": "none",
+     "ratings": {
+      "ease": 2,
+      "signal": 3,
+      "data": 3,
+      "payoff": 4,
+      "evidence": 3
+     },
+     "sections": [
+      {
+       "kind": "what",
+       "head": "Moving between instances and patterns",
+       "bullets": [
+        "Bret Victor's 2011 essay shows a system with three parts: an [[independent variable]] (usually time), a structure (the rules), and the data fed in. Each can be varied. [s1]",
+        "Stepping up is [[abstracting over a variable]]: instead of one car's path, draw the paths for every turning rate at once. A [[parameter sweep]] like that shows patterns. [s1]",
+        "Stepping down returns to one [[concrete instance]] to see why the pattern appears. In his car example, a single rate shows the car nearly pivoting on the spot. [s1]",
+        "Victor argues the insight comes from the transitions between levels, not from living on any one. A [[visual abstraction]] suits this because people read shapes quickly. [s1]"
+       ]
+      },
+      {
+       "kind": "why",
+       "head": "Why one rung of detail is not enough",
+       "bullets": [
+        "A single case is vivid but may be unusual. A pattern is reliable but hard to feel. Moving between them lets you check one against the other.",
+        "A designer working where theory cannot predict the outcome must build intuition by exploring, and the tool should support that. [s1]",
+        "Moving between rungs also tests a result: if the pattern and the case disagree, one of them is wrong. [s1]"
+       ]
+      },
+      {
+       "kind": "wisker",
+       "head": "Two rungs in the belief-curve tool",
+       "bullets": [
+        "Down: one buyer's four answers and the curve those four make.",
+        "Up: every buyer's curve laid over each other, with the spread showing how much buyers disagree.",
+        "The telemetry library's concept pages work the same way: a worked example below a general rule.",
+        "A reader who jumps from the pattern to a case, and back, is showing the habit Victor describes. Log the direction of each switch."
+       ]
+      },
+      {
+       "kind": "design",
+       "head": "Building a visible way up and down",
+       "bullets": [
+        "Put the controls that make one case on the same screen as the chart that shows all cases.",
+        "Highlight the one case inside the crowd, so the link between rungs is visible.",
+        "Log which rung is on screen and every switch, not only the final view.",
+        "Start on the concrete rung for novices; the aggregate means little before a single case is understood."
+       ]
+      },
+      {
+       "kind": "trap",
+       "head": "What the essay does not show",
+       "bullets": [
+        "It is an essay with worked examples. It tests no group of learners and gives no effect size. [s1]",
+        "The car example is about tuning a rule. Whether the same moves help someone learning statistics is our hypothesis.",
+        "An aggregate can hide a subgroup. Abstracting over a variable also throws away the other variables."
+       ]
+      }
+     ],
+     "terms": {
+      "independent variable": "The thing you deliberately change to see its effect. Example: the turning rate of a simulated car. In Victor's essay time is the usual one, and he lets the reader take control of it.",
+      "abstracting over a variable": "Replacing one run at a single value with a view of all the values at once. Example: drawing the car's path for every turning rate in one picture. It trades detail for a pattern.",
+      "parameter sweep": "Running the same system across a range of values of one setting and comparing results. Example: trying belief weights 1 to 10 and plotting each curve. It shows where behaviour changes.",
+      "concrete instance": "One specific case with real values you can follow step by step. Example: one buyer who answered right 3 times out of 4. It explains a pattern but may be unrepresentative.",
+      "visual abstraction": "A picture that stands for many cases at once. Example: a band showing where most buyers' curves fall. Victor argues people grasp patterns in pictures faster than in symbols."
+     },
+     "check": {
+      "q": "A learner looks at a chart of many buyers' curves, picks one, and sees how its four answers made it. Which move is that?",
+      "options": [
+       "Abstracting over a variable",
+       "Stepping down to a concrete instance",
+       "Running a sweep"
+      ],
+      "answer": 1,
+      "why": "Moving from the pattern to one case is stepping down the ladder; the reverse is stepping up."
+     },
+     "next": [
+      "information-foraging",
+      "worked-examples"
+     ],
+     "prereq": [
+      "explorable-explanations"
+     ],
+     "sources": [
+      {
+       "id": "s1",
+       "label": "Victor, B. (2011). Up and Down the Ladder of Abstraction. worrydream.com.",
+       "url": "https://worrydream.com/LadderOfAbstraction/"
+      }
+     ]
+    },
+    {
+     "id": "progressive-disclosure",
+     "title": "Progressive disclosure",
+     "tagline": "Show the core first and put the rest one deliberate request away.",
+     "purpose": "design",
+     "level": 2,
+     "diagram": "none",
+     "ratings": {
+      "ease": 4,
+      "signal": 4,
+      "data": 4,
+      "payoff": 4,
+      "evidence": 4
+     },
+     "sections": [
+      {
+       "kind": "what",
+       "head": "Initial screen, secondary display, two levels",
+       "bullets": [
+        "Nielsen (2006) defines [[progressive disclosure]] as moving advanced or rarely used features to a [[secondary display]], leaving a short [[initial screen]] of the core. [s1]",
+        "The classic case is a print dialog: a few options up front and an 'advanced' button for the rest. [s1]",
+        "He says it improves learnability, efficiency and error rate, and warns that designs with three or more [[disclosure level]]s usually perform poorly because users get lost. [s1]",
+        "[[Staged disclosure]] is a cousin: a linear sequence of steps like a wizard, which suits tasks with distinct steps and little back-and-forth. [s1]"
+       ]
+      },
+      {
+       "kind": "why",
+       "head": "What it saves novices and experts",
+       "bullets": [
+        "Novices see fewer options and make fewer mistakes; experts skip rarely used ones. [s1]",
+        "Choose the split with evidence such as task analysis and [[frequency-of-use data]], not taste. [s1]",
+        "For us the request itself is a signal: opening a hidden section is an explicit 'I want this', a stronger signal than seeing it. [s1]"
+       ]
+      },
+      {
+       "kind": "wisker",
+       "head": "How our pages already disclose",
+       "bullets": [
+        "Each concept page opens with the idea and hides the rest in sections. Each section open is an [[open event]] with a time.",
+        "The 'trap' section is the second level. Whether a reader opens it says whether they read for limits as well as ideas.",
+        "A term tooltip is a second level inside a first, so we keep it to two levels in total.",
+        "The AI readiness check shows one sprint task at a time, a staged flow."
+       ]
+      },
+      {
+       "kind": "design",
+       "head": "Choosing what goes behind the click",
+       "bullets": [
+        "Name each hidden section by what it contains, not 'More', so the request is informed.",
+        "Cap depth at two levels; flatten anything that wants a third.",
+        "Log open, close and dwell per section, not only whether it was opened.",
+        "Review the split with the open rate: a section nobody opens needs a better label or should be cut."
+       ]
+      },
+      {
+       "kind": "trap",
+       "head": "Opens can reflect labels, not interest",
+       "bullets": [
+        "Analytics alone cannot show whether someone wanted a page or reached it by mistake, so confirm with testing. [s1]",
+        "A rarely opened section may simply be badly labelled. Read open rate together with label wording.",
+        "Hiding content also hides it from people who need it and never look; always-visible beats hidden when everyone needs it. [s1]"
+       ]
+      }
+     ],
+     "terms": {
+      "progressive disclosure": "Showing only the most important options first and revealing the rest on request. Example: a print dialog with an 'advanced' button. It keeps novices focused and lets experts reach the rest.",
+      "initial screen": "What the user sees before any request for more. Example: the idea section of a concept page, open by default. It should hold what most people need most often.",
+      "secondary display": "The extra screen or panel holding the rarely used material. Example: the expanded trap section. Nielsen advises using these sparingly, since each one adds clutter to the first screen.",
+      "disclosure level": "How many requests deep something sits. Example: a concept (level 0), its trap section (level 1), a term tooltip in it (level 2). Nielsen says three or more levels usually go badly.",
+      "staged disclosure": "Revealing a task as a fixed sequence of steps rather than on demand. Example: a quiz showing one question per screen. It works when steps are independent.",
+      "frequency-of-use data": "Counts of how often each feature or section is used. Example: 80% of readers open the idea section and 12% open the trap. It helps decide what to show first, but cannot say why.",
+      "open event": "A logged record that a user expanded a hidden item, with its time. Example: opened 'the trap' at 41 s. It is a deliberate request, so it carries more signal than a view."
+     },
+     "check": {
+      "q": "Nobody opens a section titled 'More'. What does Nielsen's guidance suggest first?",
+      "options": [
+       "Delete it",
+       "Check the label tells people what is inside, and test it",
+       "Open it by default for everyone"
+      ],
+      "answer": 1,
+      "why": "Labels should set accurate expectations; low opens may be a label problem, and testing separates that from lack of interest."
+     },
+     "next": [
+      "recognition-over-recall",
+      "choice-overload"
+     ],
+     "prereq": [
+      "cognitive-load"
+     ],
+     "sources": [
+      {
+       "id": "s1",
+       "label": "Nielsen, J. (2006). Progressive Disclosure. Nielsen Norman Group.",
+       "url": "https://www.nngroup.com/articles/progressive-disclosure/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Making actions obvious and quick",
+   "blurb": "Signs, options, targets and choices: how people find and take an action.",
+   "concepts": [
+    {
+     "id": "affordances-signifiers",
+     "title": "Affordances and signifiers",
+     "tagline": "Possible actions have to be visible, or people do not know they exist.",
+     "purpose": "design",
+     "level": 3,
+     "diagram": "none",
+     "ratings": {
+      "ease": 3,
+      "signal": 4,
+      "data": 4,
+      "payoff": 4,
+      "evidence": 4
+     },
+     "sections": [
+      {
+       "kind": "what",
+       "head": "Norman's affordance, signifier and discoverability",
+       "bullets": [
+        "In the 2013 revised edition of The Design of Everyday Things Don Norman added the [[signifier]] and treated it as the more important idea for designers. [s1]",
+        "An [[affordance]] defines what actions are possible; a signifier is the perceptible sign that tells people where and how to act. [s1]",
+        "Example: a button's shading is the signifier; being clickable is the affordance. A heading styled like a link signals an action that does not exist.",
+        "Norman's chapter 4 pairs [[discoverability]] with constraints and [[feedback]]: people must be able to find the action, be stopped from the wrong one, and see the result. [s1]"
+       ]
+      },
+      {
+       "kind": "why",
+       "head": "Why hidden controls look like disinterest",
+       "bullets": [
+        "If nobody can tell something is interactive, they will not touch it, and the data will say 'no interest' when it should say 'no idea'.",
+        "Telemetry cannot tell a reader who saw the control and declined from one who never saw it.",
+        "So signifiers are a data-quality issue as well as a usability one."
+       ]
+      },
+      {
+       "kind": "wisker",
+       "head": "What dead clicks tell us",
+       "bullets": [
+        "On the telemetry library, a click on a section heading that does not respond is a [[dead click]]. Many of them mean the heading signals more than it does.",
+        "A term underline that gets hovered but not clicked suggests a weak signifier or an unclear word.",
+        "In the jar game, the time before the first touch is a discoverability measure: long means the reader did not see what to do.",
+        "In the belief-curve tool, whether the handle is touched at all is the first test."
+       ]
+      },
+      {
+       "kind": "design",
+       "head": "Making the action visible before it is needed",
+       "bullets": [
+        "Give every interactive thing one consistent look: the same underline, the same handle.",
+        "Never style a static thing like an interactive one.",
+        "Log time to first interaction and dead clicks per screen as a discoverability score.",
+        "Show state change at once, so [[feedback]] confirms the action landed."
+       ]
+      },
+      {
+       "kind": "trap",
+       "head": "What the telemetry cannot separate",
+       "bullets": [
+        "A reader may see a signifier and still not care. Combine dead clicks with a direct test where a few people are asked what they think they can do.",
+        "Norman's 2013 text is the authority for the definitions; the telemetry measures here are our proxies, not his.",
+        "Conventions change. A hamburger icon or pull-to-refresh is learned by use, and those habits differ by audience."
+       ]
+      }
+     ],
+     "terms": {
+      "affordance": "What an object lets you do. Example: a flat panel can be pushed, a handle can be pulled. Norman says affordances define what actions are possible, whether or not anyone can see them.",
+      "signifier": "A visible cue that shows where and how to act. Example: a shaded border and an arrow on a button. Norman says it is the signifier, not the bare affordance, that designers control.",
+      "discoverability": "How easily a person can find out what actions exist. Example: a first-time reader finds the 'open trap' control without being told. Poor discoverability looks, in the data, like no interest.",
+      "feedback": "The visible result right after an action, so the person knows it worked. Example: the curve moving as soon as it is dragged. Without it, people repeat the action or give up.",
+      "dead click": "A click or tap that produces no response. Example: tapping a heading that is not interactive. A cluster of them marks a place where the design promises more than it does."
+     },
+     "check": {
+      "q": "A reader hovers over an underlined term five times and never clicks. Which cause is most worth testing first?",
+      "options": [
+       "The term is too easy",
+       "The underline is a weak signifier or the click target is unclear",
+       "The reader is not interested in anything"
+      ],
+      "answer": 1,
+      "why": "Hover without a click suggests the signifier invited but did not make the action clear; testing with a few readers will tell."
+     },
+     "next": [
+      "recognition-over-recall",
+      "fitts-hick-laws"
+     ],
+     "prereq": [
+      "direct-manipulation"
+     ],
+     "sources": [
+      {
+       "id": "s1",
+       "label": "Norman, D. A. (2013). The Design of Everyday Things, Revised and Expanded Edition. Basic Books. Publisher and chapter notes via jnd.org.",
+       "url": "https://www.jnd.org/books/the-design-of-everyday-things-revised-and-expanded/"
+      }
+     ]
+    },
+    {
+     "id": "recognition-over-recall",
+     "title": "Recognition over recall",
+     "tagline": "Put the options on screen; do not make people remember them, and explain in place.",
+     "purpose": "design",
+     "level": 2,
+     "diagram": "none",
+     "ratings": {
+      "ease": 4,
+      "signal": 3,
+      "data": 3,
+      "payoff": 4,
+      "evidence": 4
+     },
+     "sections": [
+      {
+       "kind": "what",
+       "head": "Nielsen's heuristics on memory and help",
+       "bullets": [
+        "Nielsen's heuristic 6, [[recognition rather than recall]], says an interface should minimise memory load by making elements, actions and options visible. [s1]",
+        "His example: it is easier to confirm 'Is Lisbon the capital of Portugal?' than to answer 'What is the capital of Portugal?'. [s1]",
+        "Heuristic 10, [[help and documentation]], says a system should ideally need no extra explanation, and where it does, help should be brief, task-focused and offered in context. [s1]",
+        "Heuristic 1, [[visibility of system status]], says the interface should keep users informed about what is happening. [s1]"
+       ]
+      },
+      {
+       "kind": "why",
+       "head": "Why every label is a cost",
+       "bullets": [
+        "Reading a label is cheaper than remembering a rule, but both use attention. An interface that shows the thing needs fewer labels.",
+        "'Labels as a last resort' is our rule of thumb. Nielsen's wording is that help should be rarely needed, so treat it as our reading of heuristic 10, not his phrase. [s1]",
+        "A shown example does the job of a [[label]] without asking anyone to read a rule."
+       ]
+      },
+      {
+       "kind": "wisker",
+       "head": "Reading our own labels as evidence",
+       "bullets": [
+        "Every term click in the telemetry library is a recall failure caught on record: the reader met a word they could not place.",
+        "The belief-curve tool shows the three possible answers as shapes, so the reader recognises one rather than typing a number.",
+        "The AI readiness check shows the whole sprint task on screen so no instructions need remembering.",
+        "Section heads are short topic labels for scanning, and the sections are meant to be read in order."
+       ]
+      },
+      {
+       "kind": "design",
+       "head": "Replacing instructions with visible state",
+       "bullets": [
+        "Replace an instruction ('drag the handle') with an affordance that looks draggable.",
+        "Put help beside the thing it explains, via a [[tooltip]], and log its opens.",
+        "Count label-words per screen; fewer is better when the picture already says it.",
+        "Treat a rising tooltip rate for a term as a note to show an example instead."
+       ]
+      },
+      {
+       "kind": "trap",
+       "head": "When showing everything fails",
+       "bullets": [
+        "Visible options add clutter. Recognition has to be balanced against disclosure: show the core, not all. [s1]",
+        "Tooltip opens could mean the term is hard or that tooltips are fun. Compare terms against each other, not one against zero.",
+        "Experts can be slowed by always-visible guidance; let it fade for returning users."
+       ]
+      }
+     ],
+     "terms": {
+      "recognition rather than recall": "The principle that seeing options is easier than remembering them. Example: a menu listing the choices beats a blank box where you must type one from memory. Nielsen lists it as heuristic 6.",
+      "help and documentation": "Support material for when the interface alone is not enough. Example: a one-line explanation beside a field. Nielsen's heuristic 10 asks that it be searchable, brief, task-based and available at the moment of need.",
+      "visibility of system status": "Keeping the user told what the system is doing. Example: a progress bar during a load, or a saved tick. It is Nielsen's heuristic 1 and links to feedback.",
+      "label": "Text attached to a control or object to say what it is. Example: the word 'Reset' on a button. A label is cheap but costs reading time and fails if it is misread.",
+      "tooltip": "A small box that appears on demand with an explanation. Example: clicking 'prior' shows a 3-sentence definition. It keeps the page short while letting those who need help get it in place."
+     },
+     "check": {
+      "q": "Readers keep clicking the tooltip for the word 'posterior'. What follows from recognition over recall?",
+      "options": [
+       "Hide the tooltip",
+       "Show the term with a small example in place, so no recall is needed",
+       "Add a glossary page"
+      ],
+      "answer": 1,
+      "why": "Repeated lookups mark a recall failure, and an in-place example removes the need to remember."
+     },
+     "next": [
+      "progressive-disclosure",
+      "fitts-hick-laws"
+     ],
+     "prereq": [
+      "cognitive-load"
+     ],
+     "sources": [
+      {
+       "id": "s1",
+       "label": "Nielsen, J. 10 Usability Heuristics for User Interface Design. Nielsen Norman Group (original 1994; reviewed Jan 2024).",
+       "url": "https://www.nngroup.com/articles/ten-usability-heuristics/"
+      }
+     ]
+    },
+    {
+     "id": "fitts-hick-laws",
+     "title": "Fitts's law and the Hick–Hyman law",
+     "tagline": "How far and how small a target is, and how many choices there are, set how fast people act.",
+     "purpose": "design",
+     "level": 4,
+     "diagram": "none",
+     "ratings": {
+      "ease": 3,
+      "signal": 3,
+      "data": 4,
+      "payoff": 3,
+      "evidence": 4
+     },
+     "sections": [
+      {
+       "kind": "what",
+       "head": "Movement time and choice time as formulas",
+       "bullets": [
+        "Fitts (1954) found that the [[movement time]] to hit a target depends on the distance moved and the [[target width]]. It is written as MT = a + b·log2(2A/W), where A is distance and W is width. [s1]",
+        "The term log2(2A/W) is the [[index of difficulty]]: halving the target width adds one bit. [s1]",
+        "The [[Hick–Hyman law]] (Hick 1952; Hyman 1953) says [[choice reaction time]] grows with the log of the number of options, usually RT = a + b·log2(n+1). [s2][s3]",
+        "Example: doubling the number of equally likely buttons from 4 to 8 adds about one [[bit]] of decision time, not double."
+       ]
+      },
+      {
+       "kind": "why",
+       "head": "Why bigger and fewer both speed people up",
+       "bullets": [
+        "Fitts says make the target bigger or nearer if you want it hit fast and often.",
+        "Hick–Hyman says each doubling of options costs a fixed step of time, so cutting from 8 to 4 saves the same as 4 to 2.",
+        "Both laws came from lab tasks with simple, practised responses. Treat them as guides to direction, not predictors of exact times."
+       ]
+      },
+      {
+       "kind": "wisker",
+       "head": "Card size and card count in our wiskers",
+       "bullets": [
+        "In a B2B ad wisker with six cards, the card size sets the cost of a click; small cards on a phone make errors that look like indecision.",
+        "The offset between a tap and the centre of its target tells us whether size was the problem.",
+        "Time to first choice against the number of cards shown tests Hick–Hyman on our own readers.",
+        "See choice overload: fewer options is not always better for liking, only for speed."
+       ]
+      },
+      {
+       "kind": "design",
+       "head": "Sizing targets and capping choices",
+       "bullets": [
+        "Keep touch targets large and put the main action near where the thumb already is.",
+        "Log tap offset and time to first choice per screen.",
+        "Limit simultaneous choices on timed tasks, but not on tasks where exploring is the point.",
+        "Compare first-visit and return-visit times; practice changes the Hick slope."
+       ]
+      },
+      {
+       "kind": "trap",
+       "head": "What lab laws do not cover",
+       "bullets": [
+        "Hick's law holds for equally likely, unfamiliar choices. Once people know the options, or one is obviously right, the time does not grow this way.",
+        "Fitts's law is about pointing speed and accuracy, not about which target people want.",
+        "A slow choice can mean careful thought, and in a learning page that is the point. Do not read slow as bad."
+       ]
+      }
+     ],
+     "terms": {
+      "movement time": "How long a pointing movement takes from start to landing on the target. Example: 0.6 s to move a cursor to a button. Fitts's law predicts how it changes with distance and size.",
+      "target width": "The size of the thing to hit, measured along the direction of movement. Example: a 40 px wide button. A wider target makes the movement easier and faster.",
+      "index of difficulty": "A measure of how hard a pointing task is, in bits: log2(2A/W). Example: a far, small target scores high and a near, big one low. Each halving of width or doubling of distance adds one bit.",
+      "Hick–Hyman law": "A rule that the time to choose grows with the logarithm of the number of options. Example: picking among 8 equally likely buttons takes a little longer than among 4, not twice as long. It was reported by Hick in 1952 and Hyman in 1953.",
+      "choice reaction time": "The time from when options appear to when a person responds with a choice. Example: the pause before tapping one of six cards. It includes seeing, deciding and moving.",
+      "bit": "The unit of information in a choice between two equally likely options. Example: a yes/no answer carries one bit, a choice among 8 carries three. Both laws here use it to measure difficulty."
+     },
+     "check": {
+      "q": "A phone page doubles the number of equally likely buttons from 4 to 8. By the Hick–Hyman law, what happens to choice time?",
+      "options": [
+       "It doubles",
+       "It adds one step on the log scale, a small increase",
+       "It does not change"
+      ],
+      "answer": 1,
+      "why": "Choice time grows with log2(n+1), so doubling the options adds roughly one bit of decision time."
+     },
+     "next": [
+      "choice-overload",
+      "recognition-over-recall"
+     ],
+     "prereq": [
+      "cognitive-load"
+     ],
+     "sources": [
+      {
+       "id": "s1",
+       "label": "Fitts, P. M. (1954). The information capacity of the human motor system in controlling the amplitude of movement. Journal of Experimental Psychology, 47(6), 381-391.",
+       "url": "https://doi.org/10.1037/h0055392"
+      },
+      {
+       "id": "s2",
+       "label": "Hick, W. E. (1952). On the rate of gain of information. Quarterly Journal of Experimental Psychology, 4(1), 11-26.",
+       "url": "https://doi.org/10.1080/17470215208416600"
+      },
+      {
+       "id": "s3",
+       "label": "Hyman, R. (1953). Stimulus information as a determinant of reaction time. Journal of Experimental Psychology, 45(3), 188-196.",
+       "url": "https://doi.org/10.1037/h0056940"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Motion, speed and craft",
+   "blurb": "How movement, latency and polish shape both feel and data.",
+   "concepts": [
+    {
+     "id": "motion-with-origin",
+     "title": "Motion with an origin: FLIP and view transitions",
+     "tagline": "Animate from where the thing came from, so the eye follows instead of searching.",
+     "purpose": "design",
+     "level": 3,
+     "diagram": "none",
+     "ratings": {
+      "ease": 2,
+      "signal": 2,
+      "data": 3,
+      "payoff": 3,
+      "evidence": 2
+     },
+     "sections": [
+      {
+       "kind": "what",
+       "head": "FLIP and the View Transition API",
+       "bullets": [
+        "Paul Lewis (2015) described [[FLIP]]: First, Last, Invert, Play. Measure where an element starts and ends, apply a [[transform]] that puts it back at the start, then let it animate to the end. [s1]",
+        "His point is that the browser has about 100 ms after an interaction to do heavy work unseen, so the animation itself only has to run smoothly. [s1]",
+        "The View Transition API does the same job natively: `document.startViewTransition()` takes a [[snapshot]] of the old and new states and animates between them. [s2]",
+        "Elements are matched across states by `view-transition-name`, so a card in a list can visibly grow into its detail view. [s2]"
+       ]
+      },
+      {
+       "kind": "why",
+       "head": "Why the origin of a motion matters",
+       "bullets": [
+        "When a panel grows out of the thing you clicked, the eye can follow it. A fade from nowhere gives no link.",
+        "Rauno Freiberg says launching from an icon shows where content came from and that motion should be [[interruptible]]. [s3]",
+        "Practitioners also say [[high-frequency action]]s should skip motion. These are craft claims from essays and talks, not experiments. [s3][s4]"
+       ]
+      },
+      {
+       "kind": "wisker",
+       "head": "The expanding tile and our timing data",
+       "bullets": [
+        "The tile that expands from the click point is a FLIP-style motion with a clear origin.",
+        "While it runs, input is easy to mis-time, so log animation start and end and exclude that span from dwell.",
+        "The same tile should not animate at every open in the telemetry library; frequent opens get no motion.",
+        "If a motion is skipped for reduced-motion users, log that, so timing is comparable across readers."
+       ]
+      },
+      {
+       "kind": "design",
+       "head": "Rules for motion we will use",
+       "bullets": [
+        "Every motion has an origin: the thing that was touched.",
+        "Animate only `transform` and `opacity`, the properties FLIP relies on. [s1]",
+        "Make it interruptible: a second tap should take over, not queue.",
+        "Skip it on frequent actions and respect reduced-motion settings."
+       ]
+      },
+      {
+       "kind": "trap",
+       "head": "Evidence for motion is mostly craft opinion",
+       "bullets": [
+        "The sources are a 2015 blog post, API documentation and design essays. None measures comprehension. [s1][s2][s3]",
+        "Emil Kowalski's principles reach us only as secondhand skill summaries. Do not cite them as findings. [s4]",
+        "Motion slows an action if it blocks input; always allow the next action during the animation."
+       ]
+      }
+     ],
+     "terms": {
+      "FLIP": "A technique for smooth animation: record First position, move to Last, Invert with a transform to look like the start, then Play. Example: a list item that moves 90 px down is inverted by -90 px and then released. It does the costly measuring before the animation runs.",
+      "transform": "A browser style property that moves, scales or rotates an element without re-laying out the page. Example: translateY(-90px). It is cheap to animate, which is why FLIP uses it.",
+      "snapshot": "A frozen image of how part of the page looked at one moment. Example: the View Transition API keeps one of the old view and a live one of the new view. It animates between them.",
+      "interruptible": "Able to be stopped or redirected while running. Example: tapping a tile again while it expands makes it close from where it is. Motion that cannot be interrupted makes the interface feel slow.",
+      "high-frequency action": "Something a person does many times a day. Example: opening a menu or toggling a switch. Practitioners advise little or no animation there, since the delay adds up."
+     },
+     "check": {
+      "q": "A tile expands from the tapped card. Telemetry shows dwell on the new screen begins 300 ms 'late'. What is the cause to check first?",
+      "options": [
+       "The animation time is counted as reading",
+       "The reader is slow",
+       "The server is down"
+      ],
+      "answer": 0,
+      "why": "If the animation is not excluded, dwell includes time the content was still moving; log start and end and subtract."
+     },
+     "next": [
+      "response-time-limits",
+      "vibe-coded-tells"
+     ],
+     "prereq": [
+      "direct-manipulation"
+     ],
+     "sources": [
+      {
+       "id": "s1",
+       "label": "Lewis, P. (2015). FLIP your animations. aerotwist.com.",
+       "url": "https://aerotwist.com/blog/flip-your-animations/"
+      },
+      {
+       "id": "s2",
+       "label": "MDN Web Docs. View Transition API.",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API"
+      },
+      {
+       "id": "s3",
+       "label": "Freiberg, R. Invisible Details of Interaction Design. rauno.me (via the research note; undated).",
+       "url": "https://rauno.me/craft/interaction-design"
+      },
+      {
+       "id": "s4",
+       "label": "Kowalski, E. design-engineering principles, as an agent-skill summary (secondary).",
+       "url": "https://tessl.io/registry/skills/github/emilkowalski/skill/emil-design-eng"
+      }
+     ]
+    },
+    {
+     "id": "response-time-limits",
+     "title": "Response time limits: 0.1, 1 and 10 seconds",
+     "tagline": "How quickly a page answers changes what a pause in the data means.",
+     "purpose": "measure",
+     "level": 3,
+     "diagram": "none",
+     "ratings": {
+      "ease": 4,
+      "signal": 4,
+      "data": 4,
+      "payoff": 4,
+      "evidence": 3
+     },
+     "sections": [
+      {
+       "kind": "what",
+       "head": "Nielsen's three limits and the Doherty report",
+       "bullets": [
+        "Nielsen's 1993 note gives three limits: about 0.1 s feels [[instantaneous]], about 1 s keeps the user's [[flow of thought]] unbroken, about 10 s is the limit of [[attention span]] on the task. [s1]",
+        "He credits the basic advice to Miller (1968) and Card et al. (1991). [s1]",
+        "Beyond 1 s show that the system is busy; beyond 10 s add a [[percent-done indicator]] and a way to stop. [s1]",
+        "Doherty and Thadhani's 1982 IBM report, 'The Economic Value of Rapid Response Time', is the source of the '400 ms Doherty threshold'. The report is catalogued as IBM form GE20-0752, not as a journal paper as some posts say. [s2]"
+       ]
+      },
+      {
+       "kind": "why",
+       "head": "Why latency contaminates behavioural data",
+       "bullets": [
+        "A slow page makes people wait, and dwell time then measures the wait, not interest.",
+        "Under 0.1 s a direct manipulation feels like touching the object; over it, the user starts to notice the interface. [s1]",
+        "So [[input latency]] is a covariate: record it with every dwell and every choice."
+       ]
+      },
+      {
+       "kind": "wisker",
+       "head": "Logging latency next to dwell",
+       "bullets": [
+        "On every wisker, store the time from tap to the first paint of the result, per interaction.",
+        "In the belief-curve tool, the curve must follow the finger within about 0.1 s or the drag stops feeling direct.",
+        "For the AI readiness check, a task that loads slowly will look 'harder' in the timing; flag sessions with slow loads.",
+        "On the telemetry library, a section that opens in under 0.1 s needs no spinner."
+       ]
+      },
+      {
+       "kind": "design",
+       "head": "Budgets and indicators we will use",
+       "bullets": [
+        "Set a budget of 0.1 s for direct manipulation and 1 s for page changes.",
+        "Show a busy state at 1 s and progress at 10 s.",
+        "Record `performance` timings on the client, not only on the server.",
+        "Drop sessions with long stalls from analyses of dwell, or model latency explicitly."
+       ]
+      },
+      {
+       "kind": "trap",
+       "head": "Old numbers and a disputed headline",
+       "bullets": [
+        "The 0.1, 1 and 10 s limits are guidelines from Nielsen's book, drawing on older work; they are not sharp edges. [s1]",
+        "The 400 ms figure is quoted secondhand in most places; I did not read the report itself. [s2]",
+        "A 1983 follow-up by Barber and Lucas is reported to find smaller productivity gains than the IBM work and only for data-entry tasks; I saw this in a search summary only. [s3]"
+       ]
+      }
+     ],
+     "terms": {
+      "instantaneous": "Fast enough that the user feels no delay, about 0.1 seconds. Example: a button that changes colour the instant it is pressed. At this speed only the result needs to be shown.",
+      "flow of thought": "The user's train of thought while working. Example: moving from one section to the next without losing the point. Nielsen says delays of about 1 second begin to interrupt it.",
+      "attention span": "How long a user can stay on the task while waiting. Example: waiting for a result for 8 seconds before looking away. Nielsen puts the limit near 10 seconds.",
+      "percent-done indicator": "A display of how much of a long wait is complete. Example: a bar at 60%. Nielsen advises one, with a way to interrupt, for waits near or beyond 10 seconds.",
+      "input latency": "The time between an action and its visible effect. Example: 80 ms from tap to the card opening. In telemetry it should be recorded with dwell so a slow page is not mistaken for a thoughtful reader."
+     },
+     "check": {
+      "q": "Readers on slow phones show longer dwell on a task. Why might this mislead us?",
+      "options": [
+       "Slow phones belong to more careful readers",
+       "Dwell includes waiting, so latency should be recorded and controlled for",
+       "Dwell is always unreliable"
+      ],
+      "answer": 1,
+      "why": "Latency adds to dwell without any change in interest, so recording it lets us separate the two."
+     },
+     "next": [
+      "dwell-time",
+      "motion-with-origin"
+     ],
+     "prereq": [
+      "dwell-time"
+     ],
+     "sources": [
+      {
+       "id": "s1",
+       "label": "Nielsen, J. (1993). Response Times: The 3 Important Limits. Nielsen Norman Group (from Usability Engineering; 2014 updates).",
+       "url": "https://www.nngroup.com/articles/response-times-3-important-limits/"
+      },
+      {
+       "id": "s2",
+       "label": "Doherty, W. J., & Thadhani, A. J. (1982). The Economic Value of Rapid Response Time. IBM report GE20-0752 (catalogue page; seen via search results only).",
+       "url": "https://www.vm.ibm.com/devpages/jelliott/evrrt1.html"
+      },
+      {
+       "id": "s3",
+       "label": "Barber, R. E., & Lucas, H. C. (1983). System response time, operator productivity and job satisfaction (seen via search summary only).",
+       "url": "https://core.ac.uk/download/162458296.pdf"
+      }
+     ]
+    },
+    {
+     "id": "vibe-coded-tells",
+     "title": "What makes a UI look generated",
+     "tagline": "The common tells are defaults nobody chose, and the evidence for them is opinion.",
+     "purpose": "design",
+     "level": 2,
+     "diagram": "none",
+     "ratings": {
+      "ease": 3,
+      "signal": 2,
+      "data": 2,
+      "payoff": 4,
+      "evidence": 1
+     },
+     "sections": [
+      {
+       "kind": "what",
+       "head": "The commonly listed tells of generated interfaces",
+       "bullets": [
+        "A UI reads as [[vibe coding]] output when its choices look like defaults: a purple-to-blue gradient, Inter at regular weight, emoji as icons, a centred hero over three identical cards, and glow effects. [s1][s2][s3]",
+        "Sources attribute this to [[distributional convergence]]: a model produces the statistical centre of what it has seen. [s1][s2]",
+        "More tells: mixed radii and shadows, arbitrary spacing, generic copy such as 'Empower', and a [[happy path]] with no [[empty state]] or error state designed. [s3][s4]",
+        "Crafted interfaces fix one value per axis (radius, shadow, type, spacing) as a [[design token]] and apply it everywhere. [s3][s5]"
+       ]
+      },
+      {
+       "kind": "why",
+       "head": "Why the evidence is opinion, not study",
+       "bullets": [
+        "Most sources are blogs and vendor posts. One academic piece is qualitative: it reviews 63 sources and one author's week of builds, and measures no homogeneity. [s1]",
+        "No study found tests whether people can tell generated UIs from human-made ones, or which cues they use.",
+        "Older studies on first impressions of visual complexity exist but do not test generated pages."
+       ]
+      },
+      {
+       "kind": "wisker",
+       "head": "Applying the checklist to our own pages",
+       "bullets": [
+        "Our internal tools carry some tells: card grids, rounded boxes, and accent colour used for several jobs.",
+        "A tell is a default we did not choose. Check each against a written decision for the telemetry library, the belief-curve tool, the jar game and the AI readiness check.",
+        "Show-don't-tell is the practical fix for the copy and layout tells: replace a feature sentence with the thing working.",
+        "Because buyers' choices are our signal, a page that reads as generic may lower trust before they act."
+       ]
+      },
+      {
+       "kind": "design",
+       "head": "Three cheap studies we could run",
+       "bullets": [
+        "Forced choice: show pairs of pages, one generated and one human-made, ask which is which and why; test accuracy against 50%.",
+        "Cue ablation: remove one tell at a time and rate 'looks crafted' and 'would trust'.",
+        "Buyer test: serve a version with the tells and one without to prospects, and compare dwell, depth and stated trust.",
+        "Meanwhile, write the design decisions once in a shared file and apply them to every page."
+       ]
+      },
+      {
+       "kind": "trap",
+       "head": "Why the tells are weak and shifting",
+       "bullets": [
+        "A tell list is a snapshot: models and fashions change, so today's tell may be tomorrow's craft. [s1][s2]",
+        "A carefully made interface can share every tell on the list, since conventions are conventions for a reason.",
+        "The tells are not measured as causing distrust. Treat them as hypotheses until the cue-ablation study says otherwise."
+       ]
+      }
+     ],
+     "terms": {
+      "vibe coding": "Building software by describing it to an AI and accepting what it produces with little review. Example: asking for 'a landing page for a SaaS' and shipping the first result. The term here refers to the look that results.",
+      "distributional convergence": "The tendency of a generative model to produce the most typical output from what it learned. Example: every landing page ends up with the same hero and three cards. The sources use it to explain why generated interfaces look alike.",
+      "happy path": "The ideal route through a product where everything goes right. Example: a sign-up that works the first time. Generated demos often design only this.",
+      "empty state": "What a screen shows when there is nothing yet to display. Example: a dashboard with no data and one clear next step. Crafted interfaces design these.",
+      "design token": "A named design value used everywhere, such as one corner radius or one accent colour. Example: radius-md = 8 px. It stops each screen picking its own."
+     },
+     "check": {
+      "q": "Which finding best describes the evidence that generated-UI tells exist?",
+      "options": [
+       "Large controlled studies confirm them",
+       "Practitioner opinion and one qualitative review, with no detection study found",
+       "Eye-tracking proves each one"
+      ],
+      "answer": 1,
+      "why": "The research note found blogs, vendor writing and a qualitative review; no study of whether people can detect them."
+     },
+     "next": [
+      "motion-with-origin",
+      "explorable-explanations"
+     ],
+     "prereq": [
+      "cognitive-load"
+     ],
+     "sources": [
+      {
+       "id": "s1",
+       "label": "Interrogating design homogenization in web vibe coding. arXiv 2603.13036 (2026).",
+       "url": "https://arxiv.org/html/2603.13036v1"
+      },
+      {
+       "id": "s2",
+       "label": "Superdesign. Why AI Design Looks Generic (June 2026).",
+       "url": "https://superdesign.dev/blog/why-ai-design-looks-generic"
+      },
+      {
+       "id": "s3",
+       "label": "kiwibreaksme. Why AI-generated UIs look off, and the one principle that fixes it. dev.to.",
+       "url": "https://dev.to/kiwibreaksme/why-ai-generated-uis-look-off-and-the-one-principle-that-fixes-it-4j20"
+      },
+      {
+       "id": "s4",
+       "label": "Canatselis, K. (2026). Spot the slop: a UI designer's guide to fixing AI defaults.",
+       "url": "https://world.hey.com/kostac/spot-the-slop-a-ui-designer-s-guide-to-fixing-ai-defaults-4c448c9c"
+      },
+      {
+       "id": "s5",
+       "label": "codemyspec. How to keep your website from looking like every other vibe coded website.",
+       "url": "https://codemyspec.com/blog/vibe-coded-websites-look-the-same"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
