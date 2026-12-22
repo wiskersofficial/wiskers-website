@@ -44,6 +44,44 @@
          "text": "A question's [[difficulty]] is the ability level at which a person has a **50% chance** of getting it right. Ability and difficulty sit on one scale, so you can compare them directly: a person above the difficulty is more likely right than wrong. [s1]",
          "example": "**Why?** What does a question's difficulty number tell us about a particular person?\nContract clause difficulty = 1.5. A person with ability 1.5 gets it right half the time. A person at 2.5 gets it right more often than not. A person at 0.5 gets it wrong more often than not.\n**What it shows:** Comparing ability with difficulty shows whether someone is more likely to succeed or fail, which lets you match questions to people."
         }
+       ],
+       "quiz": [
+        {
+         "q": "What does item response theory put on the same ruler?",
+         "options": [
+          "How hard a question is and how able a person is",
+          "How long someone took and what they scored",
+          "How many people and how many questions"
+         ],
+         "answer": 0,
+         "b": -1.5,
+         "a": 1.2,
+         "why": "Every question and every person gets a place on one scale."
+        },
+        {
+         "q": "Ana gets an easy and a hard question right. Ben gets only the easy one. Where does Ben sit?",
+         "options": [
+          "Below both questions",
+          "Between the easy and the hard question",
+          "Above both questions"
+         ],
+         "answer": 1,
+         "b": 0,
+         "a": 1.2,
+         "why": "He clears the low bar and misses the high one."
+        },
+        {
+         "q": "A question has difficulty 1.5. What about someone with ability 2.5?",
+         "options": [
+          "They are certain to get it right",
+          "They have exactly an even chance",
+          "They are more likely to get it right than wrong"
+         ],
+         "answer": 2,
+         "b": 1,
+         "a": 1.2,
+         "why": "Above the difficulty means better than even, never certain."
+        }
        ]
       },
       {
@@ -66,6 +104,44 @@
          "label": "Steepness",
          "text": "Some questions split people more cleanly than others. A steeper curve (higher [[discrimination]]) means the question divides people sharply around its difficulty. A shallow curve means even a right answer says little.",
          "example": "**Why?** Do two equally hard questions separate people equally well?\nSteep question: people just below the bar score 20%, just above 80%. Shallow question: 45% against 55%. Same difficulty, very different sorting power.\n**What it shows:** The steep question tells the two groups apart far better, so it is worth more when you only have room for a few questions."
+        }
+       ],
+       "quiz": [
+        {
+         "q": "Which question tells you most about who is stronger?",
+         "options": [
+          "One everyone gets right",
+          "One that splits the group",
+          "One nobody gets right"
+         ],
+         "answer": 1,
+         "b": -1,
+         "a": 1.2,
+         "why": "If everyone gives the same answer, you learn nothing about who differs."
+        },
+        {
+         "q": "A very strong person gets a very easy question right. How far does your estimate move?",
+         "options": [
+          "Very little",
+          "A long way up",
+          "A long way down"
+         ],
+         "answer": 0,
+         "b": 0,
+         "a": 1.2,
+         "why": "Almost everyone would get it right, so it says little."
+        },
+        {
+         "q": "You think someone is about average. Which question should come next?",
+         "options": [
+          "The hardest one you have",
+          "The easiest one you have",
+          "One about average in difficulty"
+         ],
+         "answer": 2,
+         "b": 1,
+         "a": 1.2,
+         "why": "A question near their level is the one whose answer is least predictable."
         }
        ]
       },
@@ -95,6 +171,44 @@
          "text": "Ability and difficulty are measured in [[logit]] units. A logit is a step on the scale of [[odds]], so a gap of 1 always means the same shift in the odds, wherever on the scale you are.",
          "example": "**Why?** What does each extra step of gap between person and question do to the odds?\nOdds of a right answer at a gap of +1: e¹ = 2.72 to 1 (that is 73%). At a gap of +2: e² = 7.39 to 1 (88%).\n**What it shows:** Each step of one multiplies the odds by the same amount, so a gap means the same thing anywhere on the scale.",
          "formula": "<i>P</i>(right) = 1 / (1 + <i>e</i><sup>−<i>a</i>(<i>θ</i> − <i>b</i>))"
+        }
+       ],
+       "quiz": [
+        {
+         "q": "Ability is 2 and difficulty is 0.5. What is the gap?",
+         "options": [
+          "1.5",
+          "2.5",
+          "Minus 1.5"
+         ],
+         "answer": 0,
+         "b": -1,
+         "a": 1.2,
+         "why": "Ability minus difficulty: 2 minus 0.5."
+        },
+        {
+         "q": "The gap is zero. What is the chance of a right answer?",
+         "options": [
+          "0%",
+          "50%",
+          "100%"
+         ],
+         "answer": 1,
+         "b": 0,
+         "a": 1.2,
+         "why": "Level with the question is an even chance."
+        },
+        {
+         "q": "With steepness 2 and a gap of 1, the chance is closest to",
+         "options": [
+          "0.73",
+          "0.95",
+          "0.88"
+         ],
+         "answer": 2,
+         "b": 1.5,
+         "a": 1.2,
+         "why": "1 / (1 + e⁻²) = 1 / 1.135, about 0.88."
         }
        ]
       },
@@ -131,7 +245,45 @@
           "example": "**Why?** What values does this fixed number give when the curve is worked out?\ne⁻¹ = 0.37 and e¹ = 2.72.\n**What it shows:** These are the building blocks of the curve: a negative power gives a small number and a positive one a larger number."
          }
         ]
-       }
+       },
+       "quiz": [
+        {
+         "q": "What does P(right) tell you?",
+         "options": [
+          "How many questions someone got right",
+          "The chance this person gets this question right",
+          "How hard the question is"
+         ],
+         "answer": 1,
+         "b": -1,
+         "a": 1.2,
+         "why": "It is one person and one question, from 0 to 1."
+        },
+        {
+         "q": "Which symbol sets how steep the curve is?",
+         "options": [
+          "a",
+          "b",
+          "θ"
+         ],
+         "answer": 0,
+         "b": 0,
+         "a": 1.2,
+         "why": "a is discrimination; b is difficulty; θ is ability."
+        },
+        {
+         "q": "Someone's ability is below the question's difficulty. What follows?",
+         "options": [
+          "The gap is positive and the chance is above 50%",
+          "The gap is zero and the chance is 50%",
+          "The gap is negative and the chance is below 50%"
+         ],
+         "answer": 2,
+         "b": 1,
+         "a": 1.2,
+         "why": "Ability minus difficulty is below zero."
+        }
+       ]
       },
       {
        "id": "wisker",
@@ -148,6 +300,44 @@
          "label": "What IRT adds",
          "text": "IRT would say the contract clause task is **hard and sharp**: only strong people sort it right, and it separates people well. The meeting summary task is easy and tells you little, because nearly everyone gets it right. A score then means 'got the hard ones right', not just '6 out of 8'.",
          "example": "**Why?** Who should rank higher when the totals are equal but the tasks solved differ?\nOn that view Alex, who got the hard clause right, is placed above Sam, even though both scored 6 out of 8."
+        }
+       ],
+       "quiz": [
+        {
+         "q": "Why not score the task sort by counting correct piles alone?",
+         "options": [
+          "Counting takes too long",
+          "Some tasks are much harder to sort well and say more",
+          "People dislike seeing a number"
+         ],
+         "answer": 1,
+         "b": -1,
+         "a": 1.2,
+         "why": "A flat count treats every task as equally telling."
+        },
+        {
+         "q": "Nearly everyone sorts the meeting summary correctly. What does getting it right tell you?",
+         "options": [
+          "Very little",
+          "That the person is an expert",
+          "That the task was hard"
+         ],
+         "answer": 0,
+         "b": 0,
+         "a": 1.2,
+         "why": "An easy task barely separates people."
+        },
+        {
+         "q": "Two people each get 6 of 8. Can item response theory score them differently?",
+         "options": [
+          "No, 6 of 8 is always the same",
+          "Only if one was faster",
+          "Yes, if they got different tasks right"
+         ],
+         "answer": 2,
+         "b": 1,
+         "a": 1.2,
+         "why": "Tasks differ in difficulty and sharpness, so which ones you got matters."
         }
        ]
       },
@@ -166,6 +356,44 @@
          "label": "What to log",
          "text": "Log every pick per task, not just the total, so each task's difficulty can be estimated later from real answers.",
          "example": "Store 'task 3: AI drafts, I check' for each person, not 'score: 6'. With the totals alone you can never work out which tasks were hard."
+        }
+       ],
+       "quiz": [
+        {
+         "q": "Why mix easy, middling and hard tasks?",
+         "options": [
+          "So every ability level falls where the test can see it",
+          "So the wisker takes longer",
+          "So everyone scores about half"
+         ],
+         "answer": 0,
+         "b": -1,
+         "a": 1.2,
+         "why": "The test can only place people near the questions it asks."
+        },
+        {
+         "q": "Every task is very easy. What happens to your strongest people?",
+         "options": [
+          "They are told apart more finely",
+          "They all top out and look the same",
+          "Their scores go down"
+         ],
+         "answer": 1,
+         "b": 0,
+         "a": 1.2,
+         "why": "They hit the ceiling."
+        },
+        {
+         "q": "What should you log so difficulty can be estimated later?",
+         "options": [
+          "Only each person's total",
+          "Only time on the page",
+          "Every pick on every task"
+         ],
+         "answer": 2,
+         "b": 0.8,
+         "a": 1.2,
+         "why": "A total throws away which tasks were missed."
         }
        ]
       },
@@ -188,6 +416,44 @@
           "target": "check",
           "text": "Now try the question on your screen, in the box at the bottom of the page. Pick an answer, then say how sure you are."
          }
+        }
+       ],
+       "quiz": [
+        {
+         "q": "Roughly how many people per question does fitting these curves properly need?",
+         "options": [
+          "About ten",
+          "Hundreds",
+          "About thirty"
+         ],
+         "answer": 1,
+         "b": -0.5,
+         "a": 1.2,
+         "why": "A handful cannot pin down difficulty or steepness."
+        },
+        {
+         "q": "With 12 people, one more right answer moves a task's share right by about",
+         "options": [
+          "8 points",
+          "0.25 points",
+          "50 points"
+         ],
+         "answer": 0,
+         "b": 0.5,
+         "a": 1.2,
+         "why": "One in twelve is 8.3%."
+        },
+        {
+         "q": "You only have a few answers so far. What should you do?",
+         "options": [
+          "Publish exact difficulties anyway",
+          "Drop the questions",
+          "Use the share who got each right and call it rough"
+         ],
+         "answer": 2,
+         "b": 1,
+         "a": 1.2,
+         "why": "A rough figure is fine if you say it is rough."
         }
        ]
       }
@@ -260,7 +526,8 @@
        "design": "Then choose questions across a range of difficulty, so every ability level gets tested.",
        "trap": "Finally, check you have enough answers before trusting any estimated difficulty."
       }
-     }
+     },
+     "use": "In our telemetry today: the quizzes under each box on this page use it to estimate your ability. The question difficulties are set by hand until enough people have answered."
     },
     {
      "id": "beta-binomial",
