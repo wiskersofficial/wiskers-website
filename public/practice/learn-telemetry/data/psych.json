@@ -28,17 +28,17 @@
         {
          "label": "In plain words",
          "text": "Ask a friend if they would pay £10 for a gadget and they say yes. Put the gadget in front of them with a real £10 price and they hesitate. **What people actually choose** tells you more than what they say they would choose.",
-         "example": "**Why:** We are testing whether what buyers say they will do matches what they do when the choice is real.\nYou ask 100 buyers: 'Would you open the pricing card?' 80 say yes. In the live ad, 35 open it. The 80 was talk. The 35 was a choice.\n**What it shows:** Far fewer opened the card than said they would, so planning around the spoken answer would badly overestimate real interest."
+         "example": "**Why?** We are testing whether what buyers say they will do matches what they do when the choice is real.\nYou ask 100 buyers: 'Would you open the pricing card?' 80 say yes. In the live ad, 35 open it. The 80 was talk. The 35 was a choice.\n**What it shows:** Far fewer opened the card than said they would, so planning around the spoken answer would badly overestimate real interest."
         },
         {
          "label": "Connected",
          "text": "**Stated** preference is what someone says they would do. [[Revealed preference]] is what they actually pick when the choice costs them something. The gap usually runs one way: people overstate. A [[meta-analysis]] of 28 studies (one study that pools many) found the [[median]] stated value was about 1.35 times the real one. [s1]",
-         "example": "**Why:** We are measuring how far people's stated price overshoots what is really paid.\nPeople say they would pay £13.50. The real figure is £10. 13.50 ÷ 10 = 1.35, so the claim is 35% too high.\n**What it shows:** Claims run well above reality, so a price or forecast built on what people say would be too hopeful."
+         "example": "**Why?** We are measuring how far people's stated price overshoots what is really paid.\nPeople say they would pay £13.50. The real figure is £10. 13.50 ÷ 10 = 1.35, so the claim is 35% too high.\n**What it shows:** Claims run well above reality, so a price or forecast built on what people say would be too hopeful."
         },
         {
          "label": "Intentions too",
          "text": "The same gap shows up for plans. Across 47 experiments, a change of 0.66 [[standard deviation]]s in [[intention]] (a typical step away from average) produced only 0.36 in behaviour. [s2]",
-         "example": "**Why:** We are asking how much of a change in what people plan turns into a change in what they do.\n0.36 ÷ 0.66 is about 0.55. Push someone's intention up by a lot and their behaviour moves by only about half as much.\n**What it shows:** Only about half carries through, so winning stronger intentions is no promise of matching action."
+         "example": "**Why?** We are asking how much of a change in what people plan turns into a change in what they do.\n0.36 ÷ 0.66 is about 0.55. Push someone's intention up by a lot and their behaviour moves by only about half as much.\n**What it shows:** Only about half carries through, so winning stronger intentions is no promise of matching action."
         }
        ]
       },
@@ -53,17 +53,17 @@
          {
           "t": "stated value",
           "plain": "What people said they would pay or do when asked an imaginary question.",
-          "example": "**Why:** This is the first number in the ratio: what people claimed, before we check it against reality.\nSay £13.50.\n**What it shows:** On its own it tells us little. It only becomes useful once set beside what people really paid."
+          "example": "**Why?** This is the first number in the ratio: what people claimed, before we check it against reality.\nSay £13.50.\n**What it shows:** On its own it tells us little. It only becomes useful once set beside what people really paid."
          },
          {
           "t": "real value",
           "plain": "What the same kind of people actually paid or did when it was real.",
-          "example": "**Why:** This is the second number in the ratio: what was really paid, the yardstick for the claim.\nSay £10.\n**What it shows:** It anchors the comparison, showing whether the earlier claim was too high, too low or about right."
+          "example": "**Why?** This is the second number in the ratio: what was really paid, the yardstick for the claim.\nSay £10.\n**What it shows:** It anchors the comparison, showing whether the earlier claim was too high, too low or about right."
          },
          {
           "t": "ratio",
           "plain": "Above 1 means people overstated. 1.00 means they were honest. The meta-analysis median was about 1.35. [s1]",
-          "example": "**Why:** We are asking how many times bigger the claimed price is than the real one.\n13.50 ÷ 10 = 1.35.\n**What it shows:** The answer is above one, so people overstated. A stated price should be marked down before you rely on it.",
+          "example": "**Why?** We are asking how many times bigger the claimed price is than the real one.\n13.50 ÷ 10 = 1.35.\n**What it shows:** The answer is above one, so people overstated. A stated price should be marked down before you rely on it.",
           "more": {
            "t": "median",
            "plain": "The middle ratio when you line all of them up smallest to largest. One huge outlier cannot drag it far."
@@ -81,7 +81,7 @@
         {
          "label": "The pile of ratios",
          "text": "The meta-analysis drew on 83 observations of hypothetical against actual value. Each gave one ratio. Most were modest, a few were enormous. The result is [[skewed]]: a long tail on one side. [s1]",
-         "example": "**Why:** We are testing which summary describes a typical ratio when one value is far larger than the rest.\nFive ratios: 1.0, 1.1, 1.2, 1.3, 6.0. The average is (1.0 + 1.1 + 1.2 + 1.3 + 6.0) ÷ 5 = 10.6 ÷ 5 = 2.12. The median, the middle one, is 1.2.\n**What it shows:** One extreme value drags the average well above most of the pile. The median stays with the typical case."
+         "example": "**Why?** We are testing which summary describes a typical ratio when one value is far larger than the rest.\nFive ratios: 1.0, 1.1, 1.2, 1.3, 6.0. The average is (1.0 + 1.1 + 1.2 + 1.3 + 6.0) ÷ 5 = 10.6 ÷ 5 = 2.12. The median, the middle one, is 1.2.\n**What it shows:** One extreme value drags the average well above most of the pile. The median stays with the typical case."
         },
         {
          "label": "Pick the median",
@@ -143,7 +143,7 @@
         {
          "label": "2 · Log choices",
          "text": "Record the order and what was left closed, not a star rating.",
-         "example": "**Why:** We are deciding what to record so that skipped cards count as information too.\nLog: Pricing, Security, Integrations opened; Team, Roadmap, Support never opened.\n**What it shows:** The log keeps order and omissions, so you can see what a buyer passed over, which a star rating would miss."
+         "example": "**Why?** We are deciding what to record so that skipped cards count as information too.\nLog: Pricing, Security, Integrations opened; Team, Roadmap, Support never opened.\n**What it shows:** The log keeps order and omissions, so you can see what a buyer passed over, which a star rating would miss."
         },
         {
          "label": "3 · Compare with talk",
@@ -174,7 +174,7 @@
         {
          "label": "One click is not a preference",
          "text": "A choice can reflect layout, card order or a rushed moment as much as a preference. Read patterns across many choices, not one click.",
-         "example": "**Why:** We are checking whether a popular card is popular for what it says or for where it sits.\nA card in the top left gets opened by 60% of buyers whatever it says. That is layout, not liking."
+         "example": "**Why?** We are checking whether a popular card is popular for what it says or for where it sits.\nA card in the top left gets opened by 60% of buyers whatever it says. That is layout, not liking."
         }
        ]
       }
@@ -298,7 +298,7 @@
         {
          "label": "1 · Sort the tasks",
          "text": "In the AI readiness check the person sorts 8 sprint tasks into 'hand it to AI', 'AI drafts, I check' or 'keep it human'.",
-         "example": "**Why:** We are looking at what each person does with the same task, not what they say about AI.\nTask 'write release notes': one person picks 'AI drafts, I check', another picks 'hand it to AI'.\n**What it shows:** The two choices reveal different levels of trust in AI for the same work, which shows who keeps a check on it."
+         "example": "**Why?** We are looking at what each person does with the same task, not what they say about AI.\nTask 'write release notes': one person picks 'AI drafts, I check', another picks 'hand it to AI'.\n**What it shows:** The two choices reveal different levels of trust in AI for the same work, which shows who keeps a check on it."
         },
         {
          "label": "2 · Judge a flawed draft",
@@ -320,7 +320,7 @@
         {
          "label": "1 · Ask what they did",
          "text": "Ask 'what did you do?' right after the action, while it is fresh.",
-         "example": "**Why:** We want an account of behaviour that relies as little as possible on memory or guessed reasons.\nAfter the sort: 'Which task did you hand to AI first?'\n**What it shows:** Asking about a fresh action gets a plain fact you can check against the log, rather than a story about motives."
+         "example": "**Why?** We want an account of behaviour that relies as little as possible on memory or guessed reasons.\nAfter the sort: 'Which task did you hand to AI first?'\n**What it shows:** Asking about a fresh action gets a plain fact you can check against the log, rather than a story about motives."
         },
         {
          "label": "2 · Ask what they would do",
@@ -494,7 +494,7 @@
         {
          "label": "3 · Run two framings",
          "text": "Run two framings and compare behaviour to see how much the framing moves it.",
-         "example": "**Why:** We are testing whether the wording of the heading alone changes how much people explore.\nHalf see 'Quick check', half see 'Have a look around'. Compare average cards opened.\n**What it shows:** Any clear gap between the two groups comes from the framing, so you learn how far it colours your results."
+         "example": "**Why?** We are testing whether the wording of the heading alone changes how much people explore.\nHalf see 'Quick check', half see 'Have a look around'. Compare average cards opened.\n**What it shows:** Any clear gap between the two groups comes from the framing, so you learn how far it colours your results."
         }
        ]
       },
@@ -507,7 +507,7 @@
         {
          "label": "What the review covered",
          "text": "A 2014 [[systematic review]] (a structured search that gathers every study it can find) found 19 studies: eight [[randomised trial]]s, five [[quasi-experimental]] studies and six [[observational]] evaluations. [s2]",
-         "example": "**Why:** We are checking how much of the evidence for this effect comes from the most trustworthy kind of study.\n8 + 5 + 6 = 19. Only 8 of those 19 were randomised, the strongest design.\n**What it shows:** Fewer than half were randomised, so treat the effect as plausible but not firmly settled."
+         "example": "**Why?** We are checking how much of the evidence for this effect comes from the most trustworthy kind of study.\n8 + 5 + 6 = 19. Only 8 of those 19 were randomised, the strongest design.\n**What it shows:** Fewer than half were randomised, so treat the effect as plausible but not firmly settled."
         },
         {
          "label": "What it found",
@@ -608,7 +608,7 @@
         {
          "label": "The numbers",
          "text": "[[Test-retest reliability]] for the classic [[Stroop]] and [[flanker]] difference scores was roughly .40 to .66. That is below the .75 usually called good. [s1]",
-         "example": "**Why:** We are asking how far a gap between two people's scores can be trusted to appear again.\nAt .50, about half of the differences you see between people is stable and half is noise.\n**What it shows:** Half the apparent difference is luck, so ranking individuals on such a score could easily put them in the wrong order."
+         "example": "**Why?** We are asking how far a gap between two people's scores can be trusted to appear again.\nAt .50, about half of the differences you see between people is stable and half is noise.\n**What it shows:** Half the apparent difference is luck, so ranking individuals on such a score could easily put them in the wrong order."
         }
        ]
       },
@@ -623,12 +623,12 @@
          {
           "t": "between-person variance",
           "plain": "How spread out people really are from each other. This is the part you want.",
-          "example": "**Why:** This is the part of the score spread that comes from real differences between people.\nIf people truly differ a lot, this is big.\n**What it shows:** The bigger it is compared with the noise, the more safely a score tells one person from another."
+          "example": "**Why?** This is the part of the score spread that comes from real differences between people.\nIf people truly differ a lot, this is big.\n**What it shows:** The bigger it is compared with the noise, the more safely a score tells one person from another."
          },
          {
           "t": "noise variance",
           "plain": "How much one person's score wobbles from day to day by luck. This is the part you do not want.",
-          "example": "**Why:** This is the part of the score spread that comes from luck within one person.\nSame person, two weeks apart, different score.\n**What it shows:** If one person's score moves this much on its own, a gap between two people may mean nothing.",
+          "example": "**Why?** This is the part of the score spread that comes from luck within one person.\nSame person, two weeks apart, different score.\n**What it shows:** If one person's score moves this much on its own, a gap between two people may mean nothing.",
           "more": {
            "t": "variance",
            "plain": "A number for how spread out a set of scores is. Bigger means more spread."
@@ -637,7 +637,7 @@
          {
           "t": "reliability",
           "plain": "The share of the spread that is real. Near 1 means scores repeat. Near 0 means mostly luck.",
-          "example": "**Why:** We are testing how the size of real differences, compared with luck, decides whether a score repeats.\n4 ÷ (4 + 4) = 0.50. With 9 and 1: 9 ÷ (9 + 1) = 0.90.\n**What it shows:** More real difference against less noise gives a far steadier score, which is what you need before judging individuals."
+          "example": "**Why?** We are testing how the size of real differences, compared with luck, decides whether a score repeats.\n4 ÷ (4 + 4) = 0.50. With 9 and 1: 9 ÷ (9 + 1) = 0.90.\n**What it shows:** More real difference against less noise gives a far steadier score, which is what you need before judging individuals."
          }
         ]
        }
@@ -651,7 +651,7 @@
         {
          "label": "Built to look alike",
          "text": "A good group experiment is built so everyone responds alike. That shrinks the spread between people.",
-         "example": "**Why:** We are asking what happens to ranking when everyone behaves almost the same.\nA race where everyone finishes within 0.1 seconds: any ranking is mostly luck."
+         "example": "**Why?** We are asking what happens to ranking when everyone behaves almost the same.\nA race where everyone finishes within 0.1 seconds: any ranking is mostly luck."
         },
         {
          "label": "What a personal score needs",
@@ -668,7 +668,7 @@
         {
          "label": "1 · Test it twice",
          "text": "In the AI readiness check, a person might get a '[[confirmation bias]] score' of 0.62. Before showing it, have 30 people take the check twice, a week apart, and compare their two scores.",
-         "example": "**Why:** We are testing whether a personal score stays put when the same person takes the check again.\nMaya scores 0.62, then 0.31. If many people move like that, the number is not a measure of Maya."
+         "example": "**Why?** We are testing whether a personal score stays put when the same person takes the check again.\nMaya scores 0.62, then 0.31. If many people move like that, the number is not a measure of Maya."
         },
         {
          "label": "2 · If it fails",
@@ -677,7 +677,7 @@
         {
          "label": "3 · Difference scores",
          "text": "Any [[difference score]] (one condition minus another) is especially noisy, and dwell-time and path measures need the same test: a neat number is not a measure until it has been repeated.",
-         "example": "**Why:** We are testing whether a difference between slow and fast trials holds up a week later.\nSlow trials 820 ms, fast trials 790 ms: score 30. A week later 805 and 795: score 10. Same person.\n**What it shows:** Small wobbles in each timing shrink the difference sharply, so it is too unsteady to describe this person."
+         "example": "**Why?** We are testing whether a difference between slow and fast trials holds up a week later.\nSlow trials 820 ms, fast trials 790 ms: score 30. A week later 805 and 795: score 10. Same person.\n**What it shows:** Small wobbles in each timing shrink the difference sharply, so it is too unsteady to describe this person."
         }
        ]
       },
@@ -710,7 +710,7 @@
         {
          "label": "Looks exact, is noise",
          "text": "A score can look precise and still be mostly noise at the person level. [s1]",
-         "example": "**Why:** We are asking whether extra decimal places mean a score is any more trustworthy.\nA result of 0.62 to two decimals looks exact. If a week later it is 0.31, those decimals were decoration."
+         "example": "**Why?** We are asking whether extra decimal places mean a score is any more trustworthy.\nA result of 0.62 to two decimals looks exact. If a week later it is 0.31, those decimals were decoration."
         },
         {
          "label": "Seven tasks, three studies",
@@ -850,7 +850,7 @@
         {
          "label": "In plain words",
          "text": "A product card says 'cut onboarding time' but keeps the method in a closed box. Whether a buyer opens it, and how fast, shows **real interest**.",
-         "example": "**Why:** We are testing whether opening a hidden box separates interested buyers from the rest.\nCard: 'Cut onboarding time'. Box: 'See how'. Buyer A opens it in 2 seconds. Buyer B never does. Same ad, two levels of interest."
+         "example": "**Why?** We are testing whether opening a hidden box separates interested buyers from the rest.\nCard: 'Cut onboarding time'. Box: 'See how'. Buyer A opens it in 2 seconds. Buyer B never does. Same ad, two levels of interest."
         },
         {
          "label": "Why a full card tells us nothing",
@@ -873,7 +873,7 @@
         {
          "label": "1 · Show one concrete fact",
          "text": "Reveal one concrete fact so the gap is felt. Keep the rest hidden.",
-         "example": "**Why:** We are choosing what to show and what to hide so that a buyer feels there is something to learn.\n'Onboarding cut from 6 weeks to 3.' The result is visible. How we did it is not.\n**What it shows:** The result makes the buyer want the method, so opening the box becomes a sign of real interest."
+         "example": "**Why?** We are choosing what to show and what to hide so that a buyer feels there is something to learn.\n'Onboarding cut from 6 weeks to 3.' The result is visible. How we did it is not.\n**What it shows:** The result makes the buyer want the method, so opening the box becomes a sign of real interest."
         },
         {
          "label": "2 · Make opening optional and cheap",
@@ -883,7 +883,7 @@
         {
          "label": "3 · Log it",
          "text": "Log opens and time to open as the signal.",
-         "example": "**Why:** We are deciding what to measure so that we capture how strong the curiosity was, not only whether it appeared.\nPer buyer: opened yes or no, and seconds from the card appearing to the tap. 2 seconds and 40 seconds are different stories.\n**What it shows:** A quick tap suggests a stronger pull than a slow one, so timing can help you tell keen buyers from mildly curious ones."
+         "example": "**Why?** We are deciding what to measure so that we capture how strong the curiosity was, not only whether it appeared.\nPer buyer: opened yes or no, and seconds from the card appearing to the tap. 2 seconds and 40 seconds are different stories.\n**What it shows:** A quick tap suggests a stronger pull than a slow one, so timing can help you tell keen buyers from mildly curious ones."
         }
        ]
       },
@@ -1192,7 +1192,7 @@
         {
          "label": "3 · The maths cousin",
          "text": "The mathematical cousin of this is the [[marginal value theorem]], covered in the foraging maths concept. It gives a rule for when to leave a patch: leave when your current rate of gain falls to the average rate you could get elsewhere.",
-         "example": "**Why:** We are testing when it pays to stop searching one place and move to another.\nBerries come at 2 a minute here, and the average elsewhere is 3 a minute. Time to move.\n**What it shows:** The current spot now gives less than you would get elsewhere, so staying wastes time. Readers may leave a box for the same reason."
+         "example": "**Why?** We are testing when it pays to stop searching one place and move to another.\nBerries come at 2 a minute here, and the average elsewhere is 3 a minute. Time to move.\n**What it shows:** The current spot now gives less than you would get elsewhere, so staying wastes time. Readers may leave a box for the same reason."
         }
        ]
       },
@@ -1205,7 +1205,7 @@
         {
          "label": "In plain words",
          "text": "In a wisker with a map of eight boxes, the order someone opens them shows what they thought was worth opening first.",
-         "example": "**Why:** We are reading the order of opening to see which promises drew this person first.\nOpened in order: Pricing, Security, Integrations. Never opened: 'Extras'.\n**What it shows:** Early choices suggest what matters most to them, while an unopened box suggests its label offered too little."
+         "example": "**Why?** We are reading the order of opening to see which promises drew this person first.\nOpened in order: Pricing, Security, Integrations. Never opened: 'Extras'.\n**What it shows:** Early choices suggest what matters most to them, while an unopened box suggests its label offered too little."
         },
         {
          "label": "The trail",
@@ -1215,7 +1215,7 @@
         {
          "label": "Stay times",
          "text": "Time in each box, and when they move on, show how they valued what they found.",
-         "example": "**Why:** We are comparing time spent in two boxes to judge which one gave the person more value.\n40 seconds in Security and 5 in Integrations: Security paid off, Integrations did not."
+         "example": "**Why?** We are comparing time spent in two boxes to judge which one gave the person more value.\n40 seconds in Security and 5 in Integrations: Security paid off, Integrations did not."
         }
        ]
       },
@@ -1370,7 +1370,7 @@
         {
          "label": "The takeaway",
          "text": "So 'long' only means something relative to the content. Compare like with like: the same box, different people.",
-         "example": "**Why:** We are asking whether a stay is long compared with other people reading the same box.\nTypical time in the Pricing box is 12 seconds. Someone at 40 seconds stands out for that box, whatever the other boxes show.\n**What it shows:** This person stayed far longer than usual, which is worth a closer look, though time alone does not say why."
+         "example": "**Why?** We are asking whether a stay is long compared with other people reading the same box.\nTypical time in the Pricing box is 12 seconds. Someone at 40 seconds stands out for that box, whatever the other boxes show.\n**What it shows:** This person stayed far longer than usual, which is worth a closer look, though time alone does not say why."
         }
        ]
       },
@@ -1406,12 +1406,12 @@
         {
          "label": "2 · Set 'long' per box",
          "text": "Set the 'long' [[threshold]] per box from how long the content takes to read.",
-         "example": "**Why:** We are working out how long each piece takes to read, so we know what counts as a long stay.\nAt about 200 words a minute, a 20 word hint takes 20 / 200 = 0.1 minutes, or 6 seconds. So 30 seconds is long. A 200 word explainer takes 60 seconds, so 30 seconds is short.\n**What it shows:** The same stay is long for a short hint and short for a long explainer, so each box needs its own threshold."
+         "example": "**Why?** We are working out how long each piece takes to read, so we know what counts as a long stay.\nAt about 200 words a minute, a 20 word hint takes 20 / 200 = 0.1 minutes, or 6 seconds. So 30 seconds is long. A 200 word explainer takes 60 seconds, so 30 seconds is short.\n**What it shows:** The same stay is long for a short hint and short for a long explainer, so each box needs its own threshold."
         },
         {
          "label": "3 · Compare within the box",
          "text": "Compare dwell within a box across people, not across boxes.",
-         "example": "**Why:** We are testing whether a stay is unusual for its own box rather than comparing different boxes.\nHint box: you are at 90s and the typical time is 40s, so long for this box. Pricing at 30s with a typical 30s is ordinary. Do not conclude Hint beats Pricing.\n**What it shows:** Only the hint stay stands out. Raw seconds across boxes mostly reflect what there is to read, not what interests people."
+         "example": "**Why?** We are testing whether a stay is unusual for its own box rather than comparing different boxes.\nHint box: you are at 90s and the typical time is 40s, so long for this box. Pricing at 30s with a typical 30s is ordinary. Do not conclude Hint beats Pricing.\n**What it shows:** Only the hint stay stands out. Raw seconds across boxes mostly reflect what there is to read, not what interests people."
         }
        ]
       },
@@ -1424,7 +1424,7 @@
         {
          "label": "1 · One cut-off for every box",
          "text": "A single time threshold across different boxes confuses length with interest. [s1]",
-         "example": "**Why:** We are testing what goes wrong when one time limit judges both long and short content.\nCut-off 20 seconds. The long box: nobody passes, though everyone is reading. The short box: everyone passes."
+         "example": "**Why?** We are testing what goes wrong when one time limit judges both long and short content.\nCut-off 20 seconds. The long box: nobody passes, though everyone is reading. The short box: everyone passes."
         },
         {
          "label": "2 · Ranking people",
@@ -1520,7 +1520,7 @@
         {
          "label": "What they found",
          "text": "They found a [[mean]] [[effect size]] of virtually zero, but considerable [[variance]] between studies. [s1] On average, more options neither helped nor hurt.",
-         "example": "**Why:** We are asking whether an average of zero means that nothing happened in any study.\nImagine half the studies show harm (-1) and half show help (+1). The average is (-1 + 1) / 2 = 0, yet every study saw a real effect.\n**What it shows:** Real effects in opposite directions can cancel out, so ask when more options hurt, not only whether they do on average."
+         "example": "**Why?** We are asking whether an average of zero means that nothing happened in any study.\nImagine half the studies show harm (-1) and half show help (+1). The average is (-1 + 1) / 2 = 0, yet every study saw a real effect.\n**What it shows:** Real effects in opposite directions can cancel out, so ask when more options hurt, not only whether they do on average."
         }
        ]
       },
@@ -1566,7 +1566,7 @@
         {
          "label": "Two numbers to compare",
          "text": "Time to first open and total cards opened are the two numbers to compare across versions.",
-         "example": "**Why:** We are testing whether showing cards in smaller batches gets buyers to start and explore sooner.\nImagine version A (12 cards): first open at 14 seconds, 1.2 cards opened. Version B (4 then more): first open at 5 seconds, 2.1 cards. B gets people moving.\n**What it shows:** In this imagined case the small batch brings faster starts and more opens, which would favour it over showing everything at once."
+         "example": "**Why?** We are testing whether showing cards in smaller batches gets buyers to start and explore sooner.\nImagine version A (12 cards): first open at 14 seconds, 1.2 cards opened. Version B (4 then more): first open at 5 seconds, 2.1 cards. B gets people moving.\n**What it shows:** In this imagined case the small batch brings faster starts and more opens, which would favour it over showing everything at once."
         }
        ]
       },
@@ -1584,12 +1584,12 @@
         {
          "label": "2 · Compare the numbers",
          "text": "Compare choice rate, time to first choice and completion across versions.",
-         "example": "**Why:** We are testing which version gets a larger share of buyers to choose anything at all.\nChoice rate is buyers who chose at least one, divided by all buyers. Version A: 40 of 100 is 40%. Version B: 52 of 100 is 52%.\n**What it shows:** The second version turns more buyers into choosers, though you still need to know which change caused it."
+         "example": "**Why?** We are testing which version gets a larger share of buyers to choose anything at all.\nChoice rate is buyers who chose at least one, divided by all buyers. Version A: 40 of 100 is 40%. Version B: 52 of 100 is 52%.\n**What it shows:** The second version turns more buyers into choosers, though you still need to know which change caused it."
         },
         {
          "label": "3 · Change one thing",
          "text": "Keep everything else, such as card wording, the same between versions.",
-         "example": "**Why:** We are asking whether the rise in choosers can be put down to the number of cards.\nIf B also has new wording, you cannot say whether the card count or the words moved the 12 points (52% minus 40%)."
+         "example": "**Why?** We are asking whether the rise in choosers can be put down to the number of cards.\nIf B also has new wording, you cannot say whether the card count or the words moved the 12 points (52% minus 40%)."
         }
        ]
       },
@@ -1686,12 +1686,12 @@
         {
          "label": "In plain words",
          "text": "People who score lowest on a test tend to rate themselves well above where they really scored. People who score highest rate themselves a little below. That is the famous finding. [s1]",
-         "example": "**Why:** We are comparing what people scored with what they guessed, at the bottom and top of a quiz.\nImagine a 20 question quiz. A low scorer gets 6 right and guesses 13. A top scorer gets 18 right and guesses 16.\n**What it shows:** The low scorer guesses far too high and the top scorer a little low, so self ratings can mislead most where skill is weakest."
+         "example": "**Why?** We are comparing what people scored with what they guessed, at the bottom and top of a quiz.\nImagine a 20 question quiz. A low scorer gets 6 right and guesses 13. A top scorer gets 18 right and guesses 16.\n**What it shows:** The low scorer guesses far too high and the top scorer a little low, so self ratings can mislead most where skill is weakest."
         },
         {
          "label": "Calibration",
          "text": "[[calibration]] is the broader idea: how well [[confidence]] matches how often you are right.",
-         "example": "**Why:** We are testing whether how sure someone feels matches how often they are actually right.\nSay '90% sure' on 10 answers. If about 9 are right, you are well calibrated. If only 5 are right, you are overconfident."
+         "example": "**Why?** We are testing whether how sure someone feels matches how often they are actually right.\nSay '90% sure' on 10 answers. If about 9 are right, you are well calibrated. If only 5 are right, you are overconfident."
         },
         {
          "label": "Metacognition",
@@ -1732,17 +1732,17 @@
         {
          "label": "1 · Score one answer",
          "text": "Turn confidence into a number from 0 to 1. Outcome is 1 if you were right and 0 if wrong. Square the gap between them. **Lower is better calibrated.**",
-         "example": "**Why:** We are testing how the score treats the same confidence when you turn out right and when wrong.\n90% sure and right: (0.9 - 1)^2 = (-0.1)^2 = 0.01. 90% sure and wrong: (0.9 - 0)^2 = 0.81.\n**What it shows:** A confident miss is punished far more heavily than a confident hit, so bluffing is costly. Low scores are good."
+         "example": "**Why?** We are testing how the score treats the same confidence when you turn out right and when wrong.\n90% sure and right: (0.9 - 1)^2 = (-0.1)^2 = 0.01. 90% sure and wrong: (0.9 - 0)^2 = 0.81.\n**What it shows:** A confident miss is punished far more heavily than a confident hit, so bluffing is costly. Low scores are good."
         },
         {
          "label": "2 · The no-information score",
          "text": "Saying 50% every time gives 0.25 each time, whatever happens. That is the score of someone with no information.",
-         "example": "**Why:** We are finding the score for someone who never leans either way, to use as a yardstick.\nRight: (0.5 - 1)^2 = 0.25. Wrong: (0.5 - 0)^2 = 0.25. Same either way.\n**What it shows:** A fixed half and half guess earns the same whatever happens. A useful judge of their own knowledge should score lower than this."
+         "example": "**Why?** We are finding the score for someone who never leans either way, to use as a yardstick.\nRight: (0.5 - 1)^2 = 0.25. Wrong: (0.5 - 0)^2 = 0.25. Same either way.\n**What it shows:** A fixed half and half guess earns the same whatever happens. A useful judge of their own knowledge should score lower than this."
         },
         {
          "label": "3 · Average over many answers",
          "text": "Add up the score for each answer and divide by how many answers there are. That average is the Brier score.",
-         "example": "**Why:** We are testing whether someone who says they are very sure does better than a person with no information.\n90% sure on 10 answers, right 9 times. Nine scores of 0.01 and one of 0.81: (9 x 0.01 + 1 x 0.81) / 10 = 0.90 / 10 = 0.09. Well under the 0.25 of pure guessing.\n**What it shows:** Their confidence matches their hit rate and the score is far below the guessing mark, so their sureness is worth listening to."
+         "example": "**Why?** We are testing whether someone who says they are very sure does better than a person with no information.\n90% sure on 10 answers, right 9 times. Nine scores of 0.01 and one of 0.81: (9 x 0.01 + 1 x 0.81) / 10 = 0.90 / 10 = 0.09. Well under the 0.25 of pure guessing.\n**What it shows:** Their confidence matches their hit rate and the score is far below the guessing mark, so their sureness is worth listening to."
         }
        ]
       },
@@ -1757,17 +1757,17 @@
          {
           "t": "Σ",
           "plain": "The Greek capital sigma. It means 'add up all of these', one for each answer.",
-          "example": "**Why:** This is the adding up step, which combines the score from every answer before averaging.\nThree scores of 0.01, 0.01 and 0.81 add up to 0.83.\n**What it shows:** The one confident miss makes up nearly all the total, so a single bold error can dominate a short test."
+          "example": "**Why?** This is the adding up step, which combines the score from every answer before averaging.\nThree scores of 0.01, 0.01 and 0.81 add up to 0.83.\n**What it shows:** The one confident miss makes up nearly all the total, so a single bold error can dominate a short test."
          },
          {
           "t": "confidence",
           "plain": "Your stated sureness as a number from 0 to 1. So 90% is 0.9.",
-          "example": "**Why:** We need confidence as a number so that it can be compared with what actually happened.\n'Pretty sure' at 80% is entered as 0.8."
+          "example": "**Why?** We need confidence as a number so that it can be compared with what actually happened.\n'Pretty sure' at 80% is entered as 0.8."
          },
          {
           "t": "outcome",
           "plain": "1 if you were right, 0 if you were wrong.",
-          "example": "**Why:** We turn right and wrong into numbers so they can be set against stated confidence.\nRight answer: 1. Wrong answer: 0.",
+          "example": "**Why?** We turn right and wrong into numbers so they can be set against stated confidence.\nRight answer: 1. Wrong answer: 0.",
           "more": {
            "t": "0 or 1",
            "plain": "Because the outcome is only ever 0 or 1, a confident wrong answer costs far more than a hesitant one: 0.81 against 0.25."
@@ -1790,7 +1790,7 @@
         {
          "label": "What we are asking",
          "text": "The question is less whether they are skilled than whether they know when to check.",
-         "example": "**Why:** We are testing whether stated confidence fits the share of flaws each person actually catches.\nSomeone who catches 5 of 10 flaws and says 50% each time is well calibrated. Someone who catches 5 of 10 and says 90% each time is not."
+         "example": "**Why?** We are testing whether stated confidence fits the share of flaws each person actually catches.\nSomeone who catches 5 of 10 flaws and says 50% each time is well calibrated. Someone who catches 5 of 10 and says 90% each time is not."
         },
         {
          "label": "Who to show feedback to",
@@ -1813,7 +1813,7 @@
         {
          "label": "2 · Score the right thing",
          "text": "Score calibration (does confidence track being right), not 'Dunning-Kruger'.",
-         "example": "**Why:** We are checking whether answers marked very sure are right about that often.\nOf 20 answers marked 90%, 17 were right, which is 85%. Close to 90, so well calibrated.\n**What it shows:** The hit rate falls only slightly short, so this person's confidence is a fair guide to when they can be trusted."
+         "example": "**Why?** We are checking whether answers marked very sure are right about that often.\nOf 20 answers marked 90%, 17 were right, which is 85%. Close to 90, so well calibrated.\n**What it shows:** The hit rate falls only slightly short, so this person's confidence is a fair guide to when they can be trusted."
         },
         {
          "label": "3 · Show it back",
@@ -1958,7 +1958,7 @@
         {
          "label": "A clue from timing",
          "text": "Konovalov and Krajbich use [[response time]] as a clue to how strongly a choice is held. [s2]",
-         "example": "**Why:** We are asking whether timing can separate two people who gave the same answer.\nTwo people pick the same plan. One takes 1.5 seconds and one takes 9. The timing hints which one was surer.\n**What it shows:** The quicker person probably holds the choice more firmly, which the answer alone would never reveal, though one timing is only a hint."
+         "example": "**Why?** We are asking whether timing can separate two people who gave the same answer.\nTwo people pick the same plan. One takes 1.5 seconds and one takes 9. The timing hints which one was surer.\n**What it shows:** The quicker person probably holds the choice more firmly, which the answer alone would never reveal, though one timing is only a hint."
         }
        ]
       },
@@ -1981,7 +1981,7 @@
         {
          "label": "3 · Strength sets the speed",
          "text": "Strong [[preference]]s give a high [[drift rate]], so evidence accumulates fast and responses are quick. Close calls accumulate slowly. [s2] So among people who pick the same option, those who answered faster tend to hold it more strongly. [s2]",
-         "example": "**Why:** We are linking each person's speed to how strongly they favour the answer they both chose.\nBoth pick 'keep human'. The 1.5 second person has a high drift rate. The 9 second person has a low one.\n**What it shows:** The quick answer points to a firm view and the slow one to a close call that might later change."
+         "example": "**Why?** We are linking each person's speed to how strongly they favour the answer they both chose.\nBoth pick 'keep human'. The 1.5 second person has a high drift rate. The 9 second person has a low one.\n**What it shows:** The quick answer points to a firm view and the slow one to a close call that might later change."
         }
        ]
       },
@@ -1994,7 +1994,7 @@
         {
          "label": "In plain words",
          "text": "Two people give the same answer, but one is quick and one is slow. The answer alone cannot say why.",
-         "example": "**Why:** We are testing what timing adds when two answers look identical.\nBoth pick 'keep human' for a task. One takes 1.5 seconds, the other 9.\n**What it shows:** The large gap hints that one person found the choice much harder, so the two should not be treated as equally settled."
+         "example": "**Why?** We are testing what timing adds when two answers look identical.\nBoth pick 'keep human' for a task. One takes 1.5 seconds, the other 9.\n**What it shows:** The large gap hints that one person found the choice much harder, so the two should not be treated as equally settled."
         },
         {
          "label": "Reading it",
@@ -2017,12 +2017,12 @@
         {
          "label": "2 · Compare like with like",
          "text": "Compare people within the same task, not across tasks of different difficulty.",
-         "example": "**Why:** We are deciding which timings can fairly be compared with each other.\nA three word choice is always faster than a three paragraph one. Compare the 1.5 second and 9 second people on the same task.\n**What it shows:** Longer text slows everyone down, so only a gap on the same task can say something about the people."
+         "example": "**Why?** We are deciding which timings can fairly be compared with each other.\nA three word choice is always faster than a three paragraph one. Compare the 1.5 second and 9 second people on the same task.\n**What it shows:** Longer text slows everyone down, so only a gap on the same task can say something about the people."
         },
         {
          "label": "3 · Test the link",
          "text": "Test the link by asking a small sample the same item twice and checking whether the slow ones switch.",
-         "example": "**Why:** We are testing whether slow answerers really are more likely to change their minds.\n20 people see the same item twice. If 6 of the 10 slowest switch but only 1 of the 10 fastest, timing is telling us something."
+         "example": "**Why?** We are testing whether slow answerers really are more likely to change their minds.\n20 people see the same item twice. If 6 of the 10 slowest switch but only 1 of the 10 fastest, timing is telling us something."
         }
        ]
       },
@@ -2131,7 +2131,7 @@
         {
          "label": "The study",
          "text": "Participants answered general-information questions and rated their confidence in each answer. [s1] After feedback, a retest showed that [[hypercorrection]] occurs: high-confidence errors were more likely to be fixed than low-confidence errors. [s1]",
-         "example": "**Why:** We are testing whether errors made with high confidence are easier or harder to correct.\nRetest: errors made at 90% confidence were fixed more often than errors made at 20%."
+         "example": "**Why?** We are testing whether errors made with high confidence are easier or harder to correct.\nRetest: errors made at 90% confidence were fixed more often than errors made at 20%."
         },
         {
          "label": "Why it is surprising",
@@ -2337,7 +2337,7 @@
         {
          "label": "3 · The result",
          "text": "At 5 minutes, restudying won. At 2 days and at 1 week, the tested students recalled more. [s1]",
-         "example": "**Why:** We are asking which study method wins, and whether that depends on how long you wait to test.\n5 minutes: restudy ahead.\n2 days: tested ahead.\n1 week: tested ahead.\n**What it shows:** Restudying only looks better straight away. For learning that must last, testing yourself is the stronger choice."
+         "example": "**Why?** We are asking which study method wins, and whether that depends on how long you wait to test.\n5 minutes: restudy ahead.\n2 days: tested ahead.\n1 week: tested ahead.\n**What it shows:** Restudying only looks better straight away. For learning that must last, testing yourself is the stronger choice."
         }
        ]
       },
@@ -2354,7 +2354,7 @@
         {
          "label": "Connected",
          "text": "The [[spacing effect]]: Cepeda and colleagues reviewed 839 assessments from 317 experiments in 184 articles and found spreading practice beats [[cramming]]. [s2]",
-         "example": "**Why:** We are comparing the same kind of study done in one block or spread across a week.\nOne long session the night before: cramming. Three short sessions on Monday, Wednesday and Saturday: spaced."
+         "example": "**Why?** We are comparing the same kind of study done in one block or spread across a week.\nOne long session the night before: cramming. Three short sessions on Monday, Wednesday and Saturday: spaced."
         }
        ]
       },
@@ -2389,7 +2389,7 @@
         {
          "label": "In plain words",
          "text": "A week after someone does the sprint-planning wisker, we invite them back for a short task: sort three new tasks, with no notes.",
-         "example": "**Why:** We are testing whether what was learned is still there after a week, without any prompts.\nMonday: sprint-planning wisker. Next Monday: sort 3 new tasks from memory."
+         "example": "**Why?** We are testing whether what was learned is still there after a week, without any prompts.\nMonday: sprint-planning wisker. Next Monday: sort 3 new tasks from memory."
         },
         {
          "label": "What we learn",
@@ -2931,7 +2931,7 @@
         {
          "label": "3 · Teams of five or more",
          "text": "It reports teams only in groups of five or more. Nothing in it is used for [[appraisal]] (judging someone's performance for pay or promotion).",
-         "example": "**Why:** We are testing where a team becomes large enough to report without exposing one person.\nA team of 4 is not reported, because one person's result could be guessed. A team of 5 is."
+         "example": "**Why?** We are testing where a team becomes large enough to report without exposing one person.\nA team of 4 is not reported, because one person's result could be guessed. A team of 5 is."
         }
        ]
       },
@@ -2948,7 +2948,7 @@
         {
          "label": "2 · Their view, then the team's",
          "text": "Give people their own view first, then report at team level.",
-         "example": "**Why:** We are showing how one set of results can inform a person and a manager differently.\nMaya sees her own path. The manager sees only 'team of 6: 4 of 6 checked AI output'.\n**What it shows:** Maya gets the detail she can use, while the manager sees a pattern without being able to single anyone out."
+         "example": "**Why?** We are showing how one set of results can inform a person and a manager differently.\nMaya sees her own path. The manager sees only 'team of 6: 4 of 6 checked AI output'.\n**What it shows:** Maya gets the detail she can use, while the manager sees a pattern without being able to single anyone out."
         },
         {
          "label": "3 · Assess the risk",

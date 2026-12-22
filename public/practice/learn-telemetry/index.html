@@ -783,7 +783,8 @@ i.var { font-family: Georgia, "Times New Roman", serif; font-style: italic; font
   var SP = [], spSave = 0, SPD = { 1: [300, 660], 2: [205, 460], 3: [150, 340], 4: [105, 235], 5: [65, 150] };
   function spWords(html) {
     var tpl = document.createElement("template"); tpl.innerHTML = html; var ws = [], refs = [];
-    (function walk(n) { [].slice.call(n.childNodes).forEach(function (ch) { if (ch.nodeType === 3) { var parts = ch.nodeValue.match(/\S+\s*/g); if (!parts) return; var fr = document.createDocumentFragment(); parts.forEach(function (t) { var w = document.createElement("span"); w.className = "sww"; w.textContent = t; ws.push(w); fr.appendChild(w); }); n.replaceChild(fr, ch); } else if (ch.nodeType === 1) { if (ch.classList.contains("ref")) { refs.push({ el: ch, idx: ws.length - 1 }); return; } walk(ch); } }); })(tpl.content);
+    (function walk(n) { [].slice.call(n.childNodes).forEach(function (ch) { if (ch.nodeType === 3) { var parts = ch.nodeValue.match(/\S+\s*/g); if (!parts) return; var fr = document.createDocumentFragment(), lead = ch.nodeValue.match(/^\s+/); if (lead) fr.appendChild(document.createTextNode(lead[0]));   // the space after a bold label, term or variable
+        parts.forEach(function (t) { var w = document.createElement("span"); w.className = "sww"; w.textContent = t; ws.push(w); fr.appendChild(w); }); n.replaceChild(fr, ch); } else if (ch.nodeType === 1) { if (ch.classList.contains("ref")) { refs.push({ el: ch, idx: ws.length - 1 }); return; } walk(ch); } }); })(tpl.content);
     return { frag: tpl.content, words: ws, refs: refs };
   }
   function spGate(node, extra) {

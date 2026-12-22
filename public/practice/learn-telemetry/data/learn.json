@@ -28,12 +28,12 @@
         {
          "label": "In plain words",
          "text": "Your head can only hold a few new things at once. Try working out 47 × 6 while someone reads you a phone number: something drops. **A task that asks for too much at once teaches nothing.**",
-         "example": "**Why:** What happens when one screen asks for several things at once?\nA screen with a chart, a paragraph, a video and a quiz all at once. You glance at each and keep none.\n**What it shows:** Competing items crowd out each other, so nothing sticks. A screen should ask for one main thing at a time."
+         "example": "**Why?** What happens when one screen asks for several things at once?\nA screen with a chart, a paragraph, a video and a quiz all at once. You glance at each and keep none.\n**What it shows:** Competing items crowd out each other, so nothing sticks. A screen should ask for one main thing at a time."
         },
         {
          "label": "The small bottleneck",
          "text": "[[cognitive load]] theory starts from one claim: new information has to pass through a small [[working memory]] before it can be stored for good. [s1][s2] So for any screen the question is how much of that small space it uses up.",
-         "example": "**Why:** Why does one easy job become hard when a second job competes for the same small memory space?\nHearing a phone number and typing it straight away is easy. Hearing it while counting backwards in sevens is not.\n**What it shows:** The number was no longer than before; the counting took up the room. What else is going on decides what gets stored."
+         "example": "**Why?** Why does one easy job become hard when a second job competes for the same small memory space?\nHearing a phone number and typing it straight away is easy. Hearing it while counting backwards in sevens is not.\n**What it shows:** The number was no longer than before; the counting took up the room. What else is going on decides what gets stored."
         },
         {
          "label": "What fills it",
@@ -42,7 +42,7 @@
         {
          "label": "Three kinds of load",
          "text": "The later account splits load into three: the difficulty of the material itself, the load added by how it is presented, and the effort that goes into learning. [s2]",
-         "example": "**Why:** What do the three kinds of load look like in a single lesson?\nMaterial: how energy works in a loop. Presentation: instructions placed far from the thing they describe. Learning effort: the work of seeing the pattern.\n**What it shows:** Only some of the effort helps learning. Designers can cut the load caused by poor layout, leaving more room for the pattern itself."
+         "example": "**Why?** What do the three kinds of load look like in a single lesson?\nMaterial: how energy works in a loop. Presentation: instructions placed far from the thing they describe. Learning effort: the work of seeing the pattern.\n**What it shows:** Only some of the effort helps learning. Designers can cut the load caused by poor layout, leaving more room for the pattern itself."
         }
        ]
       },
@@ -55,7 +55,7 @@
         {
          "label": "Hard is not the same as useful",
          "text": "Some effort teaches you and some just burns you out. **Effort only counts if it goes into the thing you want learned.**",
-         "example": "**Why:** Does working harder always mean learning more?\nTen tidy examples show you a pattern. Hunting for the answer through a messy page of ten clues spends all your effort on the hunt."
+         "example": "**Why?** Does working harder always mean learning more?\nTen tidy examples show you a pattern. Hunting for the answer through a messy page of ten clues spends all your effort on the hunt."
         },
         {
          "label": "Search eats the space",
@@ -76,12 +76,12 @@
         {
          "label": "A long pause is ambiguous",
          "text": "In the AI readiness check, someone pauses a long time on the sprint-task sort. Were they thinking deeply, or lost? The clock cannot say.",
-         "example": "**Why:** Can the length of a pause alone tell us what someone was experiencing?\nA 40 second pause could be careful thought or plain confusion.\n**What it shows:** The same number fits two opposite stories, so timing by itself should not be read as either interest or difficulty."
+         "example": "**Why?** Can the length of a pause alone tell us what someone was experiencing?\nA 40 second pause could be careful thought or plain confusion.\n**What it shows:** The same number fits two opposite stories, so timing by itself should not be read as either interest or difficulty."
         },
         {
          "label": "Pair time with other behaviour",
          "text": "A long pause could be deep thought or plain [[overload]]. Time on its own does not say which. Pair it with other behaviour in the same task: changes of mind, and whether the person goes back to re-read the instructions.",
-         "example": "**Why:** What else can we watch to tell careful thought from overload?\nOne person re-reads the same card three times while the other seven sit untouched. Another pauses only on the hard-to-call tasks. These are different patterns."
+         "example": "**Why?** What else can we watch to tell careful thought from overload?\nOne person re-reads the same card three times while the other seven sit untouched. Another pauses only on the hard-to-call tasks. These are different patterns."
         }
        ]
       },
@@ -98,7 +98,7 @@
         {
          "label": "Why we build it this way",
          "text": "This follows from the capacity argument in [s2]; the layout rules themselves are our build choice, not a finding.",
-         "example": "**Why:** How can screen order stop a new formula arriving with nothing to connect it to?\nIn the loop-the-loop lesson, let the person guess the height before any formula appears, so the formula arrives with something to attach to.\n**What it shows:** A guess gives the person a stake and a starting point, so the formula answers a question they already have."
+         "example": "**Why?** How can screen order stop a new formula arriving with nothing to connect it to?\nIn the loop-the-loop lesson, let the person guess the height before any formula appears, so the formula arrives with something to attach to.\n**What it shows:** A guess gives the person a stake and a starting point, so the formula answers a question they already have."
         }
        ]
       },
@@ -115,7 +115,7 @@
         {
          "label": "Proxies are not the load",
          "text": "Load is usually [[inferred]] from test scores, effort ratings or timing, none of which is the load itself. [s2]",
-         "example": "**Why:** If a scene takes a long time, can we conclude that it overloaded people?\nA slow scene can be slow because it is confusing, because it is interesting, or because the person was interrupted.\n**What it shows:** No. Several causes produce the same slow timing, so timing is only a clue about load and needs checking against other evidence."
+         "example": "**Why?** If a scene takes a long time, can we conclude that it overloaded people?\nA slow scene can be slow because it is confusing, because it is interesting, or because the person was interrupted.\n**What it shows:** No. Several causes produce the same slow timing, so timing is only a clue about load and needs checking against other evidence."
         }
        ]
       }
@@ -193,7 +193,7 @@
         {
          "label": "In plain words",
          "text": "When you are new to a kind of problem, is it better to struggle with it, or to first see someone solve one properly? For beginners, **seeing a solved one first usually wins.**",
-         "example": "**Why:** Which helps a beginner more: seeing each step done, or working it out from the pieces alone?\nCooking from a recipe where each step is shown and explained, against guessing from a list of ingredients."
+         "example": "**Why?** Which helps a beginner more: seeing each step done, or working it out from the pieces alone?\nCooking from a recipe where each step is shown and explained, against guessing from a list of ingredients."
         },
         {
          "label": "The 1985 experiments",
@@ -360,7 +360,7 @@
         {
          "label": "Doing well is not learning",
          "text": "Doing well in a session and actually learning are different things. You can ace a practice with the answers on screen and remember little next week. **Learning shows up later, not now.**",
-         "example": "**Why:** Does a high score during practice mean the material has been learned?\nCopying answers from the page scores 10 out of 10 today. A week later, the same person scores 3 out of 10.\n**What it shows:** The perfect score fell to 3 out of 10 within a week. Judge a method by what people remember later, not by today's marks."
+         "example": "**Why?** Does a high score during practice mean the material has been learned?\nCopying answers from the page scores 10 out of 10 today. A week later, the same person scores 3 out of 10.\n**What it shows:** The perfect score fell to 3 out of 10 within a week. Judge a method by what people remember later, not by today's marks."
         },
         {
          "label": "The two words",
@@ -373,7 +373,7 @@
         {
          "label": "Helpful friction",
          "text": "Bjork's term for methods that make practice feel harder but help later is [[desirable difficulties]]. [s1]",
-         "example": "**Why:** What does a difficulty that helps look like?\nGuessing an answer before it is shown. It is slower and more error-prone now, and can help later.\n**What it shows:** The mistakes are not wasted. A method that feels worse during practice can still be the one worth keeping."
+         "example": "**Why?** What does a difficulty that helps look like?\nGuessing an answer before it is shown. It is slower and more error-prone now, and can help later.\n**What it shows:** The mistakes are not wasted. A method that feels worse during practice can still be the one worth keeping."
         }
        ]
       },
@@ -394,7 +394,7 @@
         {
          "label": "A misleading signal",
          "text": "Because the two can diverge, the learner and the designer both get a misleading signal from how well the session is going. [s1][s2]",
-         "example": "**Why:** Could the version that scores higher during practice be the weaker teacher?\nImagine a smooth version scoring 9 out of 10 in the session and a rougher one scoring 6. A week later the rougher one might hold up better.\n**What it shows:** It could, so choosing on session scores alone risks picking the wrong version. Only a later test can settle it."
+         "example": "**Why?** Could the version that scores higher during practice be the weaker teacher?\nImagine a smooth version scoring 9 out of 10 in the session and a rougher one scoring 6. A week later the rougher one might hold up better.\n**What it shows:** It could, so choosing on session scores alone risks picking the wrong version. Only a later test can settle it."
         }
        ]
       },
@@ -415,7 +415,7 @@
         {
          "label": "The signature",
          "text": "If a version of the scene scores lower in the session but higher a week later, that is the signature of a desirable difficulty.",
-         "example": "**Why:** Which version should we keep when the session score and the later score disagree?\nVersion A: 8 of 10 in the session, 4 of 10 a week later. Version B: 6 of 10 in the session, 6 of 10 a week later. B is the better teacher.\n**What it shows:** A fell from 8 to 4 while B held at 6. Picking by session score would have chosen the version people remember less."
+         "example": "**Why?** Which version should we keep when the session score and the later score disagree?\nVersion A: 8 of 10 in the session, 4 of 10 a week later. Version B: 6 of 10 in the session, 6 of 10 a week later. B is the better teacher.\n**What it shows:** A fell from 8 to 4 while B held at 6. Picking by session score would have chosen the version people remember less."
         }
        ]
       },
@@ -456,7 +456,7 @@
         {
          "label": "The cost of skipping the re-test",
          "text": "Adding [[friction]] to a wisker without a [[delayed re-test]] just makes it worse and hides the cost.",
-         "example": "**Why:** If we add friction to a page, how would we know whether it paid off?\nAn extra confirm tap on every card slows everyone down. Without a re-test a week later, you never learn whether it helped."
+         "example": "**Why?** If we add friction to a page, how would we know whether it paid off?\nAn extra confirm tap on every card slows everyone down. Without a re-test a week later, you never learn whether it helped."
         }
        ]
       }
@@ -542,7 +542,7 @@
         {
          "label": "Two ways to order practice",
          "text": "Say you practise three kinds of sum, A, B and C. Blocked means all of one kind, then the next. Interleaved means they are shuffled together.",
-         "example": "**Why:** What exactly changes between blocked and mixed practice?\nBlocked: AAA BBB CCC. Interleaved: ACB BAC CBA. Same nine sums, three of each, in a different order.\n**What it shows:** Only the order changes, so any difference in results can be put down to the order, not to more or different practice."
+         "example": "**Why?** What exactly changes between blocked and mixed practice?\nBlocked: AAA BBB CCC. Interleaved: ACB BAC CBA. Same nine sums, three of each, in a different order.\n**What it shows:** Only the order changes, so any difference in results can be put down to the order, not to more or different practice."
         },
         {
          "label": "Definitions",
@@ -555,7 +555,7 @@
         {
          "label": "Many studies pooled",
          "text": "A [[meta-analysis]] of 59 studies (238 [[effect size]]s) found an overall interleaving effect of [[Hedges' {{g}}]] = 0.42. [s2]",
-         "example": "**Why:** How big is an effect of 0.42 in everyday terms?\nRead {{g}} = 0.42 as: mixed practice beat blocked practice by a bit under half a standard deviation.\n**What it shows:** It is a moderate average advantage for mixing. Worth using, but it does not promise a gain for every task or person."
+         "example": "**Why?** How big is an effect of 0.42 in everyday terms?\nRead {{g}} = 0.42 as: mixed practice beat blocked practice by a bit under half a standard deviation.\n**What it shows:** It is a moderate average advantage for mixing. Worth using, but it does not promise a gain for every task or person."
         }
        ]
       },
@@ -572,12 +572,12 @@
         {
          "label": "Similarity and complexity",
          "text": "The effect was larger when categories looked more alike to each other, smaller when items within a category looked more alike, and larger for more complex material. [s2]",
-         "example": "**Why:** Why might mixing help most when the things being learned look alike?\nTwo painters whose styles look alike: shuffling their works forces you to look for what differs.\n**What it shows:** Telling them apart is the skill, and seeing them side by side practises it."
+         "example": "**Why?** Why might mixing help most when the things being learned look alike?\nTwo painters whose styles look alike: shuffling their works forces you to look for what differs.\n**What it shows:** Telling them apart is the skill, and seeing them side by side practises it."
         },
         {
          "label": "It depends on the material",
          "text": "By material, interleaving worked best with paintings ({{g}} = 0.67). With words, blocking came out ahead ({{g}} = -0.39). [s2]",
-         "example": "**Why:** Does the sign of the result change which practice order we should choose?\nThe minus sign in -0.39 means blocked practice beat mixed practice for words.\n**What it shows:** Yes. For words, grouping one kind together did better, so mixing should be chosen by material, not applied everywhere."
+         "example": "**Why?** Does the sign of the result change which practice order we should choose?\nThe minus sign in -0.39 means blocked practice beat mixed practice for words.\n**What it shows:** Yes. For words, grouping one kind together did better, so mixing should be chosen by material, not applied everywhere."
         },
         {
          "label": "Real differences",
@@ -618,7 +618,7 @@
         {
          "label": "Make the comparison fair",
          "text": "Always [[randomise]] the order across people so the comparison is fair. With 20 to 40 people per team, expect only large differences to show.",
-         "example": "**Why:** How do we stop our own choices deciding who gets which order?\nFlip a coin per person: heads gets blocked order, tails gets mixed.\n**What it shows:** Chance decides, so keen or skilled people are not steered into one group, and a difference is more fairly credited to the order."
+         "example": "**Why?** How do we stop our own choices deciding who gets which order?\nFlip a coin per person: heads gets blocked order, tails gets mixed.\n**What it shows:** Chance decides, so keen or skilled people are not steered into one group, and a difference is more fairly credited to the order."
         }
        ]
       },
@@ -717,7 +717,7 @@
         {
          "label": "In plain words",
          "text": "When you read a solved example, you can nod along, or you can stop and say why each step is right. The second is called self-explanation, and it is the one that tends to teach.",
-         "example": "**Why:** What is the difference between following a step and explaining it?\nReading 'divide both sides by 3' is nodding. Asking 'why 3?' and answering 'because 3 is stuck to x' is explaining."
+         "example": "**Why?** What is the difference between following a step and explaining it?\nReading 'divide both sides by 3' is nodding. Asking 'why 3?' and answering 'because 3 is stuck to x' is explaining."
         },
         {
          "label": "The physics study",
@@ -742,12 +742,12 @@
         {
          "label": "The pooled number",
          "text": "A [[meta-analysis]] found 69 effect sizes from 64 research reports, with an overall [[weighted mean]] [[effect size]] of {{g}} = 0.55 for inducing self-explanation. [s2]",
-         "example": "**Why:** Why does the pooled figure use a weighted average rather than a plain one?\nStudies differ in size, so the average counts bigger ones more.\n**What it shows:** Larger studies pull the final figure towards their result, so a small unusual study cannot sway it as much.",
+         "example": "**Why?** Why does the pooled figure use a weighted average rather than a plain one?\nStudies differ in size, so the average counts bigger ones more.\n**What it shows:** Larger studies pull the final figure towards their result, so a small unusual study cannot sway it as much.",
          "rungs": [
           {
            "label": "What a weighted mean is",
            "text": "A normal average treats every study the same. A weighted mean lets bigger or more precise studies count for more.",
-           "example": "**Why:** Does the average change if the bigger study counts for more than the smaller one?\nStudy A: 400 people, effect 0.3. Study B: 100 people, effect 0.8. Plain average: (0.3 + 0.8) / 2 = 0.55. Weighted by size: (400 × 0.3 + 100 × 0.8) / 500 = (120 + 80) / 500 = 0.40.\n**What it shows:** The figure drops from 0.55 to 0.40, towards the larger study. A plain average would have let the small study overstate the benefit."
+           "example": "**Why?** Does the average change if the bigger study counts for more than the smaller one?\nStudy A: 400 people, effect 0.3. Study B: 100 people, effect 0.8. Plain average: (0.3 + 0.8) / 2 = 0.55. Weighted by size: (400 × 0.3 + 100 × 0.8) / 500 = (120 + 80) / 500 = 0.40.\n**What it shows:** The figure drops from 0.55 to 0.40, towards the larger study. A plain average would have let the small study overstate the benefit."
           }
          ]
         },
@@ -891,7 +891,7 @@
         {
          "label": "In plain words",
          "text": "While you study with the answer in front of you, everything feels known. Then at the test the answer is gone and you blank. **We predict our own future memory badly, and it is not random: we guess too high.**",
-         "example": "**Why:** Why does material feel more secure while studying than it turns out to be?\nYou study 'tiger - stripes' with both words showing and think 'obviously I will remember'. At the test you see 'tiger - ?' and have to produce the second word.\n**What it shows:** Studying never asked you to produce the answer, but the test does. Feeling sure with both words showing is poor evidence you will remember."
+         "example": "**Why?** Why does material feel more secure while studying than it turns out to be?\nYou study 'tiger - stripes' with both words showing and think 'obviously I will remember'. At the test you see 'tiger - ?' and have to produce the second word.\n**What it shows:** Studying never asked you to produce the answer, but the test does. Feeling sure with both words showing is poor evidence you will remember."
         },
         {
          "label": "Predicting your own memory",
@@ -924,7 +924,7 @@
         {
          "label": "What the experiments showed",
          "text": "In their [[paired-associate]] experiments, the strength of the cue-target link affected predicted recall less than it affected actual recall. [s1]",
-         "example": "**Why:** Do learners notice how much a strong link between words will help them remember?\nStrongly linked pairs really are easier to recall later, but learners' predictions did not rise as much as the real recall did."
+         "example": "**Why?** Do learners notice how much a strong link between words will help them remember?\nStrongly linked pairs really are easier to recall later, but learners' predictions did not rise as much as the real recall did."
         },
         {
          "label": "Re-reading does the same",
@@ -981,7 +981,7 @@
         {
          "label": "The size of the link",
          "text": "Confidence tracks accuracy only loosely in self-assessment research, and the telemetry thesis puts the mean [[correlation]] at about .29 (Zell and Krizan 2014). That figure is about self-assessment of ability, a related but different claim from judgements of learning.",
-         "example": "**Why:** How much should we trust someone's confidence as a sign they are right?\nOn a scale where 0 means no link and 1 means a perfect link, .29 means a confident person is only somewhat more likely to be right."
+         "example": "**Why?** How much should we trust someone's confidence as a sign they are right?\nOn a scale where 0 means no link and 1 means a perfect link, .29 means a confident person is only somewhat more likely to be right."
         }
        ]
       }
@@ -1074,7 +1074,7 @@
         {
          "label": "In plain words",
          "text": "Learning something is one thing. Using it somewhere else is another. **The further the new place is from where you learned, the harder it is.**",
-         "example": "**Why:** How far can one sorting rule travel from where it was learned?\nYou learn a rule for sorting this sprint's tasks. Sorting next sprint's with the same rule is close. Using the same thinking to judge a supplier contract is far.\n**What it shows:** Each step moves further from the original setting. Success on next sprint's tasks would not show the person can judge a supplier contract."
+         "example": "**Why?** How far can one sorting rule travel from where it was learned?\nYou learn a rule for sorting this sprint's tasks. Sorting next sprint's with the same rule is close. Using the same thinking to judge a supplier contract is far.\n**What it shows:** Each step moves further from the original setting. Success on next sprint's tasks would not show the person can judge a supplier contract."
         },
         {
          "label": "Near and far",
@@ -1245,7 +1245,7 @@
         {
          "label": "In plain words",
          "text": "People arrive knowing different things, and that decides how easily new things stick. **What you already know is the hook the new idea hangs on.**",
-         "example": "**Why:** Why can the same sound teach one person something and another nothing?\nA mechanic hears an engine knock and knows what to check. A newcomer hears only noise."
+         "example": "**Why?** Why can the same sound teach one person something and another nothing?\nA mechanic hears an engine knock and knows what to check. A newcomer hears only noise."
         },
         {
          "label": "Stored patterns",
@@ -1262,7 +1262,7 @@
           {
            "label": "What {{r}} = .534 means",
            "text": "A correlation runs from 0 (no link) to 1 (a perfect link). .534 is a clear link with plenty of exceptions.",
-           "example": "**Why:** If the starting score is linked to the final score, does it decide the result?\nStart-of-lesson score predicts end-of-lesson score fairly well, but some low starters still finish high and some high starters still finish low.\n**What it shows:** No. It helps predict groups better than it settles any one person's outcome, so a low starter should not be written off."
+           "example": "**Why?** If the starting score is linked to the final score, does it decide the result?\nStart-of-lesson score predicts end-of-lesson score fairly well, but some low starters still finish high and some high starters still finish low.\n**What it shows:** No. It helps predict groups better than it settles any one person's outcome, so a low starter should not be written off."
           }
          ]
         }
