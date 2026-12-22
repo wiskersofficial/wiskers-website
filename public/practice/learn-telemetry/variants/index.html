@@ -259,6 +259,24 @@ section[hidden] { display: none; }
 .lg { display: flex; gap: 10px; margin-top: 14px; } .lg button { height: 40px; padding: 0 20px; border: 0; border-radius: 11px; font: 650 14px/1 var(--body); cursor: pointer; transition: transform 140ms var(--out); } .lg button:active { transform: scale(.97); } .lg .lost { background: rgba(9,21,64,.14); color: var(--on); } .lg .got { background: var(--on); color: var(--hi); }
 
 .W2 .slab .fx { filter: url(#wk-d2); } .W3 .slab .fx { filter: url(#wk-d3); } .W4 .slab .fx { filter: url(#wk-d4); }
+
+/* shelf tiles: dashboard-glass tile, purpose colour as a ring all round; H1-H6 are only the hover treatment */
+:root { --p-measure: #2f97c1; --p-test: #e0656b; --p-model: #25a583; }
+.bks { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.bk { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; padding: 16px 16px 14px; border: 0; border-radius: 16px; background: radial-gradient(circle at var(--px, 50%) var(--py, -60%), rgba(255,255,255,.1), transparent 58%), rgba(243,240,233,.055); text-align: left; color: inherit; cursor: pointer; isolation: isolate;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pc) 70%, transparent), 0 16px 28px -22px rgba(0,0,0,.6); transition: box-shadow .35s ease; }
+.bk b { display: block; font: 600 15px/1.25 var(--head); } .bk .tg { display: block; margin: 4px 0 8px; color: var(--faint); font-size: 12.5px; line-height: 1.4; } .bk .meta { display: flex; gap: 5px; flex-wrap: wrap; }
+.bk .pc { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font: 600 10.5px/1.5 var(--body); } .bk .pc i { width: 7px; height: 7px; border-radius: 50%; background: var(--pc); }
+.bk svg { width: 52px; height: 52px; } .bk svg polygon { fill: color-mix(in srgb, var(--pc) 28%, transparent); stroke: var(--pc); stroke-width: 2; stroke-linejoin: round; } .bk svg .g { fill: none; stroke: var(--line); stroke-width: 1; }
+.bk::before, .bk::after { content: ""; position: absolute; pointer-events: none; border-radius: inherit; }
+@media (hover: hover) and (pointer: fine) {
+  /* H1 glow */ .H1 .bk:hover { box-shadow: inset 0 0 0 1.5px var(--pc), 0 0 28px -2px color-mix(in srgb, var(--pc) 55%, transparent), 0 16px 28px -22px rgba(0,0,0,.6); }
+  /* H3 spotlight: the light follows the pointer inside the tile, the ring brightens */ .H3 .bk::after { inset: 0; z-index: -1; opacity: 0; background: radial-gradient(circle at var(--px, 50%) var(--py, 50%), rgba(255,255,255,.22), transparent 55%); transition: opacity .3s ease; } .H3 .bk:hover::after { opacity: 1; } .H3 .bk:hover { box-shadow: inset 0 0 0 1.5px var(--pc), 0 16px 28px -22px rgba(0,0,0,.6); }
+  /* H4 breath: the ring brightens and one soft pulse leaves it */ .H4 .bk:hover { animation: bk-breath 900ms ease-out; box-shadow: inset 0 0 0 1.5px var(--pc), 0 16px 28px -22px rgba(0,0,0,.6); } @keyframes bk-breath { 0% { box-shadow: inset 0 0 0 1.5px var(--pc), 0 0 0 0 color-mix(in srgb, var(--pc) 55%, transparent); } 100% { box-shadow: inset 0 0 0 1.5px var(--pc), 0 0 0 14px transparent; } }
+  /* H2 edge light: two lights run round the border once */ .H2 .bk::before { inset: 0; z-index: 2; padding: 2px; opacity: 0; background: conic-gradient(from var(--ang), transparent 0 18%, #fff 25%, transparent 32%, transparent 50%, rgba(255,255,255,.85) 75%, transparent 82%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); } .H2 .bk:hover::before { animation: sweep2 1200ms cubic-bezier(.4,0,.25,1) both; }
+  /* H5 tint rise: the tile fills with a wash of its colour from the bottom */ .H5 .bk { overflow: hidden; } .H5 .bk::after { inset: 0; z-index: -1; background: linear-gradient(0deg, color-mix(in srgb, var(--pc) 30%, transparent), transparent 70%); transform: translateY(100%); transition: transform .5s cubic-bezier(.23,1,.32,1); } .H5 .bk:hover::after { transform: none; } .H5 .bk:hover { box-shadow: inset 0 0 0 1.5px var(--pc), 0 16px 28px -22px rgba(0,0,0,.6); }
+  /* H6 underglow: coloured light under the tile, like it floats */ .H6 .bk::before { left: 14%; right: 14%; bottom: -8px; height: 22px; z-index: -2; border-radius: 50%; background: var(--pc); filter: blur(16px); opacity: 0; transition: opacity .4s ease; } .H6 .bk:hover::before { opacity: .6; } .H6 .bk:hover { box-shadow: inset 0 0 0 1.5px var(--pc), 0 16px 28px -22px rgba(0,0,0,.6); }
+}
 @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } .dv { grid-template-columns: 1fr 1fr; } .pv { grid-template-columns: 110px 1fr; } .top small { display: none; } main { padding: 22px 14px 60px; } }
 @media (prefers-reduced-motion: reduce) { .slab, .tt, .tb { transition-duration: 1ms !important; } .R3 .tile::after { animation: none; } }
 </style>
@@ -270,8 +288,9 @@ section[hidden] { display: none; }
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var main = $("#main"), tabs = $("#tabs"), cur = (location.hash || "#read").slice(1);
-  var TABS = [["read", "Read"], ["pill", "Pill layer"], ["tool", "Tool"], ["play", "Play"], ["dash", "Dashboard"], ["levels", "Levels"]];
+  var TABS = [["read", "Read"], ["pill", "Pill layer"], ["shelf", "Shelf tiles"], ["tool", "Tool"], ["play", "Play"], ["dash", "Dashboard"], ["levels", "Levels"]];
   var VARS = {
+    shelf: [["H1", "Glow", "the ring lights up and a soft glow of its colour spreads (what the shelves use for now)"], ["H2", "Edge light", "two lights run once round the border, the same move as the boxes opening"], ["H3", "Spotlight", "a light follows your pointer inside the tile; nothing moves"], ["H4", "Breath", "the ring brightens and one soft pulse leaves it"], ["H5", "Tint rise", "the tile fills with a wash of its colour from the bottom"], ["H6", "Underglow", "coloured light appears under the tile, as if it floats"]],
     pill: [["W1", "Flat", "today: the blue and the w are one flat shape"], ["W2", "Edge light", "a lit edge top-left and a shaded edge bottom-right on the whole blue shape, w and slab together"], ["W3", "Layer", "W2, plus the blue casts a soft shadow onto the pink, like a sheet sliding over it"], ["W4", "Pillow", "the blue is gently domed: soft shading from the shape itself, a faint gloss, the shadow, the shaded edge"]],
     read: [["R10", "Twin", "chosen: R4 soft pair + R6 spring, two lights meet at the bottom as it opens"]],
     tool: [["T2", "Bubble", "chosen: fill clipped to the value, value rides above the thumb"], ["T5", "Bubble + flare", "T2, and the border lights up when you let go or press the rocker"]],
@@ -394,6 +413,12 @@ section[hidden] { display: none; }
   Object.keys(thumbCss).forEach(function (k) { var t = thumbCss[k], css = "width:" + t[0] + ";height:" + t[0] + ";border-radius:" + t[1] + ";border:0;" + t[2] + ";";
     gen += "." + k + " .rng input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;margin-top:calc((var(--th,4px) - " + t[0] + ")/2);" + css + "}." + k + " .rng input::-moz-range-thumb{" + css + "}"; });
   var gs = document.createElement("style"); gs.textContent = gen; document.head.appendChild(gs);
+  function tiles(box) {
+    var D = [["Item response theory", "Scores people and questions on one scale", "measure", "Measure", 1, [.9, .6, .75, .4, .65]], ["Dwell-time survival", "How long attention lasts before it drops", "test", "Test", 2, [.5, .8, .6, .7, .55]], ["Hick and Fitts laws", "Why more choices and smaller targets cost time", "model", "Model", 1, [.7, .5, .85, .6, .8]]];
+    var pt = function (i, v) { var a = -Math.PI / 2 + i * 2 * Math.PI / 5; return (26 + Math.cos(a) * 20 * v).toFixed(1) + "," + (26 + Math.sin(a) * 20 * v).toFixed(1); };
+    box.classList.add("bks"); box.innerHTML = D.map(function (d) { return '<button type="button" class="bk" style="--pc:var(--p-' + d[2] + ')"><svg viewBox="0 0 52 52" aria-hidden="true"><polygon class="g" points="' + [0, 1, 2, 3, 4].map(function (i) { return pt(i, 1); }).join(" ") + '"/><polygon points="' + d[5].map(function (v, i) { return pt(i, v); }).join(" ") + '"/></svg><span><b>' + d[0] + '</b><span class="tg">' + d[1] + '</span><span class="meta"><span class="pc"><i></i>' + d[3] + ' tool</span><span class="pc">L' + d[4] + '</span></span></span></button>'; }).join("");
+    box.querySelectorAll(".bk").forEach(function (b) { b.addEventListener("pointermove", function (e) { var r = b.getBoundingClientRect(); b.style.setProperty("--px", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%"); b.style.setProperty("--py", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%"); }); });
+  }
   function tool(box) {
     box.classList.add("tv"); box.innerHTML = '<div class="rng"><output></output><input type="range" min="0" max="100" value="62" aria-label="your hunch"></div><div class="rk" role="group"><button type="button">✕ wrong</button><button type="button">right ✓</button></div><div class="sh"><i></i><b></b></div>';
     var rng = $(".rng", box), inp = $("input", box), out = $("output", box), sh = $(".sh", box), rk = $(".rk", box);
@@ -474,7 +499,8 @@ section[hidden] { display: none; }
     list.forEach(function (v) {
       var d = document.createElement("div"); d.className = "v" + (cur === "dash" || cur === "tool" ? "" : ""); d.innerHTML = '<div class="vh"><span class="id">' + v[0] + "</span><span>" + v[1] + "</span><em>" + v[2] + '</em></div><div class="stage ' + v[0] + '"></div>';
       g.appendChild(d); var st = $(".stage", d);
-      if (cur === "pill") { st.classList.add("RB", "R10"); pills(st); }
+      if (cur === "shelf") { tiles(st); d.classList.add("wide"); }
+      else if (cur === "pill") { st.classList.add("RB", "R10"); pills(st); }
       else if (cur === "read") { if (/^R(8|9|10|11)$/.test(v[0])) st.classList.add("RB"); pills(st); }
       else if (cur === "levels") { st.classList.add("RB", "R10"); pills(st, [{ head: LV.head, fill: FILL[v[0]] }]); d.classList.add("wide"); }
       else if (cur === "tool") tool(st); else if (cur === "play") play(st); else dash(st, v[0]);
