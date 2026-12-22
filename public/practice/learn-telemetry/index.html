@@ -782,7 +782,7 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
   function spBlob(f) { return BLOBS[f] || (BLOBS[f] = fetch("/practice/learn-telemetry/voice/" + f).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(function (b) { return mkObj.call(URL, b); })); }
   function voicePlain(t) { return String(t).replace(/\[s\d+\]/g, "").replace(/\[\[([^\]]+)\]\]/g, "$1").replace(/\*\*/g, ""); }
   function spokenText(root, html, o) {
-    var W = spWords(html), words = W.words, refs = W.refs, n = words.length, pos = 0, nextAt = 0, running = false, finished = false;
+    var W = spWords(html), words = W.words, refs = W.refs, n = words.length, pos = 0, nextAt = 0, running = false, finished = false, synced = false, run = 0;
     root.classList.add("spk"); root.appendChild(W.frag);
     var ss = secState(o.id, o.k); ss.rd = ss.rd || {}; var st = ss.rd[o.key] || (ss.rd[o.key] = { p: 0, r: 0 }); st.n = n;
     var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -791,7 +791,7 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
     function showWord(i) { words[i].classList.add("on"); refs.forEach(function (r) { if (r.idx === i) r.el.classList.add("on"); }); }
     refs.forEach(function (r) { if (r.idx < 0) r.el.classList.add("on"); });
     for (var i = 0; i < st.p && i < n; i++) { words[i].className = "sww on seen"; refs.forEach(function (r) { if (r.idx === i) r.el.classList.add("on", "seen"); }); }
-    pos = Math.min(st.p, n); finished = n === 0 || pos >= n;
+    finished = n === 0;
     var c = { key: K, dispose: function () { unwatch(); }, root: root, len: n, opened: false, pos: function () { return pos; }, live: function () { return running; }, done: function () { return finished; } };
     function apause() { if (au && SH.owner === c) au.pause(); }
     function release() { if (SH.owner === c) SH.owner = null; }
@@ -822,14 +822,16 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
       au = el; au.playbackRate = RATE[S.speed] || 1;
       if (!running || !modeA) {
         var fresh = !running; modeA = true; running = true;
+        synced = false; var mine = ++run;
         if (fresh) { runFlag(true); WKT.ev(6, K, pos, 0, st.began ? 0 : 1); if (st.began) st.r = (st.r || 0) + 1; st.began = 1; }
         // seek to the word on screen, but only once the clip has buffered (before that a seek can be ignored and play starts at 0)
-        var play = function () { if (!running || !modeA) return; var pr = au.play(); if (pr && pr.catch) pr.catch(function (e) { vFail = true; modeA = false; running = false; runFlag(false); WKT.ev(18, K, e && e.name === "NotAllowedError" ? 1 : e && e.name === "NotSupportedError" ? 2 : 3); if (!SH.told) { SH.told = 1; toast("<b>The browser blocked the sound.</b> Press Replay on a step to start it."); } }); };
-        var go = function () { if (!running || !modeA) return; var target = pos < n ? Math.max(0, domT[pos] - 0.05) : au.currentTime;
+        var play = function () { if (!running || !modeA || mine !== run || SH.owner !== c) return; var pr = au.play(); synced = true; if (pr && pr.catch) pr.catch(function (e) { vFail = true; modeA = false; running = false; runFlag(false); WKT.ev(18, K, e && e.name === "NotAllowedError" ? 1 : e && e.name === "NotSupportedError" ? 2 : 3); if (!SH.told) { SH.told = 1; toast("<b>The browser blocked the sound.</b> Press Replay on a step to start it."); } }); };
+        var go = function () { if (!running || !modeA || mine !== run || SH.owner !== c) return; var target = pos < n ? Math.max(0, domT[pos] - 0.05) : au.currentTime;
           if (pos < n && Math.abs(au.currentTime - target) > 0.25) { var fin = false, after = function () { if (fin) return; fin = true; play(); }; au.addEventListener("seeked", after, { once: true }); setTimeout(after, 700); try { au.currentTime = target; } catch (e) { after(); } } else play(); };
         if (loaded && au.readyState >= 4) go(); else { var fired = false, once = function () { if (fired) return; fired = true; go(); }; au.addEventListener("canplaythrough", once, { once: true }); setTimeout(once, 8000); }
         return;
       }
+      if (!synced) return;   // until this clip is seeked and playing, the shared player still reports where the last one stopped
       var tc = au.currentTime, idx = pos; while (idx < n && domT[idx] <= tc + 0.03) idx++; if (au.ended) idx = n; 
       if (idx > pos) { if (pos > 0) words[pos - 1].classList.remove("cur"); for (var j = pos; j < idx; j++) showWord(j); words[idx - 1].classList.add("cur"); pos = idx; st.p = Math.max(st.p, pos); st.heard = 1; paint(); }
       if (pos >= n && (au.ended || tc >= m.dur - 0.05)) finish();
@@ -841,14 +843,15 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
     };
     /* replay mode only: the player sets the position from the recorded rows; hl = a replay (text stays, the highlight sweeps) */
     c.rp = function (i, hl, quiet) { for (var j = 0; j < n; j++) { var w = words[j]; w.classList.remove("cur"); if (!hl) w.classList.toggle("on", j < i); else w.classList.add("on"); } refs.forEach(function (r) { r.el.classList.toggle("on", hl || r.idx < i); }); if (!quiet && i > 0 && i < n) words[i - 1].classList.add("cur"); pos = i; paint(); };
-    /* Opening a box always shows the reading animation. A block you have already read comes back as a highlight that sweeps through it
-       (the text stays), so reading it again is visible, and recorded as a re-read. */
+    /* Opening a box always starts the reading animation at the first word. Words you have already read stay on screen and the highlight
+       sweeps through them; a block you had finished is also recorded as a re-read. */
     var armed = true;
     c.step = function (now) {
       if (REPLAY) return;
       var why = o.gate(); if (!why && o.after && !o.after.done() && o.after.root.isConnected) why = "wait";
       if (why === "rung" || why === "section" || why === "example") armed = true;
-      if (finished) { if (!why && armed && n) { armed = false; c.replay(true); } else { running = false; return; } }
+      if (armed && n && (!why || why === "wait")) { armed = false; if (st.p >= n) c.replay(true); else { words.forEach(function (w) { w.classList.remove("cur"); }); pos = 0; finished = false; running = false; modeA = false; } }
+      if (finished) { running = false; return; }
       if (why === "wait") { if (running) { running = false; runFlag(false); } return; }
       if (why) { pause(why); return; }
       var m = clip(), useA = !!(S.voice && m && !vFail);
@@ -862,7 +865,7 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
       if (pos >= n) finish();
     };
     root.addEventListener("click", function (e) { if (e.target.closest("button,a")) return; c.skip(); });
-    paint(); SP.push(c); return c;
+    paint(); if (st.p && o.onTick) o.onTick(Math.min(st.p, n), n); SP.push(c); return c;
   }
   setInterval(function () { var now = performance.now(); SP.forEach(function (c) { c.step(now); }); SP = SP.filter(function (c) { var keep = c.root.isConnected || c.live(); if (!keep && c.dispose) c.dispose(); return keep; }); if (now - spSave > 2000) { spSave = now; save(); } }, 50);
   window.addEventListener("pagehide", function () { SP.forEach(function (c) { c.flush("unload"); }); save(); });
