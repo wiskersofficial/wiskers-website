@@ -812,16 +812,20 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
       if (pos >= n && (au.ended || tc >= m.dur - 0.05)) finish();
     }
     /* replay keeps the text on screen and sweeps the highlight through it again (voice on: with the recording); it is also a signal in the log */
-    c.replay = function () {
-      if (au) au.pause(); words.forEach(function (w) { w.classList.remove("cur"); }); pos = 0; finished = false; running = false; modeA = false; st.rp = (st.rp || 0) + 1;
-      WKT.ev(9, K, n); paint();
+    c.replay = function (auto) {
+      if (au) au.pause(); words.forEach(function (w) { w.classList.remove("cur"); }); pos = 0; finished = false; running = false; modeA = false; if (auto) st.rr = (st.rr || 0) + 1; else st.rp = (st.rp || 0) + 1;
+      WKT.ev(9, K, n, 0, auto ? 1 : 0); paint();
     };
     /* replay mode only: the player sets the position from the recorded rows; hl = a replay (text stays, the highlight sweeps) */
     c.rp = function (i, hl, quiet) { for (var j = 0; j < n; j++) { var w = words[j]; w.classList.remove("cur"); if (!hl) w.classList.toggle("on", j < i); else w.classList.add("on"); } refs.forEach(function (r) { r.el.classList.toggle("on", hl || r.idx < i); }); if (!quiet && i > 0 && i < n) words[i - 1].classList.add("cur"); pos = i; paint(); };
+    /* Opening a box always shows the reading animation. A block you have already read comes back as a highlight that sweeps through it
+       (the text stays), so reading it again is visible, and recorded as a re-read. */
+    var armed = true;
     c.step = function (now) {
       if (REPLAY) return;
-      if (finished) { running = false; return; }
       var why = o.gate(); if (!why && o.after && !o.after.done() && o.after.root.isConnected) why = "wait";
+      if (why === "rung" || why === "section" || why === "example") armed = true;
+      if (finished) { if (!why && armed && n) { armed = false; c.replay(true); } else { running = false; return; } }
       if (why === "wait") { if (running) { running = false; runFlag(false); } return; }
       if (why) { pause(why); return; }
       var m = clip(), useA = !!(S.voice && m && !vFail);

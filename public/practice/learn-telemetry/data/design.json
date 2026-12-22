@@ -174,7 +174,8 @@
        "label": "Hohman, F., Conlen, M., Heer, J., & Chau, D. H. (2020). Communicating with Interactive Articles. Distill.",
        "url": "https://distill.pub/2020/communicating-with-interactive-articles/"
       }
-     ]
+     ],
+     "spoken": true
     },
     {
      "id": "direct-manipulation",
@@ -345,7 +346,8 @@
        "label": "Nielsen, J. (1993). Response Times: The 3 Important Limits. Nielsen Norman Group (2014 update on direct manipulation).",
        "url": "https://www.nngroup.com/articles/response-times-3-important-limits/"
       }
-     ]
+     ],
+     "spoken": true
     },
     {
      "id": "ladder-of-abstraction",
@@ -507,7 +509,8 @@
        "label": "Victor, B. (2011). Up and Down the Ladder of Abstraction. worrydream.com.",
        "url": "https://worrydream.com/LadderOfAbstraction/"
       }
-     ]
+     ],
+     "spoken": true
     },
     {
      "id": "progressive-disclosure",
@@ -670,7 +673,8 @@
        "label": "Nielsen, J. (2006). Progressive Disclosure. Nielsen Norman Group.",
        "url": "https://www.nngroup.com/articles/progressive-disclosure/"
       }
-     ]
+     ],
+     "spoken": true
     }
    ]
   },
@@ -832,7 +836,8 @@
        "label": "Norman, D. A. (2013). The Design of Everyday Things, Revised and Expanded Edition. Basic Books. Publisher and chapter notes via jnd.org.",
        "url": "https://www.jnd.org/books/the-design-of-everyday-things-revised-and-expanded/"
       }
-     ]
+     ],
+     "spoken": true
     },
     {
      "id": "recognition-over-recall",
@@ -988,7 +993,8 @@
        "label": "Nielsen, J. 10 Usability Heuristics for User Interface Design. Nielsen Norman Group (original 1994; reviewed Jan 2024).",
        "url": "https://www.nngroup.com/articles/ten-usability-heuristics/"
       }
-     ]
+     ],
+     "spoken": true
     },
     {
      "id": "fitts-hick-laws",
@@ -1276,7 +1282,8 @@
        "label": "Hyman, R. (1953). Stimulus information as a determinant of reaction time. Journal of Experimental Psychology, 45(3), 188-196.",
        "url": "https://doi.org/10.1037/h0056940"
       }
-     ]
+     ],
+     "spoken": true
     }
    ]
   },
@@ -1497,7 +1504,8 @@
        "label": "Kowalski, E. design-engineering principles, as an agent-skill summary (secondary).",
        "url": "https://tessl.io/registry/skills/github/emilkowalski/skill/emil-design-eng"
       }
-     ]
+     ],
+     "spoken": true
     },
     {
      "id": "response-time-limits",
@@ -1686,7 +1694,8 @@
        "label": "Barber, R. E., & Lucas, H. C. (1983). System response time, operator productivity and job satisfaction (seen via search summary only).",
        "url": "https://core.ac.uk/download/162458296.pdf"
       }
-     ]
+     ],
+     "spoken": true
     },
     {
      "id": "vibe-coded-tells",
@@ -1895,7 +1904,8 @@
        "label": "codemyspec. How to keep your website from looking like every other vibe coded website.",
        "url": "https://codemyspec.com/blog/vibe-coded-websites-look-the-same"
       }
-     ]
+     ],
+     "spoken": true
     }
    ]
   }

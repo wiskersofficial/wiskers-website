@@ -209,7 +209,8 @@
        "label": "Webb & Sheeran (2006). Does changing behavioral intentions engender behavior change? A meta-analysis of the experimental evidence. Psychological Bulletin.",
        "url": "https://doi.org/10.1037/0033-2909.132.2.249"
       }
-     ]
+     ],
+     "spoken": true
     },
     {
      "id": "self-report-limits",
@@ -360,7 +361,8 @@
        "label": "Krumpal (2013). Determinants of social desirability bias in sensitive surveys: a literature review. Quality & Quantity.",
        "url": "https://doi.org/10.1007/s11135-011-9640-9"
       }
-     ]
+     ],
+     "spoken": true
     },
     {
      "id": "observer-effect",
@@ -509,7 +511,8 @@
        "label": "McCambridge, Witton & Elbourne (2014). Systematic review of the Hawthorne effect: New concepts are needed to study research participation effects. Journal of Clinical Epidemiology.",
        "url": "https://doi.org/10.1016/j.jclinepi.2013.08.015"
       }
-     ]
+     ],
+     "spoken": true
     },
     {
      "id": "reliability-paradox",
@@ -681,7 +684,8 @@
        "label": "Hedge, Powell & Sumner (2018). The reliability paradox: Why robust cognitive tasks do not produce reliable individual differences. Behavior Research Methods.",
        "url": "https://doi.org/10.3758/s13428-017-0935-1"
       }
-     ]
+     ],
+     "spoken": true
     }
    ]
   },
@@ -850,7 +854,8 @@
        "label": "Loewenstein (1994). The psychology of curiosity: A review and reinterpretation. Psychological Bulletin.",
        "url": "https://doi.org/10.1037/0033-2909.116.1.75"
       }
-     ]
+     ],
+     "spoken": true
     },
     {
      "id": "information-avoidance",
@@ -1007,7 +1012,8 @@
        "label": "Golman, Hagmann & Loewenstein (2017). Information avoidance. Journal of Economic Literature.",
        "url": "https://doi.org/10.1257/jel.20151245"
       }
-     ]
+     ],
+     "spoken": true
     },
     {
      "id": "information-foraging",
@@ -1165,7 +1171,8 @@
        "label": "Pirolli & Card (1999). Information foraging. Psychological Review.",
        "url": "https://doi.org/10.1037/0033-295X.106.4.643"
       }
-     ]
+     ],
+     "spoken": true
     },
     {
      "id": "dwell-time",
@@ -1318,7 +1325,8 @@
        "label": "Kim, Hassan, White & Zitouni (2014). Modeling dwell time to predict click-level satisfaction. WSDM 2014.",
        "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/KimWSDM2014.pdf"
       }
-     ]
+     ],
+     "spoken": true
     },
     {
      "id": "choice-overload",
@@ -1468,7 +1476,8 @@
        "label": "Scheibehenne, Greifeneder & Todd (2010). Can there ever be too many options? A meta-analytic review of choice overload. Journal of Consumer Research.",
        "url": "https://doi.org/10.1086/651235"
       }
-     ]
+     ],
+     "spoken": true
     }
    ]
   },
@@ -1695,7 +1704,8 @@
        "label": "Zell & Krizan (2014). Do people have insight into their abilities? A metasynthesis. Perspectives on Psychological Science.",
        "url": "https://doi.org/10.1177/1745691613518075"
       }
-     ]
+     ],
+     "spoken": true
     },
     {
      "id": "dual-process",
@@ -1853,7 +1863,8 @@
        "label": "Konovalov & Krajbich (2019). Revealed strength of preference: Inference from response times. Judgment and Decision Making.",
        "url": "https://dlab.sauder.ubc.ca/sjdm/journal/18/181101/jdm181101.html"
       }
-     ]
+     ],
+     "spoken": true
     },
     {
      "id": "hypercorrection",
@@ -2013,7 +2024,8 @@
        "label": "Butterfield & Metcalfe (2001). Errors committed with high confidence are hypercorrected. Journal of Experimental Psychology: Learning, Memory, and Cognition.",
        "url": "https://doi.org/10.1037/0278-7393.27.6.1491"
       }
-     ]
+     ],
+     "spoken": true
     }
    ]
   },
@@ -2203,7 +2215,8 @@
        "label": "Cepeda, Pashler, Vul, Wixted & Rohrer (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. Psychological Bulletin.",
        "url": "https://doi.org/10.1037/0033-2909.132.3.354"
       }
-     ]
+     ],
+     "spoken": true
     },
     {
      "id": "productive-failure",
@@ -2361,7 +2374,8 @@
        "label": "Kapur (2008). Productive failure. Cognition and Instruction.",
        "url": "https://doi.org/10.1080/07370000802212669"
       }
-     ]
+     ],
+     "spoken": true
     }
    ]
   },
@@ -2526,7 +2540,8 @@
        "label": "Shute & Ventura (2013). Stealth assessment: Measuring and supporting learning in video games. MIT Press (open access).",
        "url": "https://library.oapen.org/handle/20.500.12657/26058"
       }
-     ]
+     ],
+     "spoken": true
     },
     {
      "id": "autonomy-consent",
@@ -2677,7 +2692,8 @@
        "label": "ICO (2023). Data protection and monitoring workers. UK Information Commissioner's Office.",
        "url": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/employment/monitoring-workers/data-protection-and-monitoring-workers/"
       }
-     ]
+     ],
+     "spoken": true
     }
    ]
   }

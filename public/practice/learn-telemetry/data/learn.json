@@ -147,7 +147,8 @@
        "label": "Sweller, J., van Merrienboer, J. J. G., & Paas, F. G. W. C. (1998). Cognitive architecture and instructional design. Educational Psychology Review, 10, 251-296.",
        "url": "https://doi.org/10.1023/A:1022193728205"
       }
-     ]
+     ],
+     "spoken": true
     },
     {
      "id": "worked-examples",
@@ -294,7 +295,8 @@
        "label": "Kalyuga, S., Ayres, P., Chandler, P., & Sweller, J. (2003). The expertise reversal effect. Educational Psychologist, 38(1), 23-31.",
        "url": "https://doi.org/10.1207/S15326985EP3801_4"
       }
-     ]
+     ],
+     "spoken": true
     },
     {
      "id": "desirable-difficulties",
@@ -456,7 +458,8 @@
        "label": "Koriat, A., & Bjork, R. A. (2005). Illusions of competence in monitoring one's knowledge during study. Journal of Experimental Psychology: Learning, Memory, and Cognition, 31(2), 187-194.",
        "url": "https://doi.org/10.1037/0278-7393.31.2.187"
       }
-     ]
+     ],
+     "spoken": true
     },
     {
      "id": "interleaving",
@@ -611,7 +614,8 @@
        "label": "Brunmair, M., & Richter, T. (2019). Similarity matters: A meta-analysis of interleaved learning and its moderators. Psychological Bulletin, 145(11), 1029-1052.",
        "url": "https://pubmed.ncbi.nlm.nih.gov/31556629/"
       }
-     ]
+     ],
+     "spoken": true
     },
     {
      "id": "self-explanation",
@@ -765,7 +769,8 @@
        "label": "Bisra, K., Liu, Q., Nesbit, J. C., Salimi, F., & Winne, P. H. (2018). Inducing self-explanation: A meta-analysis. Educational Psychology Review, 30(3), 703-725.",
        "url": "https://doi.org/10.1007/s10648-018-9434-x"
       }
-     ]
+     ],
+     "spoken": true
     },
     {
      "id": "fluency-illusion",
@@ -928,7 +933,8 @@
        "label": "Koriat, A., & Bjork, R. A. (2006). Illusions of competence during study can be remedied by manipulations that enhance learners' sensitivity to retrieval conditions at test. Memory & Cognition.",
        "url": "https://cris.haifa.ac.il/en/publications/illusions-of-competence-during-study-can-be-remedied-by-manipulat/"
       }
-     ]
+     ],
+     "spoken": true
     },
     {
      "id": "transfer",
@@ -1079,7 +1085,8 @@
        "label": "Gick, M. L., & Holyoak, K. J. (1980). Analogical problem solving. Cognitive Psychology, 12(3), 306-355.",
        "url": "https://doi.org/10.1016/0010-0285(80)90013-4"
       }
-     ]
+     ],
+     "spoken": true
     },
     {
      "id": "prior-knowledge",
@@ -1240,7 +1247,8 @@
        "label": "Kalyuga, S., Ayres, P., Chandler, P., & Sweller, J. (2003). The expertise reversal effect. Educational Psychologist, 38(1), 23-31.",
        "url": "https://doi.org/10.1207/S15326985EP3801_4"
       }
-     ]
+     ],
+     "spoken": true
     }
    ]
   }
