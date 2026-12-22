@@ -10,7 +10,7 @@
 (function () {
   "use strict";
   var T = WKT.T, TN = {}; Object.keys(T).forEach(function (k) { TN[T[k]] = k; });
-  var WHYT = { 1: "moved to another step", 2: "closed the section", 3: "closed the example", 4: "switched tab", 5: "went idle", 6: "left the page", 7: "closed the tab", 8: "skipped ahead" };
+  var WHYT = { 1: "moved to another step", 2: "closed the section", 3: "closed the example", 4: "switched tab", 5: "went idle", 6: "left the page", 7: "closed the tab", 8: "skipped ahead", 9: "pressed pause" };
   var SCHEMES = ["Night", "Paper", "Seaweed"];
   var QUIET = { 4: 1, 16: 1, 19: 1, 32: 1, 33: 1, 34: 1 };           // rows that carry no action of their own
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -129,7 +129,9 @@
     try {
       switch (r.type) {
         case T.nav: { var h = "#/" + (K === "home" ? "" : K); if (location.hash !== h) { location.hash = h; await sleep(fast ? 40 : 70); } break; }
-        case T.sec_open: { var b = box(); if (b && !b.classList.contains("open")) b.querySelector(".shd").click(); break; }
+        case T.sec_open: { var b = box(); if (b && !b.classList.contains("open")) b.querySelector(".shd").click();
+          // sessions recorded before boxes opened folded showed the first step straight away
+          var sk = p[0] + "|" + p[1] + "|"; if (b && this.kf[sk + "0"] && !this.kf[sk + "i"]) { var r0 = b.querySelector('.rung[data-rk="0"]'); if (r0) r0.classList.add("open"); } break; }
         case T.sec_close: { var b2 = box(); if (b2 && b2.classList.contains("open")) b2.querySelector(".shd").click(); break; }
         case T.rung: { var bx = box(), rg = bx && bx.querySelector('.rung[data-rk="' + p[2] + '"]'); if (rg && rg.classList.contains("open") !== !!r.a) rg.querySelector(":scope > button.rh").click(); break; }
         case T.part: { var bt = box() && box().querySelector('.fm button[data-p="' + p[2].slice(1) + '"]'); if (bt && (bt.getAttribute("aria-pressed") === "true") !== !!r.a) bt.click(); break; }
