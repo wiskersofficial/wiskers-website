@@ -23,7 +23,14 @@ const VOICE = "af_heart", RATE = 24000, GAP = 0.16;
 const { KokoroTTS, TextSplitterStream } = await import(process.env.KOKORO_JS || "kokoro-js");
 
 /* ---- text: what the screen shows (tokens) and what Kokoro is told to say ---- */
-const plain = (t) => t.replace(/\[s\d+\]/g, "").replace(/\[\[([^\]]+)\]\]/g, "$1").replace(/\*\*/g, "");
+const marked = (t) => t.replace(/\[s\d+\]/g, "").replace(/\[\[([^\]]+)\]\]/g, "$1").replace(/\*\*/g, "");
+const plain = (t) => marked(t).replace(/\{\{|\}\}/g, "");
+// {{a}} marks a formula variable: it is said as the letter's name with a beat after it, never as the word "a"
+const GREEK = { "α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "Δ": "delta", "ε": "epsilon", "θ": "theta", "λ": "lambda", "μ": "mu", "ρ": "rho", "σ": "sigma", "Σ": "sigma", "τ": "tau" };
+const varName = (v) => v.split("_").map((x) => GREEK[x] || x.toUpperCase()).join(" ");
+function speakVar(tok) {
+  return tok.replace(/\{\{([^{}]+)\}\}/g, (_, v) => " " + varName(v) + ", ").replace(/,\s*(?=[.,;:!?)])/g, "").replace(/\(\s*/g, "").replace(/\)/g, "").replace(/=/g, " equals ").replace(/[+]/g, " plus ").replace(/[−]/g, " minus ").replace(/[×·]/g, " times ").replace(/\s+([.,;:!?])/g, "$1").trim().split(/\s+/).map((w) => (/^\d+(\.\d+)?/.test(w) ? speak(w) : w)).join(" ");
+}
 const ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
 const TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
 function int(n) {
@@ -102,6 +109,7 @@ function blocks(c) {
   const list = [];
   const walk = (rs, pre, sid) => (rs || []).forEach((r, i) => { const k = pre + i; list.push([sid, k, r.text]); if (r.example) list.push([sid, k + ":x", r.example]); if (r.cue) list.push([sid, k + ":c", r.cue.text]); walk(r.rungs, k + ".", sid); });
   c.sections.forEach((s) => {
+    if (s.intro) list.push([s.id, "i", s.intro]);
     walk(s.rungs, "", s.id);
     ((s.unpack || {}).parts || []).forEach((p, i) => { list.push([s.id, "p" + i, p.plain]); if (p.example) list.push([s.id, "p" + i + ":x", p.example]); if (p.more) list.push([s.id, "p" + i + ":m", p.more.plain]); });
   });
@@ -116,7 +124,7 @@ for (const shelf of SHELVES) {
   for (const g of data.groups) for (const c of g.concepts) {
     if (ONLY ? !ONLY.includes(c.id) : !c.spoken) continue;
     for (const [sid, key, raw] of blocks(c)) {
-      const src = plain(raw), toks = src.match(/\S+\s*/g) || [], saySrc = toks.map((t, i) => speak(t.trim(), (toks[i - 1] || "").trim(), (toks[i + 1] || "").trim()));
+      const src = plain(raw), toks = src.match(/\S+\s*/g) || [], mtoks = marked(raw).match(/\S+\s*/g) || [], saySrc = toks.map((t, i) => mtoks[i].includes("{{") ? speakVar(mtoks[i].trim()) : speak(t.trim(), (toks[i - 1] || "").trim(), (toks[i + 1] || "").trim()));
       const sig = createHash("sha1").update(VOICE + "|v2|" + saySrc.join(" ")).digest("hex").slice(0, 12), file = "v" + sig + ".m4a", mk = `${c.id}|${sid}|${key}`;
       want.add(file);
       if (manifest[mk] && manifest[mk].f === file && existsSync(join(out, file))) continue;
