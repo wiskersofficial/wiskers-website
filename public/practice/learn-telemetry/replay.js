@@ -29,9 +29,11 @@
       case T.rung: return r.a ? "Opened step " + q(app.rungLabel(id, sec, rung)) : null;
       case T.part: return (r.a ? "Tapped " : "Closed ") + q(app.partLabel(id, sec, +rung.slice(1))) + " in the formula";
       case T.more: return "Asked what a word in it means";
-      case T.ex_open: if (sec === "map") return rung === "path" ? "Showed the path through the page" : "Opened why it helps and how to use it";
+      case T.ex_open: if (rung === "quiz") return "Opened the quiz"; if (sec === "rail") return "Opened a side panel";
+        if (sec === "map") return rung === "path" ? "Showed the path through the page" : "Opened why it helps and how to use it";
         return "Opened the example" + (r.b ? " after reading " + r.a + " of " + r.b + " words" : "");
-      case T.ex_close: if (sec === "map") return rung === "path" ? "Hid the path" : "Closed why it helps";
+      case T.ex_close: if (rung === "quiz") return "Closed the quiz"; if (sec === "rail") return "Closed a side panel";
+        if (sec === "map") return rung === "path" ? "Hid the path" : "Closed why it helps";
         return "Closed the example at word " + r.a + " of " + r.b;
       case T.deeper: return "Went deeper, leaving the text at word " + r.a + (r.c ? " and the example at word " + r.b : "");
       case T.replay: return "Replayed this passage";
@@ -45,7 +47,8 @@
       case T.scheme: return "Switched to the " + SCHEMES[r.a] + " look";
       case T.track: return "Reading times " + (r.a ? "shown" : "hidden");
       case T.term: return "Looked up " + q(String(r.key).slice(5));
-      case T.check: return "Answered the check: " + "ABC"[r.a] + (r.b >= 0 ? ", " + ["guessing", "thinking so", "sure"][r.b] : "") + ", " + (r.c ? "right" : "missed");
+      case T.check: if (rung && rung.charAt(0) === "q") return "Answered a quiz question, " + (r.b ? "right" : "missed");
+        return "Answered the check: " + "ABC"[r.a] + (r.b >= 0 ? ", " + ["guessing", "thinking so", "sure"][r.b] : "") + ", " + (r.c ? "right" : "missed");
       case T.search: return "Searched for " + q(String(r.key).slice(2));
       case T.select: return "Selected " + r.a + " characters of text";
       case T.focus: return r.a ? "Came back to the window" : "Left the window";
@@ -146,7 +149,7 @@
         case T.track: { var tg = $("#tracktoggle"); if (tg && (tg.getAttribute("aria-checked") === "true") !== !!r.a) tg.click(); break; }
         case T.term: { var name = K.slice(5), tb = [].slice.call(document.querySelectorAll(".term")).filter(function (x) { return x.dataset.term === name; })[0]; if (tb) { tb.click(); await sleep(fast ? 10 : 30); } break; }
         case T.termx: app.hidePop(); break;
-        case T.check: { var cc = $("#checkcard"); if (cc) { var cb = cc.querySelectorAll(".conf button")[r.b]; if (cb) cb.click(); var ob = cc.querySelector('.opt[data-i="' + r.a + '"]'); if (ob) ob.click(); } break; }
+        case T.check: { if (p[2] && p[2].charAt(0) === "q") { var qo = box() && box().querySelector('.qz .opt[data-q="' + p[2].slice(1) + '"][data-i="' + r.a + '"]'); if (qo) { qo.click(); var qs2 = box().querySelector(".qz .submit"); if (qs2) qs2.click(); } break; } var cc = $("#checkcard"); if (cc) { var cb = cc.querySelectorAll(".conf button")[r.b]; if (cb) cb.click(); var ob = cc.querySelector('.opt[data-i="' + r.a + '"]'); if (ob) { ob.click(); var sb = cc.querySelector(".submit"); if (sb) sb.click(); } } break; }
         case T.scroll: { var vw = $("#view"); if (vw) vw.scrollTo({ top: r.a, behavior: fast ? "auto" : "smooth" }); break; }
         case T.search: { var qi = $("#q"); if (qi) { qi.value = K.slice(2); qi.dispatchEvent(new Event("input", { bubbles: true })); } break; }
         case T.ptr: { this.cur.classList.add("on"); this.cur.style.transform = "translate(" + r.a + "px," + r.b + "px)"; break; }
