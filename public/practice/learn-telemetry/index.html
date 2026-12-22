@@ -132,7 +132,7 @@ h1 { margin: 0 0 8px; font: 600 clamp(28px, 3.2vw, 40px)/1.08 var(--title); lett
 .book { --pc: var(--p-measure); position: relative; display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 12px; padding: 14px 14px 12px 18px; border: 1px solid var(--line); border-radius: 6px 16px 16px 6px; background: var(--sheet); text-align: left; cursor: pointer; overflow: hidden; transition: transform .25s var(--ease), border-color .25s, box-shadow .25s; }
 .book::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--pc); }
 .book::after { content: ""; position: absolute; left: 6px; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,.08); }
-.book:hover { transform: translateY(-3px); border-color: var(--sheet-edge); box-shadow: 0 16px 30px -22px rgba(0,0,0,.6); }
+
 .book b { display: block; font: 600 15.5px/1.25 var(--title); }
 .book .tg { display: block; margin: 4px 0 8px; color: var(--faint); font-size: 12.5px; line-height: 1.4; }
 .book .meta { display: flex; gap: 5px; flex-wrap: wrap; }
@@ -370,6 +370,14 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
 .dg.cal .gh { fill: none; stroke: var(--faint); stroke-width: 1.2; } .dg.cal .gap { stroke: var(--pc, var(--hi)); stroke-width: 1.5; stroke-dasharray: 2 3; opacity: .7; } .dg.cal .pt { opacity: .9; }
 .slab .fx { filter: url(#wk-edge); }
 .vnote { padding: 0 10px 6px; color: var(--faint); font-size: 11.5px; line-height: 1.35; } .vnote:empty { display: none; }
+
+/* shelf tiles: the same glass as the dashboard tiles; the purpose colour is a ring all the way round; hover is a soft glow, nothing moves */
+.book { border: 0; border-radius: 16px; padding: 16px 16px 14px; gap: 14px; background: radial-gradient(circle at var(--px, 50%) var(--py, -60%), rgba(255,255,255,.12), transparent 58%), var(--sheet); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pc) 70%, transparent), 0 16px 28px -22px rgba(0,0,0,.6); transition: box-shadow .35s ease; }
+.book::before, .book::after { display: none; }
+.book .rd { left: 16px; right: 16px; border-radius: 3px 3px 0 0; }
+@media (hover: hover) and (pointer: fine) { .book:hover { box-shadow: inset 0 0 0 1.5px var(--pc), 0 0 28px -2px color-mix(in srgb, var(--pc) 55%, transparent), 0 16px 28px -22px rgba(0,0,0,.6); } }
+.book:focus-visible { outline: 2px solid var(--pc); outline-offset: 3px; }
 </style>
 </head>
 <body>
@@ -1193,8 +1201,8 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
   /* v7: each tile has its own specular light; tiles flash their edge (softly) when pressed */
   (function () {
     var raf = 0, last = null;
-    document.addEventListener("pointermove", function (e) { if (raf || e.pointerType === "touch") return; raf = requestAnimationFrame(function () { raf = 0; var t = e.target.closest && e.target.closest(".card"); if (last && last !== t) { last.style.removeProperty("--px"); last.style.removeProperty("--py"); } last = t; if (!t) return; var r = t.getBoundingClientRect(); t.style.setProperty("--px", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%"); t.style.setProperty("--py", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%"); }); });
-    document.addEventListener("pointerdown", function (e) { var t = e.target.closest && e.target.closest(".card"); if (!t) return; t.classList.remove("fl"); void t.offsetWidth; t.classList.add("fl"); setTimeout(function () { t.classList.remove("fl"); }, 1300); });
+    document.addEventListener("pointermove", function (e) { if (raf || e.pointerType === "touch") return; raf = requestAnimationFrame(function () { raf = 0; var t = e.target.closest && e.target.closest(".card, .book"); if (last && last !== t) { last.style.removeProperty("--px"); last.style.removeProperty("--py"); } last = t; if (!t) return; var r = t.getBoundingClientRect(); t.style.setProperty("--px", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%"); t.style.setProperty("--py", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%"); }); });
+    document.addEventListener("pointerdown", function (e) { var t = e.target.closest && e.target.closest(".card, .book"); if (!t) return; t.classList.remove("fl"); void t.offsetWidth; t.classList.add("fl"); setTimeout(function () { t.classList.remove("fl"); }, 1300); });
   })();
 })();
 </script>
