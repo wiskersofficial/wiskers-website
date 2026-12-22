@@ -333,12 +333,11 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
 .sbody p.sintro { margin: 0 0 14px; max-width: 60ch; font-weight: 600; font-size: 15.5px; line-height: 1.5; }
 i.var { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700; font-size: 1.1em; padding-right: .06em; }
 .card > h3 { margin: 0; } .cardh { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; cursor: pointer; } .card:not(.open) > .cbody { display: none; } .card > .cbody { margin-top: 10px; }
-.mh > .chev { flex: none; display: block; width: 7px; height: 7px; padding: 0; border: solid currentColor; border-width: 1.5px 1.5px 0 0; box-sizing: border-box; transform: rotate(45deg); transition: transform .2s; } .card.open .cardh > .chev, .qz.open .qzh .chev { transform: rotate(135deg); }
+.mh > .chev { flex: none; display: block; width: 7px; height: 7px; padding: 0; border: solid currentColor; border-width: 1.5px 1.5px 0 0; box-sizing: border-box; transform: rotate(45deg); transition: transform .2s; } .card.open .cardh > .chev { transform: rotate(135deg); }
 .sbody .card { margin-top: 10px; max-width: 420px; color: var(--ink); }
-.qz { margin-top: 12px; max-width: 64ch; border-radius: 14px; background: rgba(255,255,255,.34); box-shadow: inset 0 1px 0 rgba(255,255,255,.55); }
-.qzh { display: flex; align-items: center; gap: 8px; padding-right: 10px; } .qzh .mh { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border: 0; background: none; color: var(--on); font: 650 14px/1.25 var(--body); text-align: left; cursor: pointer; }
-.qhelp { flex: none; width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--on); color: var(--hi); font: 700 13px/1 var(--body); cursor: help; }
-.qzb { display: none; padding: 0 16px 14px; } .qz.open .qzb { display: block; } .qzb p { margin: 0 0 10px; font-size: 14px; line-height: 1.55; color: var(--on); } .qzb .q { font-weight: 650; }
+.qz { max-width: 64ch; }
+h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; width: 24px; height: 24px; margin-bottom: 4px; border: 0; border-radius: 50%; background: var(--ink); color: var(--bg); font: 700 13px/1 var(--body); cursor: help; }
+.qzb p { margin: 0 0 10px; font-size: 14px; line-height: 1.55; color: var(--on); } .qzb .q { font-weight: 650; font-size: 15px; } .qzb .qn { font-size: 12px; font-weight: 700; opacity: .7; }
 .qzb .opt { display: block; width: 100%; margin-bottom: 6px; padding: 10px 14px; border: 0; border-radius: 10px; background: rgba(255,255,255,.4); color: var(--on); font: 500 14px/1.4 var(--body); text-align: left; cursor: pointer; } .qzb .opt:hover { background: rgba(255,255,255,.62); }
 .cued { animation: cued 1500ms ease-out 2; } @keyframes cued { 0% { box-shadow: 0 0 0 0 var(--hi), 0 0 0 0 var(--hi); } 25% { box-shadow: 0 0 0 2px var(--hi), 0 0 30px 2px color-mix(in srgb, var(--hi) 80%, transparent); } 100% { box-shadow: 0 0 0 2px transparent, 0 0 0 0 transparent; } }
 .sbody .qz.cued, .sbody .card.cued { animation-name: cuedlo; } @keyframes cuedlo { 0% { box-shadow: 0 0 0 0 var(--on); } 25% { box-shadow: 0 0 0 2.5px var(--on), 0 0 26px 0 color-mix(in srgb, var(--on) 55%, transparent); } 100% { box-shadow: 0 0 0 2px transparent; } }
@@ -569,7 +568,8 @@ i.var { font-family: Georgia, "Times New Roman", serif; font-style: italic; font
   window.addEventListener("pagehide", function () { closeSec("leave"); save(); });
 
   /* ---------- reading model ---------- */
-  function secState(id, k) { var st = cs(id); if (k === "map") return st.card || (st.card = { opens: 0, ms: 0 });   // the reference card is not one of the boxes
+  function secState(id, k) { var st = cs(id); if (/^quiz\d/.test(k)) { st.quizp = st.quizp || {}; return st.quizp[k] || (st.quizp[k] = { opens: 0, ms: 0 }); }
+    if (k === "map") return st.card || (st.card = { opens: 0, ms: 0 });   // the reference card is not one of the boxes
     return st.sec[k] || (st.sec[k] = { opens: 0, ms: 0 }); }
   function rungWords(r, path, rg) { var w = 0; if (rg[path]) w += words(String(r.text || "") + " " + (r.example || "")) + (r.formula ? 12 : 0); (r.rungs || []).forEach(function (x, i) { w += rungWords(x, path + "." + i, rg); }); return w; }
   function secWords(sec, st) {
@@ -582,7 +582,7 @@ i.var { font-family: Georgia, "Times New Roman", serif; font-style: italic; font
   function secExpect(id, k) { var sec = C[id].secs[k]; return Math.max(4000, secWords(sec, (cs(id).sec[k] || {})) / WPM * 60000); }
   function secDepth(id, k) { if (C[id].c.spoken) { var q = spProg(id, k); if (q.n) { if (!q.p) return 0; var f = q.p / q.n; return f >= .98 ? 4 : f >= .6 ? 3 : f >= .25 ? 2 : 1; } } var s = (cs(id).sec[k] || {}).ms || 0; if (!s) return 0; var r = s / secExpect(id, k); return r < .25 ? 1 : r < .7 ? 2 : r < 1.6 ? 3 : 4; }
   var DEPTHW = ["not opened", "glanced", "skimmed", "read", "studied"];
-  function secLabel(id, k, live) { if (C[id].c.spoken) { var q = spProg(id, k); if (q.n) { if (!q.p && !live) return "unopened"; return q.p + "/" + q.n + " words \u00b7 " + DEPTHW[secDepth(id, k)]; } } var s = (cs(id).sec[k] || {}).ms || 0; if (!s && !live) return "unopened"; return fmt(s) + " · " + DEPTHW[secDepth(id, k)]; }
+  function secLabel(id, k, live) { if (/^quiz\d/.test(k)) return quizLabel(id, k); if (C[id].c.spoken) { var q = spProg(id, k); if (q.n) { if (!q.p && !live) return "unopened"; return q.p + "/" + q.n + " words \u00b7 " + DEPTHW[secDepth(id, k)]; } } var s = (cs(id).sec[k] || {}).ms || 0; if (!s && !live) return "unopened"; return fmt(s) + " · " + DEPTHW[secDepth(id, k)]; }
   function coverage(id) { var ks = Object.keys(C[id].secs), n = 0; ks.forEach(function (k) { if (secDepth(id, k) >= 2) n++; }); return ks.length ? n / ks.length : 0; }
   function opened(id) { var ks = Object.keys(C[id].secs), n = 0; ks.forEach(function (k) { if ((cs(id).sec[k] || {}).opens) n++; }); return n; }
   /* mastery: a Beta-binomial over check answers, weighted by confidence, plus a reading term. Intuitive labels on top. */
@@ -744,17 +744,20 @@ i.var { font-family: Georgia, "Times New Roman", serif; font-style: italic; font
     w.style.setProperty("--pc", "var(--p-" + c.purpose + ")");
     var st = status(id);
     main.appendChild(el("div", "chead", '<span class="pchip"><i></i>' + PURPOSE[c.purpose] + ' tool</span><span class="pchip" data-tip="' + esc(LEVELS[c.level]) + '">Ladder level ' + c.level + '</span><span class="mbadge ' + st[0] + '">' + st[1] + "</span>"));
-    main.appendChild(el("h1", "", esc(c.title)));
+    var h1 = el("h1", "", esc(c.title)); main.appendChild(h1);
+    if (c.use) { var u = el("button", "qhelp", "?"); u.type = "button"; u.dataset.tip = esc(c.use); u.setAttribute("aria-label", "How we use this: " + c.use); u.addEventListener("click", function () { WKT.ev(10, id + "|note|use", 0, 0); }); h1.appendChild(document.createTextNode(" ")); h1.appendChild(u); }
     var secs = el("div", "secs");
     if (c.map) main.appendChild(mapCard(c, id));
-    c.sections.forEach(function (sec, i) {
-      var k = sec.kind || "s" + i, box = el("div", "sec kind-" + (sec.cls || k)); box.dataset.k = k;
-      box.style.setProperty("--pl", (W_INSET + W_W + 16) + "px"); var tn = c.sections.length > 1 ? i / (c.sections.length - 1) : .5; box.style.setProperty("--wshade", tn < .5 ? "color-mix(in srgb, var(--lo), #fff " + Math.round((1 - 2 * tn) * 46) + "%)" : "color-mix(in srgb, var(--lo), #091540 " + Math.round((2 * tn - 1) * 40) + "%)"); box.style.setProperty("--tx", -(W_W + 6) + "px"); box.style.setProperty("--pr", (W_W + 34) + "px");
+    var panels = []; c.sections.forEach(function (sec, i) { var k = sec.kind || "s" + i; panels.push({ k: k, sec: sec, head: sec.head, cls: sec.cls || k });
+      quizDefs(c).forEach(function (def, q) { if (def.after === k) panels.push({ k: "quiz" + q, quiz: def, head: def.head, cls: "quiz", after: panels[panels.length - 1] }); }); });
+    panels.forEach(function (p, i) {
+      var k = p.k, sec = p.sec, box = el("div", "sec kind-" + p.cls); box.dataset.k = k;
+      box.style.setProperty("--pl", (W_INSET + W_W + 16) + "px"); var tn = panels.length > 1 ? i / (panels.length - 1) : .5; box.style.setProperty("--wshade", tn < .5 ? "color-mix(in srgb, var(--lo), #fff " + Math.round((1 - 2 * tn) * 46) + "%)" : "color-mix(in srgb, var(--lo), #091540 " + Math.round((2 * tn - 1) * 40) + "%)"); box.style.setProperty("--tx", -(W_W + 6) + "px"); box.style.setProperty("--pr", (W_W + 34) + "px");
       if (W) box.appendChild(el("div", "slab", slabSvg(W_H)));
-      var hd = el("button", "shd"); hd.type = "button"; hd.setAttribute("aria-expanded", "false"); hd.setAttribute("aria-label", (i + 1) + ". " + plain(sec.head));
-      hd.innerHTML = '<span class="hd">' + esc(plain(sec.head)) + '</span><span class="st">' + secLabel(id, k) + "</span>";
+      var hd = el("button", "shd"); hd.type = "button"; hd.setAttribute("aria-expanded", "false"); hd.setAttribute("aria-label", (i + 1) + ". " + plain(p.head));
+      hd.innerHTML = '<span class="hd">' + esc(plain(p.head)) + '</span><span class="st">' + secLabel(id, k) + "</span>";
       hd.onclick = function () { toggleSec(k); };
-      var body = buildBody(sec, id, k);
+      var body; if (p.quiz) { body = el("div", "sbody"); var lv = el("div", "lvb"); body.appendChild(lv); lv.appendChild(quizBody(id, k, p.quiz)); armQuiz(box, p.after.body); } else body = p.body = buildBody(sec, id, k);
       var pn = el("div", "spanel"), inn = el("div", "sinner"); inn.appendChild(body); pn.appendChild(inn); box.appendChild(hd); box.appendChild(pn); secs.appendChild(box);
     });
     main.appendChild(secs);
@@ -987,7 +990,7 @@ i.var { font-family: Georgia, "Times New Roman", serif; font-style: italic; font
     if (sec.rungs) {
       var els = []; sec.rungs.forEach(function (r, i) { var e = rungEl(r, id, k, String(i), i === sec.rungs.length - 1, function () { open(i + 1); }); els.push(e); lv.appendChild(e); });
       var open = wireLadder(els, function (i) { rg(id, k, String(i)); });
-      if (sec.quiz) { var qz = quizBox(sec, id, k); lv.appendChild(qz); armQuiz(body, qz, function () { var e = els[els.length - 1]; return e._ctl && e._ctl.t; }); }
+      body._last = function () { var e = els[els.length - 1]; return e._ctl && e._ctl.t; };
     } else if (sec.unpack) {
       var u = sec.unpack, fm = el("div", "fm"), un = el("div", "un"), tail = null;
       var used = {}, order = u.parts.map(function (p, i) { return [p.t, i]; }).sort(function (x, y) { return y[0].length - x[0].length; });
@@ -1002,7 +1005,7 @@ i.var { font-family: Georgia, "Times New Roman", serif; font-style: italic; font
           if (p.more) { var sbb = el("button", "sub", "what is \u201c" + esc(p.more.t) + "\u201d?"); sbb.type = "button"; d.appendChild(el("br")); d.appendChild(sbb); sbb.addEventListener("click", function () { WKT.ev(26, id + "|" + k + "|p" + pi + ":m"); var mi = el("i", ""); sbb.replaceWith(mi); tail = spokenText(mi, rich(p.more.plain, id), { id: id, k: k, key: "p" + pi + ":m", vkey: id + "|" + k + "|p" + pi + ":m", src: p.more.plain, after: pt, gate: function () { return spGate(d, null); } }); }); } return; }
         d.innerHTML = "<b>" + esc(p.t) + ".</b> " + rich(p.plain, id) + (p.example ? ' <span class="lv-ex" style="display:block"><b class="t">Example</b>' + rich(p.example, id) + "</span>" : "") + (p.more ? ' <button type="button" class="sub">what is \u201c' + esc(p.more.t) + '\u201d?</button>' : ""); un.appendChild(d); var sb = d.querySelector(".sub"); if (sb) sb.addEventListener("click", function () { sb.outerHTML = "<br><i>" + rich(p.more.plain, id) + "</i>"; }); }); });
       lv.appendChild(fm); lv.appendChild(un);
-      if (sec.quiz) { var qz2 = quizBox(sec, id, k); lv.appendChild(qz2); armQuiz(body, qz2, function () { return tail; }); }
+      body._last = function () { return tail; };
     } else if (sec.recap) {
       var r = sec.recap, h = '<div class="ros" style="--nc:' + r.cols.length + '"><div class="h"></div>' + r.cols.map(function (c, i) { return '<div class="h"><button type="button" aria-pressed="false" data-c="' + i + '">' + esc(c) + "</button></div>"; }).join("");
       r.rows.forEach(function (row) { h += '<div class="k">' + rich(row[0], id) + "</div>" + row.slice(1).map(function (c, i) { return '<div data-c="' + i + '">' + rich(c, id) + "</div>"; }).join(""); });
@@ -1017,7 +1020,7 @@ i.var { font-family: Georgia, "Times New Roman", serif; font-style: italic; font
   function placeSlab(box) { var sl = box.querySelector(".slab"); if (!sl) return; var x = box.classList.contains("open") ? box.offsetWidth - W_W - W_INSET : W_INSET; sl.style.transform = "translateX(" + x.toFixed(1) + "px)"; }
   var lastViewW = 0; new ResizeObserver(function (en) { var w = Math.round(en[0].contentRect.width); if (w === lastViewW) return; lastViewW = w; var b = document.querySelector(".sec.open"); if (b) placeSlab(b); }).observe(document.getElementById("view"));
   /* a box always opens folded: every step shut and no formula part showing, so only its intro is read until you choose */
-  function foldBox(box) { sendCardsHome(box); box.querySelectorAll(".qz.open").forEach(function (q) { q.classList.remove("open"); }); box.querySelectorAll(".rung.open").forEach(function (r) { r.classList.remove("open"); }); box.querySelectorAll(".fm button[aria-pressed=true]").forEach(function (b) { b.setAttribute("aria-pressed", "false"); }); var un = box.querySelector(".un"); if (un) un.textContent = ""; }
+  function foldBox(box) { sendCardsHome(box); box.querySelectorAll(".rung.open").forEach(function (r) { r.classList.remove("open"); }); box.querySelectorAll(".fm button[aria-pressed=true]").forEach(function (b) { b.setAttribute("aria-pressed", "false"); }); var un = box.querySelector(".un"); if (un) un.textContent = ""; }
   /* the reference card: what the page builds towards, why, how to use it, and the path through its boxes */
   function bigFormula(f, id) {   // raise whatever follows ^ (a bracketed group or one symbol) and drop whatever follows _
     var out = "", i = 0;
@@ -1089,33 +1092,38 @@ i.var { font-family: Georgia, "Times New Roman", serif; font-style: italic; font
     var m = st / sw; return { th: m, sd: Math.sqrt(Math.max(0, st2 / sw - m * m)), n: items.length, right: items.filter(function (x) { return x[1]; }).length };
   }
   function info(th, it) { var p = pRight(th, it), q = (p - 1 / 3) / (2 / 3); return it.a * it.a * q * q * (1 - p) / p; }
-  function quizBox(sec, id, k) {
-    var box = el("div", "qz"), head = el("div", "qzh"), b = el("button", "mh", "<span>Test yourself · " + sec.quiz.length + ' questions</span><i class="chev"></i>'), body = el("div", "qzb"); b.type = "button"; b.setAttribute("aria-expanded", "false");
-    box.dataset.xk = id + "|" + k + "|quiz"; head.appendChild(b);
-    if (C[id].c.use) { var u = el("button", "qhelp", "?"); u.type = "button"; u.dataset.tip = esc(C[id].c.use); u.setAttribute("aria-label", "How we use this: " + C[id].c.use); head.appendChild(u); }
-    box.appendChild(head); box.appendChild(body);
+  /* quizzes are teaching panels of their own, placed between or after the ones they cover */
+  function quizDefs(c) {
+    var withQ = c.sections.filter(function (s) { return s.quiz; }); if (!withQ.length) return [];
+    return c.quizzes || [{ after: c.sections[c.sections.length - 1].kind, head: "Quiz", covers: withQ.map(function (s) { return s.kind; }) }];
+  }
+  function quizItems(c, def) { var out = []; c.sections.forEach(function (s) { if (def.covers.indexOf(s.kind) >= 0) (s.quiz || []).forEach(function (it, n) { out.push({ it: it, key: s.kind + "|" + n }); }); }); return out; }
+  function quizLabel(id, k) { var def = quizDefs(C[id].c)[+k.slice(4)]; if (!def) return ""; var seen = cs(id).quiz || {}, all = quizItems(C[id].c, def), n = all.filter(function (x) { return seen[x.key]; }).length; return n + "/" + all.length + " answered"; }
+  function quizBody(id, k, def) {
+    var box = el("div", "qz"), body = el("div", "qzb"), items = quizItems(C[id].c, def); box.appendChild(body);
     function level() {
       var a = ability(id), word = a.th < -.5 ? "still getting the basics" : a.th < .7 ? "solid on the basics" : "strong", f = function (v) { return (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1); };
       return '<p class="qlv"><b>Your level: ' + word + "</b> (ability " + f(a.th) + ", likely " + f(a.th - a.sd) + " to " + f(a.th + a.sd) + ")<br><small>" + a.right + " of " + a.n + " right on this page. A rough figure: the difficulties are our own guesses so far.</small></p>";
     }
     function show(last) {
-      var seen = cs(id).quiz || (cs(id).quiz = {}), left = sec.quiz.map(function (it, n) { return n; }).filter(function (n) { return !seen[k + "|" + n]; });
+      var seen = cs(id).quiz || (cs(id).quiz = {}), left = items.filter(function (x) { return !seen[x.key]; });
       body.textContent = "";
-      if (last != null) { var it0 = sec.quiz[last], r = seen[k + "|" + last]; body.appendChild(el("p", "qfb", (r.r ? "<b>Right.</b> " : '<b class="no">Not quite.</b> The answer is “' + esc(it0.options[it0.answer]) + "”. ") + esc(it0.why))); }
+      var st = document.querySelector('.sec[data-k="' + k + '"] .st'); if (st) st.textContent = quizLabel(id, k);
+      if (last) { var r = seen[last.key]; body.appendChild(el("p", "qfb", (r.r ? "<b>Right.</b> " : '<b class="no">Not quite.</b> The answer is “' + esc(last.it.options[last.it.answer]) + "”. ") + esc(last.it.why))); }
       if (!left.length) { body.appendChild(el("div", "", level())); return; }
-      var th = ability(id).th; left.sort(function (x, y) { return info(th, sec.quiz[y]) - info(th, sec.quiz[x]); });   // the question that would tell us most comes next
-      var n = left[0], it = sec.quiz[n]; body.appendChild(el("p", "q", esc(it.q)));
-      it.options.forEach(function (o, i) { var ob = el("button", "opt", "<span>" + esc(o) + "</span>"); ob.type = "button"; ob.dataset.i = i; ob.dataset.q = n;
-        ob.setAttribute("aria-pressed", "false"); ob.addEventListener("click", function () { picked = i; body.querySelectorAll(".opt").forEach(function (y) { y.setAttribute("aria-pressed", String(y === ob)); }); go.disabled = false; }); body.appendChild(ob); });
-      var picked = null, go = el("button", "submit", "Submit"); go.type = "button"; go.disabled = true; body.appendChild(go);
-      go.addEventListener("click", function () { if (picked === null) return; var ok = picked === it.answer ? 1 : 0; seen[k + "|" + n] = { p: picked, r: ok, t: Date.now() }; WKT.ev(31, id + "|" + k + "|q" + n, picked, ok, Math.round(ability(id).th * 100)); save(); show(n); });
+      var th = ability(id).th; left.sort(function (x, y) { return info(th, y.it) - info(th, x.it); });   // the question that would tell us most comes next
+      var x = left[0], it = x.it; body.appendChild(el("p", "qn", "Question " + (items.length - left.length + 1) + " of " + items.length)); body.appendChild(el("p", "q", esc(it.q)));
+      var picked = null, go = el("button", "submit", "Submit"); go.type = "button"; go.disabled = true;
+      it.options.forEach(function (o, i) { var ob = el("button", "opt", "<span>" + esc(o) + "</span>"); ob.type = "button"; ob.dataset.i = i; ob.dataset.key = x.key; ob.setAttribute("aria-pressed", "false");
+        ob.addEventListener("click", function () { picked = i; body.querySelectorAll(".opt").forEach(function (y) { y.setAttribute("aria-pressed", String(y === ob)); }); go.disabled = false; }); body.appendChild(ob); });
+      go.addEventListener("click", function () { if (picked === null) return; var ok = picked === it.answer ? 1 : 0; seen[x.key] = { p: picked, r: ok, t: Date.now() }; var at = x.key.split("|"); WKT.ev(31, id + "|" + at[0] + "|q" + at[1], picked, ok, Math.round(ability(id).th * 100)); save(); show(x); });
+      body.appendChild(go);
     }
-    b.addEventListener("click", function () { var on = box.classList.toggle("open"); box.classList.remove("cued"); b.setAttribute("aria-expanded", String(on)); WKT.ev(on ? 10 : 11, box.dataset.xk, 0, 0); if (on) show(); });
-    return box;
+    show(); return box;
   }
-  /* glow the quiz once the box's last step has been read */
-  function armQuiz(box, qz, last) {
-    var t = setInterval(function () { if (!qz.isConnected) { clearInterval(t); return; } var b = qz.closest(".sec"); if (!b || !b.classList.contains("open")) { qz.armed = true; return; } if (qz.armed === false || qz.classList.contains("open")) return; var c = last(); if (!c || !c.done() || !c.read) return; if (SP.some(function (x) { return x.live(); })) return; qz.armed = false; setTimeout(function () { glow(qz); }, 350); }, 300);
+  /* glow a quiz panel once the last step of the panel before it has been read */
+  function armQuiz(panel, source) {
+    var t = setInterval(function () { if (!panel.isConnected) { clearInterval(t); return; } var c = source && source._last && source._last(); if (!c || !c.done() || !c.read) return; if (SP.some(function (x) { return x.live(); })) return; clearInterval(t); if (!panel.classList.contains("open")) setTimeout(function () { glow(panel); }, 350); }, 300);
   }
   function toggleSec(k) {
     var id = route.id; if (route.name !== "c") return;

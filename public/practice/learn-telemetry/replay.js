@@ -29,10 +29,10 @@
       case T.rung: return r.a ? "Opened step " + q(app.rungLabel(id, sec, rung)) : null;
       case T.part: return (r.a ? "Tapped " : "Closed ") + q(app.partLabel(id, sec, +rung.slice(1))) + " in the formula";
       case T.more: return "Asked what a word in it means";
-      case T.ex_open: if (rung === "quiz") return "Opened the quiz"; if (sec === "rail") return "Opened a side panel";
+      case T.ex_open: if (sec === "note") return "Read the note on how we use this"; if (sec === "rail") return "Opened a side panel";
         if (sec === "map") return rung === "path" ? "Showed the path through the page" : "Opened why it helps and how to use it";
         return "Opened the example" + (r.b ? " after reading " + r.a + " of " + r.b + " words" : "");
-      case T.ex_close: if (rung === "quiz") return "Closed the quiz"; if (sec === "rail") return "Closed a side panel";
+      case T.ex_close: if (sec === "rail") return "Closed a side panel";
         if (sec === "map") return rung === "path" ? "Hid the path" : "Closed why it helps";
         return "Closed the example at word " + r.a + " of " + r.b;
       case T.deeper: return "Went deeper, leaving the text at word " + r.a + (r.c ? " and the example at word " + r.b : "");
@@ -59,7 +59,7 @@
   /* ------------------------------------------------------------------ driver, inside the iframe */
   function boot(app) {
     var qs = new URLSearchParams(location.search), sid = qs.get("replay"), at = +qs.get("at") || 0;
-    app.secHead = function (id, k) { var s = app.C[id] && app.C[id].secs[k]; return s ? app.plain(s.head) : k; };
+    app.secHead = function (id, k) { var s = app.C[id] && app.C[id].secs[k]; return s ? app.plain(s.head) : /^quiz\d/.test(k) ? "the quiz" : k; };
     function walk(id, k, path) { var s = app.C[id] && app.C[id].secs[k], rs = s && s.rungs, r = null; path.split(".").forEach(function (i) { r = rs && rs[+i]; rs = r && r.rungs; }); return r; }
     app.rungLabel = function (id, k, path) { var r = walk(id, k, path); return r ? app.plain(r.label) : "next step"; };
     app.partLabel = function (id, k, i) { var s = app.C[id] && app.C[id].secs[k]; return s && s.unpack && s.unpack.parts[i] ? s.unpack.parts[i].t : "a part"; };
@@ -149,7 +149,7 @@
         case T.track: { var tg = $("#tracktoggle"); if (tg && (tg.getAttribute("aria-checked") === "true") !== !!r.a) tg.click(); break; }
         case T.term: { var name = K.slice(5), tb = [].slice.call(document.querySelectorAll(".term")).filter(function (x) { return x.dataset.term === name; })[0]; if (tb) { tb.click(); await sleep(fast ? 10 : 30); } break; }
         case T.termx: app.hidePop(); break;
-        case T.check: { if (p[2] && p[2].charAt(0) === "q") { var qo = box() && box().querySelector('.qz .opt[data-q="' + p[2].slice(1) + '"][data-i="' + r.a + '"]'); if (qo) { qo.click(); var qs2 = box().querySelector(".qz .submit"); if (qs2) qs2.click(); } break; } var cc = $("#checkcard"); if (cc) { var cb = cc.querySelectorAll(".conf button")[r.b]; if (cb) cb.click(); var ob = cc.querySelector('.opt[data-i="' + r.a + '"]'); if (ob) { ob.click(); var sb = cc.querySelector(".submit"); if (sb) sb.click(); } } break; }
+        case T.check: { if (p[2] && p[2].charAt(0) === "q") { var qo = document.querySelector('.qz .opt[data-key="' + p[1] + "|" + p[2].slice(1) + '"][data-i="' + r.a + '"]'); if (qo) { qo.click(); var qs2 = qo.closest(".qz").querySelector(".submit"); if (qs2) qs2.click(); } break; } var cc = $("#checkcard"); if (cc) { var cb = cc.querySelectorAll(".conf button")[r.b]; if (cb) cb.click(); var ob = cc.querySelector('.opt[data-i="' + r.a + '"]'); if (ob) { ob.click(); var sb = cc.querySelector(".submit"); if (sb) sb.click(); } } break; }
         case T.scroll: { var vw = $("#view"); if (vw) vw.scrollTo({ top: r.a, behavior: fast ? "auto" : "smooth" }); break; }
         case T.search: { var qi = $("#q"); if (qi) { qi.value = K.slice(2); qi.dispatchEvent(new Event("input", { bubbles: true })); } break; }
         case T.ptr: { this.cur.classList.add("on"); this.cur.style.transform = "translate(" + r.a + "px," + r.b + "px)"; break; }

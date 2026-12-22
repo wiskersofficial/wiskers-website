@@ -527,7 +527,28 @@
        "trap": "Finally, check you have enough answers before trusting any estimated difficulty."
       }
      },
-     "use": "In our telemetry today: the quizzes under each box on this page use it to estimate your ability. The question difficulties are set by hand until enough people have answered."
+     "use": "Item response theory is used throughout the platform to shape how we build these quizzes. The question difficulties are set by hand until enough people have answered.",
+     "quizzes": [
+      {
+       "after": "maths2",
+       "head": "Halfway quiz: the idea and the formula",
+       "covers": [
+        "what",
+        "why",
+        "maths",
+        "maths2"
+       ]
+      },
+      {
+       "after": "trap",
+       "head": "End quiz: putting it to use",
+       "covers": [
+        "wisker",
+        "design",
+        "trap"
+       ]
+      }
+     ]
     },
     {
      "id": "beta-binomial",
