@@ -29,8 +29,10 @@
       case T.rung: return r.a ? "Opened step " + q(app.rungLabel(id, sec, rung)) : null;
       case T.part: return (r.a ? "Tapped " : "Closed ") + q(app.partLabel(id, sec, +rung.slice(1))) + " in the formula";
       case T.more: return "Asked what a word in it means";
-      case T.ex_open: return "Opened the example" + (r.b ? " after reading " + r.a + " of " + r.b + " words" : "");
-      case T.ex_close: return "Closed the example at word " + r.a + " of " + r.b;
+      case T.ex_open: if (sec === "map") return rung === "path" ? "Showed the path through the page" : "Opened why it helps and how to use it";
+        return "Opened the example" + (r.b ? " after reading " + r.a + " of " + r.b + " words" : "");
+      case T.ex_close: if (sec === "map") return rung === "path" ? "Hid the path" : "Closed why it helps";
+        return "Closed the example at word " + r.a + " of " + r.b;
       case T.deeper: return "Went deeper, leaving the text at word " + r.a + (r.c ? " and the example at word " + r.b : "");
       case T.replay: return "Replayed this passage";
       case T.skip: return "Skipped ahead from word " + r.a + " of " + r.b;
@@ -136,7 +138,7 @@
         case T.rung: { var bx = box(), rg = bx && bx.querySelector('.rung[data-rk="' + p[2] + '"]'); if (rg && rg.classList.contains("open") !== !!r.a) rg.querySelector(":scope > button.rh").click(); break; }
         case T.part: { var bt = box() && box().querySelector('.fm button[data-p="' + p[2].slice(1) + '"]'); if (bt && (bt.getAttribute("aria-pressed") === "true") !== !!r.a) bt.click(); break; }
         case T.more: { var pb = box() && box().querySelector('.un [data-p="' + p[2].slice(1, p[2].indexOf(":") < 0 ? undefined : p[2].indexOf(":")) + '"] .sub'); if (pb) pb.click(); break; }
-        case T.ex_open: case T.ex_close: { var ex = document.querySelector('.exb[data-xk="' + K + '"]'); if (ex && ex.classList.contains("open") !== (r.type === T.ex_open)) ex.querySelector(".exh").click(); break; }
+        case T.ex_open: case T.ex_close: { var ex = document.querySelector('[data-xk="' + K + '"]'); if (ex && ex.classList.contains("open") !== (r.type === T.ex_open)) ex.querySelector(".exh, .mh").click(); break; }
         case T.replay: { var sp = app.sp().filter(function (c) { return c.key === K; })[0]; if (sp) { delete this.last[K]; } break; }
         case T.voice: { var vt = $("#voicetoggle"); if (vt && (vt.getAttribute("aria-checked") === "true") !== !!r.a) vt.click(); break; }
         case T.speed: { var sb = $('#speed button[data-s="' + r.a + '"]'); if (sb) sb.click(); break; }

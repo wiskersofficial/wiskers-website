@@ -108,6 +108,7 @@ function align(audio, phonemes, words) {
 function blocks(c) {
   const list = [];
   const walk = (rs, pre, sid) => (rs || []).forEach((r, i) => { const k = pre + i; list.push([sid, k, r.text]); if (r.example) list.push([sid, k + ":x", r.example]); if (r.cue) list.push([sid, k + ":c", r.cue.text]); walk(r.rungs, k + ".", sid); });
+  if (c.map) for (const k of ["goal", "useful", "apply"]) list.push(["map", k, c.map[k]]);
   c.sections.forEach((s) => {
     if (s.intro) list.push([s.id, "i", s.intro]);
     walk(s.rungs, "", s.id);
