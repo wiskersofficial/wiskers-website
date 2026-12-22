@@ -330,11 +330,15 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
 .sbody p.sintro { margin: 0 0 14px; max-width: 60ch; font-weight: 600; font-size: 15.5px; line-height: 1.5; }
 i.var { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700; font-size: 1.1em; padding-right: .06em; }
 .exin > div { white-space: pre-line; } .exin > div strong { font-weight: 750; }
-.cmap { margin: 6px 0 22px; padding: 22px 24px; border-radius: 18px; background: var(--heat0); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
-.cmap h2, .cmap h3 { margin: 0 0 10px; font: 650 11px/1.2 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); } .cmap h3 { margin-top: 18px; }
-.cmap .bigf { font: 600 clamp(16px, 1.6vw + 9px, 27px)/1.5 Georgia, "Times New Roman", serif; text-align: center; padding: 8px 0 12px; overflow-wrap: anywhere; }
-.cmap .leg { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin: 0 0 16px; font-size: 13px; } .cmap .leg div { display: flex; gap: 6px; align-items: baseline; } .cmap dt { font-weight: 700; } .cmap dd { margin: 0; color: var(--muted); }
-.cmap p { margin: 0 0 6px; max-width: 68ch; font-size: 14px; line-height: 1.55; } .cmap p.goal { font-size: 16px; font-weight: 650; }
+.cmap { margin: 6px 0 20px; padding: 16px 18px; border-radius: 18px; background: var(--heat0); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
+.cmap .bigf { font: 600 clamp(16px, 1.6vw + 9px, 27px)/1.5 Georgia, "Times New Roman", serif; text-align: center; padding: 4px 0 6px; overflow-wrap: anywhere; }
+.cmap .leg { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; margin: 0 0 12px; font-size: 12px; } .cmap .leg div { display: flex; gap: 5px; align-items: baseline; } .cmap dt { font-weight: 700; } .cmap dd { margin: 0; color: var(--muted); }
+.cmap .goalrow { display: flex; gap: 12px; align-items: flex-start; } .cmap p { margin: 0; max-width: 62ch; font-size: 14px; line-height: 1.55; } .cmap p.goal { font-size: 15.5px; font-weight: 600; }
+.cmap .cplay { flex: none; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: var(--ink); color: var(--bg, #0b1844); cursor: pointer; } .cmap .cplay svg { width: 13px; height: 13px; } .cmap .cplay[hidden] { display: none; }
+.cmap .crow { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 10px; } .cmap .mbox.open { flex-basis: 100%; }
+.cmap .mh { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 0; border-radius: 999px; background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font: 600 12.5px/1.2 var(--body); cursor: pointer; } .cmap .mh .chev { display: block; width: 6px; height: 6px; padding: 0; border: solid currentColor; border-width: 1.5px 1.5px 0 0; box-sizing: border-box; transform: rotate(45deg); transition: transform .2s; } .cmap .mbox.open .mh .chev { transform: rotate(135deg); }
+.cmap .mfold { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 320ms cubic-bezier(.33,0,.15,1), visibility 0s 320ms; } .cmap .mbox.open .mfold { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 320ms cubic-bezier(.33,0,.15,1); } .cmap .mfold > div { overflow: hidden; min-height: 0; } .cmap .mfold p { margin-top: 10px; }
+.cmap .mbox:not(.open) .mfold { width: 0; }
 .cmap .path { list-style: none; margin: 0; padding: 0; counter-reset: p; }
 .cmap .path li { counter-increment: p; } .cmap .path button { display: grid; grid-template-columns: 24px 1fr; gap: 0 10px; width: 100%; padding: 8px 8px; border: 0; border-radius: 10px; background: none; color: var(--ink); text-align: left; font: inherit; font-size: 13.5px; line-height: 1.4; cursor: pointer; }
 .cmap .path button::before { content: counter(p); grid-row: span 2; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line); font-size: 11px; font-weight: 700; } .cmap .path span { color: var(--muted); } .cmap .path button:hover { background: var(--heat0); }
@@ -550,7 +554,8 @@ i.var { font-family: Georgia, "Times New Roman", serif; font-style: italic; font
   window.addEventListener("pagehide", function () { closeSec("leave"); save(); });
 
   /* ---------- reading model ---------- */
-  function secState(id, k) { var st = cs(id); return st.sec[k] || (st.sec[k] = { opens: 0, ms: 0 }); }
+  function secState(id, k) { var st = cs(id); if (k === "map") return st.card || (st.card = { opens: 0, ms: 0 });   // the reference card is not one of the boxes
+    return st.sec[k] || (st.sec[k] = { opens: 0, ms: 0 }); }
   function rungWords(r, path, rg) { var w = 0; if (rg[path]) w += words(String(r.text || "") + " " + (r.example || "")) + (r.formula ? 12 : 0); (r.rungs || []).forEach(function (x, i) { w += rungWords(x, path + "." + i, rg); }); return w; }
   function secWords(sec, st) {
     var rg = (st && st.rg) || {};
@@ -801,13 +806,15 @@ i.var { font-family: Georgia, "Times New Roman", serif; font-style: italic; font
     var W = spWords(html), words = W.words, refs = W.refs, n = words.length, pos = 0, nextAt = 0, running = false, finished = false, synced = false, run = 0;
     root.classList.add("spk"); root.appendChild(W.frag);
     var ss = secState(o.id, o.k); ss.rd = ss.rd || {}; var st = ss.rd[o.key] || (ss.rd[o.key] = { p: 0, r: 0 }); st.n = n;
+    if (o.manual) st.p = n;   // one short line in plain view: taken as read, and spoken only when asked
     var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     var au = null, domT = null, vFail = false, modeA = false, loaded = false, clipC, K = o.id + "|" + o.k + "|" + o.key, trT = 0, W = WKT.WHY;
     root.dataset.wk = K; var unwatch = WKT.watch(root, K);
     function showWord(i) { words[i].classList.add("on"); refs.forEach(function (r) { if (r.idx === i) r.el.classList.add("on"); }); }
     refs.forEach(function (r) { if (r.idx < 0) r.el.classList.add("on"); });
+    if (o.manual) pos = n;
     for (var i = 0; i < st.p && i < n; i++) { words[i].className = "sww on seen"; refs.forEach(function (r) { if (r.idx === i) r.el.classList.add("on", "seen"); }); }
-    finished = n === 0;
+    finished = n === 0 || !!o.manual;
     var c = { key: K, dispose: function () { unwatch(); }, root: root, len: n, opened: false, pos: function () { return pos; }, live: function () { return running; }, done: function () { return finished; } };
     function apause() { if (au && SH.owner === c) au.pause(); }
     function release() { if (SH.owner === c) SH.owner = null; }
@@ -862,10 +869,12 @@ i.var { font-family: Georgia, "Times New Roman", serif; font-style: italic; font
     c.rp = function (i, hl, quiet) { for (var j = 0; j < n; j++) { var w = words[j]; w.classList.remove("cur"); if (!hl) w.classList.toggle("on", j < i); else w.classList.add("on"); } refs.forEach(function (r) { r.el.classList.toggle("on", hl || r.idx < i); }); if (!quiet && i > 0 && i < n) words[i - 1].classList.add("cur"); pos = i; paint(); };
     /* Opening a box always starts the reading animation at the first word. Words you have already read stay on screen and the highlight
        sweeps through them; a block you had finished is also recorded as a re-read. */
-    var armed = true;
+    var armed = !o.manual;
+    c.play = function () { c.replay(); };
     c.step = function (now) {
       if (REPLAY) return;
-      var why = o.gate(); if (why === "rung" || why === "section" || why === "example") c.held = false;   // a pause belongs to the text on screen
+      var why = o.gate(); if (!o.manual && (why === "rung" || why === "section" || why === "example")) armed = true;
+      if (why === "rung" || why === "section" || why === "example") c.held = false;   // a pause belongs to the text on screen
       if (!why && c.held) why = "paused";
       else if (!why && o.after && !o.after.done() && o.after.root.isConnected) why = "wait";
       if (why === "rung" || why === "section" || why === "example") armed = true;
@@ -873,7 +882,7 @@ i.var { font-family: Georgia, "Times New Roman", serif; font-style: italic; font
       if (finished) { running = false; return; }
       if (why === "wait") { if (running) { running = false; runFlag(false); } return; }
       if (why) { pause(why); return; }
-      var m = clip(), useA = !!(S.voice && m && !vFail);
+      var m = clip(), useA = !!((S.voice || o.aloud) && m && !vFail);
       if (useA) { stepAudio(m); return; }
       if (modeA) { apause(); modeA = false; running = false; }
       if (!running) { running = true; runFlag(true); nextAt = now + 140; WKT.ev(6, K, pos, 0, st.began ? 0 : 1); if (st.began) st.r = (st.r || 0) + 1; st.began = 1; return; }
@@ -888,6 +897,8 @@ i.var { font-family: Georgia, "Times New Roman", serif; font-style: italic; font
   }
   /* Pause holds whatever is being read right now; Resume carries on from the same word. Text you open afterwards reads as usual. */
   var pzb = document.getElementById("pausebtn"), pzState = "", pzLast = [];
+  /* asking to hear something stops whatever else is talking; Resume brings it back afterwards */
+  function hush(except) { var live = SP.filter(function (c) { return c !== except && c.live(); }); if (live.length) pzLast = live; live.forEach(function (c) { c.held = true; c.flush("paused"); }); }
   function pzPaint() {
     var st = SP.some(function (c) { return c.live(); }) ? "on" : pzLast.some(function (c) { return c.held && c.root.isConnected; }) ? "held" : "off";
     if (st === pzState) return; pzState = st; pzb.disabled = st === "off"; pzb.classList.toggle("held", st === "held"); pzb.querySelector(".pl").textContent = st === "held" ? "Resume" : "Pause";
@@ -998,14 +1009,34 @@ i.var { font-family: Georgia, "Times New Roman", serif; font-style: italic; font
     return rich(esc(out), id).replace(/\u0001/g, "<sup>").replace(/\u0002/g, "</sup>").replace(/\u0003/g, "<sub>").replace(/\u0004/g, "</sub>");
   }
   function mapCard(c, id) {
-    var m = c.map, d = el("section", "cmap"), h = '<h2>What you are working towards</h2>';
+    var m = c.map, d = el("section", "cmap"), h = "";
     if (m.formula) h += '<div class="bigf">' + bigFormula(m.formula, id) + "</div>";
     if (m.legend && m.legend.length) h += '<dl class="leg">' + m.legend.map(function (l) { return "<div><dt>" + rich(esc(l[0] === "e" ? l[0] : "{{" + l[0] + "}}"), id) + "</dt><dd>" + esc(l[1]) + "</dd></div>"; }).join("") + "</dl>";
-    h += '<p class="goal">' + esc(m.goal) + '</p><p><b>Why it helps.</b> ' + esc(m.useful) + "</p><p><b>Using it.</b> " + esc(m.apply) + "</p>";
-    d.innerHTML = h; var ol = el("ol", "path");
+    d.innerHTML = h;
+    var line = el("div", "goalrow"), play = el("button", "cplay", '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/></svg>'), gp = el("p", "goal"); play.type = "button"; play.setAttribute("aria-label", "Read this out"); line.appendChild(play); line.appendChild(gp); d.appendChild(line);
+    var row = el("div", "crow"); d.appendChild(row);
+    function fold(name, label) {
+      var b = el("button", "mh", "<span>" + label + '</span><i class="chev"></i>'), f = el("div", "mfold"), inner = el("div"), box = el("div", "mbox"); b.type = "button"; b.setAttribute("aria-expanded", "false");
+      box.dataset.xk = id + "|map|" + name; f.appendChild(inner); box.appendChild(b); box.appendChild(f); row.appendChild(box);
+      return { box: box, btn: b, body: inner, toggle: function () { var on = box.classList.toggle("open"); b.setAttribute("aria-expanded", String(on)); return on; } };
+    }
+    var more = fold("more", "More"), path = fold("path", "The path there"), spk = !!c.spoken, texts = [], goal = null;
+    function say(p, key, src, after, extra) {
+      var x = spokenText(p, rich(esc(src), id), Object.assign({ id: id, k: "map", key: key, vkey: id + "|map|" + key, src: src, aloud: true, after: after, gate: function () { return !p.isConnected ? "left" : !extra() ? "example" : hidden ? "hidden" : !active() ? "idle" : ""; } }, key === "goal" ? { manual: true } : {}));
+      return x;
+    }
+    if (spk) goal = say(gp, "goal", m.goal, null, function () { return true; }); else { gp.textContent = m.goal; play.hidden = true; }
+    [["useful", "Why it helps.", m.useful], ["apply", "Using it.", m.apply]].forEach(function (t) {
+      var p = el("p", "", "<b>" + t[1] + "</b> "), sp = el("span"); p.appendChild(sp); more.body.appendChild(p);
+      if (spk) texts.push(say(sp, t[0], t[2], texts[texts.length - 1], function () { return more.box.classList.contains("open"); })); else sp.textContent = t[2];
+    });
+    play.addEventListener("click", function () { unlockAudio(); hush(goal); goal.play(); });
+    more.btn.addEventListener("click", function () { var on = more.toggle(); WKT.ev(on ? 10 : 11, more.box.dataset.xk, 0, 0); if (on) { unlockAudio(); hush(null); } });
+    var ol = el("ol", "path");
     c.sections.forEach(function (sec, i) { var k = sec.kind || "s" + i, t = m.steps && m.steps[sec.id]; if (!t) return; var li = el("li"), b = el("button", "", "<b>" + esc(plain(sec.head)) + "</b><span>" + esc(t) + "</span>"); b.type = "button";
       b.addEventListener("click", function () { if (openSec !== k) toggleSec(k); else { var bx = document.querySelector('.sec[data-k="' + k + '"]'); if (bx) bx.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }); li.appendChild(b); ol.appendChild(li); });
-    d.appendChild(el("h3", "", "The path there")); d.appendChild(ol); return d;
+    path.body.appendChild(ol); path.btn.addEventListener("click", function () { var on = path.toggle(); WKT.ev(on ? 10 : 11, path.box.dataset.xk, 0, 0); });
+    return d;
   }
   function toggleSec(k) {
     var id = route.id; if (route.name !== "c") return;
