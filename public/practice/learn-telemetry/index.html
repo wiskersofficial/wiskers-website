@@ -369,6 +369,7 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
 .dg.cal .cg { stroke: var(--line); stroke-width: 1; fill: none; } .dg.cal .tk { stroke: var(--faint); stroke-width: 1; }
 .dg.cal .gh { fill: none; stroke: var(--faint); stroke-width: 1.2; } .dg.cal .gap { stroke: var(--pc, var(--hi)); stroke-width: 1.5; stroke-dasharray: 2 3; opacity: .7; } .dg.cal .pt { opacity: .9; }
 .slab .fx { filter: url(#wk-edge); }
+.vnote { padding: 0 10px 6px; color: var(--faint); font-size: 11.5px; line-height: 1.35; } .vnote:empty { display: none; }
 </style>
 </head>
 <body>
@@ -387,7 +388,7 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
     <a class="nl" href="/practice/learn-telemetry/lab/"><span class="ico">⚗</span>Lab<span class="n">new</span></a>
     <details class="keybox" id="keybox"><summary><span class="ico">⌗</span>Key<span class="chev">›</span></summary><div id="keylist"></div></details>
     <div class="navfoot">
-      <button type="button" class="toggle" id="voicetoggle" role="switch" aria-checked="true">Voice<span class="sw"></span></button>
+      <button type="button" class="toggle" id="voicetoggle" role="switch" aria-checked="true">Voice<span class="sw"></span></button><div class="vnote" id="voicenote"></div>
       <div class="speed" id="speed" role="group" aria-label="Reading speed"><span>Reading speed</span><div class="s5"><button type="button" data-s="1">1</button><button type="button" data-s="2">2</button><button type="button" data-s="3">3</button><button type="button" data-s="4">4</button><button type="button" data-s="5">5</button></div></div>
       <button type="button" class="toggle" id="tracktoggle" role="switch" aria-checked="true">Show reading times<span class="sw"></span></button>
       <span class="live" id="live">Reading</span>
@@ -760,9 +761,14 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
     var sec = node.closest(".sec"); if (!sec || !sec.classList.contains("open")) return "section"; if (hidden) return "hidden"; if (!active()) return "idle"; return "";
   }
   var VM = null, RATE = { 1: .85, 2: 1, 3: 1.2, 4: 1.45, 5: 1.75 };
-  fetch("/practice/learn-telemetry/voice/manifest.json").then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { VM = j; }).catch(function () { VM = {}; });
+  fetch("/practice/learn-telemetry/voice/manifest.json").then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { VM = j; if (typeof voiceNote === "function") voiceNote(); }).catch(function () { VM = {}; });
   /* clips are fetched whole and played from memory: seeking then works the same on any server, with or without byte ranges */
   var BLOBS = {}, mkObj = URL.createObjectURL;
+  /* one audio element for the whole page: the browser lets it play once the reader has pressed something, and only one thing speaks at a time */
+  var SH = { el: null, owner: null, unlocked: false };
+  function shared() { if (!SH.el) { SH.el = new Audio(); SH.el.preload = "auto"; SH.el.preservesPitch = true; } return SH.el; }
+  function unlockAudio() { if (SH.unlocked || SH.busy) return; SH.busy = true; var done = function (ok) { SH.busy = false; if (ok) SH.unlocked = true; try { var a = shared(); a.pause(); a.muted = false; a.removeAttribute("src"); a.load(); } catch (e) {} }; try { var a = shared(); a.muted = true; a.src = "data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA"; var pr = a.play(); if (pr && pr.then) pr.then(function () { done(true); }, function () { done(false); }); else done(true); } catch (e) { done(false); } }
+  document.addEventListener("pointerdown", function () { if (S.voice) unlockAudio(); }, true);
   function spBlob(f) { return BLOBS[f] || (BLOBS[f] = fetch("/practice/learn-telemetry/voice/" + f).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(function (b) { return mkObj.call(URL, b); })); }
   function voicePlain(t) { return String(t).replace(/\[s\d+\]/g, "").replace(/\[\[([^\]]+)\]\]/g, "$1").replace(/\*\*/g, ""); }
   function spokenText(root, html, o) {
@@ -770,18 +776,20 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
     root.classList.add("spk"); root.appendChild(W.frag);
     var ss = secState(o.id, o.k); ss.rd = ss.rd || {}; var st = ss.rd[o.key] || (ss.rd[o.key] = { p: 0, r: 0 }); st.n = n;
     var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var au = null, domT = null, vFail = false, modeA = false, clipC, K = o.id + "|" + o.k + "|" + o.key, trT = 0, W = WKT.WHY;
+    var au = null, domT = null, vFail = false, modeA = false, loaded = false, clipC, K = o.id + "|" + o.k + "|" + o.key, trT = 0, W = WKT.WHY;
     root.dataset.wk = K; var unwatch = WKT.watch(root, K);
     function showWord(i) { words[i].classList.add("on"); refs.forEach(function (r) { if (r.idx === i) r.el.classList.add("on"); }); }
     refs.forEach(function (r) { if (r.idx < 0) r.el.classList.add("on"); });
     for (var i = 0; i < st.p && i < n; i++) { words[i].className = "sww on seen"; refs.forEach(function (r) { if (r.idx === i) r.el.classList.add("on", "seen"); }); }
     pos = Math.min(st.p, n); finished = n === 0 || pos >= n;
     var c = { key: K, dispose: function () { unwatch(); }, root: root, len: n, opened: false, pos: function () { return pos; }, live: function () { return running; }, done: function () { return finished; } };
+    function apause() { if (au && SH.owner === c) au.pause(); }
+    function release() { if (SH.owner === c) SH.owner = null; }
     function paint() { if (o.onTick) o.onTick(pos, n); var tn = performance.now(); if (tn - trT > 900) { trT = tn; WKT.ev(4, K, pos, n); } }
     function runFlag(on) { WKT.hold(K, on); if (o.onRun) o.onRun(on); }
-    function pause(why) { if (!running) return; running = false; if (au) au.pause(); runFlag(false); WKT.ev(5, K, pos, n, W[why] || 0); }
+    function pause(why) { if (!running) return; running = false; apause(); runFlag(false); WKT.ev(5, K, pos, n, W[why] || 0); }
     c.flush = function (why) { pause(why); };
-    function finish() { finished = true; running = false; if (au) au.pause(); runFlag(false); setTimeout(function () { if (words[n - 1]) words[n - 1].classList.remove("cur"); }, 700); WKT.ev(7, K, n); }
+    function finish() { finished = true; running = false; apause(); release(); runFlag(false); setTimeout(function () { if (words[n - 1]) words[n - 1].classList.remove("cur"); }, 700); WKT.ev(7, K, n); }
     c.skip = function () { if (finished) return; var from = pos; for (var j = pos; j < n; j++) showWord(j); if (pos > 0) words[pos - 1].classList.remove("cur"); pos = n; finished = true; pause("skip"); st.p = n; st.s = from; WKT.ev(8, K, from, n); paint(); };
     /* the recorded voice: Kokoro clip + per-word start times; our words may split a little differently, so map by character position */
     function clip() {
@@ -795,16 +803,21 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
       return clipC;
     }
     function stepAudio(m) {
-      if (!au) { au = new Audio(); au.preload = "auto"; au.preservesPitch = true; spBlob(m.f).then(function (u) { au.src = u; au.load(); }, function () { vFail = true; WKT.ev(18, K); }); }
-      au.playbackRate = RATE[S.speed] || 1;
+      var el = shared();
+      if (SH.owner !== c) {
+        if (SH.busy || (SH.owner && SH.owner.live() && SH.owner.root.isConnected)) return;   // the unlock is finishing, or something else is speaking: wait
+        SH.owner = c; au = el; modeA = false; loaded = false; el.pause(); el.removeAttribute("src");
+        spBlob(m.f).then(function (u) { if (SH.owner !== c) return; el.src = u; el.load(); loaded = true; }, function () { vFail = true; WKT.ev(18, K, 4); });
+      }
+      au = el; au.playbackRate = RATE[S.speed] || 1;
       if (!running || !modeA) {
         var fresh = !running; modeA = true; running = true;
         if (fresh) { runFlag(true); WKT.ev(6, K, pos, 0, st.began ? 0 : 1); if (st.began) st.r = (st.r || 0) + 1; st.began = 1; }
         // seek to the word on screen, but only once the clip has buffered (before that a seek can be ignored and play starts at 0)
-        var play = function () { if (!running || !modeA) return; var pr = au.play(); if (pr && pr.catch) pr.catch(function () { vFail = true; modeA = false; running = false; runFlag(false); WKT.ev(18, K); }); };
+        var play = function () { if (!running || !modeA) return; var pr = au.play(); if (pr && pr.catch) pr.catch(function (e) { vFail = true; modeA = false; running = false; runFlag(false); WKT.ev(18, K, e && e.name === "NotAllowedError" ? 1 : e && e.name === "NotSupportedError" ? 2 : 3); if (!SH.told) { SH.told = 1; toast("<b>The browser blocked the sound.</b> Press Replay on a step to start it."); } }); };
         var go = function () { if (!running || !modeA) return; var target = pos < n ? Math.max(0, domT[pos] - 0.05) : au.currentTime;
           if (pos < n && Math.abs(au.currentTime - target) > 0.25) { var fin = false, after = function () { if (fin) return; fin = true; play(); }; au.addEventListener("seeked", after, { once: true }); setTimeout(after, 700); try { au.currentTime = target; } catch (e) { after(); } } else play(); };
-        if (au.readyState >= 4) go(); else { var fired = false, once = function () { if (fired) return; fired = true; go(); }; au.addEventListener("canplaythrough", once, { once: true }); setTimeout(once, 8000); }
+        if (loaded && au.readyState >= 4) go(); else { var fired = false, once = function () { if (fired) return; fired = true; go(); }; au.addEventListener("canplaythrough", once, { once: true }); setTimeout(once, 8000); }
         return;
       }
       var tc = au.currentTime, idx = pos; while (idx < n && domT[idx] <= tc + 0.03) idx++; if (au.ended) idx = n; 
@@ -813,7 +826,7 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
     }
     /* replay keeps the text on screen and sweeps the highlight through it again (voice on: with the recording); it is also a signal in the log */
     c.replay = function (auto) {
-      if (au) au.pause(); words.forEach(function (w) { w.classList.remove("cur"); }); pos = 0; finished = false; running = false; modeA = false; if (auto) st.rr = (st.rr || 0) + 1; else st.rp = (st.rp || 0) + 1;
+      if (!auto) vFail = false; apause(); words.forEach(function (w) { w.classList.remove("cur"); }); pos = 0; finished = false; running = false; modeA = false; if (auto) st.rr = (st.rr || 0) + 1; else st.rp = (st.rp || 0) + 1;
       WKT.ev(9, K, n, 0, auto ? 1 : 0); paint();
     };
     /* replay mode only: the player sets the position from the recorded rows; hl = a replay (text stays, the highlight sweeps) */
@@ -830,7 +843,7 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
       if (why) { pause(why); return; }
       var m = clip(), useA = !!(S.voice && m && !vFail);
       if (useA) { stepAudio(m); return; }
-      if (modeA) { if (au) au.pause(); modeA = false; running = false; }
+      if (modeA) { apause(); modeA = false; running = false; }
       if (!running) { running = true; runFlag(true); nextAt = now + 140; WKT.ev(6, K, pos, 0, st.began ? 0 : 1); if (st.began) st.r = (st.r || 0) + 1; st.began = 1; return; }
       if (now < nextAt) return;
       if (reduced) { while (pos < n) showWord(pos++); }
@@ -875,7 +888,7 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
     var rb = el("div", "rb"), w = el("div"), ri = el("div", "ri");
     var spk = !!C[id].c.spoken, ctl = {};
     if (spk) { var lb = el("button", "say", '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2.4 1.8v3.5h3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay'); lb.type = "button"; ri.appendChild(lb);
-      lb.addEventListener("click", function (e) { e.stopPropagation(); ctl.t.replay(); if (ctl.c) ctl.c.replay(); if (ctl.x && ctl.x.opened) ctl.x.replay(); });
+      lb.addEventListener("click", function (e) { e.stopPropagation(); if (S.voice) unlockAudio(); ctl.t.replay(); if (ctl.c) ctl.c.replay(); if (ctl.x && ctl.x.opened) ctl.x.replay(); });
       var pe = el("p", ""); ri.appendChild(pe); ctl.t = spokenText(pe, rich(r.text, id), { id: id, k: k, key: path, vkey: id + "|" + k + "|" + path, src: r.text, gate: function () { return spGate(d, null); } }); } else ri.appendChild(el("p", "", rich(r.text, id)));
     if (r.formula) ri.appendChild(el("div", "formula", r.formula));
     if (spk && r.cue) { var cb = el("div", "cue", '<i class="cuei"></i><span></span>'); ri.appendChild(cb); var tg = null;
@@ -1085,8 +1098,9 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
   }
   var tg = $("#tracktoggle");
   var vtg = document.getElementById("voicetoggle");
-  function applyVoice() { vtg.setAttribute("aria-checked", S.voice ? "true" : "false"); }
-  vtg.onclick = function () { S.voice = !S.voice; applyVoice(); save(); WKT.ev(14, "ui", S.voice ? 1 : 0); }; applyVoice();
+  function voiceNote() { var n = document.getElementById("voicenote"); if (!n) return; var t = ""; if (S.voice && route.name === "c" && VM && !Object.keys(VM).some(function (k) { return k.indexOf(route.id + "|") === 0; })) t = "No recording for this page yet. Item response theory has one."; n.textContent = t; }
+  function applyVoice() { voiceNote(); vtg.setAttribute("aria-checked", S.voice ? "true" : "false"); }
+  vtg.onclick = function () { S.voice = !S.voice; if (S.voice) unlockAudio(); applyVoice(); save(); WKT.ev(14, "ui", S.voice ? 1 : 0); }; applyVoice();
   function applySpeed() { document.querySelectorAll("#speed .s5 button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.s === S.speed)); }); }
   document.querySelectorAll("#speed .s5 button").forEach(function (b) { b.onclick = function () { var to = +b.dataset.s; if (to === S.speed) return; var from = S.speed; S.speed = to; applySpeed(); save(); WKT.ev(15, "ui", to); }; }); applySpeed();
   function applyTrack() { document.documentElement.classList.toggle("hide-track", !S.showTrack); tg.setAttribute("aria-checked", S.showTrack ? "true" : "false"); }
