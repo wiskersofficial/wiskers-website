@@ -372,7 +372,7 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
 .vnote { padding: 0 10px 6px; color: var(--faint); font-size: 11.5px; line-height: 1.35; } .vnote:empty { display: none; }
 
 /* shelf tiles: the same glass as the dashboard tiles; the purpose colour is a ring all the way round; hover is a soft glow, nothing moves */
-.book { border: 0; border-radius: 16px; padding: 16px 16px 14px; gap: 14px; background: radial-gradient(circle at var(--px, 50%) var(--py, -60%), rgba(255,255,255,.12), transparent 58%), var(--sheet); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+.book { border: 0; border-radius: 16px; padding: 16px 16px 14px; gap: 14px; background: radial-gradient(circle at var(--px, 50%) var(--py, -60%), rgba(255,255,255,.12), transparent 58%), var(--sheet);
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pc) 70%, transparent), 0 16px 28px -22px rgba(0,0,0,.6); transition: box-shadow .35s ease; }
 .book { isolation: isolate; } .book::before { display: none; }
 .book::after { content: ""; display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: linear-gradient(0deg, color-mix(in srgb, var(--pc) 30%, transparent), transparent 70%); transform: translateY(100%); transition: transform .5s cubic-bezier(.23,1,.32,1); }
@@ -380,11 +380,6 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
 @media (hover: hover) and (pointer: fine) { .book:hover { box-shadow: inset 0 0 0 1.5px var(--pc), 0 16px 28px -22px rgba(0,0,0,.6); } .book:hover::after { transform: none; } }
 .book:focus-visible { outline: 2px solid var(--pc); outline-offset: 3px; }
 
-/* clicking a shelf tile: three rings leave it and widen across the page while the page fades to the next one */
-.echo { position: fixed; z-index: 60; pointer-events: none; box-sizing: border-box; border: 2px solid var(--pc); opacity: 0; left: var(--x); top: var(--y); width: var(--w); height: var(--h); border-radius: 16px; animation: echo 1100ms cubic-bezier(.2,.6,.2,1) var(--d, 0ms) both; }
-@keyframes echo { 0% { opacity: .75; } 100% { opacity: 0; left: calc(var(--x) - var(--g)); top: calc(var(--y) - var(--g)); width: calc(var(--w) + var(--g) * 2); height: calc(var(--h) + var(--g) * 2); border-radius: calc(16px + var(--g)); } }
-.view.leaving { opacity: 0; transition: opacity .22s ease; } .view.arrive { animation: arrive .34s ease backwards; } @keyframes arrive { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .echo { display: none; } .view.arrive { animation: none; } }
 </style>
 </head>
 <body>
@@ -621,14 +616,13 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
   function parse() { var p = location.hash.replace(/^#\/?/, "").split("/"); if (p[0] === "c" && C[p[1]]) return { name: "c", id: p[1] }; if (p[0] === "shelf" && GROUPS[p[1]]) return { name: "shelf", shelf: p[1] }; if (["log", "review", "glossary", "replay"].indexOf(p[0]) >= 0) return { name: p[0] }; return { name: "home" }; }
   function render() {
     closeSec("navigate"); hidePop();
-    var prev = route; route = parse(); var changed = prev.name !== route.name || prev.id !== route.id || prev.shelf !== route.shelf; WKT.ev(22, location.hash.replace(/^#\/?/, "") || "home");
+    var prev = route; route = parse(); WKT.ev(22, location.hash.replace(/^#\/?/, "") || "home");
     if (prev.name === "c" && (route.name !== "c" || route.id !== prev.id)) log("leave", { id: prev.id });
     if (route.name === "c") { cs(route.id).views++; log("view", { id: route.id }); } else log("page", { page: route.name + (route.shelf ? ":" + route.shelf : "") });
     document.querySelectorAll(".nl").forEach(function (a) { var on = a.dataset.r === route.name || (route.name === "shelf" && a.dataset.r === "shelf:" + route.shelf) || (route.name === "c" && a.dataset.r === "shelf:" + C[route.id].shelf); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     var v = $("#view"); v.innerHTML = ""; v.scrollTop = 0;
     ({ home: vHome, shelf: vShelf, c: vConcept, log: vLog, review: vReview, glossary: vGlossary, replay: vReplay })[route.name](v);
     navCounts(); voiceNote();
-    v.classList.remove("leaving"); if (changed && !REPLAY) { v.classList.remove("arrive"); void v.offsetWidth; v.classList.add("arrive"); clearTimeout(v._at); v._at = setTimeout(function () { v.classList.remove("arrive"); }, 700); }
   }
   function vReplay(v) { crumbs([["Replay"]]); if (window.WKReplay) WKReplay.view(v, { el: el, esc: esc, fmt: fmt, C: C, ORDER: ORDER, sid: location.hash.split("/")[2] || "" }); else v.appendChild(el("p", "empty", "The replay player did not load.")); }
   function crumbs(parts) { $("#crumbs").innerHTML = parts.map(function (p) { return p[1] ? '<a href="' + p[1] + '">' + esc(p[0]) + "</a>" : esc(p[0]); }).join(" &nbsp;/&nbsp; "); }
@@ -700,16 +694,10 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
     else { var all = ORDER.filter(function (id) { return C[id].shelf === s[0]; }); all.sort(function (a, b) { var A = C[a].c, B = C[b].c; if (cur === "level") return A.level - B.level; if (cur === "status") return coverage(a) - coverage(b); return B.ratings[cur] - A.ratings[cur]; }); var bk = el("div", "books"); bk.style.marginTop = "14px"; all.forEach(function (id) { bk.appendChild(book(id)); }); w.appendChild(bk); }
     v.appendChild(w);
   }
-  function echoGo(tile, hash) {
-    if (REPLAY || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) { go(hash); return; }
-    var r = tile.getBoundingClientRect(), g = Math.round(Math.max(innerWidth, innerHeight) * .7), pc = tile.style.getPropertyValue("--pc");
-    for (var i = 0; i < 3; i++) { var d = el("div", "echo"); d.style.cssText = "--pc:" + pc + ";--x:" + r.left.toFixed(0) + "px;--y:" + r.top.toFixed(0) + "px;--w:" + r.width.toFixed(0) + "px;--h:" + r.height.toFixed(0) + "px;--g:" + g + "px;--d:" + (i * 170) + "ms"; document.body.appendChild(d); setTimeout((function (x) { return function () { x.remove(); }; })(d), 1500 + i * 170); }
-    $("#view").classList.add("leaving"); setTimeout(function () { go(hash); }, 240);
-  }
   function book(id) {
     var c = C[id].c, st = status(id), b = el("button", "book"); b.type = "button"; b.style.setProperty("--pc", "var(--p-" + c.purpose + ")");
     b.innerHTML = radar(c.ratings, 58, false) + "<span><b>" + esc(c.title) + '</b><span class="tg">' + esc(c.tagline) + '</span><span class="meta"><span class="pchip"><i></i>' + PURPOSE[c.purpose] + '</span><span class="pchip" data-tip="' + esc(LEVELS[c.level]) + '">L' + c.level + '</span><span class="mbadge ' + st[0] + '">' + st[1] + '</span></span></span><span class="rd"><span style="width:' + (100 * coverage(id)).toFixed(0) + '%"></span></span>';
-    b.onclick = function () { echoGo(b, "#/c/" + id); }; return b;
+    b.onclick = function () { go("#/c/" + id); }; return b;
   }
 
   /* ---------- a book: one concept, one screen ---------- */
