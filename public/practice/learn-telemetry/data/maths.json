@@ -59,28 +59,28 @@
          "why": "Every question and every person gets a place on one scale."
         },
         {
-         "q": "Ana gets an easy and a hard question right. Ben gets only the easy one. Where does Ben sit?",
-         "options": [
-          "Below both questions",
-          "Between the easy and the hard question",
-          "Above both questions"
+         "type": "order",
+         "q": "Ana gets an easy and a hard question right. Ben gets only the easy one. Put all four on one line, lowest at the top.",
+         "items": [
+          "The easy question",
+          "Ben",
+          "The hard question",
+          "Ana"
          ],
-         "answer": 1,
+         "why": "Ben clears the low bar and misses the high one; Ana clears both.",
          "b": 0,
          "a": 1.2,
-         "why": "He clears the low bar and misses the high one."
+         "v": 2
         },
         {
-         "q": "A question has difficulty 1.5. What about someone with ability 2.5?",
-         "options": [
-          "They are certain to get it right",
-          "They have exactly an even chance",
-          "They are more likely to get it right than wrong"
-         ],
-         "answer": 2,
+         "type": "slide",
+         "q": "A question has difficulty 1. Drag the person to where they have an even chance of getting it right.",
+         "at": 1,
+         "tol": 0.25,
+         "why": "Difficulty is the ability level where the chance is exactly half.",
          "b": 1,
          "a": 1.2,
-         "why": "Above the difficulty means better than even, never certain."
+         "v": 2
         }
        ]
       },
@@ -120,16 +120,34 @@
          "why": "If everyone gives the same answer, you learn nothing about who differs."
         },
         {
-         "q": "A very strong person gets a very easy question right. How far does your estimate move?",
-         "options": [
-          "Very little",
-          "A long way up",
-          "A long way down"
+         "type": "sort",
+         "q": "How far should each answer move your estimate of the person?",
+         "bins": [
+          "A lot",
+          "Barely"
          ],
-         "answer": 0,
+         "items": [
+          [
+           "A strong person gets a very easy question right",
+           1
+          ],
+          [
+           "A strong person misses a very easy question",
+           0
+          ],
+          [
+           "A weak person misses a very hard question",
+           1
+          ],
+          [
+           "A weak person gets a very hard question right",
+           0
+          ]
+         ],
+         "why": "Surprising answers carry news. Expected ones say little.",
          "b": 0,
          "a": 1.2,
-         "why": "Almost everyone would get it right, so it says little."
+         "v": 2
         },
         {
          "q": "You think someone is about average. Which question should come next?",
@@ -175,16 +193,27 @@
        ],
        "quiz": [
         {
-         "q": "Ability is 2 and difficulty is 0.5. What is the gap?",
-         "options": [
-          "1.5",
-          "2.5",
-          "Minus 1.5"
+         "type": "build",
+         "q": "Build the gap between a person and a question.",
+         "parts": [
+          "gap  =  ",
+          null,
+          "  −  ",
+          null
          ],
-         "answer": 0,
+         "answer": [
+          "{{θ}}",
+          "{{b}}"
+         ],
+         "bank": [
+          "{{b}}",
+          "{{a}}",
+          "{{θ}}"
+         ],
+         "why": "Ability θ minus difficulty b. Above zero, the person has the edge.",
          "b": -1,
          "a": 1.2,
-         "why": "Ability minus difficulty: 2 minus 0.5."
+         "v": 2
         },
         {
          "q": "The gap is zero. What is the chance of a right answer?",
@@ -199,16 +228,18 @@
          "why": "Level with the question is an even chance."
         },
         {
-         "q": "With steepness 2 and a gap of 1, the chance is closest to",
-         "options": [
-          "0.73",
-          "0.95",
-          "0.88"
+         "type": "order",
+         "q": "Put these people in order for one question, smallest chance of a right answer at the top.",
+         "items": [
+          "Far below its difficulty",
+          "A little below",
+          "Level with it",
+          "Far above it"
          ],
-         "answer": 2,
+         "why": "The chance only ever rises with ability, and level with the question is 50%.",
          "b": 1.5,
          "a": 1.2,
-         "why": "1 / (1 + e⁻²) = 1 / 1.135, about 0.88."
+         "v": 2
         }
        ]
       },
@@ -260,28 +291,53 @@
          "why": "It is one person and one question, from 0 to 1."
         },
         {
-         "q": "Which symbol sets how steep the curve is?",
-         "options": [
-          "a",
-          "b",
-          "θ"
+         "type": "match",
+         "q": "Connect each symbol to what it means.",
+         "left": [
+          "{{θ}}",
+          "{{b}}",
+          "{{a}}",
+          "e"
          ],
-         "answer": 0,
+         "right": [
+          "the person's ability",
+          "the question's difficulty",
+          "how steep the curve is",
+          "a fixed number, about 2.718"
+         ],
+         "why": "θ belongs to the person; b and a belong to the question.",
          "b": 0,
          "a": 1.2,
-         "why": "a is discrimination; b is difficulty; θ is ability."
+         "v": 2
         },
         {
-         "q": "Someone's ability is below the question's difficulty. What follows?",
-         "options": [
-          "The gap is positive and the chance is above 50%",
-          "The gap is zero and the chance is 50%",
-          "The gap is negative and the chance is below 50%"
+         "type": "build",
+         "q": "Build the formula. Two tiles are not needed.",
+         "parts": [
+          "P(right) = 1 / (1 + e^ −",
+          null,
+          "(",
+          null,
+          " − ",
+          null,
+          "))"
          ],
-         "answer": 2,
+         "answer": [
+          "{{a}}",
+          "{{θ}}",
+          "{{b}}"
+         ],
+         "bank": [
+          "{{b}}",
+          "P",
+          "{{θ}}",
+          "e",
+          "{{a}}"
+         ],
+         "why": "Steepness a multiplies the gap, θ minus b. The bigger that is, the closer the chance gets to 1.",
          "b": 1,
          "a": 1.2,
-         "why": "Ability minus difficulty is below zero."
+         "v": 2
         }
        ]
       },
@@ -432,16 +488,17 @@
          "why": "A handful cannot pin down difficulty or steepness."
         },
         {
-         "q": "With 12 people, one more right answer moves a task's share right by about",
+         "q": "Only 12 people have answered a task. How should you treat its share right?",
          "options": [
-          "8 points",
-          "0.25 points",
-          "50 points"
+          "As a rough guide that one more answer can shift noticeably",
+          "As the task's exact difficulty",
+          "As useless until a thousand people answer"
          ],
          "answer": 0,
+         "why": "One person in twelve is a big step. Use the figure, and say it is rough.",
          "b": 0.5,
          "a": 1.2,
-         "why": "One in twelve is 8.3%."
+         "v": 2
         },
         {
          "q": "You only have a few answers so far. What should you do?",

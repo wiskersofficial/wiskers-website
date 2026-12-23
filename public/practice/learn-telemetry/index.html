@@ -337,6 +337,24 @@ i.var { font-family: Georgia, "Times New Roman", serif; font-style: italic; font
 .sbody .card { margin-top: 10px; max-width: 420px; color: var(--ink); }
 .qz { max-width: 64ch; }
 h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; width: 24px; height: 24px; margin-bottom: 4px; border: 0; border-radius: 50%; background: var(--ink); color: var(--bg); font: 700 13px/1 var(--body); cursor: help; }
+.qhost { margin-bottom: 4px; }
+.qtile, .qslot, .qpin, .qrow, .qbinh { font: 600 14px/1.35 var(--body); color: var(--on); border: 0; cursor: pointer; }
+.qtile, .qpin, .qrow { background: rgba(255,255,255,.45); border-radius: 10px; box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 2px 6px rgba(9,21,64,.14); touch-action: none; user-select: none; -webkit-user-select: none; transition: background-color 160ms ease, transform 140ms cubic-bezier(.23,1,.32,1), box-shadow 160ms ease; }
+.qtile:active, .qpin:active, .qrow:active { transform: scale(.97); } .qtile.sel, .qpin.sel, .qrow.sel { box-shadow: inset 0 0 0 2px var(--on), 0 4px 12px rgba(9,21,64,.22); background: rgba(255,255,255,.75); } .lifted { opacity: .35; }
+.qghost { position: fixed; z-index: 30; margin: 0 !important; pointer-events: none; box-shadow: 0 10px 24px rgba(9,21,64,.35); background: #fff !important; transition: none !important; }
+.qformula { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 2px; margin: 0 0 14px; padding: 14px; border-radius: 12px; background: var(--on); color: #f3f0e9; font: 700 19px/2 var(--body); } .qformula span { white-space: pre; }
+.qslot { min-width: 36px; height: 34px; padding: 0 6px; border-radius: 8px; background: rgba(243,240,233,.1); box-shadow: inset 0 0 0 1.5px var(--hi); color: var(--hi); font-size: 18px; } .qslot:not(.full) { border: 1.5px dashed var(--hi); box-shadow: none; } .qslot.full { background: var(--hi); color: var(--on); }
+.qbank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; } .qtile { min-width: 44px; min-height: 40px; padding: 8px 12px; font-size: 17px; } .qtile.wide { font-size: 13.5px; text-align: left; } .qtile.used { opacity: .3; }
+.qmatch { position: relative; display: grid; grid-template-columns: minmax(56px, 1fr) minmax(0, 2.2fr); gap: 44px; margin-bottom: 6px; } .qcol { display: flex; flex-direction: column; justify-content: space-around; gap: 8px; } .qpin { min-height: 44px; padding: 8px 12px; text-align: left; } .qpin.l { font-size: 17px; text-align: center; } .qpin small, .qtile small { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 600; opacity: .85; } .qpin.tied { background: rgba(255,255,255,.72); }
+.qlines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; } .qlines path { fill: none; stroke: var(--on); stroke-width: 2.5; stroke-linecap: round; } .qlines path.no { stroke: #a3252b; stroke-dasharray: 5 5; } .qlines path.ok { stroke: #0f6b45; }
+.qorder { display: flex; flex-direction: column; gap: 7px; margin-bottom: 6px; } .qrow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 12px; text-align: left; } .qrow span:nth-child(2) { flex: 1; } .qrow .qn { width: 20px; opacity: .55; } .qrow .grip { opacity: .45; } .qsol { font-size: 13px !important; }
+.qtray { display: flex; flex-direction: column; gap: 7px; min-height: 12px; margin-bottom: 10px; } .qbins { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 6px; align-items: stretch; } .qbin { display: flex; flex-direction: column; gap: 6px; min-height: 96px; padding: 8px; border-radius: 12px; border: 1.5px dashed color-mix(in srgb, var(--on) 55%, transparent); cursor: pointer; } .qbinh { padding: 2px; background: none; font-size: 12.5px; }
+.qslide svg { display: block; width: 100%; max-width: 420px; overflow: visible; } .qslide .ax, .qslide .tk { stroke: var(--on); stroke-width: 1.5; fill: none; } .qslide text { fill: var(--on); font: 600 10px var(--body); text-anchor: middle; } .qslide circle { fill: var(--lo); stroke: var(--on); stroke-width: 2.5; } .qslide .cv { fill: none; stroke: var(--on); stroke-width: 2.5; } .qslide .half { fill: none; stroke: var(--on); stroke-width: 1; stroke-dasharray: 3 3; }
+.qslide input { width: 100%; max-width: 420px; min-height: 32px; accent-color: var(--on); touch-action: none; } .qread { margin: 2px 0 4px !important; font-weight: 650; }
+.qhost .ok { outline: 2.5px solid #0f6b45; outline-offset: 1px; } .qhost .no { outline: 2.5px dashed #a3252b; outline-offset: 1px; } .qhost .opt.correct, .qhost .opt.wrong { outline-width: 2.5px; } .qhost .opt.correct { outline: 2.5px solid #0f6b45; background: rgba(255,255,255,.7); } .qhost .opt.wrong { outline: 2.5px dashed #a3252b; opacity: .8; }
+.qhost :disabled { cursor: default; opacity: 1; }
+.qfb { margin-top: 10px !important; } .qfb b { color: #0f6b45; } .qfb b.no { color: #a3252b; }
+@media (prefers-reduced-motion: reduce) { .qtile, .qpin, .qrow { transition: none; } }
 .qzb p { margin: 0 0 10px; font-size: 14px; line-height: 1.55; color: var(--on); } .qzb .q { font-weight: 650; font-size: 15px; } .qzb .qn { font-size: 12px; font-weight: 700; opacity: .7; }
 .qzb .opt { display: block; width: 100%; margin-bottom: 6px; padding: 10px 14px; border: 0; border-radius: 10px; background: rgba(255,255,255,.4); color: var(--on); font: 500 14px/1.4 var(--body); text-align: left; cursor: pointer; } .qzb .opt:hover { background: rgba(255,255,255,.62); }
 .cued { animation: cued 1500ms ease-out 2; } @keyframes cued { 0% { box-shadow: 0 0 0 0 var(--hi), 0 0 0 0 var(--hi); } 25% { box-shadow: 0 0 0 2px var(--hi), 0 0 30px 2px color-mix(in srgb, var(--hi) 80%, transparent); } 100% { box-shadow: 0 0 0 2px transparent, 0 0 0 0 transparent; } }
@@ -1091,40 +1109,144 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   function sendCardsHome(box) { box.querySelectorAll(".card").forEach(function (c) { if (c.home && c.home.isConnected) { c.home.replaceWith(c); c.home = null; } }); }
 
   /* ---------- the quiz under a box: an item response theory model (3 options, so a 1 in 3 floor) ---------- */
-  function pRight(th, it) { return 1 / 3 + (2 / 3) / (1 + Math.exp(-it.a * (th - it.b))); }
+  function floorOf(it) { return it.type ? .05 : 1 / 3; }
+  function pRight(th, it) { var g = floorOf(it); return g + (1 - g) / (1 + Math.exp(-it.a * (th - it.b))); }
   function ability(id) {   // expected ability given every answer so far, starting from a standard normal belief
-    var seen = cs(id).quiz || {}, items = []; C[id].c.sections.forEach(function (s) { (s.quiz || []).forEach(function (it, n) { var r = seen[s.kind + "|" + n]; if (r) items.push([it, r.r]); }); });
+    var seen = cs(id).quiz || {}, items = []; C[id].c.sections.forEach(function (s) { (s.quiz || []).forEach(function (it, n) { var r = seen[s.kind + "|" + n + (it.v ? "v" + it.v : "")]; if (r) items.push([it, r.r]); }); });
     var sw = 0, st = 0, st2 = 0; for (var th = -4; th <= 4.001; th += .1) { var w = Math.exp(-th * th / 2); items.forEach(function (x) { var p = pRight(th, x[0]); w *= x[1] ? p : 1 - p; }); sw += w; st += w * th; st2 += w * th * th; }
     var m = st / sw; return { th: m, sd: Math.sqrt(Math.max(0, st2 / sw - m * m)), n: items.length, right: items.filter(function (x) { return x[1]; }).length };
   }
-  function info(th, it) { var p = pRight(th, it), q = (p - 1 / 3) / (2 / 3); return it.a * it.a * q * q * (1 - p) / p; }
+  function info(th, it) { var g = floorOf(it), p = pRight(th, it), q = (p - g) / (1 - g); return it.a * it.a * q * q * (1 - p) / p; }
   /* quizzes are teaching panels of their own, placed between or after the ones they cover */
   function quizDefs(c) {
     var withQ = c.sections.filter(function (s) { return s.quiz; }); if (!withQ.length) return [];
     return c.quizzes || [{ after: c.sections[c.sections.length - 1].kind, head: "Quiz", covers: withQ.map(function (s) { return s.kind; }) }];
   }
-  function quizItems(c, def) { var out = []; c.sections.forEach(function (s) { if (def.covers.indexOf(s.kind) >= 0) (s.quiz || []).forEach(function (it, n) { out.push({ it: it, key: s.kind + "|" + n }); }); }); return out; }
+  function quizItems(c, def) { var out = []; c.sections.forEach(function (s) { if (def.covers.indexOf(s.kind) >= 0) (s.quiz || []).forEach(function (it, n) { out.push({ it: it, key: s.kind + "|" + n + (it.v ? "v" + it.v : "") }); }); }); return out; }
   function quizLabel(id, k) { var def = quizDefs(C[id].c)[+k.slice(4)]; if (!def) return ""; var seen = cs(id).quiz || {}, all = quizItems(C[id].c, def), n = all.filter(function (x) { return seen[x.key]; }).length; return n + "/" + all.length + " answered"; }
+  /* ---------- question types beyond A/B/C: each returns { answered, correct, reveal, solve } ----------
+     Everything works by tap or keyboard (tap a piece, then where it goes) as well as by dragging. */
+  function qEl(tag, cls, html) { var n = el(tag, cls, html || ""); if (tag === "button") n.type = "button"; return n; }
+  function qRich(s) { return esc(s).replace(/\{\{([^{}]+)\}\}/g, '<i class="var">$1</i>'); }
+  function draggable(node, onDrop, onTap) {
+    var sx, sy, ghost = null, moved = false, down = false;
+    node.addEventListener("pointerdown", function (e) { if (node.disabled || e.button > 0) return; down = true; moved = false; sx = e.clientX; sy = e.clientY; node.setPointerCapture(e.pointerId); });
+    node.addEventListener("pointermove", function (e) {
+      if (!down) return; var dx = e.clientX - sx, dy = e.clientY - sy; if (!moved && Math.abs(dx) + Math.abs(dy) < 7) return;
+      if (!moved) { moved = true; var r = node.getBoundingClientRect(); ghost = node.cloneNode(true); ghost.classList.add("qghost"); ghost.style.width = r.width + "px"; ghost.style.left = r.left + "px"; ghost.style.top = r.top + "px"; node.closest(".qzb").appendChild(ghost); var g = ghost.getBoundingClientRect(); ghost.dx = r.left - g.left; ghost.dy = r.top - g.top; node.classList.add("lifted"); }
+      ghost.style.transform = "translate(" + (ghost.dx + dx) + "px," + (ghost.dy + dy) + "px) scale(1.05)";
+    });
+    function end(e) {
+      if (!down) return; down = false; node.classList.remove("lifted"); if (ghost) { ghost.remove(); ghost = null; }
+      if (moved && e.type === "pointerup") { var t = document.elementFromPoint(e.clientX, e.clientY); onDrop(t && t.closest("[data-drop]")); }
+    }
+    node.addEventListener("pointerup", end); node.addEventListener("pointercancel", end);
+    node.addEventListener("click", function (e) { e.stopPropagation(); if (moved) { moved = false; return; } if (!node.disabled && onTap) onTap(); });
+  }
+  function mix(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); var out = a.filter(function (i) { return i % 2; }).concat(a.filter(function (i) { return !(i % 2); }).reverse()); return out; }
+  var QT = {};
+  QT.build = function (it, host, changed) {   // drag the pieces into the gaps of a formula
+    var line = qEl("div", "qformula"), bank = qEl("div", "qbank"), slots = [], tiles = [], held = it.answer.map(function () { return null; });
+    it.parts.forEach(function (p) { if (p === null) { var s = qEl("button", "qslot"); var i = slots.length; s.dataset.drop = "s" + i; s.setAttribute("aria-label", "Gap " + (i + 1)); s.addEventListener("click", function () { if (held[i] !== null) { held[i] = null; paint(); } }); slots.push(s); line.appendChild(s); } else line.appendChild(qEl("span", "", qRich(p))); });
+    function place(t, i) { held = held.map(function (h) { return h === t ? null : h; }); if (i >= 0) held[i] = t; paint(); }
+    it.bank.forEach(function (sym, t) { var b = qEl("button", "qtile", qRich(sym)); draggable(b, function (d) { place(t, d && d.closest(".qformula") === line ? +d.dataset.drop.slice(1) : -1); }, function () { var free = held.indexOf(null); if (free >= 0) place(t, free); }); tiles.push(b); bank.appendChild(b); });
+    function paint() { slots.forEach(function (s, i) { s.innerHTML = held[i] === null ? "" : qRich(it.bank[held[i]]); s.classList.toggle("full", held[i] !== null); }); tiles.forEach(function (b, t) { b.classList.toggle("used", held.indexOf(t) >= 0); }); changed(); }
+    host.appendChild(line); host.appendChild(bank);
+    function good(i) { return held[i] !== null && it.bank[held[i]] === it.answer[i]; }
+    return { answered: function () { return held.indexOf(null) < 0; }, correct: function () { return it.answer.every(function (_, i) { return good(i); }); },
+      reveal: function () { slots.forEach(function (s, i) { var ok = good(i); s.classList.add(ok ? "ok" : "no"); if (!ok) s.innerHTML = qRich(it.answer[i]); s.disabled = true; }); bank.remove(); },
+      solve: function (right) { var used = []; held = it.answer.map(function (a) { var t = it.bank.findIndex(function (s, j) { return s === a && used.indexOf(j) < 0; }); used.push(t); return t; }); if (!right) held.reverse(); paint(); } };
+  };
+  QT.match = function (it, host, changed) {   // connect each thing on the left to one on the right
+    var box = qEl("div", "qmatch"), L = qEl("div", "qcol"), R = qEl("div", "qcol"), svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"), order = mix(it.right.length), ls = [], rs = [], link = it.left.map(function () { return null; }), sel = null, done = false;
+    svg.setAttribute("class", "qlines"); box.appendChild(L); box.appendChild(R); box.appendChild(svg);
+    function join(l, r) { link = link.map(function (x) { return x === r ? null : x; }); link[l] = r; sel = null; paint(); }
+    it.left.forEach(function (t, l) { var b = qEl("button", "qpin l", qRich(t)); b.dataset.drop = "l" + l; draggable(b, function (d) { if (d && d.dataset.drop.charAt(0) === "r" && box.contains(d)) join(l, +d.dataset.drop.slice(1)); }, function () { if (link[l] !== null) link[l] = null; sel = sel === l ? null : l; paint(); }); ls[l] = b; L.appendChild(b); });
+    order.forEach(function (r) { var b = qEl("button", "qpin r", qRich(it.right[r])); b.dataset.drop = "r" + r; b.addEventListener("click", function () { if (sel !== null) join(sel, r); }); rs[r] = b; R.appendChild(b); });
+    function draw() { var o = box.getBoundingClientRect(); if (!o.width) return; svg.innerHTML = ""; link.forEach(function (r, l) { if (r === null) return; var a = ls[l].getBoundingClientRect(), b = rs[r].getBoundingClientRect(), x1 = a.right - o.left, y1 = a.top + a.height / 2 - o.top, x2 = b.left - o.left, y2 = b.top + b.height / 2 - o.top, p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", "M" + x1 + " " + y1 + "C" + (x1 + 22) + " " + y1 + " " + (x2 - 22) + " " + y2 + " " + x2 + " " + y2); if (done) p.setAttribute("class", r === l ? "ok" : "no"); svg.appendChild(p); }); }
+    function paint() { ls.forEach(function (b, l) { b.classList.toggle("sel", sel === l); b.classList.toggle("tied", link[l] !== null); }); rs.forEach(function (b, r) { b.classList.toggle("tied", link.indexOf(r) >= 0); }); draw(); changed(); }
+    if (window.ResizeObserver) new ResizeObserver(draw).observe(box);
+    host.appendChild(box);
+    return { answered: function () { return link.indexOf(null) < 0; }, correct: function () { return link.every(function (r, l) { return r === l; }); },
+      reveal: function () { done = true; ls.forEach(function (b, l) { var ok = link[l] === l; b.classList.add(ok ? "ok" : "no"); if (!ok) b.appendChild(qEl("small", "", "goes with: " + qRich(it.right[l]))); b.disabled = true; }); rs.forEach(function (b) { b.disabled = true; }); draw(); },
+      solve: function (right) { link = it.left.map(function (_, l) { return right ? l : (l + 1) % it.left.length; }); paint(); } };
+  };
+  QT.order = function (it, host, changed) {   // put in order: drag a row onto another, or tap two to swap; arrow keys move
+    var list = qEl("div", "qorder"), cur = mix(it.items.length), sel = null, done = false;
+    function move(from, to) { var x = cur.splice(from, 1)[0]; cur.splice(to, 0, x); sel = null; paint(to); }
+    function paint(focus) {
+      list.textContent = "";
+      cur.forEach(function (n, pos) { var b = qEl("button", "qrow", '<span class="qn">' + (pos + 1) + "</span><span>" + qRich(it.items[n]) + '</span><span class="grip" aria-hidden="true">⠿</span>'); b.dataset.drop = String(pos); b.classList.toggle("sel", sel === pos);
+        draggable(b, function (d) { if (d && d.parentNode === list) move(pos, +d.dataset.drop); }, function () { if (sel === null) { sel = pos; paint(pos); } else { var t = cur[sel]; cur[sel] = cur[pos]; cur[pos] = t; sel = null; paint(pos); } });
+        b.addEventListener("keydown", function (e) { var to = e.key === "ArrowUp" ? pos - 1 : e.key === "ArrowDown" ? pos + 1 : -1; if (to >= 0 && to < cur.length && !done) { e.preventDefault(); e.stopPropagation(); move(pos, to); } });
+        list.appendChild(b); });
+      if (focus != null && list.contains(document.activeElement) === false && list.isConnected) list.children[focus].focus({ preventScroll: true });
+      changed();
+    }
+    host.appendChild(list); paint();
+    return { answered: function () { return true; }, correct: function () { return cur.every(function (n, p) { return n === p; }); },
+      reveal: function () { done = true; var was = cur.slice(); paint(); [].forEach.call(list.children, function (b, p) { b.classList.add(was[p] === p ? "ok" : "no"); b.disabled = true; }); if (!was.every(function (n, p) { return n === p; })) host.appendChild(qEl("p", "qsol", "In order: " + it.items.map(qRich).join(" → "))); },
+      solve: function (right) { cur = it.items.map(function (_, i) { return i; }); if (!right) cur.reverse(); paint(); } };
+  };
+  QT.sort = function (it, host, changed) {   // two piles: drag a card in, or tap a card then a pile
+    var tray = qEl("div", "qtray"), bins = qEl("div", "qbins"), at = it.items.map(function () { return null; }), sel = null, cards = [], binEls = [], done = false;
+    tray.dataset.drop = "t";
+    it.bins.forEach(function (name, i) { var b = qEl("div", "qbin", "<button type='button' class='qbinh'>" + qRich(name) + "</button>"); b.dataset.drop = "b" + i; b.addEventListener("click", function () { if (sel !== null && !done) put(sel, i); }); binEls.push(b); bins.appendChild(b); });
+    function put(c, i) { at[c] = i; sel = null; paint(); }
+    mix(it.items.length).forEach(function (c) { var b = qEl("button", "qtile wide", qRich(it.items[c][0])); draggable(b, function (d) { if (!d || !host.contains(d)) return; var k = d.dataset.drop; put(c, k === "t" ? null : +k.slice(1)); }, function () { if (at[c] !== null) { at[c] = null; sel = c; } else sel = sel === c ? null : c; paint(); }); cards[c] = b; });
+    function paint() { mix(it.items.length).forEach(function (c) { (at[c] === null ? tray : binEls[at[c]]).appendChild(cards[c]); cards[c].classList.toggle("sel", sel === c); }); changed(); }
+    host.appendChild(tray); host.appendChild(bins); paint();
+    return { answered: function () { return at.indexOf(null) < 0; }, correct: function () { return it.items.every(function (x, c) { return at[c] === x[1]; }); },
+      reveal: function () { done = true; it.items.forEach(function (x, c) { var ok = at[c] === x[1]; cards[c].classList.add(ok ? "ok" : "no"); if (!ok) cards[c].appendChild(qEl("small", "", "belongs in: " + qRich(it.bins[x[1]]))); cards[c].disabled = true; }); tray.remove(); },
+      solve: function (right) { at = it.items.map(function (x) { return right ? x[1] : 1 - x[1]; }); paint(); } };
+  };
+  QT.slide = function (it, host, changed) {   // drag a person along the ability line
+    var lo = -3, hi = 3, X = function (v) { return 14 + (v - lo) / (hi - lo) * 292; }, Y = function (p) { return 96 - p * 84; }, moved = false;
+    var wrap = qEl("div", "qslide"), ticks = ""; for (var v = lo; v <= hi; v++) ticks += '<path class="tk" d="M' + X(v) + ' 96v5"/><text x="' + X(v) + '" y="112">' + v + "</text>";
+    wrap.innerHTML = '<svg viewBox="0 0 320 118" aria-hidden="true"><path class="ax" d="M14 96H306"/>' + ticks + '<g class="shown"></g><g class="me"><circle cx="0" cy="96" r="9"/></g></svg>';
+    var input = qEl("input"); input.type = "range"; input.min = lo; input.max = hi; input.step = .1; input.value = -2; input.setAttribute("aria-label", "Ability of the person");
+    var read = qEl("p", "qread"), me = wrap.querySelector(".me");
+    function paint() { me.setAttribute("transform", "translate(" + X(+input.value) + " 0)"); read.textContent = "Ability " + (+input.value).toFixed(1); changed(); }
+    input.addEventListener("input", function () { moved = true; paint(); });
+    wrap.appendChild(input); wrap.appendChild(read); host.appendChild(wrap); paint();
+    function good() { return Math.abs(+input.value - it.at) <= it.tol + 1e-9; }
+    return { answered: function () { return moved; }, correct: good,
+      reveal: function () { var d = "", g = wrap.querySelector(".shown"); for (var t = lo; t <= hi + 1e-9; t += .15) d += (d ? "L" : "M") + X(t).toFixed(1) + " " + Y(1 / (1 + Math.exp(-1.6 * (t - it.at)))).toFixed(1); g.innerHTML = '<path class="half" d="M14 ' + Y(.5) + "H" + X(it.at) + "V96" + '"/><path class="cv" d="' + d + '"/><text x="30" y="' + (Y(.5) - 5) + '">50%</text>'; wrap.classList.add(good() ? "ok" : "no"); input.disabled = true; read.textContent += " · even chance is at " + it.at; },
+      solve: function (right) { input.value = right ? it.at : it.at - 2; moved = true; paint(); } };
+  };
+  QT.pick = function (it, host, changed, key) {
+    var picked = null, done = false, btns = [];
+    it.options.forEach(function (o, i) { var b = qEl("button", "opt", "<span>" + qRich(o) + "</span>"); b.dataset.i = i; b.dataset.key = key; b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function () { if (done) return; picked = i; btns.forEach(function (y) { y.setAttribute("aria-pressed", String(y === b)); }); changed(); }); btns.push(b); host.appendChild(b); });
+    return { answered: function () { return picked !== null; }, correct: function () { return picked === it.answer; }, value: function () { return picked; },
+      reveal: function () { done = true; btns.forEach(function (b, i) { b.disabled = true; if (i === it.answer) b.classList.add("correct"); else if (i === picked) b.classList.add("wrong"); }); },
+      solve: function (right) { btns[right ? it.answer : (it.answer + 1) % btns.length].click(); } };
+  };
   function quizBody(id, k, def) {
     var box = el("div", "qz"), body = el("div", "qzb"), items = quizItems(C[id].c, def); box.appendChild(body);
     function level() {
       var a = ability(id), word = a.th < -.5 ? "still getting the basics" : a.th < .7 ? "solid on the basics" : "strong", f = function (v) { return (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1); };
       return '<p class="qlv"><b>Your level: ' + word + "</b> (ability " + f(a.th) + ", likely " + f(a.th - a.sd) + " to " + f(a.th + a.sd) + ")<br><small>" + a.right + " of " + a.n + " right on this page. A rough figure: the difficulties are our own guesses so far.</small></p>";
     }
-    function show(last) {
+    function show() {
       var seen = cs(id).quiz || (cs(id).quiz = {}), left = items.filter(function (x) { return !seen[x.key]; });
       body.textContent = "";
-      var st = document.querySelector('.sec[data-k="' + k + '"] .st'); if (st) st.textContent = quizLabel(id, k);
-      if (last) { var r = seen[last.key]; body.appendChild(el("p", "qfb", (r.r ? "<b>Right.</b> " : '<b class="no">Not quite.</b> The answer is “' + esc(last.it.options[last.it.answer]) + "”. ") + esc(last.it.why))); }
       if (!left.length) { body.appendChild(el("div", "", level())); return; }
       var th = ability(id).th; left.sort(function (x, y) { return info(th, y.it) - info(th, x.it); });   // the question that would tell us most comes next
-      var x = left[0], it = x.it; body.appendChild(el("p", "qn", "Question " + (items.length - left.length + 1) + " of " + items.length)); body.appendChild(el("p", "q", esc(it.q)));
-      var picked = null, go = el("button", "submit", "Submit"); go.type = "button"; go.disabled = true;
-      it.options.forEach(function (o, i) { var ob = el("button", "opt", "<span>" + esc(o) + "</span>"); ob.type = "button"; ob.dataset.i = i; ob.dataset.key = x.key; ob.setAttribute("aria-pressed", "false");
-        ob.addEventListener("click", function () { picked = i; body.querySelectorAll(".opt").forEach(function (y) { y.setAttribute("aria-pressed", String(y === ob)); }); go.disabled = false; }); body.appendChild(ob); });
-      go.addEventListener("click", function () { if (picked === null) return; var ok = picked === it.answer ? 1 : 0; seen[x.key] = { p: picked, r: ok, t: Date.now() }; var at = x.key.split("|"); WKT.ev(31, id + "|" + at[0] + "|q" + at[1], picked, ok, Math.round(ability(id).th * 100)); save(); show(x); });
-      body.appendChild(go);
+      var x = left[0], it = x.it; body.appendChild(el("p", "qn", "Question " + (items.length - left.length + 1) + " of " + items.length)); body.appendChild(el("p", "q", qRich(it.q)));
+      var host = qEl("div", "qhost"), go = qEl("button", "submit", "Submit"), view = null; go.disabled = true; body.appendChild(host);
+      view = QT[it.type || "pick"](it, host, function () { if (view) go.disabled = !view.answered(); }, x.key); go.disabled = !view.answered(); body.appendChild(go); box._view = view;
+      go.addEventListener("click", function () {
+        if (!view.answered()) return; var ok = view.correct() ? 1 : 0, pick = view.value ? view.value() : -1; seen[x.key] = { p: pick, r: ok, t: Date.now() };
+        var at = x.key.split("|"); WKT.ev(31, id + "|" + at[0] + "|q" + at[1], pick, ok, Math.round(ability(id).th * 100)); save(); view.reveal(); go.remove(); box._view = null;
+        var st = document.querySelector('.sec[data-k="' + k + '"] .st'); if (st) st.textContent = quizLabel(id, k);
+        body.appendChild(el("p", "qfb", (ok ? "<b>Right.</b> " : '<b class="no">Not quite.</b> ') + qRich(it.why)));
+        var nx = qEl("button", "submit qnext", items.some(function (y) { return !seen[y.key]; }) ? "Next question" : "See your level"); nx.addEventListener("click", show); body.appendChild(nx);
+      });
     }
+    // replay: answer the question on screen the way it was answered then, then move on
+    box._play = function (key, right) { var nx = body.querySelector(".qnext"); if (nx) nx.click(); var v = box._view, go = body.querySelector(".submit"); if (!v || !go) return; v.solve(!!right); if (!go.disabled) go.click(); };
+    box.dataset.items = items.map(function (x) { return x.key; }).join(" ");
     show(); return box;
   }
   /* glow a quiz panel once the last step of the panel before it has been read */
