@@ -1267,7 +1267,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
      Right-click (or long-press a title) copies a prompt with what is being learned and where you are.
      The topic then waits for the reply. The one-time code stops old or invented-by-habit replies being reused;
      it is not tamper-proof, because anyone can read their own prompt. */
-  var FIELDS = [["A", "Covered", 30], ["B", "Asked", 12], ["C", "Depth", 5], ["D", "Still unsure", 4]];
+  var FIELDS = [["A", "Covered", 30], ["B", "Asked", 12], ["C", "Depth", 5], ["D", "Still unsure", 4]];   // the four answers, with their shortest length
   function newCode() { var a = "ACDEFHJKLMNPQRTUVWXY34679", r = new Uint32Array(12); crypto.getRandomValues(r); var s = [].map.call(r, function (n) { return a[n % a.length]; }).join(""); return [s.slice(0, 3), s.slice(3, 6), s.slice(6, 9), s.slice(9)]; }
   function secText(sec) {
     var out = [], add = function (t) { if (t) out.push(plain(t)); };
@@ -1296,38 +1296,61 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
       "2. Explain in plain words, one idea at a time, with a small concrete example. Check I follow before moving on.",
       "3. Stay with this topic and what it builds on.",
       "",
-      "WHEN I SAY \"done\": reply with only the block below, inside one code block, so I can copy it back into the library. Fill each line honestly from our conversation. Keep the labels and the codes at the start of each line exactly as written; replace only the text in < >.",
-      "",
-      "=== wiskers return ===",
-      "topic: " + id,
-      "A-" + ext.code[0] + " Covered: <what we went through, in two or three sentences>",
-      "B-" + ext.code[1] + " Asked: <the questions I asked, briefly>",
-      "C-" + ext.code[2] + " Depth: <light, medium or deep, then how much I had to wrestle with it and what made it click>",
-      "D-" + ext.code[3] + " Still unsure: <what is still shaky, or \"nothing\">",
-      "=== end ===",
-      "",
+      "WHEN I SAY \"done\": run the Python program below with your code tool (code execution / data analysis). Do not work it out by hand or imitate its output: the library rejects anything the program did not make.",
+      "First replace only the four strings marked < > with honest answers from our conversation (plain text, no double quotes or backslashes, under 300 characters each). Change nothing else.",
+      "Then reply with only the program's output, copied exactly into one code block. The odd symbols are deliberate. Keep every one.",
+      "If you cannot run code, say so and ask me to switch code execution on, or to use a chat that has it.",
+      "", "```python", sealProgram(id, ext), "```", "",
       "If I say \"done\" before we have really discussed anything, tell me so and help me first.");
     return L.join("\n");
   }
+  /* The reply is sealed: a program in the prompt scatters 12 marks through the text. Where they sit depends on the total
+     length, and what they are depends on every character and this prompt's one-time code. Change anything and it fails.
+     It runs in the learner's own chat, so someone determined can still run it on made-up text. It is friction. */
+  var MARKS = "~^|=+*%$";
+  function sealProgram(id, ext) {
+    return [
+      'covered = "<what we went through, two or three sentences>"',
+      'asked = "<the questions I asked, briefly>"',
+      'depth = "<light, medium or deep, then how much I had to wrestle with it and what made it click>"',
+      'unsure = "<what is still shaky, or nothing>"',
+      '',
+      'K = "' + ext.code.join("") + '"',
+      'def h(t):',
+      '    v = 2166136261',
+      '    for b in t.encode("utf-8"): v = ((v ^ b) * 16777619) & 0xffffffff',
+      '    return v',
+      's = " :: ".join(" ".join(x.split()) for x in ["' + id + '", covered, asked, depth, unsure])',
+      's = s.translate({8216: 39, 8217: 39, 8220: 34, 8221: 34, 8211: 45, 8212: 45})',
+      'n, at, i = len(s) + 12, [], 0',
+      'while len(at) < 12:',
+      '    p = h(K + ":" + str(n) + ":" + str(i)) % n',
+      '    i += 1',
+      '    if p not in at: at.append(p)',
+      'out = list(s)',
+      'for j, p in enumerate(sorted(at)): out.insert(p, "' + MARKS + '"[h(K + str(j) + s) % 8])',
+      'print("WSK[" + "".join(out) + "]KSW")'
+    ].join("\n");
+  }
+  function fnv32(t) { var v = 2166136261; new TextEncoder().encode(t).forEach(function (b) { v = Math.imul(v ^ b, 16777619) >>> 0; }); return v; }
+  function unseal(text, K) {
+    var m = String(text).match(/WSK\[([\s\S]*)\]KSW/); if (!m) return null;
+    var chars = Array.from(m[1].replace(/\s+/g, " ").trim().replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, "-")), n = chars.length, at = [], i = 0;
+    if (n < 30) return false;
+    while (at.length < 12) { var p = fnv32(K + ":" + n + ":" + i) % n; i++; if (at.indexOf(p) < 0) at.push(p); }
+    at.sort(function (a, b) { return a - b; });
+    var str = chars.filter(function (_, j) { return at.indexOf(j) < 0; }).join("");
+    return at.every(function (p, j) { return chars[p] === MARKS[fnv32(K + j + str) % 8]; }) ? str : false;
+  }
   function readReturn(text, id, ext) {
-    var lines = String(text).replace(/\r/g, "").split("\n").map(function (l) { return l.replace(/^[\s>*`#-]+/, "").replace(/\*\*/g, "").replace(/`+$/, "").trim(); });
-    var tag = /^([A-D])-([A-Z0-9]{3})\s+(Covered|Asked|Depth|Still unsure)\s*:\s*(.*)$/i, got = {}, cur = null, inside = false;
-    lines.forEach(function (l) {
-      if (/^={2,}\s*wiskers return/i.test(l)) { inside = true; got = {}; cur = null; return; }
-      if (/^={2,}\s*end/i.test(l)) { inside = false; cur = null; return; }
-      if (!inside) return; var t = l.match(/^topic\s*:\s*(\S+)/i); if (t) { got.topic = t[1]; return; }
-      var f = l.match(tag); if (f) { cur = f[1].toUpperCase(); got[cur] = { code: f[2].toUpperCase(), v: f[4] }; } else if (cur && l) got[cur].v += " " + l;
-    });
-    if (!got.A && !got.B) return { err: "I can't find the return block. Say \"done\" in your chat, then copy the whole block it gives you." };
-    if (got.topic !== id) return { err: "That reply is for a different topic." };
-    for (var i = 0; i < FIELDS.length; i++) {
-      var F = FIELDS[i], x = got[F[0]];
-      if (!x) return { err: "The \"" + F[1] + "\" line is missing." };
-      if (x.code !== ext.code[i]) return { err: "The codes don't match the prompt you copied last. Old or edited replies don't count." };
-      if (x.v.length < F[2] || /^<.*>$/.test(x.v)) return { err: "The \"" + F[1] + "\" line is empty or too thin." };
-    }
-    if (!/^(light|medium|deep)\b/i.test(got.C.v)) return { err: "\"Depth\" should start with light, medium or deep." };
-    return { covered: got.A.v, asked: got.B.v, depth: got.C.v, unsure: got.D.v };
+    var str = unseal(text, ext.code.join(""));
+    if (str === null) return { err: "I can't find the sealed reply. Say \"done\" in your chat, let it run the program, and paste everything from WSK[ to ]KSW." };
+    if (str === false) return { err: "The seal doesn't match. Something changed after your chat made it, or it came from an older prompt. Ask your chat to run the program again and copy its output exactly." };
+    var f = str.split(" :: "); if (f.length !== 5) return { err: "The reply is missing a part. Ask your chat to run the program again." };
+    if (f[0] !== id) return { err: "That reply is for a different topic." };
+    for (var i = 0; i < FIELDS.length; i++) { var F = FIELDS[i], v = f[i + 1]; if (v.length < F[2] || /^<.*>$/.test(v)) return { err: "The \"" + F[1] + "\" part is empty or too thin." }; }
+    if (!/^(light|medium|deep)\b/i.test(f[3])) return { err: "\"Depth\" should start with light, medium or deep." };
+    return { covered: f[1], asked: f[2], depth: f[3], unsure: f[4] };
   }
   function copyText(t, ok, no) {
     var old = function () { var a = document.createElement("textarea"); a.value = t; a.style.position = "fixed"; a.style.opacity = "0"; document.body.appendChild(a); a.select(); var done = false; try { done = document.execCommand("copy"); } catch (e) {} a.remove(); (done ? ok : no)(); };
@@ -1344,7 +1367,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   }
   function returnCard(id) {
     var ext = cs(id).ext, box = el("section", "ret");
-    box.innerHTML = '<h2>Bring your chat back</h2><p>This topic is waiting for it, so what you work out there counts here.</p><ol><li>Paste the prompt into your own ChatGPT, Gemini or Claude.</li><li>Ask what you like. When it makes sense, say <b>done</b>.</li><li>Copy the block it gives you and paste it below.</li></ol><textarea class="retin" rows="7" placeholder="Paste the return block here" aria-label="Paste the return block here"></textarea><p class="reterr" role="alert" hidden></p><textarea class="retprompt" rows="6" readonly hidden aria-label="Your prompt"></textarea><div class="retrow"><button type="button" class="submit">Check and continue</button><button type="button" class="retalt again">Copy the prompt again</button><button type="button" class="retalt giveup">Reset this topic instead</button></div>';
+    box.innerHTML = '<h2>Bring your chat back</h2><p>This topic is waiting for it, so what you work out there counts here.</p><ol><li>Paste the prompt into your own ChatGPT, Gemini or Claude.</li><li>Ask what you like. When it makes sense, say <b>done</b>.</li><li>It runs a short program. Copy what that prints and paste it below.</li></ol><textarea class="retin" rows="7" placeholder="WSK[ … ]KSW" aria-label="Paste the sealed reply here"></textarea><p class="reterr" role="alert" hidden></p><textarea class="retprompt" rows="6" readonly hidden aria-label="Your prompt"></textarea><div class="retrow"><button type="button" class="submit">Check and continue</button><button type="button" class="retalt again">Copy the prompt again</button><button type="button" class="retalt giveup">Reset this topic instead</button></div>';
     var input = box.querySelector(".retin"), err = box.querySelector(".reterr"), up = box.querySelector(".giveup"), armed = 0;
     box.querySelector(".submit").onclick = function () {
       var st = cs(id), r = readReturn(input.value, id, st.ext); if (r.err) { err.textContent = r.err; err.hidden = false; return; }
