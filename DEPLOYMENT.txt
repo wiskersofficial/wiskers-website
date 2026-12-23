@@ -2,25 +2,29 @@ WISKERS WEBSITE — CONTRIBUTING AND RELEASE
 
 Josh and his agent use the same source, commands, and release gate.
 
-1. Start from the shared development branch:
-   git switch dev
-   git pull --ff-only origin dev
+1. Start a branch from main, one per change (for example learn-patents-tab):
+   git switch main
+   git pull --ff-only origin main
+   git switch -c <short-name>
 
 2. Make the change and validate it locally:
    npm ci
    npm run build
+   npm run check:learn   (if you touched the learning wisker)
    git diff --check
 
-3. Commit and push the change to dev:
+3. Commit and push the branch:
    git add <changed-files>
    git commit -m "Describe the change"
-   git push origin dev
+   git push -u origin <short-name>
 
-4. Open a pull request from dev to main. GitHub Actions runs the audit/build
-   check (audit, build, Wrangler dry-run); Cloudflare Workers Builds creates or updates the dev Preview. Review
-   the diff, wait for both checks, and inspect the Preview before merging. The
-   repository currently has no main-branch protection or ruleset, so this gate
-   is procedural rather than enforced.
+4. Open a pull request from your branch to main. GitHub Actions runs build
+   (audit, security check, learning wisker check, build, browser checks, Wrangler
+   dry-run) and gitleaks; Cloudflare Workers Builds creates a Preview. Review the
+   diff, wait for all three checks, and inspect the Preview before merging.
+   If the repository still has no main-branch protection or ruleset, this gate
+   is procedural rather than enforced. (The old dev branch still exists but is
+   not part of this flow.)
 
 5. Merge the pull request to main. Cloudflare Workers Builds deploys the
    existing wiskers-website Worker to production. Confirm the new commit appears

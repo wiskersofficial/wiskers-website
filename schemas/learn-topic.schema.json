@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wiskers.click/schemas/learn-topic.schema.json",
+  "title": "A topic in the learning wisker (public/practice/learn-telemetry/data/<shelf>.json)",
+  "description": "One topic. Written from the 50 topics that existed on 2026-12-23, then extended with optional fields for non-maths topics (kind, jurisdiction, as_of, review_by, disclaimer). Checked by `npm run check:learn`. Rules a schema cannot express (links between topics, term references, quiz answers) live in scripts/learn-check.mjs. See docs/learn-topics.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title", "tagline", "purpose", "level", "diagram", "ratings", "sections", "terms", "check", "next", "prereq", "sources", "spoken", "map"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]{1,48}$", "description": "Unique across every shelf. Lower case, digits, hyphens, at most 48 characters: the study connector (src/worker/study.js) rejects any other topic id." },
+    "title": { "type": "string", "minLength": 3, "maxLength": 80 },
+    "tagline": { "type": "string", "minLength": 20, "maxLength": 240, "description": "One sentence shown under the title." },
+    "purpose": { "enum": ["measure", "test", "protect", "model", "design"], "description": "What a wisker would use it for. Fixed list in index.html (PURPOSE)." },
+    "level": { "type": "integer", "minimum": 1, "maximum": 7, "description": "Measurement maturity, 1 stated answer to 7 time, teams, real world (index.html LEVELS). Not about difficulty." },
+    "diagram": { "enum": ["none", "bayes", "calibration", "cat", "did", "drift", "dual", "foraging", "forgetting", "gap", "interleave", "load", "logistic", "markov", "power", "privacy", "regression", "reversal", "saydo", "scatter", "softmax", "survival", "transfer"], "description": "Which drawing the page makes. Each is code in index.html; 'none' shows no drawing. A new drawing needs a code change." },
+    "ratings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ease", "signal", "data", "payoff", "evidence"],
+      "description": "1 to 5 on the five axes explained in index.html AXIS_INFO.",
+      "properties": {
+        "ease": { "$ref": "#/$defs/rating" },
+        "signal": { "$ref": "#/$defs/rating" },
+        "data": { "$ref": "#/$defs/rating" },
+        "payoff": { "$ref": "#/$defs/rating" },
+        "evidence": { "$ref": "#/$defs/rating" }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 5,
+      "items": { "$ref": "#/$defs/section" },
+      "description": "In reading order. Every topic has what, why, wisker, design and trap; maths, recap and extra what/maths parts are optional."
+    },
+    "terms": { "type": "object", "additionalProperties": { "type": "string", "minLength": 10 }, "description": "Topic-specific glossary entries: term to plain definition. [[term]] in any text links to these or to data/glossary.json." },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["q", "options", "answer", "why"],
+      "description": "The one question at the end of the topic.",
+      "properties": {
+        "q": { "type": "string", "minLength": 10 },
+        "options": { "type": "array", "minItems": 3, "maxItems": 4, "items": { "type": "string", "minLength": 1 } },
+        "answer": { "type": "integer", "minimum": 0, "description": "Index into options." },
+        "why": { "type": "string", "minLength": 10 }
+      }
+    },
+    "next": { "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true, "description": "Topic ids to read after this one." },
+    "prereq": { "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true, "description": "Topic ids to read before this one." },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "url"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^s[0-9]+$" },
+          "label": { "type": "string", "minLength": 5 },
+          "url": { "type": "string", "pattern": "^https?://", "description": "https is preferred; the checker warns on http." }
+        }
+      }
+    },
+    "spoken": { "type": "boolean", "description": "True turns on the timed reading animation. Recorded voice is separate: clips in voice/ listed in voice/manifest.json." },
+    "map": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["goal", "useful", "apply", "formula", "steps", "legend"],
+      "properties": {
+        "goal": { "type": "string" },
+        "useful": { "type": "string" },
+        "apply": { "type": "string" },
+        "formula": { "type": "string", "description": "Empty string when the topic has no formula." },
+        "steps": { "type": "object", "propertyNames": { "pattern": "^(what|why|maths|wisker|design|trap|recap|evidence)[0-9]*$" }, "additionalProperties": { "type": "string" }, "description": "One line per section id: the learning map." },
+        "legend": { "type": "array", "items": { "type": "array" } }
+      }
+    },
+    "use": { "type": "string", "description": "A short note on how a wisker uses it." },
+    "quizzes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["after", "head", "covers"],
+        "properties": {
+          "after": { "type": "string", "description": "Section id the quiz panel appears after." },
+          "head": { "type": "string" },
+          "covers": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+        }
+      }
+    },
+
+    "kind": { "enum": ["concept", "regulation"], "default": "concept", "description": "NEW. 'concept' is the default (a model, an effect, a method). 'regulation' is a law or standard: it must carry jurisdiction, as_of, review_by and disclaimer." },
+    "jurisdiction": { "type": "array", "minItems": 1, "items": { "enum": ["EU", "UK", "US", "global"] }, "description": "NEW. Where the rule applies." },
+    "as_of": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "NEW. The date the facts were last checked against the sources." },
+    "review_by": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "NEW. When to check again. The checker warns once this date has passed." },
+    "disclaimer": { "type": "string", "minLength": 10, "description": "NEW. For example 'Education, not legal advice.'" }
+  },
+  "if": { "properties": { "kind": { "const": "regulation" } }, "required": ["kind"] },
+  "then": { "required": ["jurisdiction", "as_of", "review_by", "disclaimer"] },
+
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]{1,48}$" },
+    "rating": { "type": "integer", "minimum": 1, "maximum": 5 },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "head", "intro"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^(what|why|maths|wisker|design|trap|recap|evidence)[0-9]*$" },
+        "kind": { "enum": ["what", "why", "maths", "wisker", "design", "trap", "recap", "evidence"] },
+        "head": { "type": "string", "minLength": 3 },
+        "intro": { "type": "string", "minLength": 10 },
+        "rungs": { "type": "array", "items": { "$ref": "#/$defs/rung" } },
+        "unpack": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["formula", "parts"],
+          "properties": {
+            "formula": { "type": "string" },
+            "parts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["t", "plain"],
+                "properties": { "t": { "type": "string" }, "plain": { "type": "string" }, "example": { "type": "string" }, "more": {} }
+              }
+            }
+          }
+        },
+        "recap": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cols", "rows"],
+          "properties": {
+            "cols": { "type": "array", "items": { "type": "string" } },
+            "rows": { "type": "array", "items": { "type": "array", "items": { "type": "string" } } }
+          }
+        },
+        "quiz": { "type": "array", "items": { "$ref": "#/$defs/quiz" } }
+      }
+    },
+    "rung": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "text"],
+      "properties": {
+        "label": { "type": "string", "description": "'In plain words' is first in nearly every section; 'Connected' ties it to wiskers." },
+        "text": { "type": "string", "minLength": 10 },
+        "example": { "type": "string", "description": "'**Why?** question', a newline, the example, a newline, '**What it shows:** ...'." },
+        "formula": {},
+        "cue": {},
+        "viz": {},
+        "rungs": { "type": "array", "items": { "$ref": "#/$defs/rung" } }
+      }
+    },
+    "quiz": {
+      "description": "An in-page question. No 'type' means multiple choice. a, b and v feed the item-response-theory drawing and are optional.",
+      "type": "object",
+      "required": ["q", "why"],
+      "properties": {
+        "type": { "enum": ["slide", "sort", "build", "order", "match"] },
+        "q": { "type": "string" },
+        "why": { "type": "string" },
+        "a": { "type": "number" }, "b": { "type": "number" }, "v": { "type": "number" }
+      },
+      "allOf": [
+        { "if": { "not": { "required": ["type"] } }, "then": { "required": ["options", "answer"], "properties": { "options": { "type": "array", "minItems": 2, "items": { "type": "string" } }, "answer": { "type": "integer", "minimum": 0 } } } },
+        { "if": { "required": ["type"], "properties": { "type": { "const": "slide" } } }, "then": { "required": ["at", "tol"] } },
+        { "if": { "required": ["type"], "properties": { "type": { "const": "sort" } } }, "then": { "required": ["bins", "items"] } },
+        { "if": { "required": ["type"], "properties": { "type": { "const": "build" } } }, "then": { "required": ["parts", "answer", "bank"] } },
+        { "if": { "required": ["type"], "properties": { "type": { "const": "order" } } }, "then": { "required": ["items"] } },
+        { "if": { "required": ["type"], "properties": { "type": { "const": "match" } } }, "then": { "required": ["left", "right"] } }
+      ]
+    }
+  }
+}

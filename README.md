@@ -2,7 +2,7 @@
 
 ## Contribute and release
 
-Josh and his agent follow the same tested workflow in [DEPLOYMENT.txt](DEPLOYMENT.txt): work on dev, run the build, open a PR to main, wait for GitHub Actions, then merge to trigger the Cloudflare release.
+Josh and his agent follow the same tested workflow in [DEPLOYMENT.txt](DEPLOYMENT.txt): work on a short branch from main, run the build, open a PR to main, wait for the checks, then merge to trigger the Cloudflare release.
 
 
 Prepared 15 October 2026 from the existing Wiskers website checkout. This is a local review version; the production site has not been published or changed.
