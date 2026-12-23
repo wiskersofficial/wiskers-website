@@ -353,6 +353,14 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
 .qslide input { width: 100%; max-width: 420px; min-height: 32px; accent-color: var(--on); touch-action: none; } .qread { margin: 2px 0 4px !important; font-weight: 650; }
 .qhost .ok { outline: 2.5px solid #0f6b45; outline-offset: 1px; } .qhost .no { outline: 2.5px dashed #a3252b; outline-offset: 1px; } .qhost .opt.correct, .qhost .opt.wrong { outline-width: 2.5px; } .qhost .opt.correct { outline: 2.5px solid #0f6b45; background: rgba(255,255,255,.7); } .qhost .opt.wrong { outline: 2.5px dashed #a3252b; opacity: .8; }
 .qhost :disabled { cursor: default; opacity: 1; }
+.ctx { position: fixed; z-index: 60; min-width: 232px; padding: 6px; border-radius: 14px; background: #f3f0e9; box-shadow: 0 16px 40px rgba(9,21,64,.45), 0 0 0 1px rgba(9,21,64,.12); animation: ctxin 140ms cubic-bezier(.23,1,.32,1); transform-origin: top left; } @keyframes ctxin { from { opacity: 0; transform: scale(.96); } }
+.ctx button { display: block; width: 100%; padding: 9px 12px; border: 0; border-radius: 9px; background: none; color: #091540; font: 650 14px/1.3 var(--body); text-align: left; cursor: pointer; } .ctx button:hover, .ctx button:focus-visible { background: #f0a3a0; outline: 0; } .ctx small { display: block; font: 500 11.5px/1.35 var(--body); opacity: .72; }
+.ret { margin: 0 0 14px; padding: 22px 24px; border-radius: 18px; background: var(--hi); color: var(--on-hi); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 10px 30px rgba(9,21,64,.28); } .ret h2 { margin: 0 0 6px; font: 700 21px/1.25 var(--display, var(--body)); } .ret p, .ret li { font-size: 14px; line-height: 1.55; } .ret p { margin: 0 0 8px; } .ret ol { margin: 0 0 12px; padding-left: 20px; }
+.ret textarea { display: block; width: 100%; box-sizing: border-box; margin: 0 0 10px; padding: 12px; border: 0; border-radius: 12px; background: rgba(255,255,255,.55); color: var(--on-hi); font: 500 12.5px/1.5 ui-monospace, Menlo, monospace; resize: vertical; } .ret [hidden] { display: none; } .reterr { font-weight: 700; color: #8a1a20; }
+.retrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .retrow .submit { margin: 0; background: var(--on-hi); color: var(--hi); } .retalt { padding: 8px 14px; border: 1.5px solid color-mix(in srgb, var(--on-hi) 45%, transparent); border-radius: 999px; background: none; color: var(--on-hi); font: 600 12.5px/1.2 var(--body); cursor: pointer; } .retalt.warn { border-color: #8a1a20; color: #8a1a20; }
+.waiting { opacity: .32; filter: saturate(.5); user-select: none; }
+.chat { padding: 8px 0; border-top: 1px solid var(--line); font-size: 12.5px; line-height: 1.5; } .chat small { color: var(--muted); } .chat p { margin: 4px 0 0; }
+@media (prefers-reduced-motion: reduce) { .ctx { animation: none; } }
 .qfb { margin-top: 10px !important; } .qfb b { color: #0f6b45; } .qfb b.no { color: #a3252b; }
 @media (prefers-reduced-motion: reduce) { .qtile, .qpin, .qrow { transition: none; } }
 .qzb p { margin: 0 0 10px; font-size: 14px; line-height: 1.55; color: var(--on); } .qzb .q { font-weight: 650; font-size: 15px; } .qzb .qn { font-size: 12px; font-weight: 700; opacity: .7; }
@@ -793,6 +801,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     var rc = el("div", "card"); rc.appendChild(el("h3", "", "At a glance")); rc.insertAdjacentHTML("beforeend", radar(c.ratings, 0, true)); rail.appendChild(rc);
     if (c.diagram && DG[c.diagram]) { var dc = el("div", "card"); dc.dataset.cue = "diagram"; dc.appendChild(el("h3", "", DTITLE[c.diagram] || "Diagram")); dc.insertAdjacentHTML("beforeend", '<svg class="dg" viewBox="0 0 240 142" role="img" aria-label="' + esc(DCAP[c.diagram] || "") + '">' + DG[c.diagram](id) + "</svg>"); dc.appendChild(el("p", "cap", DCAP[c.diagram] || "")); rail.appendChild(dc); }
     var cc = checkCard(id); cc.dataset.cue = "check"; rail.appendChild(cc);
+    var chats = chatsCard(id); if (chats) rail.appendChild(chats);
     var nx = (c.next || []).filter(function (x) { return C[x]; }), pr = (c.prereq || []).filter(function (x) { return C[x]; });
     if (nx.length || pr.length) { var nc = el("div", "card nextlist"); nc.appendChild(el("h3", "", 'Connected <span class="lvl">L6</span>'));
       pr.forEach(function (x) { var b = el("button", "", "<small>Read first · " + status(x)[1] + "</small>" + esc(C[x].c.title)); b.type = "button"; b.onclick = function () { log("link", { id: id, to: x, rel: "prereq" }); go("#/c/" + x); }; nc.appendChild(b); });
@@ -801,6 +810,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     g.appendChild(main); g.appendChild(rail); w.appendChild(g); v.appendChild(w);
     if (pendingSec && C[id].secs[pendingSec]) { var ps = pendingSec; setTimeout(function () { toggleSec(ps); }, 250); } pendingSec = null;
     rail.querySelectorAll(".card").forEach(function (card, n) { foldCard(card, id, card.dataset.cue || "p" + n); });
+    if (cs(id).ext && !REPLAY) { var mc = main.querySelector(".cmap"); [mc, secs, rail].forEach(function (n) { if (n) { n.inert = true; n.classList.add("waiting"); } }); main.insertBefore(returnCard(id), mc || secs); }
   }
   /* the w pill's blue shape, built once from the logo file: outline, whisker mask (fading where it meets the blue), slab */
   var W = null, W_H = 58, W_W = 165 * 58 / 108.2, W_INSET = 14;
@@ -1253,7 +1263,139 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   function armQuiz(panel, source) {
     var t = setInterval(function () { if (!panel.isConnected) { clearInterval(t); return; } var c = source && source._last && source._last(); if (!c || !c.done() || !c.read) return; if (SP.some(function (x) { return x.live(); })) return; clearInterval(t); if (!panel.classList.contains("open")) setTimeout(function () { glow(panel); }, 350); }, 300);
   }
+  /* ---------- study prompt: take a topic to your own AI, then bring the chat back ----------
+     Right-click (or long-press a title) copies a prompt with what is being learned and where you are.
+     The topic then waits for the reply. The one-time code stops old or invented-by-habit replies being reused;
+     it is not tamper-proof, because anyone can read their own prompt. */
+  var FIELDS = [["A", "Covered", 30], ["B", "Asked", 12], ["C", "Depth", 5], ["D", "Still unsure", 4]];
+  function newCode() { var a = "ACDEFHJKLMNPQRTUVWXY34679", r = new Uint32Array(12); crypto.getRandomValues(r); var s = [].map.call(r, function (n) { return a[n % a.length]; }).join(""); return [s.slice(0, 3), s.slice(3, 6), s.slice(6, 9), s.slice(9)]; }
+  function secText(sec) {
+    var out = [], add = function (t) { if (t) out.push(plain(t)); };
+    add(sec.intro);
+    (function walk(rs) { (rs || []).forEach(function (r) { add(r.text); if (r.example) add("Example: " + r.example); walk(r.rungs); }); })(sec.rungs);
+    ((sec.unpack || {}).parts || []).forEach(function (pt) { add((pt.sym ? plain(pt.sym) + ": " : "") + pt.plain); if (pt.example) add("Example: " + pt.example); });
+    (sec.bullets || []).forEach(function (b) { add(typeof b === "string" ? b : b.text); });
+    return out.join("\n");
+  }
+  function studyPrompt(id, ext) {
+    var c = C[id].c, m = c.map || {}, L = [], seen = cs(id).quiz || {}, done = 0, right = 0;
+    Object.keys(seen).forEach(function (k) { done++; if (seen[k].r) right++; });
+    L.push("You are helping me understand one topic from the wiskers telemetry library. Please read all of this first.", "",
+      "TOPIC: " + c.title + " (" + C[id].group + ")");
+    if (m.goal) L.push("WHAT I AM TRYING TO LEARN: " + plain(m.goal));
+    if (m.formula) L.push("KEY FORMULA: " + plain(m.formula));
+    if (m.legend) L.push("SYMBOLS: " + [].concat(m.legend).map(function (x) { return plain(Array.isArray(x) ? x.join(" = ") : typeof x === "string" ? x : Object.keys(x).map(function (k) { return x[k]; }).join(" = ")); }).join("; "));
+    L.push("", "THE PATH, AND WHERE I AM:");
+    c.sections.forEach(function (sec, i) { var k = sec.kind || "s" + i, d = secDepth(id, k); L.push("- " + plain(sec.head) + " [" + (k === ext.k ? "I am here; " : "") + (d >= 3 ? "read" : d ? "partly read" : "not read yet") + "]"); });
+    if (done) L.push("QUIZ SO FAR: " + right + " right out of " + done + " answered.");
+    var here = C[id].secs[ext.k];
+    if (here) L.push("", "THE PART I AM ON: " + plain(here.head), secText(here));
+    if (ext.sel) L.push("", "THE BIT I HIGHLIGHTED:", '"' + ext.sel + '"');
+    L.push("", "HOW TO HELP ME:",
+      "1. Start by asking, in one short question, what I am stuck on" + (ext.sel ? " about the highlighted bit" : "") + ". Then wait.",
+      "2. Explain in plain words, one idea at a time, with a small concrete example. Check I follow before moving on.",
+      "3. Stay with this topic and what it builds on.",
+      "",
+      "WHEN I SAY \"done\": reply with only the block below, inside one code block, so I can copy it back into the library. Fill each line honestly from our conversation. Keep the labels and the codes at the start of each line exactly as written; replace only the text in < >.",
+      "",
+      "=== wiskers return ===",
+      "topic: " + id,
+      "A-" + ext.code[0] + " Covered: <what we went through, in two or three sentences>",
+      "B-" + ext.code[1] + " Asked: <the questions I asked, briefly>",
+      "C-" + ext.code[2] + " Depth: <light, medium or deep, then how much I had to wrestle with it and what made it click>",
+      "D-" + ext.code[3] + " Still unsure: <what is still shaky, or \"nothing\">",
+      "=== end ===",
+      "",
+      "If I say \"done\" before we have really discussed anything, tell me so and help me first.");
+    return L.join("\n");
+  }
+  function readReturn(text, id, ext) {
+    var lines = String(text).replace(/\r/g, "").split("\n").map(function (l) { return l.replace(/^[\s>*`#-]+/, "").replace(/\*\*/g, "").replace(/`+$/, "").trim(); });
+    var tag = /^([A-D])-([A-Z0-9]{3})\s+(Covered|Asked|Depth|Still unsure)\s*:\s*(.*)$/i, got = {}, cur = null, inside = false;
+    lines.forEach(function (l) {
+      if (/^={2,}\s*wiskers return/i.test(l)) { inside = true; got = {}; cur = null; return; }
+      if (/^={2,}\s*end/i.test(l)) { inside = false; cur = null; return; }
+      if (!inside) return; var t = l.match(/^topic\s*:\s*(\S+)/i); if (t) { got.topic = t[1]; return; }
+      var f = l.match(tag); if (f) { cur = f[1].toUpperCase(); got[cur] = { code: f[2].toUpperCase(), v: f[4] }; } else if (cur && l) got[cur].v += " " + l;
+    });
+    if (!got.A && !got.B) return { err: "I can't find the return block. Say \"done\" in your chat, then copy the whole block it gives you." };
+    if (got.topic !== id) return { err: "That reply is for a different topic." };
+    for (var i = 0; i < FIELDS.length; i++) {
+      var F = FIELDS[i], x = got[F[0]];
+      if (!x) return { err: "The \"" + F[1] + "\" line is missing." };
+      if (x.code !== ext.code[i]) return { err: "The codes don't match the prompt you copied last. Old or edited replies don't count." };
+      if (x.v.length < F[2] || /^<.*>$/.test(x.v)) return { err: "The \"" + F[1] + "\" line is empty or too thin." };
+    }
+    if (!/^(light|medium|deep)\b/i.test(got.C.v)) return { err: "\"Depth\" should start with light, medium or deep." };
+    return { covered: got.A.v, asked: got.B.v, depth: got.C.v, unsure: got.D.v };
+  }
+  function copyText(t, ok, no) {
+    var old = function () { var a = document.createElement("textarea"); a.value = t; a.style.position = "fixed"; a.style.opacity = "0"; document.body.appendChild(a); a.select(); var done = false; try { done = document.execCommand("copy"); } catch (e) {} a.remove(); (done ? ok : no)(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, old); else old();
+  }
+  function takeAway(id, k, sel) {
+    var st = cs(id), ext = st.ext || { code: newCode(), t: Date.now(), k: k, sel: "" }; ext.k = k || ext.k; ext.sel = sel || ext.sel;
+    var prompt = studyPrompt(id, ext), lock = function (copied) { var was = !!st.ext; st.ext = ext; save(); if (!was) WKT.ev(36, id + "|" + (ext.k || ""), ext.sel.length); if (route.name === "c" && route.id === id) render(); toast(copied ? "<b>Prompt copied.</b> Paste it into your own AI chat." : "<b>Copying was blocked.</b> Copy the prompt from the box above."); if (!copied) { var box = $(".ret .retprompt"); if (box) { box.hidden = false; box.value = prompt; box.select(); } } };
+    copyText(prompt, function () { lock(true); }, function () { lock(false); });
+  }
+  function resetTopic(id) {
+    var old = cs(id), keep = { chats: old.chats || [], resets: (old.resets || []).concat(Date.now()) };
+    delete S.c[id]; var st = cs(id); st.chats = keep.chats; st.resets = keep.resets; st.views = 1; log("reset", { id: id }); WKT.ev(38, id); save(); render(); navCounts();
+  }
+  function returnCard(id) {
+    var ext = cs(id).ext, box = el("section", "ret");
+    box.innerHTML = '<h2>Bring your chat back</h2><p>This topic is waiting for it, so what you work out there counts here.</p><ol><li>Paste the prompt into your own ChatGPT, Gemini or Claude.</li><li>Ask what you like. When it makes sense, say <b>done</b>.</li><li>Copy the block it gives you and paste it below.</li></ol><textarea class="retin" rows="7" placeholder="Paste the return block here" aria-label="Paste the return block here"></textarea><p class="reterr" role="alert" hidden></p><textarea class="retprompt" rows="6" readonly hidden aria-label="Your prompt"></textarea><div class="retrow"><button type="button" class="submit">Check and continue</button><button type="button" class="retalt again">Copy the prompt again</button><button type="button" class="retalt giveup">Reset this topic instead</button></div>';
+    var input = box.querySelector(".retin"), err = box.querySelector(".reterr"), up = box.querySelector(".giveup"), armed = 0;
+    box.querySelector(".submit").onclick = function () {
+      var st = cs(id), r = readReturn(input.value, id, st.ext); if (r.err) { err.textContent = r.err; err.hidden = false; return; }
+      r.t = Date.now(); r.k = st.ext.k; r.sel = st.ext.sel; r.mins = Math.round((r.t - st.ext.t) / 60000); (st.chats = st.chats || []).push(r);
+      WKT.ev(37, id + "|" + (r.k || ""), { light: 1, medium: 2, deep: 3 }[r.depth.split(/\W/)[0].toLowerCase()], input.value.length, r.mins); log("chat", { id: id }); delete st.ext; save(); render(); toast("<b>Chat saved.</b> Carry on.");
+    };
+    box.querySelector(".again").onclick = function () { takeAway(id, ext.k, ext.sel); };
+    up.onclick = function () {
+      if (Date.now() - armed < 6000) { resetTopic(id); return; }
+      armed = Date.now(); up.textContent = "Press again: your progress on this topic is wiped"; up.classList.add("warn"); setTimeout(function () { up.textContent = "Reset this topic instead"; up.classList.remove("warn"); }, 6000);
+    };
+    return box;
+  }
+  function chatsCard(id) {
+    var st = cs(id), n = (st.chats || []).length, r = (st.resets || []).length; if (!n && !r) return null;
+    var card = el("div", "card chats"); card.appendChild(el("h3", "", "Your chats (" + n + ")" + (r ? " · " + r + " reset" + (r > 1 ? "s" : "") : "")));
+    (st.chats || []).slice().reverse().forEach(function (x) { card.appendChild(el("div", "chat", "<small>" + new Date(x.t).toLocaleDateString(undefined, { day: "numeric", month: "short" }) + " · " + esc(x.depth.split(/\W/)[0].toLowerCase()) + "</small><p>" + esc(x.covered) + "</p><p><b>Asked:</b> " + esc(x.asked) + "</p><p><b>Still unsure:</b> " + esc(x.unsure) + "</p>")); });
+    if (!n) card.appendChild(el("p", "", "No chats brought back yet."));
+    return card;
+  }
+  /* the menu */
+  var menu = null;
+  function closeMenu() { if (menu) { menu.remove(); menu = null; } }
+  function openMenu(x, y, id, k, sel) {
+    closeMenu(); hidePop(); menu = el("div", "ctx"); menu.setAttribute("role", "menu");
+    var item = function (label, note, fn) { var b = el("button", "", "<span>" + label + "</span>" + (note ? "<small>" + note + "</small>" : "")); b.type = "button"; b.setAttribute("role", "menuitem"); b.onclick = function () { closeMenu(); fn(); }; menu.appendChild(b); };
+    item("Copy study prompt", cs(id).ext ? "For your own AI chat" : "This topic then waits for your chat", function () { takeAway(id, k, sel); });
+    if (sel) item("Copy text", "", function () { copyText(sel, function () {}, function () {}); });
+    document.body.appendChild(menu); menu.style.left = Math.max(8, Math.min(x, innerWidth - menu.offsetWidth - 8)) + "px"; menu.style.top = Math.max(8, Math.min(y, innerHeight - menu.offsetHeight - 8)) + "px";
+    menu.querySelector("button").focus({ preventScroll: true });
+  }
+  function menuFor(target, x, y) {
+    if (REPLAY || route.name !== "c" || !target.closest || target.closest("textarea, input, .ctx")) return false;
+    var sec = target.closest(".sec"), main = target.closest(".sec, .cmap, .chead, .ret, #view h1"); if (!main) return false;
+    var sel = String(window.getSelection() || "").trim().slice(0, 1200), k = sec && !/^quiz/.test(sec.dataset.k) ? sec.dataset.k : openSec && !/^quiz/.test(openSec) ? openSec : null;
+    openMenu(x, y, route.id, k, sel); return true;
+  }
+  document.addEventListener("contextmenu", function (e) { if (menuFor(e.target, e.clientX, e.clientY)) e.preventDefault(); });
+  document.addEventListener("pointerdown", function (e) { if (menu && !menu.contains(e.target)) closeMenu(); }, true);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
+  addEventListener("hashchange", closeMenu);
+  (function () {   // phones have no right-click: hold a title instead
+    var t = null, at = null, fired = false;
+    document.addEventListener("pointerdown", function (e) { fired = false; if (e.pointerType !== "touch") return; var h = e.target.closest && e.target.closest(".shd, .rh"); if (!h) return; at = [e.clientX, e.clientY]; t = setTimeout(function () { fired = menuFor(h, at[0], at[1]); }, 600); });
+    var stop = function () { clearTimeout(t); };
+    document.addEventListener("pointermove", function (e) { if (at && Math.abs(e.clientX - at[0]) + Math.abs(e.clientY - at[1]) > 10) stop(); });
+    document.addEventListener("pointerup", stop); document.addEventListener("pointercancel", stop);
+    document.addEventListener("click", function (e) { if (fired) { fired = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  })();
   function toggleSec(k) {
+    if (route.name === "c" && cs(route.id).ext) return;   // waiting for a chat to come back
     var id = route.id; if (route.name !== "c") return;
     if (openSec === k) { closeSec("toggle"); return; }
     closeSec(openSec ? "switched" : null);
@@ -1483,6 +1625,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     if (e.key === "/") { e.preventDefault(); q.focus(); return; }
     if (e.key === "Escape") { hidePop(); if (openSec) closeSec("key"); return; }
     if (route.name !== "c" && route.name !== "review") return;
+    if (route.name === "c" && cs(route.id).ext) return;
     var cc = $("#checkcard");
     if (cc && e.key === "Enter" && e.target === document.body) { var sb = cc.querySelector(".submit"); if (sb && !sb.disabled) { sb.click(); return; } }
     if (cc && /^[abc]$/i.test(e.key)) { var b = cc.querySelectorAll(".opt")["abc".indexOf(e.key.toLowerCase())]; if (b && !b.disabled) b.click(); return; }
