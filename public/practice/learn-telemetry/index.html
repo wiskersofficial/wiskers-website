@@ -357,6 +357,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
 .ctx button { display: block; width: 100%; padding: 9px 12px; border: 0; border-radius: 9px; background: none; color: #091540; font: 650 14px/1.3 var(--body); text-align: left; cursor: pointer; } .ctx button:hover, .ctx button:focus-visible { background: #f0a3a0; outline: 0; } .ctx small { display: block; font: 500 11.5px/1.35 var(--body); opacity: .72; }
 .ret { margin: 0 0 14px; padding: 22px 24px; border-radius: 18px; background: var(--hi); color: var(--on-hi); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 10px 30px rgba(9,21,64,.28); } .ret h2 { margin: 0 0 6px; font: 700 21px/1.25 var(--display, var(--body)); } .ret p, .ret li { font-size: 14px; line-height: 1.55; } .ret p { margin: 0 0 8px; } .ret ol { margin: 0 0 12px; padding-left: 20px; }
 .ret textarea { display: block; width: 100%; box-sizing: border-box; margin: 0 0 10px; padding: 12px; border: 0; border-radius: 12px; background: rgba(255,255,255,.55); color: var(--on-hi); font: 500 12.5px/1.5 ui-monospace, Menlo, monospace; resize: vertical; } .ret [hidden] { display: none; } .reterr { font-weight: 700; color: #8a1a20; }
+.ret .retnote { font-size: 12.5px; opacity: .8; } .retco { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,.35); } .retco summary { cursor: pointer; font-weight: 700; font-size: 13.5px; } .retco p { margin: 8px 0 0; } .courl { font: 600 12.5px ui-monospace, Menlo, monospace; word-break: break-all; }
 .retrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .retrow .submit { margin: 0; background: var(--on-hi); color: var(--hi); } .retalt { padding: 8px 14px; border: 1.5px solid color-mix(in srgb, var(--on-hi) 45%, transparent); border-radius: 999px; background: none; color: var(--on-hi); font: 600 12.5px/1.2 var(--body); cursor: pointer; } .retalt.warn { border-color: #8a1a20; color: #8a1a20; }
 .waiting { opacity: .32; filter: saturate(.5); user-select: none; }
 .chat { padding: 8px 0; border-top: 1px solid var(--line); font-size: 12.5px; line-height: 1.5; } .chat small { color: var(--muted); } .chat p { margin: 4px 0 0; }
@@ -1296,7 +1297,8 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
       "2. Explain in plain words, one idea at a time, with a small concrete example. Check I follow before moving on.",
       "3. Stay with this topic and what it builds on.",
       "",
-      "WHEN I SAY \"done\": run the Python program below with your code tool (code execution / data analysis). Do not work it out by hand or imitate its output: the library rejects anything the program did not make.",
+      "WHEN I SAY \"done\": if you have a tool called submit_study (the wiskers connector), call it with code " + ext.code.join("") + " and honest answers from our conversation (no names or personal details), then tell me what it replied. Do nothing else.",
+      "Only if you have no such tool, run the Python program below with your code tool (code execution / data analysis). Do not work it out by hand or imitate its output: the library rejects anything the program did not make.",
       "First replace only the four strings marked < > with honest answers from our conversation (plain text, no double quotes or backslashes, under 300 characters each). Change nothing else.",
       "Then reply with only the program's output, copied exactly into one code block. The odd symbols are deliberate. Keep every one.",
       "If you cannot run code, say so and ask me to switch code execution on, or to use a chat that has it.",
@@ -1365,14 +1367,38 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     var old = cs(id), keep = { chats: old.chats || [], resets: (old.resets || []).concat(Date.now()) };
     delete S.c[id]; var st = cs(id); st.chats = keep.chats; st.resets = keep.resets; st.views = 1; log("reset", { id: id }); WKT.ev(38, id); save(); render(); navCounts();
   }
+  /* the connector: the learner's chatbot can send the summary straight to us, and the page picks it up */
+  var CONNECTOR = "https://wiskers.click/api/mcp", polling = 0;
+  function register(id, ext) { if (REPLAY) return; fetch("/api/study/open", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: ext.code.join(""), topic: id }) }).catch(function () {}); }
+  function accept(id, r, via, size) {
+    var st = cs(id); if (!st.ext) return;
+    r.t = Date.now(); r.k = st.ext.k; r.sel = st.ext.sel; r.via = via; r.mins = Math.round((r.t - st.ext.t) / 60000); (st.chats = st.chats || []).push(r);
+    WKT.ev(37, id + "|" + (r.k || ""), { light: 1, medium: 2, deep: 3 }[r.depth.split(/\W/)[0].toLowerCase()], size, r.mins); log("chat", { id: id, via: via }); delete st.ext; save(); render(); toast("<b>Chat saved.</b> Carry on.");
+  }
+  function watch(id) {
+    clearInterval(polling); if (REPLAY) return;
+    var ticks = 0;
+    polling = setInterval(function () {
+      if (++ticks > 120 && ticks % 4) return;   // every 5 seconds for ten minutes, then every 20
+      var st = cs(id); if (route.name !== "c" || route.id !== id || !st.ext) { clearInterval(polling); return; }
+      if (document.hidden) return;
+      var code = st.ext.code.join("");
+      fetch("/api/study/status?code=" + code).then(function (r) { return r.json(); }).then(function (d) {
+        if (!cs(id).ext || cs(id).ext.code.join("") !== code) return;
+        if (d.done && d.topic === id) accept(id, { covered: d.covered, asked: d.asked, depth: d.depth, unsure: d.unsure }, "connector", 0);
+        else if (d.ok && !d.known) register(id, cs(id).ext);
+      }).catch(function () {});
+    }, 5000);
+  }
   function returnCard(id) {
     var ext = cs(id).ext, box = el("section", "ret");
-    box.innerHTML = '<h2>Bring your chat back</h2><p>This topic is waiting for it, so what you work out there counts here.</p><ol><li>Paste the prompt into your own ChatGPT, Gemini or Claude.</li><li>Ask what you like. When it makes sense, say <b>done</b>.</li><li>It runs a short program. Copy what that prints and paste it below.</li></ol><textarea class="retin" rows="7" placeholder="WSK[ … ]KSW" aria-label="Paste the sealed reply here"></textarea><p class="reterr" role="alert" hidden></p><textarea class="retprompt" rows="6" readonly hidden aria-label="Your prompt"></textarea><div class="retrow"><button type="button" class="submit">Check and continue</button><button type="button" class="retalt again">Copy the prompt again</button><button type="button" class="retalt giveup">Reset this topic instead</button></div>';
+    box.innerHTML = '<h2>Bring your chat back</h2><p>This topic is waiting for it, so what you work out there counts here.</p><ol><li>Paste the prompt into your own ChatGPT, Gemini or Claude.</li><li>Ask what you like. When it makes sense, say <b>done</b>.</li><li>It runs a short program. Copy what that prints and paste it below.</li></ol><p class="retnote">What comes back (a short summary of your chat) is stored by wiskers to study how people learn. Leave personal details out.</p><details class="retco"><summary>Skip the pasting: connect wiskers to your chatbot once</summary><p>Add this as a custom connector, with no sign-in. In Claude: Connectors, Add, Add custom connector. In ChatGPT it needs developer mode on the web, which your plan may not include.</p><p><code class="courl">' + CONNECTOR + '</code> <button type="button" class="retalt cocopy">Copy address</button></p><p>Then just say <b>done</b> in your chat, and this page unlocks by itself.</p></details><textarea class="retin" rows="7" placeholder="WSK[ … ]KSW" aria-label="Paste the sealed reply here"></textarea><p class="reterr" role="alert" hidden></p><textarea class="retprompt" rows="6" readonly hidden aria-label="Your prompt"></textarea><div class="retrow"><button type="button" class="submit">Check and continue</button><button type="button" class="retalt again">Copy the prompt again</button><button type="button" class="retalt giveup">Reset this topic instead</button></div>';
+    box.querySelector(".cocopy").onclick = function () { copyText(CONNECTOR, function () { toast("<b>Address copied.</b>"); }, function () { toast("Copying was blocked. Select the address instead."); }); };
+    register(id, ext); watch(id);
     var input = box.querySelector(".retin"), err = box.querySelector(".reterr"), up = box.querySelector(".giveup"), armed = 0;
     box.querySelector(".submit").onclick = function () {
       var st = cs(id), r = readReturn(input.value, id, st.ext); if (r.err) { err.textContent = r.err; err.hidden = false; return; }
-      r.t = Date.now(); r.k = st.ext.k; r.sel = st.ext.sel; r.mins = Math.round((r.t - st.ext.t) / 60000); (st.chats = st.chats || []).push(r);
-      WKT.ev(37, id + "|" + (r.k || ""), { light: 1, medium: 2, deep: 3 }[r.depth.split(/\W/)[0].toLowerCase()], input.value.length, r.mins); log("chat", { id: id }); delete st.ext; save(); render(); toast("<b>Chat saved.</b> Carry on.");
+      accept(id, r, "paste", input.value.length);
     };
     box.querySelector(".again").onclick = function () { takeAway(id, ext.k, ext.sel); };
     up.onclick = function () {

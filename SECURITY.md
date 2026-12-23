@@ -29,6 +29,7 @@ npm run check:security -- --url http://127.0.0.1:8787    # terminal 2
 | A stranger reads someone else's draft | Every draft has a private token; the server stores only its hash | `owner()` in `portfolio.js` |
 | A page is framed, tricked or spied on | `nosniff`, HTTPS-only for 180 days, no framing of the form, no referrer leaks from the form, microphone only on the form | `public/_headers` |
 | A stranger's text runs script in the owners' viewer | There is no viewer on this site any more: owners read responses in the wiskers console (Portfolio tab, Responses), behind Cloudflare Access, which shows text as text and serves files sandboxed | repo wiskers-console, `worker/portfolio.js` |
+| The study connector is spammed or fed rubbish | No sign-in: a summary is accepted once, only for a code a wiskers page registered; text is capped and no names, addresses or IPs are stored; at most 1,000 new codes a day, so the free database allowance is not used up | `src/worker/study.js` |
 | A CI job leaks our secrets | Read-only token, every action pinned to a full commit, no `pull_request_target` (it runs a stranger's code with our secrets) | `.github/workflows/` |
 
 ## When you add or change something

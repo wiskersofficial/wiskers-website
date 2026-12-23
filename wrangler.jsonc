@@ -14,6 +14,12 @@
       "database_name": "portfolio-intake",
       "database_id": "3787307a-cbc0-4cb1-b7db-28a59af3f08f",
       "migrations_dir": "migrations/portfolio"
+    },
+    {
+      "binding": "STUDY_DB",
+      "database_name": "wiskers-study",
+      "database_id": "PENDING",
+      "migrations_dir": "migrations/study"
     }
   ],
   "kv_namespaces": [
