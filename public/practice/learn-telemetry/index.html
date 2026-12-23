@@ -273,6 +273,12 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
 .qcard { max-width: 720px; }
 .qcard .from { color: var(--faint); font-size: 12.5px; margin-bottom: 6px; }
 .gl { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.pats { max-width: 860px; overflow-wrap: anywhere; } .pats h2 { margin: 26px 0 2px; font: 600 20px/1.25 var(--title); } .pats .fnote { margin: 0 0 10px; color: var(--faint); font-size: 13px; }
+.pats a { color: var(--kick); text-underline-offset: 3px; } .pat { margin: 0 0 10px; } .pat small { display: block; color: var(--faint); font-size: 11.5px; } .pat b { display: block; font: 600 15px/1.35 var(--title); }
+.pat summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; } .pat summary::-webkit-details-marker { display: none; }
+.pat summary::after { content: "›"; color: var(--faint); font-size: 20px; transition: transform .3s var(--ease); } .pat[open] summary::after { transform: rotate(90deg); }
+.pat ul { margin: 10px 0; padding-left: 18px; color: var(--muted); font-size: 14px; } .pat dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 14px; margin: 12px 0; font-size: 13px; } .pat dt { color: var(--faint); } .pat dd { margin: 0; }
+.pat .plinks { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; font-size: 13.5px; }
 .gl div { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; font-size: 13px; color: var(--muted); }
 .gl div b { display: block; color: var(--ink); font: 600 14px/1.3 var(--title); }
 .gl div small { display: block; margin-top: 6px; color: var(--faint); font-size: 11.5px; }
@@ -459,6 +465,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     <div id="shelves"></div>
     <div class="navh">Reference</div>
     <a class="nl" href="#/glossary" data-r="glossary"><span class="ico">¶</span>Glossary<span class="n" id="nb-gl"></span></a>
+    <a class="nl" href="#/patents" data-r="patents"><span class="ico">§</span>Patents</a>
     <a class="nl" href="/practice/learn-telemetry/lab/"><span class="ico">⚗</span>Lab<span class="n">new</span></a>
     <details class="keybox" id="keybox"><summary><span class="ico">⌗</span>Key<span class="chev">›</span></summary><div id="keylist"></div></details>
     <div class="navfoot">
@@ -681,7 +688,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   /* ---------- router ---------- */
   function go(h) { if (location.hash === h) render(); else location.hash = h; }
   window.addEventListener("hashchange", render);
-  function parse() { var p = location.hash.replace(/^#\/?/, "").split("/"); if (p[0] === "c" && C[p[1]]) return { name: "c", id: p[1] }; if (p[0] === "shelf" && GROUPS[p[1]]) return { name: "shelf", shelf: p[1] }; if (["log", "review", "glossary", "replay"].indexOf(p[0]) >= 0) return { name: p[0] }; return { name: "home" }; }
+  function parse() { var p = location.hash.replace(/^#\/?/, "").split("/"); if (p[0] === "c" && C[p[1]]) return { name: "c", id: p[1] }; if (p[0] === "shelf" && GROUPS[p[1]]) return { name: "shelf", shelf: p[1] }; if (["log", "review", "glossary", "patents", "replay"].indexOf(p[0]) >= 0) return { name: p[0] }; return { name: "home" }; }
   function render() {
     closeSec("navigate"); hidePop();
     var prev = route; route = parse(); WKT.ev(22, location.hash.replace(/^#\/?/, "") || "home");
@@ -689,7 +696,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     if (route.name === "c") { cs(route.id).views++; log("view", { id: route.id }); } else log("page", { page: route.name + (route.shelf ? ":" + route.shelf : "") });
     document.querySelectorAll(".nl").forEach(function (a) { var on = a.dataset.r === route.name || (route.name === "shelf" && a.dataset.r === "shelf:" + route.shelf) || (route.name === "c" && a.dataset.r === "shelf:" + C[route.id].shelf); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     var v = $("#view"); v.innerHTML = ""; v.scrollTop = 0;
-    ({ home: vHome, shelf: vShelf, c: vConcept, log: vLog, review: vReview, glossary: vGlossary, replay: vReplay })[route.name](v);
+    ({ home: vHome, shelf: vShelf, c: vConcept, log: vLog, review: vReview, glossary: vGlossary, patents: vPatents, replay: vReplay })[route.name](v);
     navCounts(); voiceNote();
   }
   function vReplay(v) { crumbs([["Replay"]]); if (window.WKReplay) WKReplay.view(v, { el: el, esc: esc, fmt: fmt, C: C, ORDER: ORDER, sid: location.hash.split("/")[2] || "" }); else v.appendChild(el("p", "empty", "The replay player did not load.")); }
@@ -1517,6 +1524,38 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     w.appendChild(el("h1", "", "Glossary")); w.appendChild(el("p", "sub", seenN + " of " + Object.keys(TERMS).length + " looked up."));
     var gl = el("div", "gl"); Object.keys(TERMS).sort(function (a, b) { return (S.terms[b] || 0) - (S.terms[a] || 0) || a.localeCompare(b); }).forEach(function (k) { var t = TERMS[k], d = el("div", S.terms[k] ? "seen" : "", "<b>" + esc(t.label) + "</b>" + defHtml(t.def, t.where[0]) + "<small>" + (S.terms[k] ? "Looked up " + S.terms[k] + "× · " : "") + (t.where.length ? "in " + t.where.map(function (id) { return '<a href="#/c/' + id + '">' + esc(C[id].c.title) + "</a>"; }).join(", ") : "foundation term") + "</small>"); gl.appendChild(d); });
     w.appendChild(gl); v.appendChild(w);
+  }
+
+  /* ---------- patents ---------- */
+  var PATS = null;
+  function vPatents(v) {
+    crumbs([["Patents"]]); var w = el("div", "wrap pats"); v.appendChild(w); w.appendChild(el("h1", "", "Patents"));
+    function ext(u, t) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(t) + "</a>"; }
+    function draw(d) {
+      w.appendChild(el("p", "sub", "Obrizum\u2019s patents, from " + ext(d.source, "their patents page") + " (status shown there as of " + esc(d.statusAsOf) + "), checked " + esc(d.checked) + ". Summaries are ours, not legal advice."));
+      d.families.forEach(function (f) {
+        w.appendChild(el("h2", "", esc(f.name))); w.appendChild(el("p", "fnote", esc(f.note)));
+        f.patents.forEach(function (p) {
+          var box = el("details", "card pat"); box.appendChild(el("summary", "", "<span><small>" + esc(p.number) + " · " + esc(p.status) + " · granted " + esc(p.granted) + "</small><b>" + esc(p.title) + "</b></span>"));
+          var rows = [["Jurisdiction", p.jurisdiction], ["Status", p.status + " (as Google Patents shows it)"], ["Priority", p.priority], ["Filed", p.filed], ["Granted", p.granted], ["Assignee", p.assignee], ["Inventors", p.inventors.join(", ")]];
+          box.appendChild(el("p", "", esc(p.summary)));
+          box.appendChild(el("ul", "", p.points.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("")));
+          box.appendChild(el("dl", "", rows.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("")));
+          var links = [ext(p.url, "Read on Google Patents")];
+          (p.concepts || []).forEach(function (id) { if (C[id]) links.push('<a href="#/c/' + id + '">Related: ' + esc(C[id].c.title) + "</a>"); });
+          box.appendChild(el("p", "plinks", links.join(""))); w.appendChild(box);
+        });
+      });
+      w.appendChild(el("h2", "", "Pending")); w.appendChild(el("p", "fnote", "Obrizum lists these without numbers. Publications shown are our matches by title, so treat them as likely, not confirmed. Claims not reviewed."));
+      d.pending.forEach(function (p) {
+        var box = el("div", "card pat", "<small>" + esc(p.where) + " · pending</small><b>" + esc(p.title) + "</b>");
+        box.appendChild(el("ul", "", p.found.length ? p.found.map(function (x) { return "<li>" + ext(x.url, x.number) + ": " + esc(x.note) + "</li>"; }).join("") : "<li>No publication found.</li>")); w.appendChild(box);
+      });
+    }
+    if (PATS) { draw(PATS); return; }
+    fetch("/practice/learn-telemetry/data/patents.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) { PATS = d; if (w.isConnected) draw(d); })
+      .catch(function (e) { if (w.isConnected) w.appendChild(el("p", "empty", "Could not load the patents (" + esc(e.message) + ").")); });
   }
 
   /* ---------- reading log: the dashboard ---------- */

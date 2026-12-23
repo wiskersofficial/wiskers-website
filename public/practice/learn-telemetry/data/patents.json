@@ -1,0 +1,354 @@
+{
+ "source": "https://www.obrizum.com/patents",
+ "checked": "2026-12-23",
+ "statusAsOf": "12/09/2026",
+ "families": [
+  {
+   "name": "Recommendation and knowledge base",
+   "note": "Three US patents tracing to US provisional 62/870,576 (3 July 2019).",
+   "patents": [
+    {
+     "number": "US11514809B2",
+     "title": "Educational and content recommendation management system",
+     "jurisdiction": "US",
+     "status": "Active",
+     "filed": "2020-07-01",
+     "priority": "2019-07-03",
+     "granted": "2022-11-29",
+     "assignee": "Obrizum Group Ltd",
+     "inventors": [
+      "Chibeza Chintu Agley",
+      "Matthew Jonathan Chadwick",
+      "Juergen Fink",
+      "Sarra Achouri"
+     ],
+     "url": "https://patents.google.com/patent/US11514809B2/en",
+     "summary": "Three independent claims around a knowledge base built as a weighted graph of content. The point common to them: new content can be placed into the existing graph from what is already there, without rebuilding the whole thing, and what a learner does with one item decides what is shown next.",
+     "points": [
+      "Claim 1 (system): content is a graph of nodes and weighted edges; a new item gets its place inferred from the existing graph; responses to one item drive the next recommendation.",
+      "Claim 11 (processor and stored instructions): a probability model over a text corpus gives topic nodes, with edge weights for how likely two nodes share a topic; a new item is placed and the learner's response picks the next one.",
+      "Claim 14 (method): the same topic graph, adding content without recontextualising all of it.",
+      "15 claims in total."
+     ]
+    },
+    {
+     "number": "US11138899B2",
+     "title": "Cheating detection in remote assessment environments",
+     "jurisdiction": "US",
+     "status": "Active",
+     "filed": "2021-03-29",
+     "priority": "2019-07-03",
+     "granted": "2021-10-05",
+     "assignee": "Obrizum Group Ltd",
+     "inventors": [
+      "Chibeza Chintu Agley",
+      "Matthew Jonathan Chadwick",
+      "Juergen Fink",
+      "Sarra Achouri"
+     ],
+     "url": "https://patents.google.com/patent/US11138899B2/en",
+     "summary": "A recommender picks a test question from a learner's assessment profile, then compares how they respond in real time against that profile. A mismatch is treated as a sign of cheating. A continuation of the application behind US 11,514,809.",
+     "points": [
+      "Claim 1 (system): profile from responses, a node-and-edge knowledge base with a probability model, a machine-learning user model, a recommended question, and anomaly detection on the answer.",
+      "Claim 10 (method): the same loop as steps.",
+      "Claim 17 (method): the user model can also learn from other users' aggregated data, and an anomaly raises a cheating notification.",
+      "20 claims in total."
+     ]
+    },
+    {
+     "number": "US12518648B2",
+     "title": "Educational and content recommendation management system",
+     "jurisdiction": "US",
+     "status": "Active",
+     "filed": "2022-10-25",
+     "priority": "2019-07-03",
+     "granted": "2026-01-06",
+     "assignee": "Obrizum Group Ltd",
+     "inventors": [
+      "Chibeza Chintu Agley",
+      "Matthew Jonathan Chadwick",
+      "Juergen Fink",
+      "Sarra Achouri"
+     ],
+     "url": "https://patents.google.com/patent/US12518648B2/en",
+     "summary": "Recommending content by walking a knowledge graph with a model of the learner: the model is built from their responses, used to choose a node, updated from what they do with that content, and used to choose again. These claims are broader in wording than the first patent in the family: they do not require the no-rebuild update.",
+     "points": [
+      "Claim 1 (method): respond to an item, build a user model, navigate the graph to a node, show that node's content.",
+      "Claims 8 and 15 (systems): add a second round, updating the model and picking a second node; claim 15 frames the model as states of the user.",
+      "Claim 16 (method): the model represents what the user knows about concepts and is updated from input while content is shown.",
+      "19 claims in total."
+     ],
+     "concepts": [
+      "bkt"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Tracking concepts in content",
+   "note": "Tracing to US provisional 62/896,458 (5 September 2019).",
+   "patents": [
+    {
+     "number": "US11915614B2",
+     "title": "Tracking concepts and presenting content in a learning system",
+     "jurisdiction": "US",
+     "status": "Active",
+     "filed": "2020-09-04",
+     "priority": "2019-09-05",
+     "granted": "2024-02-27",
+     "assignee": "Obrizum Group Ltd",
+     "inventors": [
+      "Chibeza Chintu Agley",
+      "Matthew Jonathan Chadwick",
+      "Juergen Fink",
+      "Sarra Achouri"
+     ],
+     "url": "https://patents.google.com/patent/US11915614B2/en",
+     "summary": "Find which concepts each piece of content covers, estimate the learner's knowledge with a factor graph built from their assessment signals, recommend a concept, and play or show the matching segments alongside a timeline that marks where the concept appears and how strongly.",
+     "points": [
+      "Claim 1 (system) and claim 7 (method): factor-graph knowledge estimate, recommended concept, linked segments, and a concept-strength timeline shown during playback.",
+      "Claim 12 (system): content is also divided into spatial areas linked to concepts.",
+      "The timeline display is part of every independent claim, which narrows them.",
+      "13 claims in total."
+     ],
+     "concepts": [
+      "bkt"
+     ]
+    },
+    {
+     "number": "US12406591B2",
+     "title": "Tracking concepts and presenting content in a learning system",
+     "jurisdiction": "US",
+     "status": "Active",
+     "filed": "2024-01-17",
+     "priority": "2019-09-05",
+     "granted": "2025-09-02",
+     "assignee": "Obrizum Group Ltd",
+     "inventors": [
+      "Chibeza Chintu Agley",
+      "Matthew Jonathan Chadwick",
+      "Juergen Fink",
+      "Sarra Achouri"
+     ],
+     "url": "https://patents.google.com/patent/US12406591B2/en",
+     "summary": "A continuation of US 11,915,614 with shorter claims: take a trait from how a user interacts with content filed under one concept, estimate their knowledge with a factor-graph model, and recommend and display part of content filed under another concept.",
+     "points": [
+      "Claim 1 (method) and claim 11 (storage medium) mirror each other.",
+      "No timeline display or video segmentation is required, so these read more broadly than the parent's claims.",
+      "18 claims in total."
+     ],
+     "concepts": [
+      "bkt"
+     ]
+    },
+    {
+     "number": "EP3789987B1",
+     "title": "Tracking concepts and presenting content in a learning system",
+     "jurisdiction": "EP (Obrizum lists GB, FR and DE 60 2020 051 519.4)",
+     "status": "Active",
+     "filed": "2020-09-04",
+     "priority": "2019-09-05",
+     "granted": "2025-05-21",
+     "assignee": "Obrizum Group Ltd",
+     "inventors": [
+      "Chibeza Chintu Agley",
+      "Matthew Jonathan Chadwick",
+      "Juergen Fink",
+      "Sarra Achouri"
+     ],
+     "url": "https://patents.google.com/patent/EP3789987B1/en",
+     "summary": "The European grant is tied to video. Text read off the frames is merged with the audio transcript; a separately trained concept model weights concepts over time intervals; a concept graph and a factor graph of the learner's answers pick a concept; the matching video segments are cut to sensible break points and played.",
+     "points": [
+      "Claim 1 (method) is long and needs every step, including on-screen text recognition and a concept model trained on different material.",
+      "Claim 5 (system) and claim 6 (memory) refer back to the method claims.",
+      "6 claims in total."
+     ],
+     "concepts": [
+      "bkt"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Sharing content between knowledge spaces",
+   "note": "Priority 13 October 2022; US 12,731,046 is a divisional of the application behind US 11,972,358.",
+   "patents": [
+    {
+     "number": "US11972358B1",
+     "title": "Contextually relevant content sharing in high-dimensional conceptual content mapping",
+     "jurisdiction": "US",
+     "status": "Active",
+     "filed": "2022-10-13",
+     "priority": "2022-10-13",
+     "granted": "2024-04-30",
+     "assignee": "Obrizum Group Ltd",
+     "inventors": [
+      "Chibeza Chintu Agley",
+      "Juergen Fink",
+      "Sarra Achouri",
+      "Vishnu Hariharan Anand",
+      "Matthew Jonathan Chadwick"
+     ],
+     "url": "https://patents.google.com/patent/US11972358B1/en",
+     "summary": "Borrow content from a second knowledge space into your own. How it is slotted in depends on how similar it is to what you have, compared with a threshold: either a light local placement, or a fuller rebuild of the relationships.",
+     "points": [
+      "Claim 1 (method), claim 10 (system) and claim 16 (storage medium) follow the same steps.",
+      "The threshold choice between 'delta positioning' (nudge a concept's centre) and recontextualising with a probability model is in all three.",
+      "21 claims in total."
+     ]
+    },
+    {
+     "number": "US12731046B2",
+     "title": "Contextually relevant content sharing in high-dimensional conceptual content mapping",
+     "jurisdiction": "US",
+     "status": "Active",
+     "filed": "2024-04-26",
+     "priority": "2022-10-13",
+     "granted": "2026-09-08",
+     "assignee": "Obrizum Group Ltd",
+     "inventors": [
+      "Chibeza Chintu Agley",
+      "Juergen Fink",
+      "Sarra Achouri",
+      "Vishnu Hariharan Anand",
+      "Matthew Jonathan Chadwick"
+     ],
+     "url": "https://patents.google.com/patent/US12731046B2/en",
+     "summary": "A shared content bank feeds an organisation's own knowledge space: items similar to what it already has, or matching a request, are found and moved across.",
+     "points": [
+      "Claim 1 (system): a content bank, a manager that takes an organisation user's request, a module that suggests similar items and one that transfers them.",
+      "Claim 8 (method): cluster the space into concept groups, turn the request into a vector, find the nearest item in a second space by embedding distance, and transfer the chosen one.",
+      "14 claims in total."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Confidence sliders and next-item choice",
+   "note": "From GB application 1803270.6 (28 February 2018), via PCT/GB2019/050521.",
+   "patents": [
+    {
+     "number": "US11922827B2",
+     "title": "Learning management systems and methods therefor",
+     "jurisdiction": "US",
+     "status": "Active",
+     "filed": "2019-02-26",
+     "priority": "2018-02-28",
+     "granted": "2024-03-05",
+     "assignee": "Obrizum Group Ltd",
+     "inventors": [
+      "Chibeza Chintu Agley",
+      "Matthew Jonathan Chadwick",
+      "Juergen Fink",
+      "Sarra Achouri",
+      "Joshua Heimbach"
+     ],
+     "url": "https://patents.google.com/patent/US11922827B2/en",
+     "summary": "A learner answers by setting a confidence slider for each possible answer. A Bayesian network uses the answer and confidence to estimate the chance of success on other content and pick what comes next. When a question returns, at least one slider automatically flips between vertical and horizontal.",
+     "points": [
+      "Claim 1 (system): content space, per-answer sliders, Bayesian next-item choice, and the orientation flip on repeat.",
+      "Claim 9 is a method using the system of claim 1: it compares slider and other parameters with a baseline to choose what is next.",
+      "Claims 15 and 18 (methods) repeat the core, including the slider flip.",
+      "The flip appears in claims 1, 15 and 18. 19 claims in total."
+     ],
+     "concepts": [
+      "brier-calibration",
+      "cat-fisher"
+     ]
+    }
+   ]
+  }
+ ],
+ "pending": [
+  {
+   "title": "Educational and content recommendation management system",
+   "where": "EP",
+   "found": [
+    {
+     "number": "EP3761289A1",
+     "url": "https://patents.google.com/patent/EP3761289A1/en",
+     "note": "filed 2020-06-29, priority 2019-07-03, published 2021-01-06"
+    }
+   ]
+  },
+  {
+   "title": "Tracking concepts and presenting content in a learning system",
+   "where": "EP, US",
+   "found": [
+    {
+     "number": "EP4583078A3",
+     "url": "https://patents.google.com/patent/EP4583078A3/en",
+     "note": "filed 2020-09-04, priority 2019-09-05, published 2025-07-23"
+    },
+    {
+     "number": "US20250363901A1",
+     "url": "https://patents.google.com/patent/US20250363901A1/en",
+     "note": "filed 2025-08-06, priority 2019-09-05, published 2025-11-27"
+    }
+   ]
+  },
+  {
+   "title": "Weighted nodes in conceptual content mapping",
+   "where": "US",
+   "found": []
+  },
+  {
+   "title": "Contextually relevant content sharing…",
+   "where": "EP, AU",
+   "found": [
+    {
+     "number": "EP4354382A1",
+     "url": "https://patents.google.com/patent/EP4354382A1/en",
+     "note": "filed 2023-09-28, priority 2022-10-13, published 2024-04-17"
+    },
+    {
+     "number": "AU2023241311A1",
+     "url": "https://patents.google.com/patent/AU2023241311A1/en",
+     "note": "filed 2023-10-05, priority 2022-10-13, published 2024-05-02"
+    }
+   ]
+  },
+  {
+   "title": "Tracking concepts within content… adaptive learning systems",
+   "where": "AU, US",
+   "found": [
+    {
+     "number": "US20250298838A1",
+     "url": "https://patents.google.com/patent/US20250298838A1/en",
+     "note": "filed 2025-06-05, priority 2019-09-05, published 2025-09-25. No AU publication found"
+    }
+   ]
+  },
+  {
+   "title": "Reinforced data training for generative AI models",
+   "where": "US",
+   "found": [
+    {
+     "number": "US application 18/652,152",
+     "url": "https://insights.ipauthor.com/18652152.html",
+     "note": "third-party tracker, not a patent office: filed 2024-05-01, final rejection shown as mailed 2026-10-15"
+    }
+   ]
+  },
+  {
+   "title": "Dynamic talent matching",
+   "where": "US, AU, CA",
+   "found": []
+  },
+  {
+   "title": "Edge deployed digital training platform",
+   "where": "US",
+   "found": []
+  },
+  {
+   "title": "Recommendation engine for improved search and content recommendation",
+   "where": "US",
+   "found": []
+  },
+  {
+   "title": "US provisional application (no title shown)",
+   "where": "US",
+   "found": []
+  }
+ ]
+}
