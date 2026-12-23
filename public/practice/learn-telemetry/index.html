@@ -1285,32 +1285,46 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     (sec.bullets || []).forEach(function (b) { add(typeof b === "string" ? b : b.text); });
     return out.join("\n");
   }
-  function studyPrompt(id, ext) {
-    var c = C[id].c, m = c.map || {}, L = [], seen = cs(id).quiz || {}, done = 0, right = 0;
+  /* what was right-clicked: a step inside a box, one part of a formula, the box itself or the formula card */
+  function spotOf(t, id, k) {
+    var c = C[id].c; if (t.closest(".cmap")) return { label: "the main formula", text: plain((c.map || {}).formula) };
+    var box = t.closest(".sec"); if (!box) return null;
+    var sec = C[id].secs[box.dataset.k], head = plain((box.querySelector(".shd .hd") || {}).textContent); if (!sec) return { label: "the quiz \"" + head + "\"", text: "" };
+    var join = function (text, ex) { return plain(text) + (ex ? " Example: " + plain(ex) : ""); };
+    var rung = t.closest(".rung"), part = t.closest("[data-p]");
+    if (rung && sec.rungs) { var r = null, list = sec.rungs; rung.dataset.rk.split(".").forEach(function (n) { r = (list || [])[n]; list = r && r.rungs; }); if (r) return { label: head + " > " + plain(r.label), text: join(r.text, r.example) }; }
+    if (part && sec.unpack) { var pt = sec.unpack.parts[part.dataset.p]; if (pt) return { label: head + " > " + plain(pt.t), text: join(pt.plain, pt.example) }; }
+    return { label: head, text: secText(sec) };
+  }
+  function linked() { return Object.keys(S.c).some(function (k) { return (S.c[k].chats || []).some(function (ch) { return ch.via === "connector"; }); }); }
+  /* short when this browser has had a summary arrive by the connector; otherwise it carries the paste-back program too */
+  function studyPrompt(id, ext, paste) {
+    var c = C[id].c, m = c.map || {}, L = [], at = ext.at, seen = cs(id).quiz || {}, done = 0, right = 0, short = !paste && linked();
     Object.keys(seen).forEach(function (k) { done++; if (seen[k].r) right++; });
-    L.push("You are helping me understand one topic from the wiskers telemetry library. Please read all of this first.", "",
-      "TOPIC: " + c.title + " (" + C[id].group + ")");
-    if (m.goal) L.push("WHAT I AM TRYING TO LEARN: " + plain(m.goal));
-    if (m.formula) L.push("KEY FORMULA: " + plain(m.formula));
-    if (m.legend) L.push("SYMBOLS: " + [].concat(m.legend).map(function (x) { return plain(Array.isArray(x) ? x.join(" = ") : typeof x === "string" ? x : Object.keys(x).map(function (k) { return x[k]; }).join(" = ")); }).join("; "));
-    L.push("", "THE PATH, AND WHERE I AM:");
-    c.sections.forEach(function (sec, i) { var k = sec.kind || "s" + i, d = secDepth(id, k); L.push("- " + plain(sec.head) + " [" + (k === ext.k ? "I am here; " : "") + (d >= 3 ? "read" : d ? "partly read" : "not read yet") + "]"); });
-    if (done) L.push("QUIZ SO FAR: " + right + " right out of " + done + " answered.");
-    var here = C[id].secs[ext.k];
-    if (here) L.push("", "THE PART I AM ON: " + plain(here.head), secText(here));
-    if (ext.sel) L.push("", "THE BIT I HIGHLIGHTED:", '"' + ext.sel + '"');
-    L.push("", "HOW TO HELP ME:",
-      "1. Start by asking, in one short question, what I am stuck on" + (ext.sel ? " about the highlighted bit" : "") + ". Then wait.",
-      "2. Explain in plain words, one idea at a time, with a small concrete example. Check I follow before moving on.",
-      "3. Stay with this topic and what it builds on.",
-      "",
-      "WHEN I SAY \"done\": if you have a tool called submit_study (the wiskers connector), call it with code " + ext.code.join("") + " and honest answers from our conversation (no names or personal details), then tell me what it replied. Do nothing else.",
-      "Only if you have no such tool, run the Python program below with your code tool (code execution / data analysis). Do not work it out by hand or imitate its output: the library rejects anything the program did not make.",
-      "First replace only the four strings marked < > with honest answers from our conversation (plain text, no double quotes or backslashes, under 300 characters each). Change nothing else.",
-      "Then reply with only the program's output, copied exactly into one code block. The odd symbols are deliberate. Keep every one.",
-      "If you cannot run code, say so and ask me to switch code execution on, or to use a chat that has it.",
-      "", "```python", sealProgram(id, ext), "```", "",
-      "If I say \"done\" before we have really discussed anything, tell me so and help me first.");
+    var where = at ? at.label : c.title;
+    L.push("I'm studying \"" + c.title + "\" (" + C[id].group + ") in the wiskers library. Help me with it.", "",
+      "## Where I am stuck", "I clicked on: " + where);
+    if (at && at.text) L.push(at.text);
+    if (ext.sel) L.push("I highlighted: \"" + ext.sel + "\"");
+    L.push("", "## Background (don't recite it)");
+    if (m.goal) L.push("Goal: " + plain(m.goal));
+    if (m.formula) L.push("Formula: " + plain(m.formula));
+    if (m.legend) L.push("Symbols: " + [].concat(m.legend).map(function (x) { return plain(Array.isArray(x) ? x.join(" = ") : typeof x === "string" ? x : Object.keys(x).map(function (k) { return x[k]; }).join(" = ")); }).join("; "));
+    L.push("Steps in the topic: " + c.sections.map(function (sec, i) { var d = secDepth(id, sec.kind || "s" + i); return plain(sec.head) + (d >= 3 ? " (read)" : d ? " (partly read)" : ""); }).join(" | "));
+    if (done) L.push("Quiz so far: " + right + " of " + done + " right.");
+    L.push("", "## Your first reply",
+      "Exactly this, with three short choices about " + (ext.sel ? "what I highlighted" : "the part I clicked") + ", and no lesson yet:",
+      "\"I see you're looking at " + where + ". Would you like to learn more about:",
+      "1. ...", "2. ...", "3. ...",
+      "Otherwise, tell me what you're struggling with.\"",
+      "", "## After that",
+      "Plain words, one idea at a time, a small concrete example, and check I follow. Stay with this topic.",
+      "", "## When I say \"done\"",
+      "If we haven't really discussed anything yet, say so and help me first.",
+      "Call the submit_study tool (wiskers) with code " + ext.code.join("") + " and an honest summary of our chat, with no personal details. Then tell me what it replied.");
+    if (short) L.push("If you have no submit_study tool, say so: I will copy the paste-back version from the page.");
+    else L.push("", "No submit_study tool? Then run this with your code tool, after replacing only the four <...> strings with that summary (plain text, no double quotes or backslashes, under 300 characters each). Reply with only its output, copied exactly into one code block, odd symbols included. If you can't run code, tell me. Never write the output yourself.",
+      "```python", sealProgram(id, ext), "```");
     return L.join("\n");
   }
   /* The reply is sealed: a program in the prompt scatters 12 marks through the text. Where they sit depends on the total
@@ -1365,9 +1379,9 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     var old = function () { var a = document.createElement("textarea"); a.value = t; a.style.position = "fixed"; a.style.opacity = "0"; document.body.appendChild(a); a.select(); var done = false; try { done = document.execCommand("copy"); } catch (e) {} a.remove(); (done ? ok : no)(); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, old); else old();
   }
-  function takeAway(id, k, sel) {
-    var st = cs(id), ext = st.ext || { code: newCode(), t: Date.now(), k: k, sel: "" }; ext.k = k || ext.k; ext.sel = sel || ext.sel;
-    var prompt = studyPrompt(id, ext), lock = function (copied) { var was = !!st.ext; st.ext = ext; save(); if (!was) WKT.ev(36, id + "|" + (ext.k || ""), ext.sel.length); if (route.name === "c" && route.id === id) render(); toast(copied ? "<b>Prompt copied.</b> Paste it into your own AI chat." : "<b>Copying was blocked.</b> Copy the prompt from the box above."); if (!copied) { var box = $(".ret .retprompt"); if (box) { box.hidden = false; box.value = prompt; box.select(); } } };
+  function takeAway(id, k, sel, at, paste) {
+    var st = cs(id), ext = st.ext || { code: newCode(), t: Date.now(), k: k, sel: "" }; ext.k = k || ext.k; ext.sel = sel || ext.sel; ext.at = at || ext.at;
+    var prompt = studyPrompt(id, ext, paste), lock = function (copied) { var was = !!st.ext; st.ext = ext; save(); if (!was) WKT.ev(36, id + "|" + (ext.k || ""), ext.sel.length); if (route.name === "c" && route.id === id) render(); toast(copied ? "<b>Prompt copied.</b> Paste it into your own AI chat." : "<b>Copying was blocked.</b> Copy the prompt from the box above."); if (!copied) { var box = $(".ret .retprompt"); if (box) { box.hidden = false; box.value = prompt; box.select(); } } };
     copyText(prompt, function () { lock(true); }, function () { lock(false); });
   }
   function resetTopic(id) {
@@ -1399,7 +1413,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   }
   function returnCard(id) {
     var ext = cs(id).ext, box = el("section", "ret");
-    box.innerHTML = '<h2>Bring your chat back</h2><p>This topic is waiting for it, so what you work out there counts here.</p><ol><li>Paste the prompt into your own ChatGPT, Gemini or Claude.</li><li>Ask what you like. When it makes sense, say <b>done</b>.</li><li>It runs a short program. Copy what that prints and paste it below.</li></ol><p class="retnote">What comes back (a short summary of your chat) is stored by wiskers to study how people learn. Leave personal details out.</p><details class="retco"><summary>Skip the pasting: connect wiskers to your chatbot once</summary><p>Add this as a custom connector, with no sign-in. In Claude: Connectors, Add, Add custom connector. In ChatGPT it needs developer mode on the web, which your plan may not include.</p><p><code class="courl">' + CONNECTOR + '</code> <button type="button" class="retalt cocopy">Copy address</button></p><p>Then just say <b>done</b> in your chat, and this page unlocks by itself.</p></details><textarea class="retin" rows="7" placeholder="WSK[ … ]KSW" aria-label="Paste the sealed reply here"></textarea><p class="reterr" role="alert" hidden></p><textarea class="retprompt" rows="6" readonly hidden aria-label="Your prompt"></textarea><div class="retrow"><button type="button" class="submit">Check and continue</button><button type="button" class="retalt again">Copy the prompt again</button><button type="button" class="retalt giveup">Reset this topic instead</button></div>';
+    box.innerHTML = '<h2>Bring your chat back</h2><p>This topic is waiting for it, so what you work out there counts here.</p><ol><li>Paste the prompt into your own ChatGPT, Gemini or Claude.</li><li>Ask what you like. When it makes sense, say <b>done</b>.</li>' + (linked() ? '<li>This page unlocks by itself once the summary arrives.</li>' : '<li>It runs a short program. Copy what that prints and paste it below.</li>') + '</ol>' + (linked() ? '<p class="retnote">Chat without the wiskers connector? <button type="button" class="retalt pasteb">Copy the paste-back prompt</button></p>' : '') + '<p class="retnote">What comes back (a short summary of your chat) is stored by wiskers to study how people learn. Leave personal details out.</p><details class="retco"><summary>Skip the pasting: connect wiskers to your chatbot once</summary><p>Add this as a custom connector, with no sign-in. In Claude: Connectors, Add, Add custom connector. In ChatGPT it needs developer mode on the web, which your plan may not include.</p><p><code class="courl">' + CONNECTOR + '</code> <button type="button" class="retalt cocopy">Copy address</button></p><p>Then just say <b>done</b> in your chat, and this page unlocks by itself.</p></details><textarea class="retin" rows="7" placeholder="WSK[ … ]KSW" aria-label="Paste the sealed reply here"></textarea><p class="reterr" role="alert" hidden></p><textarea class="retprompt" rows="6" readonly hidden aria-label="Your prompt"></textarea><div class="retrow"><button type="button" class="submit">Check and continue</button><button type="button" class="retalt again">Copy the prompt again</button><button type="button" class="retalt giveup">Reset this topic instead</button></div>';
     box.querySelector(".cocopy").onclick = function () { copyText(CONNECTOR, function () { toast("<b>Address copied.</b>"); }, function () { toast("Copying was blocked. Select the address instead."); }); };
     register(id, ext); watch(id);
     var input = box.querySelector(".retin"), err = box.querySelector(".reterr"), up = box.querySelector(".giveup"), armed = 0;
@@ -1408,6 +1422,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
       accept(id, r, "paste", input.value.length);
     };
     box.querySelector(".again").onclick = function () { takeAway(id, ext.k, ext.sel); };
+    var pb = box.querySelector(".pasteb"); if (pb) pb.onclick = function () { takeAway(id, ext.k, ext.sel, null, true); };
     up.onclick = function () {
       if (Date.now() - armed < 6000) { resetTopic(id); return; }
       armed = Date.now(); up.textContent = "Press again: your progress on this topic is wiped"; up.classList.add("warn"); setTimeout(function () { up.textContent = "Reset this topic instead"; up.classList.remove("warn"); }, 6000);
@@ -1424,10 +1439,10 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   /* the menu */
   var menu = null;
   function closeMenu() { if (menu) { menu.remove(); menu = null; } }
-  function openMenu(x, y, id, k, sel) {
+  function openMenu(x, y, id, k, sel, at) {
     closeMenu(); hidePop(); menu = el("div", "ctx"); menu.setAttribute("role", "menu");
     var item = function (label, note, fn) { var b = el("button", "", "<span>" + label + "</span>" + (note ? "<small>" + note + "</small>" : "")); b.type = "button"; b.setAttribute("role", "menuitem"); b.onclick = function () { closeMenu(); fn(); }; menu.appendChild(b); };
-    item("Copy study prompt", cs(id).ext ? "For your own AI chat" : "This topic then waits for your chat", function () { takeAway(id, k, sel); });
+    item("Copy study prompt", cs(id).ext ? "For your own AI chat" : "This topic then waits for your chat", function () { takeAway(id, k, sel, at); });
     if (sel) item("Copy text", "", function () { copyText(sel, function () {}, function () {}); });
     document.body.appendChild(menu); menu.style.left = Math.max(8, Math.min(x, innerWidth - menu.offsetWidth - 8)) + "px"; menu.style.top = Math.max(8, Math.min(y, innerHeight - menu.offsetHeight - 8)) + "px";
     menu.querySelector("button").focus({ preventScroll: true });
@@ -1436,7 +1451,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     if (REPLAY || route.name !== "c" || !target.closest || target.closest("textarea, input, .ctx")) return false;
     var sec = target.closest(".sec"), main = target.closest(".sec, .cmap, .chead, .ret, #view h1"); if (!main) return false;
     var sel = String(window.getSelection() || "").trim().slice(0, 1200), k = sec && !/^quiz/.test(sec.dataset.k) ? sec.dataset.k : openSec && !/^quiz/.test(openSec) ? openSec : null;
-    openMenu(x, y, route.id, k, sel); return true;
+    openMenu(x, y, route.id, k, sel, spotOf(target, route.id, k)); return true;
   }
   document.addEventListener("contextmenu", function (e) { if (menuFor(e.target, e.clientX, e.clientY)) e.preventDefault(); });
   document.addEventListener("pointerdown", function (e) { if (menu && !menu.contains(e.target)) closeMenu(); }, true);
