@@ -1,0 +1,286 @@
+{
+ "groups": [
+  {
+   "name": "Data protection",
+   "blurb": "The rules that decide what a wisker may record, keep and tell people.",
+   "concepts": [
+    {
+     "id": "gdpr",
+     "title": "GDPR: the rules on personal data",
+     "tagline": "Collect less, say why, keep it short, and be able to find and delete what you hold about a person",
+     "purpose": "protect",
+     "level": 7,
+     "diagram": "none",
+     "ratings": {
+      "ease": 3,
+      "signal": 3,
+      "data": 5,
+      "payoff": 5,
+      "evidence": 5
+     },
+     "sections": [
+      {
+       "id": "what",
+       "kind": "what",
+       "head": "What GDPR is, and who it covers",
+       "intro": "You'll learn what counts as personal data, who has to follow the rules, and why a small UK startup can fall under two versions of them.",
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "GDPR is a set of rules about how organisations may collect, use, keep and share information about people. It gives people rights over their own information and gives organisations duties. It covers any [[personal data]]: information that relates to a person who can be identified, whether by a name or an email address or by a code that can be linked back to them.",
+         "example": "**Why?** Is a random code stored in a visitor's browser personal data?\nThe code alone says nothing. But if you could reasonably link it to a person, for example because the same person logs in or because you can combine it with other information you hold, the law treats it as an [[online identifier]].\n**What it shows:** The test is whether a person could reasonably be identified, not whether the data contains a name."
+        },
+        {
+         "label": "Two versions, one idea",
+         "text": "After Brexit the UK kept its own copy of the rules, the UK GDPR, which sits alongside the Data Protection Act 2018. The EU's version is the EU GDPR. They are close but no longer identical, and the UK changed its version with the Data (Use and Access) Act 2025, whose main data protection parts started on 5 February 2026. Since 30 September 2026 the UK regulator is the Information Commission, which took over from the Information Commissioner's Office. Most people still say ICO."
+        },
+        {
+         "label": "Who has to follow it",
+         "text": "A [[controller]] decides why and how personal data is used. A [[processor]] handles it on the controller's behalf. If you are in the UK, the UK rules apply to you. The EU rules also apply to an organisation outside the EU that offers goods or services to people in the EU, or that monitors their behaviour there."
+        }
+       ]
+      },
+      {
+       "id": "what2",
+       "kind": "what",
+       "head": "The seven principles and the six lawful bases",
+       "intro": "You'll learn the seven principles every use of personal data must meet, and the six reasons you may use it, of which you need at least one.",
+       "rungs": [
+        {
+         "label": "The seven principles",
+         "text": "Be lawful, fair and open. Use data only for the purpose you gave. Collect no more than you need. Keep it accurate. Keep it no longer than you need. Keep it secure. And be able to show you did all of that. These are in Article 5."
+        },
+        {
+         "label": "Six lawful bases",
+         "text": "Every use needs one reason from this list: the person's [[consent]]; a contract with them; a legal duty; protecting someone's life; a public task; or [[legitimate interests]]. Pick the one that truly fits and write down why. These are in Article 6."
+        },
+        {
+         "label": "Consent, done properly",
+         "text": "Consent must be freely given, specific, informed and an unmistakable action by the person. Silence or a pre-ticked box is not consent. You must be able to show you have it, and withdrawing must be as easy as giving it."
+        },
+        {
+         "label": "Children",
+         "text": "Where consent is the basis for an online service offered straight to a child, the age is 16 in the EU unless a country lowers it, but not below 13. The UK set it at 13."
+        }
+       ]
+      },
+      {
+       "id": "what3",
+       "kind": "what",
+       "head": "What people can ask of you",
+       "intro": "You'll learn the rights people have over their information and the clock you work to.",
+       "rungs": [
+        {
+         "label": "The rights",
+         "text": "People can ask what you hold and why (access), have mistakes corrected, have their data erased, ask you to limit or stop using it, take a copy to use elsewhere, and avoid purely automated decisions with big effects on them. These are in Articles 12 to 22."
+        },
+        {
+         "label": "The clock",
+         "text": "You must answer without undue delay and within one month. You may extend by up to two more months if requests are complex or many, but you must tell the person within the first month. The UK rules, changed in 2026, let the clock start once you have what you need to act, so check the regulator's current guidance."
+        },
+        {
+         "label": "When you cannot tell who it is",
+         "text": "If the data you hold does not let you identify the person, most of these rights do not apply, unless the person gives you extra information that lets you find their data. A code that only they hold is exactly that kind of information.",
+         "example": "**Why?** Someone gives you the code shown on their screen and asks you to delete what you hold. What must you be able to do?\nFind the record from the code, confirm it is theirs, and remove it, within a month.\n**What it shows:** Building a way to find and delete a record is part of the design, not a chore for later."
+        }
+       ]
+      },
+      {
+       "id": "why",
+       "kind": "why",
+       "head": "Why it matters: deadlines, money and trust",
+       "intro": "You'll learn the clocks that start when something goes wrong and how large the penalties can be.",
+       "rungs": [
+        {
+         "label": "The breach clock",
+         "text": "If personal data is lost, stolen or exposed, and that is likely to put people at risk, you must tell the regulator without undue delay and, where you can, within 72 hours of finding out. If the risk to people is high, you must also tell them. These are Articles 33 and 34."
+        },
+        {
+         "label": "The penalties",
+         "text": "For breaking the core principles, the consent rules, people's rights or the transfer rules, the EU can fine up to 20 million euros or 4% of worldwide yearly turnover, whichever is higher. For most other duties, such as security and records, it is up to 10 million euros or 2%. The UK has matching tiers of 17.5 million pounds or 4%, and 8.7 million pounds or 2%. These are in Article 83."
+        },
+        {
+         "label": "Marketing and device storage",
+         "text": "In the UK a separate law, [[PECR]], covers storing or reading things on a person's device and sending marketing. Since 5 February 2026 breaking it can bring the same top fine, 17.5 million pounds or 4% of global turnover."
+        },
+        {
+         "label": "Small firms are not exempt",
+         "text": "Almost everything applies however small you are. One exception: the duty to keep a written record of what you process does not apply to organisations under 250 staff, unless the processing is risky, not occasional, or includes sensitive data (Article 30(5)). Regular use of customer data is rarely occasional, so assume you need the record."
+        }
+       ]
+      },
+      {
+       "id": "wisker",
+       "kind": "wisker",
+       "head": "What it means for a wisker",
+       "intro": "You'll see how a tool that watches how people behave meets these rules, using a study page as the example.",
+       "rungs": [
+        {
+         "label": "Behaviour can be personal data",
+         "text": "A wisker records what a person chooses to explore. If those choices can be tied to one person, directly or through a stored code, they are personal data and the rules above apply. Data that is truly anonymous, where nobody could reasonably identify anyone, is outside the law. Data you only scrambled, called [[pseudonymised]], is not: it still counts."
+        },
+        {
+         "label": "On the device, or on your server",
+         "text": "Keeping events in the visitor's own browser and never sending them to you keeps most of the risk away, because you do not hold the data. But in the UK, PECR bans storing information on a person's device unless an exception applies or they consent. There are five exceptions. One is for statistical purposes: it applies only when the sole purpose is collecting statistics about how your service is used, and you give a simple, free way to object. If your use goes beyond an exception, you must get consent."
+        },
+        {
+         "label": "Typed text and summaries",
+         "text": "Anything people write and you store, such as a chat summary, can be personal data if it can be linked to someone, and it can hold far more than you expect. Decide how long you keep it, and how a person gets it deleted, before you collect it."
+        },
+        {
+         "label": "A question for your own pages",
+         "text": "Ask of every page: what is stored on the device, what reaches our server, for how long, and how would one person's record be found and removed?",
+         "example": "**Why?** A study page stores a short code and a free-text summary on the server, with no name. Is that outside the rules?\nNot automatically. The summary is text someone wrote about their own learning, and the code lets the right person point to it. If they give you the code you can find it, so you need to be able to erase it.\n**What it shows:** No name does not mean no obligation. Ask whether the person could be picked out by reasonable means, including by their own code."
+        }
+       ]
+      },
+      {
+       "id": "design",
+       "kind": "design",
+       "head": "What to build",
+       "intro": "You'll turn the rules into six habits you can build into any wisker.",
+       "rungs": [
+        {
+         "label": "1 · Collect less",
+         "text": "Decide the question first, then record only what answers it. Counting an action is lighter than recording who did it."
+        },
+        {
+         "label": "2 · Keep it on the device when you can",
+         "text": "Data that stays in the visitor's browser is data you do not have to protect, search or delete. Send only what you need, and say what that is."
+        },
+        {
+         "label": "3 · Say it first, in plain words",
+         "text": "Tell people what is recorded, why, how long you keep it and how to object or delete, before they start. A short notice in plain words beats a long legal one."
+        },
+        {
+         "label": "4 · Build the copy and the delete",
+         "text": "Give every stored record a handle the person can use to find it again, and a way to remove it. Test it with a real request, not just in theory."
+        },
+        {
+         "label": "5 · Set a keep-for time",
+         "text": "Choose how long you keep each kind of data and delete on schedule, so you do not decide it in a hurry later."
+        },
+        {
+         "label": "6 · Write the plan before the problem",
+         "text": "Know who tells the regulator within 72 hours. Keep a short record of what you hold, why and where. For anything systematic or large, run a [[data protection impact assessment]] first."
+        }
+       ]
+      },
+      {
+       "id": "trap",
+       "kind": "trap",
+       "head": "Common mistakes",
+       "intro": "You'll meet five mistakes small companies often make.",
+       "rungs": [
+        {
+         "label": "1 · Calling it anonymous",
+         "text": "Removing names does not make data anonymous. If a code can still point to a person, the data is pseudonymised and the law still applies."
+        },
+        {
+         "label": "2 · Bundled or pre-ticked consent",
+         "text": "Consent buried in terms, or a pre-ticked box, is not valid consent. Each purpose needs its own clear choice that is as easy to withdraw as to give."
+        },
+        {
+         "label": "3 · Legitimate interests with nothing written down",
+         "text": "This basis only works if you have weighed your interest against the person's rights and can show it. It is not a catch-all, and it fails where the person's interests outweigh yours, especially a child's."
+        },
+        {
+         "label": "4 · Forgetting the second version",
+         "text": "A UK organisation that offers services to people in the EU, or monitors their behaviour there, can fall under the EU GDPR too, and without a base in the EU it usually must appoint a representative there."
+        },
+        {
+         "label": "5 · Treating it as done",
+         "text": "The rules moved a lot in 2026. Put the review date at the top of this topic in your calendar, and re-read the sources, not a summary like this one."
+        }
+       ]
+      }
+     ],
+     "terms": {
+      "personal data": "Any information about a person who can be identified, directly or indirectly: a name, an email address, a location, or an online identifier.",
+      "online identifier": "A code tied to a device, browser or app, such as an IP address or a cookie ID, that can single a person out or be linked to them.",
+      "controller": "The organisation that decides why and how personal data is used. It carries most of the legal duties.",
+      "processor": "An organisation that handles personal data only on a controller's instructions, such as a hosting or email service.",
+      "consent": "A person's free, specific, informed and clear action saying yes to a use of their data. It can be withdrawn at any time.",
+      "legitimate interests": "A lawful basis for using data when you have a real interest, the use is needed for it, and it does not override the person's rights. It needs a written balance.",
+      "pseudonymised": "Data with names or direct labels replaced by codes. It can still be linked back to a person with extra information, so it is still personal data.",
+      "PECR": "The UK's Privacy and Electronic Communications Regulations. They cover storing or reading information on a person's device, and electronic marketing.",
+      "data protection impact assessment": "A written check, done before starting risky or large-scale processing, of what could go wrong for people and how you will reduce it."
+     },
+     "check": {
+      "q": "Your page records each action with a random 8-character code, and the records reach your server. You cannot tell the person's name from the code. What is the safest way to treat the records?",
+      "options": [
+       "As anonymous, because there is no name, so the rules do not apply",
+       "As personal data, unless you are sure nobody could reasonably link the code to a person",
+       "As personal data only after someone asks to see what you hold"
+      ],
+      "answer": 1,
+      "why": "The law asks whether a person could be identified by means reasonably likely to be used. A code that singles someone out is an online identifier, even without a name. Anonymous is a high bar to prove, so treat the records as personal data unless you are sure."
+     },
+     "next": [
+      "autonomy-consent",
+      "privacy-k-dp"
+     ],
+     "prereq": [],
+     "sources": [
+      {
+       "id": "s1",
+       "label": "Regulation (EU) 2016/679 (General Data Protection Regulation), official text on EUR-Lex",
+       "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng"
+      },
+      {
+       "id": "s2",
+       "label": "ICO: What are the exceptions? (storage and access technologies, PECR)",
+       "url": "https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/what-are-the-exceptions/"
+      },
+      {
+       "id": "s3",
+       "label": "ICO: Statement on the commencement of the Data (Use and Access) Act, 5 February 2026",
+       "url": "https://ico.org.uk/about-the-ico/media-centre/news-and-blogs/2026/02/statement-on-the-commencement-of-the-data-use-and-access-act-duaa"
+      },
+      {
+       "id": "s4",
+       "label": "GOV.UK: Information Commission succeeds the ICO as the UK's data protection regulator, 30 September 2026",
+       "url": "https://www.gov.uk/government/news/information-commission-succeeds-the-ico-as-uks-data-protection-regulator"
+      },
+      {
+       "id": "s5",
+       "label": "ICO: Receiving personal information from the EEA (EU adequacy, EU GDPR representative)",
+       "url": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/international-transfers/receiving-personal-information-from-the-eea"
+      },
+      {
+       "id": "s6",
+       "label": "Data Protection Act 2018, section 157: maximum penalties (UK)",
+       "url": "https://www.legislation.gov.uk/ukpga/2018/12/section/157"
+      }
+     ],
+     "spoken": false,
+     "map": {
+      "goal": "Use personal data lawfully, keep less of it, and be ready to answer when someone asks or something goes wrong.",
+      "useful": "A tool that watches behaviour is handling personal data as soon as a person can be picked out, so the law decides what you may record and keep.",
+      "apply": "Decide the purpose, collect the least, keep data on the device where you can, say it plainly, build the copy and delete, and set a keep-for time.",
+      "formula": "",
+      "legend": [],
+      "steps": {
+       "what": "Start with what counts as personal data and who has to follow the rules.",
+       "what2": "Learn the seven principles and the six reasons you may use data.",
+       "what3": "See what people can ask of you and how long you have.",
+       "why": "Learn the breach clock and the size of the penalties.",
+       "wisker": "See how a behaviour-watching tool meets all this.",
+       "design": "Turn it into six habits to build in.",
+       "trap": "Avoid the five common mistakes."
+      }
+     },
+     "kind": "regulation",
+     "jurisdiction": [
+      "EU",
+      "UK"
+     ],
+     "as_of": "2026-12-23",
+     "review_by": "2027-06-23",
+     "disclaimer": "Education, not legal advice. Facts checked on 23 December 2026 against the sources below. The UK rules changed a lot in 2026, so check the sources again before you rely on a detail.",
+     "use": "Education, not legal advice. Facts checked on 23 December 2026; check again by 23 June 2027."
+    }
+   ]
+  }
+ ]
+}
