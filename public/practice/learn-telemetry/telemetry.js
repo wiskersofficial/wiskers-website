@@ -22,7 +22,7 @@
 (function () {
   "use strict";
   var REPLAY = /[?&]replay=/.test(location.search), V = 1, DBN = "wk-learn-telemetry", FLUSH_MS = 2500, BUF = "wkt-unflushed-v1", PRESENCE_MS = 300000;
-  var T = { sec_open: 1, sec_close: 2, rung_open: 3, trace: 4, pause: 5, resume: 6, done: 7, skip: 8, replay: 9, ex_open: 10, ex_close: 11, deeper: 12, queue: 13, voice: 14, speed: 15, view: 16, select: 17, blocked: 18, focus: 19, set: 20, vp: 21, nav: 22, rung: 24, part: 25, more: 26, scheme: 27, track: 28, term: 29, termx: 30, check: 31, scroll: 32, ptr: 33, click: 34, search: 35 };
+  var T = { sec_open: 1, sec_close: 2, rung_open: 3, trace: 4, pause: 5, resume: 6, done: 7, skip: 8, replay: 9, ex_open: 10, ex_close: 11, deeper: 12, queue: 13, voice: 14, speed: 15, view: 16, select: 17, blocked: 18, focus: 19, set: 20, vp: 21, nav: 22, rung: 24, part: 25, more: 26, scheme: 27, track: 28, term: 29, termx: 30, check: 31, scroll: 32, ptr: 33, click: 34, search: 35, ext_copy: 36, ext_back: 37, ext_reset: 38 };
   var TN = {}; Object.keys(T).forEach(function (k) { TN[T[k]] = k; });
   var WHY = { rung: 1, section: 2, example: 3, hidden: 4, idle: 5, left: 6, unload: 7, skip: 8, paused: 9 }, WN = {}; Object.keys(WHY).forEach(function (k) { WN[WHY[k]] = k; });
   var now = function () { return Math.round((performance.timeOrigin || Date.now() - performance.now()) + performance.now()); };

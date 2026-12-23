@@ -47,6 +47,9 @@
       case T.scheme: return "Switched to the " + SCHEMES[r.a] + " look";
       case T.track: return "Reading times " + (r.a ? "shown" : "hidden");
       case T.term: return "Looked up " + q(String(r.key).slice(5));
+      case T.ext_copy: return "Copied a study prompt for their own AI chat";
+      case T.ext_back: return "Brought the chat back";
+      case T.ext_reset: return "Reset the topic";
       case T.check: if (rung && rung.charAt(0) === "q") return "Answered a quiz question, " + (r.b ? "right" : "missed");
         return "Answered the check: " + "ABC"[r.a] + (r.b >= 0 ? ", " + ["guessing", "thinking so", "sure"][r.b] : "") + ", " + (r.c ? "right" : "missed");
       case T.search: return "Searched for " + q(String(r.key).slice(2));
