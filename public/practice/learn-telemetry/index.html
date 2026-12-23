@@ -384,7 +384,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
 @media (prefers-reduced-motion: reduce) { .sww { opacity: 1; transition: none; } }
 
 .speed { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px; color: var(--muted); font-size: 13px; }
-.s5 { display: inline-grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 3px; border-radius: 10px; background: var(--sheet); box-shadow: inset 0 0 0 1px var(--sheet-edge); }
+.s5 { display: inline-grid; grid-auto-flow: column; touch-action: manipulation; gap: 2px; padding: 3px; border-radius: 10px; background: var(--sheet); box-shadow: inset 0 0 0 1px var(--sheet-edge); }
 .s5 button { width: 24px; height: 24px; border: 0; border-radius: 7px; background: none; color: var(--muted); font: 600 12px/1 var(--body); cursor: pointer; transition: background-color 200ms ease, color 200ms ease, transform 140ms cubic-bezier(.23,1,.32,1); }
 .s5 button:active { transform: scale(.94); } .s5 button[aria-pressed="true"] { background: var(--hi); color: var(--on-hi); }
 @media (hover: hover) and (pointer: fine) { .s5 button:not([aria-pressed="true"]):hover { color: var(--ink); } }
@@ -431,7 +431,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     <div class="navfoot">
       <button type="button" class="toggle" id="pausebtn" disabled><span class="pl">Pause</span><span class="pz" aria-hidden="true"></span></button>
       <button type="button" class="toggle" id="voicetoggle" role="switch" aria-checked="true">Voice<span class="sw"></span></button><div class="vnote" id="voicenote"></div>
-      <div class="speed" id="speed" role="group" aria-label="Reading speed"><span>Reading speed</span><div class="s5"><button type="button" data-s="1">1</button><button type="button" data-s="2">2</button><button type="button" data-s="3">3</button><button type="button" data-s="4">4</button><button type="button" data-s="5">5</button></div></div>
+      <div class="speed" id="speed" role="group" aria-label="Reading speed"><span>Reading speed</span><div class="s5"><button type="button" data-s="1">1</button><button type="button" data-s="2">2</button><button type="button" data-s="3">3</button><button type="button" data-s="4">4</button><button type="button" data-s="5" title="Double-click for level 6">5</button><button type="button" data-s="6" hidden>6</button></div></div>
       <button type="button" class="toggle" id="tracktoggle" role="switch" aria-checked="true">Show reading times<span class="sw"></span></button>
       <span class="live" id="live">Reading</span>
       <div class="switch" id="switch" role="group" aria-label="Colour scheme"><button type="button" data-v="night">Night</button><button type="button" data-v="paper">Paper</button><button type="button" data-v="seaweed">Seaweed</button></div>
@@ -799,7 +799,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
 
   /* ---------- v8: spoken text. Words arrive one at a time while the box is open, the tab is visible and you are active.
    * We record exactly how far you got (word index) in each paragraph and example, what paused it, and where you were when you went deeper. ---------- */
-  var SP = [], spSave = 0, SPD = { 1: [300, 660], 2: [205, 460], 3: [150, 340], 4: [105, 235], 5: [65, 150] };
+  var SP = [], spSave = 0, SPD = { 1: [300, 660], 2: [205, 460], 3: [150, 340], 4: [105, 235], 5: [65, 150], 6: [42, 95] };
   function spWords(html) {
     var tpl = document.createElement("template"); tpl.innerHTML = html; var ws = [], refs = [];
     (function walk(n) { [].slice.call(n.childNodes).forEach(function (ch) { if (ch.nodeType === 3) { var parts = ch.nodeValue.match(/\S+\s*/g); if (!parts) return; var fr = document.createDocumentFragment(), lead = ch.nodeValue.match(/^\s+/); if (lead) fr.appendChild(document.createTextNode(lead[0]));   // the space after a bold label, term or variable
@@ -811,7 +811,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     while (n) { if (n.classList && n.classList.contains("rung") && !n.classList.contains("open")) return "rung"; n = n.parentElement; }
     var sec = node.closest(".sec"); if (!sec || !sec.classList.contains("open")) return "section"; if (hidden) return "hidden"; if (!active()) return "idle"; return "";
   }
-  var VM = null, RATE = { 1: .85, 2: 1, 3: 1.2, 4: 1.45, 5: 1.75 };
+  var VM = null, RATE = { 1: .85, 2: 1, 3: 1.2, 4: 1.45, 5: 1.75, 6: 2.1 };
   fetch("/practice/learn-telemetry/voice/manifest.json").then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { VM = j; if (typeof voiceNote === "function") voiceNote(); }).catch(function () { VM = {}; });
   /* clips are fetched whole and played from memory: seeking then works the same on any server, with or without byte ranges */
   var BLOBS = {}, mkObj = URL.createObjectURL;
@@ -1292,8 +1292,9 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   function voiceNote() { var n = document.getElementById("voicenote"); if (!n) return; var t = ""; if (S.voice && route.name === "c" && VM && !Object.keys(VM).some(function (k) { return k.indexOf(route.id + "|") === 0; })) t = "No recording for this page yet. Item response theory has one."; n.textContent = t; }
   function applyVoice() { voiceNote(); vtg.setAttribute("aria-checked", S.voice ? "true" : "false"); }
   vtg.onclick = function () { S.voice = !S.voice; if (S.voice) unlockAudio(); applyVoice(); save(); WKT.ev(14, "ui", S.voice ? 1 : 0); }; applyVoice();
-  function applySpeed() { document.querySelectorAll("#speed .s5 button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.s === S.speed)); }); }
+  function applySpeed() { if (S.speed === 6) S.six = true; document.querySelector('#speed [data-s="6"]').hidden = !S.six; document.querySelectorAll("#speed .s5 button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.s === S.speed)); }); }
   document.querySelectorAll("#speed .s5 button").forEach(function (b) { b.onclick = function () { var to = +b.dataset.s; if (to === S.speed) return; var from = S.speed; S.speed = to; applySpeed(); save(); WKT.ev(15, "ui", to); }; }); applySpeed();
+  document.querySelector('#speed [data-s="5"]').addEventListener("dblclick", function () { S.six = true; applySpeed(); document.querySelector('#speed [data-s="6"]').click(); save(); });
   function applyTrack() { document.documentElement.classList.toggle("hide-track", !S.showTrack); tg.setAttribute("aria-checked", S.showTrack ? "true" : "false"); }
   tg.onclick = function () { S.showTrack = !S.showTrack; applyTrack(); save(); log("track-ui", { by: S.showTrack ? "on" : "off" }); WKT.ev(28, "ui", S.showTrack ? 1 : 0); };
   applyTrack();

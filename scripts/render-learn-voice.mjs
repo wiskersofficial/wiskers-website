@@ -61,6 +61,8 @@ function speak(tok, prev = "", next = "") {
   else if (/^\d+(\.\d+)?$/.test(core)) core = num(core);
   else if (/^\d+-[a-z]/i.test(core)) core = int(+core.split("-")[0]) + " " + core.split("-").slice(1).join(" ");
   else core = core.replace(/-/g, " ");
+  // The phonemizer guesses the adjective ("sep-rit") for the verb after most words; this spelling forces "sep-a-rate".
+  if (/^separates?$/i.test(core) && !/^(a|an|the|one|two|three|its|their|keep|kept|is|are|be|each|no)$/i.test(prev)) core = core.replace(/separ/i, (m) => m.slice(0, 3) + "er");
   return lead.replace(/["'\u2018\u201c(]/g, "") + core + trail;
 }
 
