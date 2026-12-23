@@ -337,7 +337,7 @@
          "why": "Steepness a multiplies the gap, θ minus b. The bigger that is, the closer the chance gets to 1.",
          "b": 1,
          "a": 1.2,
-         "v": 3
+         "v": 2
         }
        ]
       },

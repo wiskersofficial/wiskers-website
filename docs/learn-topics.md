@@ -50,7 +50,7 @@ The authoritative list is `schemas/learn-topic.schema.json`; every field has a d
 
 ### Quizzes (optional)
 
-Each section may carry a `quiz` array of questions (multiple choice, `sort`, `match`, `order`; `build` and `slide` are for formulas and ability lines). Panels in the topic's `quizzes` list gather the questions of the sections they `cover` and show them after the section named in `after`. The page saves a learner's answers by section kind, question number and `v`, so questions in a numbered section such as `what2` need a distinct `"v"` (2 for `what2`, 3 for `what3`); the checker enforces it.
+Each section may carry a `quiz` array of questions (multiple choice, `sort`, `match`, `order`; `build` and `slide` are for formulas and ability lines). Every question needs `a` (how sharply it separates strong from weak, about 0.8 to 1.6) and `b` (how hard it is, about -1.5 easy to +1.5 hard): the page estimates the learner's level from them and picks the next question. Panels in the topic's `quizzes` list gather the questions of the sections they `cover` and show them after the section named in `after`. Both use **section ids** (`what`, `what2`, ...); a section's questions never show unless a panel covers its id, and the checker enforces that.
 
 ### Law and standards (`kind: regulation`)
 
