@@ -1,8 +1,8 @@
 {
  "groups": [
   {
-   "name": "Data protection",
-   "blurb": "The rules that decide what a wisker may record, keep and tell people.",
+   "name": "Start here",
+   "blurb": "A ten-minute overview of GDPR, then the deeper topics.",
    "concepts": [
     {
      "id": "gdpr",
@@ -268,6 +268,707 @@
        "wisker": "See how a behaviour-watching tool meets all this.",
        "design": "Turn it into six habits to build in.",
        "trap": "Avoid the five common mistakes."
+      }
+     },
+     "kind": "regulation",
+     "jurisdiction": [
+      "EU",
+      "UK"
+     ],
+     "as_of": "2026-12-23",
+     "review_by": "2027-06-23",
+     "disclaimer": "Education, not legal advice. Facts checked on 23 December 2026 against the sources below. The UK rules changed a lot in 2026, so check the sources again before you rely on a detail.",
+     "use": "Education, not legal advice. Facts checked on 23 December 2026; check again by 23 June 2027."
+    }
+   ]
+  },
+  {
+   "name": "What the law covers",
+   "blurb": "What counts as personal data, and who is responsible for it.",
+   "concepts": [
+    {
+     "id": "personal-data-identifiability",
+     "title": "Personal data and identifiability",
+     "tagline": "Data is personal when a person can be picked out by reasonable means, even without a name",
+     "purpose": "protect",
+     "level": 7,
+     "diagram": "none",
+     "ratings": {
+      "ease": 3,
+      "signal": 3,
+      "data": 5,
+      "payoff": 5,
+      "evidence": 5
+     },
+     "sections": [
+      {
+       "id": "what",
+       "kind": "what",
+       "head": "What makes data personal",
+       "intro": "You'll learn the Article 4(1) definition: what counts as personal data, and when information 'relates to' a person.",
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Article 4(1) defines [[personal data]] as any information relating to an identified or identifiable natural person. A person is [[identifiable]] if they can be identified directly, by a name or number, or indirectly, by an identifier such as a location, an [[online identifier]] or factors specific to their identity. Names, numbers, location data and online identifiers are examples, not a fixed list."
+        },
+        {
+         "label": "Direct and indirect",
+         "text": "Direct identification uses a name, an email address or a staff number that points to one person on its own. Indirect identification combines details that name nobody, such as a job title, site and shift, until one person stands out. Article 4(1) covers both, and the ICO says a username is personal data when it distinguishes one person from another.",
+         "example": "**Why?** Is a buyer's username, like 'k.owusu-north', personal data when we hold no real name?\nYes, if it picks out one person: the ICO says a username is personal data when it distinguishes one person from another.\n**What it shows:** A label that singles someone out can still be [[personal data]]."
+        },
+        {
+         "label": "It must relate to them",
+         "text": "Identifying someone is not enough: the information must also relate to them. The ICO asks whether its content is about the person, whether you use it to learn about or decide something for them, or whether it affects them. A salary in a job advert is not personal data until it is linked to the one person in the post.",
+         "example": "**Why?** We hold order values by sector and by named account owner. Is the owner view personal data?\nThe sector table is about nobody. Once each order is tied to a named sales lead and used to judge their performance, it relates to that person.\n**What it shows:** Data relates to someone through its use and effect, not only its content."
+        }
+       ],
+       "quiz": [
+        {
+         "q": "Under Article 4(1), what makes information personal data?",
+         "options": [
+          "It includes a person's full name",
+          "It relates to an identified or identifiable person",
+          "It is held on a computer"
+         ],
+         "answer": 1,
+         "b": -1.2,
+         "a": 1.2,
+         "why": "Article 4(1) covers any information relating to an identified or identifiable person, whether named directly or picked out indirectly."
+        },
+        {
+         "type": "sort",
+         "q": "Sort each item: is it personal data, or not on these facts?",
+         "bins": [
+          "Personal data",
+          "Not personal data"
+         ],
+         "items": [
+          [
+           "A named buyer's work email address",
+           0
+          ],
+          [
+           "The total number of people who visited a page",
+           1
+          ],
+          [
+           "A staff number tied to one person's bonus",
+           0
+          ],
+          [
+           "A job title, site and shift that together fit one employee",
+           0
+          ],
+          [
+           "Average order value across 40 unnamed companies",
+           1
+          ]
+         ],
+         "why": "A name, a code that points to one person, or a combination that singles someone out is personal data. An unnamed group total does not identify anyone on these facts.",
+         "b": 0,
+         "a": 1.1
+        },
+        {
+         "type": "match",
+         "q": "Match each idea in Article 4(1) and the ICO's guidance to what it means.",
+         "left": [
+          "Direct identification",
+          "Indirect identification",
+          "Relates to"
+         ],
+         "right": [
+          "A name or number points to one person on its own",
+          "Details are combined until one person stands out",
+          "The data is about the person, used to decide something for them, or affects them"
+         ],
+         "why": "Article 4(1) covers direct and indirect identification, and the ICO says information must also relate to the person.",
+         "b": 1,
+         "a": 1.3
+        }
+       ]
+      },
+      {
+       "id": "what2",
+       "kind": "what",
+       "head": "Online identifiers and the identifiability test",
+       "intro": "You'll learn why codes, IP addresses and device IDs can be personal data, and how Recital 26 tests whether someone could be identified.",
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Recital 30 says people may be associated with online identifiers from their devices, apps and tools, such as IP addresses, cookie identifiers or RFID tags. With other information the server receives, these traces can build a profile and identify the person. The ICO adds advertising IDs, MAC addresses, pixel tags, account handles and device fingerprints.",
+         "example": "**Why?** Our server log stores each visitor's IP address beside the pages they opened. Is that personal data?\nTreat it as personal data. Recital 30 lists IP addresses as online identifiers, and they can single out one connection and identify a person.\n**What it shows:** A technical log with no names can still hold [[personal data]]."
+        },
+        {
+         "label": "Singling out and linking",
+         "text": "The ICO's two key indicators of identifiability are [[singling out]] and [[linkability]]. Singling out means isolating one person's records from a dataset, or following the same person across records. Linkability means joining records about the same person from one or several systems. Both indicators are judged in context, such as who has access to the data. Either one means the data is still personal.",
+         "example": "**Why?** Our study page keeps a random 8-character ID in the browser and logs every click against it. Is it anonymous?\nNot safely. The ID follows every click, singling out one visitor; a later login or ad click can link that history to a real person.\n**What it shows:** A random code can be an [[online identifier]] even without a name."
+        },
+        {
+         "label": "The reasonably likely test",
+         "text": "Recital 26 asks whether a person is identifiable by means 'reasonably likely to be used', by the controller or another person. Weigh the cost and time, the technology available then, and later developments. The ICO says purely hypothetical chances do not count, and a method weighs more as it becomes cheaper and easier."
+        }
+       ],
+       "quiz": [
+        {
+         "q": "Which of these does Recital 30 name as an online identifier?",
+         "options": [
+          "An IP address",
+          "A company registration number",
+          "A buyer's job title"
+         ],
+         "answer": 0,
+         "why": "Recital 30 names internet protocol addresses, cookie identifiers and other identifiers such as RFID tags.",
+         "b": -1.2,
+         "a": 1.3,
+         "v": 2
+        },
+        {
+         "type": "order",
+         "q": "Put these from least to most identifying of one buyer, least at the top.",
+         "items": [
+          "The country they work in",
+          "A job title",
+          "An office site plus job title",
+          "A full name and work email address"
+         ],
+         "why": "The more the details together single one person out, the closer the data comes to direct identification.",
+         "b": 0.8,
+         "a": 1.2,
+         "v": 2
+        },
+        {
+         "type": "match",
+         "q": "Match each word to its meaning in the ICO's identifiability test.",
+         "left": [
+          "Singling out",
+          "Linkability",
+          "Means reasonably likely"
+         ],
+         "right": [
+          "Isolating one person's records from a group",
+          "Joining records about the same person across sources",
+          "Methods that are practical enough to weigh by cost, time and technology"
+         ],
+         "why": "The ICO treats singling out and linkability as key indicators, under the Recital 26 test of means reasonably likely to be used.",
+         "b": 0,
+         "a": 1.1,
+         "v": 2
+        }
+       ]
+      },
+      {
+       "id": "what3",
+       "kind": "what",
+       "head": "Pseudonymisation, aggregates and sensitive guesses",
+       "intro": "You'll learn why codes and hashes are not anonymity, why a tiny group count can point at a person, and how behaviour can reveal special category data.",
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Pseudonymisation, defined in Article 4(5), processes personal data so it can no longer be attributed to a specific person without extra information kept separately and protected. It lowers risk but does not change the data's status: [[pseudonymised]] data that can be tied back with that extra information is still personal data. Truly [[anonymous data]] sits outside the GDPR, but the bar is high: information is only anonymous when no reasonably likely means could identify someone."
+        },
+        {
+         "label": "Hashing is pseudonymisation",
+         "text": "[[Hashing]] turns an email into a fixed-length code with a one-way function, but the same email always gives the same code. The ICO lists hashing as a pseudonymisation technique and warns that guesses at the input can be checked against the hash. Salting adds a random value before hashing and makes guessing harder, but the result is still pseudonymised personal data. A hashed work email is still tied to its owner.",
+         "example": "**Why?** We uploaded our customers' hashed work emails to an ad platform to build a target audience. Is that anonymous data?\nTreat it as personal data. Hashing is pseudonymisation, an email can be guessed, and the platform can match each hash to its own users.\n**What it shows:** Hashing is pseudonymisation, not anonymisation, so hashed emails remain personal data."
+        },
+        {
+         "label": "Aggregates and small groups",
+         "text": "Even a group-only dashboard can reveal a person. A row for a team of two or three is an [[aggregate]], but readers often know who is in the team, so a count or average can single them out. The companion topic on k-anonymity and differential privacy (privacy-k-dp) covers hiding small groups and adding noise.",
+         "example": "**Why?** Our client dashboard shows one row: 'Procurement team: 3 buyers, average interest score 72'. Is it safe?\nNot on its own. The client knows who the three buyers are; if only one opened the pricing cards, the figures point at them.\n**What it shows:** A small-group [[aggregate]] can single people out, so tiny groups need hiding or noise."
+        },
+        {
+         "label": "Sensitive facts can be inferred",
+         "text": "Article 9 bans processing [[special category data]], such as health, ethnic origin, religion, politics, sex life or sexual orientation, unless a condition applies. Behaviour can reveal it. The ICO's October 2026 guidance says inferred data counts when you intend to infer a sensitive fact, or to treat someone differently because of it.",
+         "example": "**Why?** A buyer keeps opening cards in our ad about diabetes support at work. Does that make our records special category data?\nIf you intend to infer their health or treat them differently on that basis, yes. The ICO says such inferences count as special category data, so Article 9 needs a condition.\n**What it shows:** A [[special category data]] issue can come from what you conclude, not what a form asked."
+        }
+       ],
+       "quiz": [
+        {
+         "q": "Is pseudonymised data still personal data?",
+         "options": [
+          "No, because the names are removed",
+          "Yes, while it can be tied back to a person using additional information",
+          "Only after someone asks to see it"
+         ],
+         "answer": 1,
+         "why": "Article 4(5) and Recital 26 say pseudonymised data that can be attributed with additional information is still personal data.",
+         "b": -1.2,
+         "a": 1.2,
+         "v": 3
+        },
+        {
+         "type": "sort",
+         "q": "Sort each treatment, on these facts: is the result still personal data, or is it anonymous?",
+         "bins": [
+          "Still personal data",
+          "Anonymous"
+         ],
+         "items": [
+          [
+           "Replacing email addresses with unsalted hashes",
+           0
+          ],
+          [
+           "A dashboard row for a team of three buyers",
+           0
+          ],
+          [
+           "A count of 500 visitors with no other details",
+           1
+          ],
+          [
+           "Removing names but keeping a unique browser code on every click",
+           0
+          ],
+          [
+           "A total across 40 companies with no small cells",
+           1
+          ]
+         ],
+         "why": "Hashes, browser codes and tiny group rows can still point to people. Anonymous data must resist all means reasonably likely to be used.",
+         "b": 0,
+         "a": 1.3,
+         "v": 3
+        },
+        {
+         "type": "order",
+         "q": "Put these records from least to most identifying of a single buyer, least at the top.",
+         "items": [
+          "A country-wide count of card opens",
+          "A row for a 3-person procurement team",
+          "A session recording tied to one browser code",
+          "A named buyer's full click history"
+         ],
+         "why": "The more the record narrows to one person, the closer you are to personal data that needs a lawful basis and a delete route.",
+         "b": 1,
+         "a": 1.1,
+         "v": 3
+        }
+       ]
+      },
+      {
+       "id": "why",
+       "kind": "why",
+       "head": "Why identifiability matters",
+       "intro": "You'll learn what changes once data counts as personal, whose hands can change the answer, and what shifted in UK law in 2026.",
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "If information is personal data, the GDPR's duties apply: you need a lawful basis, you must respect people's rights and keep the data secure. Article 83(5) allows fines of up to €20 million or 4% of total worldwide annual turnover, whichever is higher, for breaking the basic principles in Articles 5, 6, 7 and 9. Truly [[anonymous data]] sits outside the GDPR, so the label changes your duties. Be able to defend it."
+        },
+        {
+         "label": "Whose hands, and proving it",
+         "text": "Identifiability can change with who holds the data. The ICO calls this 'whose hands?': the same file may be personal in your hands because you can link it, while a holder with only codes cannot. The ICO also says you must document and justify an anonymisation decision and review it as technology changes. If a supplier sends 'anonymous' data you can re-identify, treat it as personal and tell them.",
+         "example": "**Why?** A vendor sends a 'fully anonymised' dataset, but our CRM matches every row to a named buyer. What now?\nTreat it as personal data and tell the vendor. It depends on whose hands hold the data; you cannot rely on a label if you can re-identify people.\n**What it shows:** The test is what you can link, not what the file is called."
+        },
+        {
+         "label": "The UK rules moved in 2026",
+         "text": "The UK has its own UK GDPR and Data Protection Act 2018. Most remaining data protection parts of the Data (Use and Access) Act 2025 started on 5 February 2026, and the Information Commission took over from the ICO on 30 September 2026. The ICO's identifiability and anonymisation guidance is marked under review because of that Act, so check the current version before relying on a detail."
+        }
+       ],
+       "quiz": [
+        {
+         "q": "What is the most a fine can reach under Article 83(5) for breaking the basic processing principles?",
+         "options": [
+          "€20 million or 4% of worldwide annual turnover, whichever is higher",
+          "€10 million or 2% of worldwide annual turnover",
+          "No fine applies to getting identifiability wrong"
+         ],
+         "answer": 0,
+         "why": "Article 83(5) sets the top tier at €20 million or 4% of worldwide annual turnover for the basic principles, including Articles 5, 6, 7 and 9.",
+         "b": -1.2,
+         "a": 1.1
+        },
+        {
+         "type": "match",
+         "q": "Match each situation to what the ICO says about it.",
+         "left": [
+          "Data is personal in your hands",
+          "You receive 'anonymous' data you can re-identify",
+          "You assess anonymisation"
+         ],
+         "right": [
+          "You may identify people even if another holder cannot",
+          "Treat it as personal data and tell the sender",
+          "Document and justify the decision and review it as technology changes"
+         ],
+         "why": "The ICO's 'whose hands?' approach looks at what each holder can link, and requires a documented, reviewed decision.",
+         "b": 0.2,
+         "a": 1.2
+        },
+        {
+         "type": "sort",
+         "q": "Sort these actions when a supplier's 'anonymous' dataset can be re-identified by you.",
+         "bins": [
+          "Do this",
+          "Do not do this"
+         ],
+         "items": [
+          [
+           "Treat the data as personal data",
+           0
+          ],
+          [
+           "Tell the supplier you can re-identify people",
+           0
+          ],
+          [
+           "Rely on the supplier's anonymous label",
+           1
+          ],
+          [
+           "Ignore your own ability to match it",
+           1
+          ]
+         ],
+         "why": "The ICO says if you can re-identify people in data claimed to be anonymous, you must treat it as personal data and tell the sender.",
+         "b": 1,
+         "a": 1.3
+        }
+       ]
+      },
+      {
+       "id": "wisker",
+       "kind": "wisker",
+       "head": "What it means for a wisker",
+       "intro": "You'll see how a tool that records what buyers explore meets identifiability, using a study page and a client dashboard as examples.",
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "A wisker records what a person chooses to explore. If those choices can be tied to one buyer, directly or through a stored code, they are [[personal data]]. If truly not, they are [[anonymous data]]. Usually you cannot prove the second, so treat behaviour logs as personal until you can show otherwise."
+        },
+        {
+         "label": "Session recordings and codes",
+         "text": "A session recording or click log is personal data when a session ID, browser code or login links the events to one visitor. What they explored can also relate to them, even without a name.",
+         "example": "**Why?** We record a buyer's session on our interactive ad: cursor moves, cards opened, time on each. Is that personal data?\nUsually yes. A session ID or browser code ties the recording to one visitor, and the cards they chose say something about them.\n**What it shows:** A recording with no name can still be [[personal data]] and needs a lawful basis, a notice and a keep-for time."
+        },
+        {
+         "label": "Reports about small teams",
+         "text": "A row for a team of two or three buyers is still an [[aggregate]] careful readers can decode, so use the size rule and noise ideas from the k-anonymity and differential privacy topic (privacy-k-dp)."
+        }
+       ],
+       "quiz": [
+        {
+         "q": "Your ad records every card a buyer opens against a random browser code. What is the safest treatment?",
+         "options": [
+          "Call it anonymous and keep it indefinitely",
+          "Treat it as personal data until you can show no reasonably likely means could link it",
+          "Hash the code and call it anonymous"
+         ],
+         "answer": 1,
+         "why": "A code that follows a buyer can single them out, and hashing a code is still pseudonymisation. Only a defensible 'no reasonably likely means' makes it anonymous.",
+         "b": 0,
+         "a": 1.4
+        },
+        {
+         "type": "order",
+         "q": "Put these from least to most identifying of one buyer's activity, least at the top.",
+         "items": [
+          "Monthly count of all card opens",
+          "Row for a two-person buying team",
+          "Session recording tied to a browser code",
+          "Recording with the buyer's name and employer"
+         ],
+         "why": "A count reaches further from one person than a team row, a coded session or a named recording.",
+         "b": 0.8,
+         "a": 1.2
+        },
+        {
+         "type": "sort",
+         "q": "Sort each piece of a client report: is it personal data, or aggregate only?",
+         "bins": [
+          "Personal data",
+          "Aggregate only"
+         ],
+         "items": [
+          [
+           "A named buyer's click path",
+           0
+          ],
+          [
+           "Average score for 60 buyers across all clients",
+           1
+          ],
+          [
+           "'3 people in this team opened the pricing card'",
+           0
+          ],
+          [
+           "A session replay with a browser code",
+           0
+          ],
+          [
+           "A total of 500 sessions with no splits",
+           1
+          ]
+         ],
+         "why": "Named or coded activity and tiny group rows can single people out; large totals with no small splits are far safer.",
+         "b": -1,
+         "a": 1.1
+        }
+       ]
+      },
+      {
+       "id": "design",
+       "kind": "design",
+       "head": "What to build",
+       "intro": "You'll turn the rules into three habits to build into any wisker that measures buyers.",
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "Build so the default is no identifier, reports stay at group level, and any sensitive inference is deliberate. Decide this before collecting. Check the design against the person test before launch."
+        },
+        {
+         "label": "1 · Use no identifier if you can",
+         "text": "Check who could link the data to one person, including people outside your firm; if the means are cheap and likely, treat the data as personal. A random per-browser ID that follows every click can be an online identifier, so ask whether you need it. Keeping counts in the browser, or resetting codes each session, removes linkability."
+        },
+        {
+         "label": "2 · Do not trust hashes or labels; protect small groups",
+         "text": "Hashing an email is pseudonymisation, not anonymisation. If another organisation sends 'anonymous' data you can link, treat it as personal and tell them. Choose a minimum group size before you build dashboards, hide rows below it, add noise to published counts, and check totals because subtraction can reveal a hidden row."
+        },
+        {
+         "label": "3 · Watch inferences and write the decision down",
+         "text": "Decide in advance whether any card, answer or path could reveal a special category, such as health or belief. Only draw such an inference if you have an Article 9 condition; otherwise keep it out of scoring and targeting. Record what you hold, what could be linked to it, who could link it, and review as sources change."
+        }
+       ],
+       "quiz": [
+        {
+         "q": "What is the first thing to do before calling data anonymous?",
+         "options": [
+          "Remove every name from the file",
+          "Test who could reasonably link the data to one person",
+          "Add some random noise to the counts"
+         ],
+         "answer": 1,
+         "why": "The test is whether any means reasonably likely to be used could identify someone, by you or by others.",
+         "b": -1.2,
+         "a": 1.2
+        },
+        {
+         "type": "order",
+         "q": "Put these habits in order from first to last when you build a wisker.",
+         "items": [
+          "Check whether any identifier is needed at all",
+          "Pick the smallest identifier that does the job",
+          "Set a minimum group size and add noise to reports",
+          "Write down the identifiability decision and review it"
+         ],
+         "why": "Prefer no identifier, then the smallest one, then protect reports, then record and review the decision.",
+         "b": 0,
+         "a": 1.1
+        },
+        {
+         "type": "match",
+         "q": "Match each design habit to the risk it meets.",
+         "left": [
+          "Keep events in the browser",
+          "Hide groups below the minimum size",
+          "Check for sensitive inferences"
+         ],
+         "right": [
+          "No server record to link back to a person",
+          "A small-group aggregate cannot point at one person",
+          "A click pattern cannot become special category data you use"
+         ],
+         "why": "Each habit removes a different way the data could identify someone or reveal too much.",
+         "b": 1,
+         "a": 1.3
+        }
+       ]
+      },
+      {
+       "id": "trap",
+       "kind": "trap",
+       "head": "Common mistakes",
+       "intro": "You'll meet three mistakes that make data look more anonymous than it is.",
+       "rungs": [
+        {
+         "label": "In plain words",
+         "text": "The usual slips are trusting a name-removal, a hash or a small count. Each can leave data that singles someone out or reveals something sensitive. Ask who could reasonably link the data, not just what has been removed; if you cannot answer with evidence, treat it as personal."
+        },
+        {
+         "label": "1 · Removing names or hashing does not make it anonymous",
+         "text": "Removing names leaves every other detail, and codes and combinations can still single someone out. A hash is a code: the same email always gives the same hash, so a list of hashed work emails can be matched and is still personal data. A salted hash slows guessing but is still pseudonymisation."
+        },
+        {
+         "label": "2 · A count is not automatically safe",
+         "text": "Group figures can identify when the group is tiny, or when other figures let a reader subtract. Check small cells and totals before a dashboard or report leaves your team.",
+         "example": "**Why?** The dashboard hides one row for a two-person team, but shows the total and the other teams. Is it safe?\nNo. Subtract the visible rows from the total and the two-person figure reappears; hiding a cell fails if arithmetic gives it away.\n**What it shows:** A small-group [[aggregate]] needs protected totals, not just one hidden row."
+        },
+        {
+         "label": "3 · IP addresses and sensitive guesses still count",
+         "text": "A server log with IP addresses is not outside the law: Recital 30 treats IP addresses as possible online identifiers. And if you infer a buyer's health, religion or politics from their choices and use it, that can be special category data even when they never said it. Article 9 needs a specific condition.",
+         "example": "**Why?** Our scoring rules guess from clicks that a buyer is religious and use that to pick their ads. Does that matter?\nYes. The ICO says inferred data counts when you intend to infer a sensitive fact or treat someone differently for it; you need an Article 9 condition.\n**What it shows:** A guess you act on can be [[special category data]], even if the buyer never told you."
+        }
+       ],
+       "quiz": [
+        {
+         "q": "A colleague says 'we removed the names, so it is anonymous'. What is wrong with that?",
+         "options": [
+          "Nothing; removing names always makes data anonymous",
+          "Other details or codes can still identify someone",
+          "Data is only anonymous if it is encrypted"
+         ],
+         "answer": 1,
+         "why": "The ICO says anonymisation must consider all identifiers, not just names. A code or a combination of details can still single someone out.",
+         "b": -1.2,
+         "a": 1.3
+        },
+        {
+         "type": "sort",
+         "q": "Sort these claims as true or false under the GDPR and the ICO guidance.",
+         "bins": [
+          "True",
+          "False"
+         ],
+         "items": [
+          [
+           "A hashed email is pseudonymised data",
+           0
+          ],
+          [
+           "An IP address can be an online identifier",
+           0
+          ],
+          [
+           "A row for 2 people can never identify anyone",
+           1
+          ],
+          [
+           "Inferred sensitive data can be special category data if you intend the inference",
+           0
+          ],
+          [
+           "A count total removes all risk",
+           1
+          ]
+         ],
+         "why": "Hashes, IP addresses, tiny groups and deliberate inferences all keep data within the personal data rules.",
+         "b": 0,
+         "a": 1.2
+        },
+        {
+         "type": "match",
+         "q": "Match each mistake to its correction.",
+         "left": [
+          "'We hashed the emails'",
+          "'It is just a count for two people'",
+          "'The buyer never told us they were ill'"
+         ],
+         "right": [
+          "Hashing is pseudonymisation, so treat the list as personal data",
+          "Small groups need hiding and totals checked so subtraction cannot reveal them",
+          "A sensitive inference you act on can be special category data"
+         ],
+         "why": "Each shortcut hides a way the data can still be linked to a person or reveal a protected fact.",
+         "b": 1,
+         "a": 1.1
+        }
+       ]
+      }
+     ],
+     "terms": {
+      "personal data": "Any information about a person who can be identified, directly or indirectly: a name, an email address, a location, or an online identifier.",
+      "identifiable": "Able to be picked out from other people, directly by name or code, or indirectly by combining details. The test is whether identification is reasonably likely, not merely possible in theory.",
+      "online identifier": "A code tied to a device, browser or app, such as an IP address or a cookie ID, that can single a person out or be linked to them.",
+      "singling out": "Picking out one person's record from a set, or following the same person across records, even without a name. The ICO treats it, with linkability, as a key sign that data is still personal.",
+      "linkability": "Being able to join records about the same person from one source or several. With singling out, the ICO uses it as a key indicator of identifiability.",
+      "pseudonymised": "Data with names or direct labels replaced by codes. It can still be linked back to a person with extra information, so it is still personal data.",
+      "hashing": "Turning text into a fixed-length code with a one-way mathematical function. The same input always gives the same code, so a guessable input such as an email can be matched; the ICO treats hashing as a pseudonymisation technique.",
+      "anonymous data": "Information that cannot be linked to a person by any means reasonably likely to be used, even with other data. It sits outside data protection law, but the bar is high and the ICO says you must be able to justify the call.",
+      "aggregate": "A count, total or average for a group, made by combining individual records. A group figure can still point to someone when the group is very small.",
+      "special category data": "Personal data revealing race or ethnic origin, politics, religion or belief, trade union membership, genetic or biometric data used for ID, health, sex life or sexual orientation. Article 9 bans processing it unless a specific condition applies."
+     },
+     "check": {
+      "q": "You hash your customers' work email addresses and upload the list to an ad platform as an 'anonymous' audience. What is the safest view?",
+      "options": [
+       "It is anonymous data, because nobody can read the emails in the list",
+       "It is probably personal data: hashing is pseudonymisation, and a guessed email gives the same hash",
+       "It is only personal data if the ad platform knows the customers' names"
+      ],
+      "answer": 1,
+      "why": "The ICO lists hashing as a pseudonymisation technique. A hash is still tied to one email address, and the same input always gives the same hash, so treat the list as personal data unless you can show no reasonably likely means could link it."
+     },
+     "next": [
+      "privacy-k-dp"
+     ],
+     "prereq": [],
+     "sources": [
+      {
+       "id": "s1",
+       "label": "Regulation (EU) 2016/679 (General Data Protection Regulation), official text on EUR-Lex",
+       "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng"
+      },
+      {
+       "id": "s2",
+       "label": "ICO: What are identifiers and related factors?",
+       "url": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/personal-information-what-is-it/what-is-personal-data/what-are-identifiers-and-related-factors"
+      },
+      {
+       "id": "s3",
+       "label": "ICO: What is the meaning of 'relates to'?",
+       "url": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/personal-information-what-is-it/what-is-personal-data/what-is-the-meaning-of-relates-to"
+      },
+      {
+       "id": "s4",
+       "label": "ICO: How do we ensure anonymisation is effective?",
+       "url": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-sharing/anonymisation/how-do-we-ensure-anonymisation-is-effective/"
+      },
+      {
+       "id": "s5",
+       "label": "ICO: Pseudonymisation",
+       "url": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-sharing/anonymisation/pseudonymisation"
+      },
+      {
+       "id": "s6",
+       "label": "ICO: What is special category data? (including 'What about inferences?')",
+       "url": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/special-category-data/what-is-special-category-data/"
+      },
+      {
+       "id": "s7",
+       "label": "ICO: Statement on the commencement of the Data (Use and Access) Act, 5 February 2026",
+       "url": "https://ico.org.uk/about-the-ico/media-centre/news-and-blogs/2026/02/statement-on-the-commencement-of-the-data-use-and-access-act-duaa"
+      },
+      {
+       "id": "s8",
+       "label": "GOV.UK: Information Commission succeeds the ICO as UK's data protection regulator, 30 September 2026",
+       "url": "https://www.gov.uk/government/news/information-commission-succeeds-the-ico-as-uks-data-protection-regulator"
+      }
+     ],
+     "spoken": false,
+     "quizzes": [
+      {
+       "after": "why",
+       "head": "Halfway quiz: what counts as personal data",
+       "covers": [
+        "what",
+        "why"
+       ]
+      },
+      {
+       "after": "trap",
+       "head": "End quiz: putting it to use",
+       "covers": [
+        "wisker",
+        "design",
+        "trap"
+       ]
+      }
+     ],
+     "map": {
+      "goal": "Tell whether information about a buyer is personal data, because that decides which rules apply and what you must be able to do with it.",
+      "useful": "A tool that measures choices decides what it may record and keep by whether a person can be picked out, directly or indirectly.",
+      "apply": "Apply the Article 4(1) test and the Recital 26 means test, do not trust hashing or tiny counts, keep sensitive inferences under control, and write down why.",
+      "formula": "",
+      "legend": [],
+      "steps": {
+       "what": "Start with Article 4(1): personal data relates to an identified or identifiable person.",
+       "what2": "Then learn about online identifiers and the reasonably likely means test in Recital 26.",
+       "what3": "See why pseudonymisation and hashing are not anonymity, why small aggregates can identify, and how inferences can be special category data.",
+       "why": "Learn what changes when data is personal, whose hands matter, and what moved in UK law in 2026.",
+       "wisker": "See how session recordings, browser codes and client reports meet the rules.",
+       "design": "Turn it into three habits for building a wisker.",
+       "trap": "Finally, avoid three mistakes that make data look more anonymous than it is."
       }
      },
      "kind": "regulation",

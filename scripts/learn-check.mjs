@@ -67,11 +67,20 @@ for (const { shelf, t } of topics) {
     if (s.id && s.kind && !s.id.startsWith(s.kind)) err(where, `section "${s.id}" has kind "${s.kind}"; the id must start with the kind`);
     for (const q of s.quiz || []) quizRules(where, s.id, q);
   }
+  // The page keys a learner's quiz answers by section kind, item number and `v`. Numbered sections (what2, maths2) share their kind, so their items need a distinct `v`.
+  const quizKeys = new Map();
+  for (const s of secs) (s.quiz || []).forEach((q, n) => { const k = `${s.kind}|${n}|${q.v || 0}`; if (quizKeys.has(k)) err(where, `quiz item ${n + 1} of section "${s.id}" would share its saved answer with section "${quizKeys.get(k)}": give the numbered section's items a distinct "v" (2 for what2, 3 for what3)`); else quizKeys.set(k, s.id); });
   for (const need of ["what", "why", "wisker", "design", "trap"]) if (!secs.some((s) => s.kind === need)) err(where, `no "${need}" section`);
   const steps = Object.keys(t.map?.steps || {});
   for (const id of secIds) if (!steps.includes(id)) warn(where, `map.steps has no line for section "${id}"`);
   for (const id of steps) if (!secIds.has(id)) warn(where, `map.steps has "${id}", which is not a section`);
   for (const q of t.quizzes || []) for (const id of [q.after, ...(q.covers || [])]) if (!secIds.has(id)) err(where, `quizzes refers to section "${id}", which does not exist`);
+  // The page matches a panel to sections by their kind, so numbered sections (what2) are covered by the kind "what".
+  const withQuiz = secs.filter((x) => (x.quiz || []).length);
+  if (withQuiz.length && (t.quizzes || []).length) {
+    const covered = new Set((t.quizzes || []).flatMap((q) => q.covers || []));
+    for (const x of withQuiz) if (!covered.has(x.kind)) err(where, `section "${x.id}" has quiz questions but no quizzes panel covers kind "${x.kind}", so they never show (covers matches by kind, e.g. "what", not "what2")`);
+  }
   if (t.check && t.check.options && t.check.answer >= t.check.options.length) err(where, "check.answer is past the end of check.options");
   const own = new Set(Object.keys(t.terms || {}).map((x) => x.toLowerCase()));
   const seen = new Set();

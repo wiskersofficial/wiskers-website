@@ -48,6 +48,10 @@ The authoritative list is `schemas/learn-topic.schema.json`; every field has a d
 
 `**bold**`, `[[term]]` (a glossary link), `{{x}}` (a formula variable: shown as a symbol and said by name in the voice), `[s1]` (a sentence mark the voice uses to stay in step). An example inside a rung is `**Why?** the question`, a line break, the example, a line break, `**What it shows:** the point`.
 
+### Quizzes (optional)
+
+Each section may carry a `quiz` array of questions (multiple choice, `sort`, `match`, `order`; `build` and `slide` are for formulas and ability lines). Panels in the topic's `quizzes` list gather the questions of the sections they `cover` and show them after the section named in `after`. The page saves a learner's answers by section kind, question number and `v`, so questions in a numbered section such as `what2` need a distinct `"v"` (2 for `what2`, 3 for `what3`); the checker enforces it.
+
 ### Law and standards (`kind: regulation`)
 
 A topic about a law is different: it changes, and it differs by country. Set `"kind": "regulation"` and the checker requires:
