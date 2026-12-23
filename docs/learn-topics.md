@@ -1,0 +1,81 @@
+# Adding to the learning wisker
+
+The learning wisker (`/practice/learn-telemetry/`) is a study page. Its subjects are **shelves**, each one JSON file in `public/practice/learn-telemetry/data/`. A shelf holds **groups**, a group holds **topics**. A topic is one record: what it is, why it matters, what it means in a wisker, what to build, the common mistake, a check question and its sources.
+
+The page reads these files as they are. Nothing about a topic is in the page code, apart from the fixed lists under "What needs a code change".
+
+## Add a topic to an existing shelf
+
+```
+npm run learn:new -- maths my-topic-id "My topic title" --group "Scoring one answer"
+```
+
+1. That adds a skeleton to `data/maths.json`, in the layout the checker expects. Every placeholder starts with `TODO`.
+2. Replace every `TODO`. Copy the tone of a topic you like (`irt` in `maths.json` has the maths, quizzes and voice).
+3. `npm run check:learn` until it prints 0 errors. It fails while any `TODO` is left.
+4. `npm run dev`, open `/practice/learn-telemetry/`, read the topic through once on a phone-sized window and a wide one.
+5. Open a pull request to `main`. CI runs the same check. Merging deploys the public site, so an owner says yes first (see `CLAUDE.md`).
+
+## Add a shelf (a new subject)
+
+```
+npm run learn:new -- law gdpr "GDPR" --new-shelf "Law and privacy" --icon "§" --group "Data protection" --blurb "One sentence about the group." --kind regulation
+```
+
+This creates `data/law.json` and adds one row to `SHELVES` in `index.html`. That row is the only code edit a new shelf needs.
+
+## What a topic holds
+
+The authoritative list is `schemas/learn-topic.schema.json`; every field has a description there. In short:
+
+| Field | What it is |
+|---|---|
+| `id` | Unique across all shelves. Lower case letters, digits, hyphens, at most 48 characters. The study connector refuses any other id. |
+| `title`, `tagline` | The name and the one line under it. |
+| `purpose` | `measure`, `test`, `protect`, `model` or `design`: what a wisker would use it for. |
+| `level` | 1 to 7: how mature the measurement is (1 a stated answer, 7 time, teams and the real world). It is not difficulty. |
+| `ratings` | Five numbers 1 to 5: ease, signal, data (5 means little data needed), payoff, evidence. The page explains each. |
+| `diagram` | Which drawing to show. `none` is fine. |
+| `sections` | `what`, `why`, `wisker`, `design`, `trap` are required, in that order; `maths` (and `maths2`) goes after `why`, `recap` and extra `what2` parts where they fit. Each section has `rungs`: `In plain words` first, then more. |
+| `terms` | Definitions for words the topic introduces. `[[term]]` in any text links to them or to `data/glossary.json`. |
+| `check` | One question, 3 or 4 options, the index of the right one, and why. |
+| `next`, `prereq` | Topic ids to read after and before. They must exist. |
+| `sources` | At least one: `id` (`s1`, `s2`), `label`, `url`. Prefer the original paper or the official text. |
+| `map` | The one-line learning map: a line per section. |
+| `spoken` | `true` turns on the timed reading animation. |
+
+### Text markup
+
+`**bold**`, `[[term]]` (a glossary link), `{{x}}` (a formula variable: shown as a symbol and said by name in the voice), `[s1]` (a sentence mark the voice uses to stay in step). An example inside a rung is `**Why?** the question`, a line break, the example, a line break, `**What it shows:** the point`.
+
+### Law and standards (`kind: regulation`)
+
+A topic about a law is different: it changes, and it differs by country. Set `"kind": "regulation"` and the checker requires:
+
+- `jurisdiction`: a list from `EU`, `UK`, `US`, `global`.
+- `as_of`: the date you last checked the facts against the sources (`YYYY-MM-DD`).
+- `review_by`: when to check again. Once this date passes, `check:learn` warns on every run.
+- `disclaimer`: for example "Education, not legal advice."
+
+The page does not show `as_of`, `review_by` or `disclaimer` yet. Until it does, also write the disclaimer and the check date into the topic's `use` note, which the page shows beside the title (see `gdpr` in `data/law.json`).
+
+Use official sources (the text of the law, the regulator's guidance). Run `npm run check:learn -- --links` before merging to see whether any source link has moved.
+
+## What needs a code change
+
+These lists are in `index.html` today, so changing one is a code change, not a content change:
+
+- A new **drawing** (`diagram` value).
+- A new **purpose**, **rating axis**, **level** or **section kind**.
+- A new kind of **quiz question** (the types are multiple choice, `slide`, `sort`, `build`, `order`, `match`).
+- A new **metric** or **event** in the telemetry. The event numbers and the per-topic counters are in `telemetry.js`, and the replay tab reads the same numbers.
+
+## Voice (optional)
+
+Without recordings a topic still reads with the timed reveal. To add recordings, follow the header of `scripts/render-learn-voice.mjs` (needs a Mac with `afconvert`). Clips are named by a hash of the spoken text and listed in `voice/manifest.json`; the checker warns about clips whose topic no longer exists.
+
+## What the check does and does not do
+
+It checks shape (the schema), links between topics, quiz answers, `[[term]]` references, that every shelf in `SHELVES` has a file, and that no `TODO` is left. It cannot tell you whether a topic is true or well written. Read it, and for anything factual open the sources.
+
+This repository is public. Topics must not contain anything private.

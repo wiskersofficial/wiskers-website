@@ -13,7 +13,9 @@
     "check:security": "node scripts/security-check.mjs",
     "security:serve": "node scripts/security-serve.mjs",
     "vendor:pdfjs": "node scripts/vendor-pdfjs.mjs",
-    "cv-test:serve": "node scripts/cv-test/serve.mjs"
+    "cv-test:serve": "node scripts/cv-test/serve.mjs",
+    "check:learn": "node scripts/learn-check.mjs",
+    "learn:new": "node scripts/learn-new.mjs"
   },
   "keywords": [],
   "author": "",
@@ -27,6 +29,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1",
+    "ajv": "^8.20.0",
     "pdfjs-dist": "^6.5.438",
     "wrangler": "4.152.0"
   },
