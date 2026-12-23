@@ -5361,7 +5361,7 @@
         },
         {
          "label": "Profiling is allowed",
-         "text": "Profiling is not banned. It is ordinary processing, so it needs a lawful basis and the usual principles. The ICO says profiling alone does not mean the extra rules apply: those sit in Article 22 and cover only a [[solely automated decision]] with serious effects."
+         "text": "Profiling is not banned. It is ordinary processing, so it needs a lawful basis and the usual principles. The ICO says profiling alone does not automatically mean the extra rules apply: in the EU they sit in Article 22, and in the UK in Articles 22A to 22D since 5 February 2026, and they cover only a [[solely automated decision]] with legal or similarly significant effects."
         },
         {
          "label": "The decision Article 22 polices",
@@ -5370,7 +5370,7 @@
         },
         {
          "label": "What counts as a decision",
-         "text": "The ICO reads 'decision' broadly: a final refusal, or an earlier step such as scoring, ranking or filtering that shapes it. A human with real authority over the individual case means the decision is not solely automated."
+         "text": "The ICO reads 'decision' broadly: a final refusal, or an earlier step such as scoring, ranking or filtering that shapes it. A decision is not solely automated only if a human actually assesses the individual case before it is applied and has the information, time and authority to change it; authority alone is not enough."
         }
        ],
        "quiz": [
@@ -5408,7 +5408,7 @@
          ],
          "right": [
           "using data to evaluate personal aspects of a person",
-          "a decision taken by automated processing with no human in it",
+          "a decision based solely on automated processing, with no meaningful human involvement in the taking of it",
           "information about a person who can be identified"
          ],
          "why": "Profiling describes the evaluation; a solely automated decision describes who decided; personal data is the input to both.",
@@ -5741,11 +5741,11 @@
         },
         {
          "label": "3 · Explain the logic, not the code",
-         "text": "Give [[meaningful information about the logic]] in your privacy notice and in answers to access requests: which factors mattered, roughly how, and what the consequence is for the person. Articles 13(2)(f), 14(2)(g) and 15(1)(h) ask for this where Article 22 applies."
+         "text": "Give [[meaningful information about the logic]] in your privacy notice and in answers to access requests: which factors mattered, roughly how, and what the consequence is for the person. Articles 13(2)(f), 14(2)(g) and 15(1)(h) ask for this for EU Article 22(1) and (4) decisions, and in the UK for significant decisions subject to the safeguards under Article 22C."
         },
         {
          "label": "4 · Build the challenge route",
-         "text": "Make a way to ask for a review, say how long it takes, and keep a record of what the reviewer decided. Where profiling rests on legitimate interests, Article 21(1) gives a [[right to object]], and you must stop unless you show compelling legitimate grounds that override the person's interests and rights."
+         "text": "Make a way to ask for a review, say how long it takes, and keep a record of what the reviewer decided. Where profiling rests on legitimate interests, Article 21(1) gives a [[right to object]], and you must stop unless you show compelling legitimate grounds that override the person's interests and rights, or the processing is for a legal claim."
         }
        ],
        "quiz": [
@@ -5821,7 +5821,7 @@
           "Neither, because no personal data is involved"
          ],
          "answer": 1,
-         "why": "The ICO says routine acceptance of automated outputs, with no realistic chance of departing, is not meaningful involvement.",
+         "why": "The ICO says meaningful human involvement is unlikely where a human routinely accepts automated outputs without critical assessment, or where practical constraints make departing from automated decisions unrealistic.",
          "a": 1.1,
          "b": -1
         },
@@ -5879,11 +5879,11 @@
       "data protection impact assessment": "A written check, done before starting processing that is likely to result in a high risk to people (such as large-scale processing of sensitive data or large-scale monitoring), of what could go wrong for people and how you will reduce it.",
       "profiling": "Using personal data by automated means to evaluate aspects of a person, in particular to analyse or predict their performance at work, economic situation, health, preferences, interests, reliability, behaviour, location or movements (Article 4(4)).",
       "solely automated decision": "A decision about a person based solely on automated processing, with no human who can change the outcome in the taking of it (EU Article 22; UK Article 22A speaks of no meaningful human involvement).",
-      "meaningful human involvement": "A human who really looks at the individual case before the decision is applied, has the authority to change it, and understands enough of the system to use their own judgement (UK Article 22A).",
-      "significant decision": "A UK GDPR term from Article 22A: a decision based solely on automated processing that produces a legal effect for the person, or a similarly significant effect.",
-      "special category data": "Personal data revealing racial or ethnic origin, political opinions, religious or philosophical beliefs or trade union membership; genetic data; biometric data used to identify someone; health; sex life or sexual orientation (Article 9(1)).",
+      "meaningful human involvement": "A human who really looks at the individual case before the decision is applied, has the authority to change it, and understands enough of the system to use their own judgement (the UK Article 22A phrase; these criteria are the ICO's guidance).",
+      "significant decision": "A UK GDPR term from Article 22A(1)(b): a decision that produces a legal effect for the person, or a similarly significant effect. It can be a significant decision whether or not it is automated.",
+      "special category data": "Personal data revealing racial or ethnic origin, political opinions, religious or philosophical beliefs or trade union membership; genetic data; biometric data used for the purpose of uniquely identifying someone; health; sex life or sexual orientation (Article 9(1)).",
       "meaningful information about the logic": "A plain explanation of the main factors and rules behind a decision, enough to understand how the outcome came about, with the significance and consequences for the person (Articles 13(2)(f), 14(2)(g), 15(1)(h)).",
-      "right to object": "A person's right under Article 21(1) to object, on grounds relating to their own situation, to processing based on public task or legitimate interests, including profiling based on those bases; you must stop unless you can show compelling legitimate grounds that override theirs."
+      "right to object": "A person's right under Article 21(1) to object, on grounds relating to their own situation, to processing based on public task or legitimate interests, including profiling based on those bases; you must stop unless you can show compelling legitimate grounds that override theirs, or the processing is for a legal claim."
      },
      "check": {
       "q": "A scoring tool rates buyers; the client's staff approve every score without looking. What is the best description under Article 22?",
@@ -6588,7 +6588,7 @@
       "becoming aware": "The point at which you have a reasonable degree of certainty that a security incident has occurred that has compromised personal data. The 72 hours runs from then, not from the incident itself.",
       "supervisory authority": "The independent public regulator that oversees data protection in a country: the Information Commission in the UK (still often called the ICO) and one or more authorities in each EU country.",
       "high risk": "The higher of the two risk thresholds: when a breach is likely to result in a high risk to people's rights and freedoms, you must tell the people affected without undue delay (Article 34).",
-      "personal data": "Any information about a person who can be identified, directly or indirectly: a name, an email address, a location, or an online identifier.",
+      "personal data": "Any information relating to an identified or identifiable person, directly or indirectly: for example a name, an email address, a location or an online identifier.",
       "controller": "The organisation that decides why and how personal data is used. It carries most of the legal duties.",
       "processor": "An organisation that handles personal data only on a controller's instructions, such as a hosting or email service."
      },
@@ -6783,7 +6783,7 @@
         },
         {
          "label": "What each row needs",
-         "text": "Article 30(1) lists: controller contact details (and any joint controller, representative or DPO); purposes; categories of people and data; recipients; third-country transfers and safeguards; erasure time limits; and a general description of security measures. A processor keeps a shorter record under Article 30(2)."
+         "text": "Article 30(1) lists: controller contact details (and any joint controller, representative or DPO); purposes; categories of people and data; categories of recipients; third-country transfers and safeguards; erasure time limits (where possible); and, where possible, a general description of security measures. A processor keeps a shorter record under Article 30(2). A processor keeps a shorter record under Article 30(2)."
         },
         {
          "label": "The under-250 exemption",
@@ -6946,7 +6946,7 @@
        "rungs": [
         {
          "label": "In plain words",
-         "text": "Article 37(1) requires a [[data protection officer]] for a public authority or body (except courts and tribunals acting judicially), or where core activities are large-scale regular and systematic monitoring, or large-scale special category or criminal conviction and offence data. The Data (Use and Access) Act 2025 kept the role, adding 'and tribunals' on 20 August 2025; Article 37(7) now names the Commission (the ICO's successor)."
+         "text": "Article 37(1) requires a [[data protection officer]] for a public authority or body (except courts in the EU, and courts and tribunals in the UK, acting judicially), or where core activities are large-scale regular and systematic monitoring, or large-scale special category or criminal conviction and offence data. The Data (Use and Access) Act 2025 kept the role, adding 'and tribunals' on 20 August 2025; Article 37(7) now names the Commission (the ICO's successor)."
         },
         {
          "label": "What 'large scale' and 'core activities' mean",
@@ -6972,7 +6972,7 @@
           "For a public authority, or when core activities require large-scale systematic monitoring or large-scale special category or criminal data"
          ],
          "answer": 2,
-         "why": "Article 37(1) sets three triggers: public authority or body (except courts and tribunals acting judicially), large-scale regular and systematic monitoring as a core activity, or large-scale special category or criminal data as a core activity.",
+         "why": "Article 37(1) sets three triggers: public authority or body (except courts acting judicially in the EU, or courts and tribunals in the UK), large-scale regular and systematic monitoring as a core activity, or large-scale special category or criminal data as a core activity.",
          "a": 1.1,
          "b": -1
         },
@@ -7333,7 +7333,7 @@
       "prior consultation": "Asking the supervisory authority for advice, before processing starts, when a DPIA shows a high risk that your measures cannot sufficiently reduce.",
       "controller": "The organisation that decides why and how personal data is used. It carries most of the legal duties.",
       "processor": "An organisation that handles personal data only on a controller's instructions, such as a hosting or email service.",
-      "personal data": "Any information about a person who can be identified, directly or indirectly: a name, an email address, a location, or an online identifier."
+      "personal data": "Any information relating to an identified or identifiable person, directly or indirectly: for example a name, an email address, a location or an online identifier."
      },
      "check": {
       "q": "A UK controller has 12 staff, turnover of £2 million and no exemption from the data protection fee. Which tier and fee apply?",
@@ -7692,7 +7692,7 @@
         },
         {
          "label": "The ICO's approach and three published outcomes",
-         "text": "Under its Data Protection Fining Guidance (section 160, Data Protection Act 2018), the ICO has regard to Article 83(1) and (2) of the UK GDPR, considers a fine as well as or instead of other corrective measures, and aims for broad consistency. It publishes reprimands, monetary penalties and enforcement notices. Three pages: Reddit, Inc. (23 February 2026), a £14,472,500.00 penalty for infringing Articles 5(1)(a), 6, 8 and 35 of the UK GDPR over children under 13 (no robust age assurance; no impact assessment before January 2025); TMAC Ltd (3 February 2026), a £100,000 penalty and an [[enforcement notice]] under PECR regulations 21 and 24 for 260,332 unsolicited direct marketing calls; Ogi Networks Limited (14 October 2026), a reprimand after a cyber-attack exposed children's information."
+         "text": "Under its Data Protection Fining Guidance (section 160, Data Protection Act 2018), the ICO has regard to Article 83(1) and (2) of the UK GDPR, considers a fine as well as or instead of other corrective measures, and aims for broad consistency. It publishes reprimands, monetary penalties and enforcement notices. Three pages: Reddit, Inc. (23 February 2026), a £14,472,500.00 penalty for infringing Articles 5(1)(a), 6, 8 and 35 of the UK GDPR (no robust age assurance, so no lawful basis for processing the data of children under 13; and no impact assessment of the risks to children before January 2025); TMAC Ltd (3 February 2026), a £100,000 penalty and an [[enforcement notice]] under PECR regulations 21 and 24 for 260,332 unsolicited direct marketing calls; Ogi Networks Limited (14 October 2026), a reprimand after a cyber-attack exposed children's information."
         }
        ],
        "quiz": [
@@ -7721,7 +7721,7 @@
           "A £100,000 penalty and an enforcement notice for breaching PECR regulations 21 and 24",
           "A reprimand after a cyber-attack exposed children's information"
          ],
-         "why": "The ICO's enforcement pages record a £14,472,500.00 monetary penalty for Reddit, Inc. (age assurance and impact assessment failures for children under 13), a £100,000 penalty and an enforcement notice for TMAC Ltd, and a reprimand for Ogi Networks Limited.",
+         "why": "The ICO's enforcement pages record a £14,472,500.00 monetary penalty for Reddit, Inc. (age assurance failures for children under 13, and a missing impact assessment of the risks to children), a £100,000 penalty and an enforcement notice for TMAC Ltd, and a reprimand for Ogi Networks Limited.",
          "a": 1.3,
          "b": 1
         },
@@ -7868,7 +7868,7 @@
         },
         {
          "label": "Two roles, two levels of exposure",
-         "text": "For a client's buyer data Wiskers is usually a processor acting on the client's written instructions; for its own website and marketing it is the controller. Under Article 82(2) a processor is liable only if it breaks a processor-specific duty or acts outside or contrary to lawful instructions. The contract must still make it help with rights requests and report breaches without undue delay (Articles 28(3), 33(2))."
+         "text": "For a client's buyer data Wiskers is usually a processor acting on the client's written instructions; for its own website and marketing it is the controller. Under Article 82(2) a processor is liable only if it breaks a processor-specific duty or acts outside or contrary to lawful instructions. The contract must also make it help with rights requests (Article 28(3)(e)), and as a processor it must report breaches to the client without undue delay (Article 33(2))."
         },
         {
          "label": "Wiskers' own marketing",
@@ -8120,7 +8120,7 @@
       "reprimand": "A formal criticism issued under Article 58(2)(b) where processing operations have infringed the rules. It is not a fine, but the ICO publishes reprimands alongside its other enforcement action.",
       "enforcement notice": "A legal notice from the UK regulator ordering an organisation to take specified steps, or to stop, within a period. Some corrective powers in UK law can only be exercised by giving an enforcement notice under section 149 of the Data Protection Act 2018.",
       "warning": "A corrective measure under Article 58(2)(a), issued where intended processing operations are likely to infringe the rules. It is not a fine.",
-      "supervisory authority": "The independent public body in each country that monitors and enforces the data protection rules. In the UK it is the Information Commissioner, known as the ICO.",
+      "supervisory authority": "The independent public body in each country that monitors and enforces the data protection rules. In the UK it is the Information Commission (the Information Commission's Office, still known as the ICO), which took over from the Information Commissioner on 30 September 2026.",
       "compensation": "Money a person can claim under Article 82 for material or non-material damage caused by an infringement. It is separate from any fine, and the claim is brought against the controller or processor.",
       "undertaking": "A business, or group of businesses, whose total annual worldwide turnover is used to work out the turnover-based ceiling for a fine.",
       "data protection fee": "A fee that controllers who are not exempt must pay to the UK regulator. The ICO's penalties page says the maximum penalty for not paying it, or paying the wrong amount, is a £4,350 fine.",
@@ -8131,11 +8131,11 @@
       "q": "A UK company with a £2 million annual turnover sends marketing emails in breach of PECR. Which statement best describes how a fine would be set?",
       "options": [
        "At a fixed percentage of turnover set in the legislation",
-       "The regulator weighs the Article 83(2) factors, and the maximum is the higher of £17,500,000 or 4% of worldwide annual turnover",
+       "The regulator weighs the listed factors (section 155(3) of the Data Protection Act 2018 for PECR, mirroring Article 83(2)), and the maximum is the higher of £17,500,000 or 4% of worldwide annual turnover",
        "At £8,700,000, the standard maximum, because the company is small"
       ],
       "answer": 1,
-      "why": "PECR marketing rules sit in the higher maximum band via Schedule 1, so section 157(5) sets the ceiling at £17,500,000 or 4% of worldwide annual turnover, whichever is higher. The amount itself comes from the Article 83(1) principle and the Article 83(2) factors, which the ICO's fining guidance applies case by case."
+      "why": "PECR marketing rules sit in the higher maximum band via Schedule 1, so section 157(5) sets the ceiling at £17,500,000 or 4% of worldwide annual turnover, whichever is higher. The amount itself comes from the listed factors, applied case by case within the higher maximum, in line with the ICO's fining guidance."
      },
      "next": [
       "lawful-measurement-design"
@@ -9065,12 +9065,12 @@
         },
         {
          "label": "Statistical purposes",
-         "text": "Paragraph 5 requires an information society service; sole purpose collecting statistics on how the service or website is used to improve it; no sharing except to help improvements; clear and comprehensive information; and a free, simple means of objecting the visitor does not use. The ICO says that means aggregate use statistics, not who: no identifying or tracking people, no ads, and no automatically emitted information (paragraph 5(2)).",
+         "text": "Paragraph 5 requires an information society service; sole purpose collecting statistics on how the service or website is used to improve it; no sharing except to help improvements; clear and comprehensive information; and the visitor is given a free, simple means of objecting and does not object. The ICO says that means aggregate use statistics, not who: no identifying or tracking people, no ads, and no automatically emitted information (paragraph 5(2)).",
          "example": "**Why?** We split visitors between two landing-page headlines and store a variant code.\nThe ICO lists A/B testing using aggregate statistics; keeping individual records longer falls outside.\n**What it shows:** Testing fits only as aggregate improvement work, then delete the individual data."
         },
         {
          "label": "Appearance and emergency assistance",
-         "text": "Paragraph 6 covers storage or access whose sole purpose is adapting how the website appears or functions to the visitor's preferences, or otherwise enhancing appearance or functionality, with clear and comprehensive information and a [[simple means of objecting]]: the [[appearance exception]]. The ICO says language, dark mode and screen size fit, not interest-based content or ads. Paragraph 7 requires a communication from the device asking for or indicating emergency help, solely to find the person's geographical position.",
+         "text": "Paragraph 6 covers storage or access whose sole purpose is adapting how the website appears or functions to the visitor's preferences, or otherwise enhancing appearance or functionality, with clear and comprehensive information and a [[simple means of objecting]]: the [[appearance exception]]. The ICO says language, dark mode and screen size fit, not interest-based content or ads. Paragraph 7 requires a communication from the device asking for or indicating emergency help, solely to find the person's geographical position with a view to providing emergency assistance.",
          "example": "**Why?** Our article stores a random ID in localStorage to remember a reader's place. Is it exempt?\nIf restoring reading position is the sole purpose, the appearance exception may fit. Add analytics or ads and it is lost.\n**What it shows:** 'Sole purpose' is strict; one extra use needs consent."
         }
        ],
@@ -9570,13 +9570,13 @@
       "storage and access technologies": "Anything that stores information on, or reads information from, a visitor's device: cookies, tracking pixels, local storage, device fingerprinting, scripts, tags and SDKs. PECR's rules apply to any technology that does this.",
       "strictly necessary": "The exception for storage or access that is essential to provide a service the visitor has asked for. The ICO says judge it from the visitor's point of view, not the business's.",
       "statistical purposes exception": "The UK exception for storage or access whose sole purpose is collecting statistics about how a service is used, to improve it. It also needs clear information and a free, simple way to object.",
-      "appearance exception": "The UK exception for storage or access whose sole purpose is adapting how a website appears or works to the visitor's preferences. It also needs clear information and a free, simple way to object.",
+      "appearance exception": "The UK exception for an information society service provided by a website, where the sole purpose is adapting how the website appears or works to the visitor's preferences or otherwise enhancing its appearance or functionality. It also needs clear information and a free, simple way to object; if the visitor objects, the storage must stop.",
       "simple means of objecting": "A free, easy way for a visitor to say no to storage or access under the statistical purposes or appearance exception. The ICO suggests a toggle that can be switched off at any time; if someone objects, the storage must stop.",
       "local storage": "A way for a website to keep information in the visitor's browser, also called web storage. It includes localStorage and sessionStorage, and the data is not sent to a server unless the site does that itself.",
       "information society service": "A service provided over the internet, such as a website or app. The strictly necessary, statistical purposes and appearance exceptions apply only to these.",
-      "soft opt-in": "The PECR exception to email consent for sole traders and some partnerships: contact details were collected in a sale or its negotiation, only similar products are marketed, and a clear chance to refuse was given when details were collected and in every message.",
+      "soft opt-in": "The PECR exception to email consent for individual subscribers (in B2B, sole traders and some partnerships): contact details were collected in a sale or its negotiation, only similar products and services are marketed, and a clear chance to refuse was given when details were collected and in every message.",
       "PECR": "The UK's Privacy and Electronic Communications Regulations. They cover storing or reading information on a person's device, and electronic marketing.",
-      "consent": "A person's free, specific, informed and clear action saying yes to a use of their data. It can be withdrawn at any time."
+      "consent": "A person's freely given, specific, informed and unambiguous indication, by a statement or clear affirmative action, that they agree to a use of their data. It can be withdrawn at any time."
      },
      "check": {
       "q": "A UK startup wants to count which page sections buyers open, using a script that stores an ID in localStorage and sends daily aggregate counts to its own server. It offers an objection toggle. What is the most accurate first question?",
@@ -9625,7 +9625,7 @@
       {
        "id": "s6",
        "label": "Directive 2002/58/EC (ePrivacy Directive), Article 5(3) as amended, consolidated text on EUR-Lex",
-       "url": "https://eur-lex.europa.eu/eli/dir/2002/58/2024-10-18/eng"
+       "url": "https://eur-lex.europa.eu/eli/dir/2002/58/2009-12-19/eng"
       },
       {
        "id": "s7",
@@ -9636,6 +9636,11 @@
        "id": "s8",
        "label": "ICO: Statement on the commencement of the Data (Use and Access) Act (DUAA)",
        "url": "https://ico.org.uk/about-the-ico/media-centre/news-and-blogs/2026/02/statement-on-the-commencement-of-the-data-use-and-access-act-duaa/"
+      },
+      {
+       "id": "s9",
+       "label": "Privacy and Electronic Communications (EC Directive) Regulations 2003, Schedule A1 (exceptions to the storage and access rule)",
+       "url": "https://www.legislation.gov.uk/uksi/2003/2426/schedule/A1"
       }
      ],
      "spoken": false,
@@ -9716,11 +9721,11 @@
         },
         {
          "label": "Why one Act, many dates",
-         "text": "Commencement regulations switch provisions on. The DUAA's main stage, 5 February 2026, brought [[recognised legitimate interests]] (section 70), the access clock (section 76), the [[automated decision-making]] rules (Articles 22A to 22D, section 80), PECR storage exceptions (section 112) and PECR enforcement (section 115). The complaints duty (section 103, inserting section 164A of the Data Protection Act 2018) began on 19 June 2026. A new erasure ground (Article 17(1)(g)) started on 31 March 2026."
+         "text": "Commencement regulations switch provisions on. The DUAA's main stage, 5 February 2026, brought [[recognised legitimate interests]] (section 70), the access clock (section 76), the [[automated decision-making]] rules (Articles 22A to 22D, section 80), PECR storage exceptions (section 112) and PECR enforcement (section 115). The complaints duty (section 103, inserting section 164A of the Data Protection Act 2018) began on 19 June 2026. A new erasure ground (Article 17(1)(g)), inserted by the Victims and Prisoners Act 2024, started on 31 March 2026 in England and Wales; the Data (Use and Access) Act extended it to Scotland and Northern Ireland."
         },
         {
          "label": "The regulator's new name",
-         "text": "On 30 September 2026 the [[Information Commission]] succeeded the Information Commissioner's Office (ICO). The Commencement No. 9 Regulations abolished the office of Information Commissioner and transferred its functions to the new body. Its powers continue, but decisions are now made by a body corporate. The ICO's website still uses the old name.",
+         "text": "On 30 September 2026 the [[Information Commission]] succeeded the Information Commissioner's Office (ICO). The Commencement No. 9 Regulations abolished the office of Information Commissioner and transferred its functions to the new body. Its powers continue, but decisions are now made by a body corporate. The regulator still calls itself the ICO, now short for the Information Commission's Office; its website uses the ICO name, not the old full name.",
          "example": "**Why?** A 2024 privacy notice says 'We are regulated by the Information Commissioner's Office (ICO)'.\nFrom 30 September 2026 the regulator is the Information Commission. The notice names the right body under its old name; update it at the next review.\n**What it shows:** The name changed, not the rulebook."
         }
        ],
@@ -9798,7 +9803,7 @@
         {
          "label": "5 February 2026: the main stage",
          "text": "The Commencement No. 6 Regulations 2026 (SI 2026/82) brought most data protection and PECR changes into effect on 5 February 2026: new [[recognised legitimate interests]] (section 70), access time limits (section 76), the automated decision rules in Articles 22A to 22D (section 80), PECR storage exceptions (section 112) and PECR enforcement (section 115).",
-         "example": "**Why?** Before 5 February 2026 a site's cookie only counted page views. Can the team drop consent from 5 February 2026?\nOnly if its sole purpose is statistics about how the service is used, with clear information and a simple, free way to object. If it profiles visitors, it does not fit.\n**What it shows:** The date changes the rule, not the need to fit the exception."
+         "example": "**Why?** Before 5 February 2026 a site's cookie only counted page views. Can the team drop consent from 5 February 2026?\nOnly if the site provides an information society service, the sole purpose is statistics about use with a view to making improvements to the service, the data is not shared except to help make improvements, and it gives clear and comprehensive information and a simple, free way to object. If it profiles visitors, it does not fit.\n**What it shows:** The date changes the rule, not the need to fit the exception."
         },
         {
          "label": "19 June 2026: the complaints duty",
@@ -9807,7 +9812,7 @@
         },
         {
          "label": "Other dates to know",
-         "text": "Other dates: the first stage (SI 2025/904) ran on 20 August 2025; section 78 (Article 15(1A), reasonable and proportionate searches) is treated as in force from 1 January 2024; the Article 17(1)(g) erasure ground started on 31 March 2026 (SI 2026/317); and SI 2026/1015 brought in the Information Commission on 30 September 2026."
+         "text": "Other dates: the first stage (SI 2025/904) ran on 20 August 2025; section 78 (Article 15(1A), reasonable and proportionate searches) is treated as in force from 1 January 2024; the Article 17(1)(g) erasure ground (Victims and Prisoners Act 2024 s31, extended by the DUAA) started on 31 March 2026 (SI 2026/317); and SI 2026/1015 brought in the Information Commission on 30 September 2026."
         }
        ],
        "quiz": [
@@ -9889,8 +9894,8 @@
         },
         {
          "label": "Purpose limitation: Article 6(4) became Article 8A",
-         "text": "Since 5 February 2026 the UK GDPR no longer has Article 6(4). A new Article 8A, inserted by section 71 of the Data (Use and Access) Act 2025, now sets out how to decide whether a new use of data is compatible with the reason you collected it. You must weigh the link between the two purposes, the context, the nature of the data, the possible consequences for people and the safeguards in place. Article 8A also lists cases that count as compatible, including the person's consent to the new purpose, statistical purposes under safeguards, and the conditions in a new Annex 2. The EU GDPR still has Article 6(4).",
-         "example": "**Why?** You collected buyer details to book a demo. Later you want to use them to train a model that suggests which ad card to show. Which test applies in the UK?\nArticle 8A. You weigh the link between the purposes, what buyers would expect, the nature of the data, the effect on them and the safeguards, unless an automatic case such as their consent to the new purpose applies.\n**What it shows:** The compatibility test still exists in the UK. It moved to a new Article, and some cases are now listed as compatible."
+         "text": "Since 5 February 2026 the UK GDPR no longer has Article 6(4). A new Article 8A, inserted by section 71 of the Data (Use and Access) Act 2025, now sets out how to decide whether a new use of data is compatible with the reason you collected it. You must weigh the link between the two purposes, the context, the nature of the processing (including whether it involves special category or criminal-offence data), the possible consequences for people and the safeguards in place. Article 8A also lists cases that count as compatible, including the person's consent to the new purpose, statistical purposes under safeguards, and the conditions in a new Annex 2. The EU GDPR still has Article 6(4).",
+         "example": "**Why?** You collected buyer details to book a demo. Later you want to use them to train a model that suggests which ad card to show. Which test applies in the UK?\nArticle 8A. You weigh the link between the purposes, what buyers would expect, the nature of the processing, the effect on them and the safeguards, unless an automatic case such as their consent to the new purpose applies.\n**What it shows:** The compatibility test still exists in the UK. It moved to a new Article, and some cases are now listed as compatible."
         },
         {
          "label": "Access requests and complaints",
@@ -9952,12 +9957,12 @@
           ],
           [
            "The core principles in Article 5",
-           1
+           0
           ]
          ],
          "a": 1.2,
          "b": 1.2,
-         "why": "The DUAA replaced Article 22 with Articles 22A to 22D and set new access time limits in Article 12A. The ICO's summary of changes lists no change to the Article 5 principles or the Article 33 breach reporting duty."
+         "why": "The DUAA replaced Article 22 with Articles 22A to 22D and set new access time limits in Article 12A. The ICO's summary of changes lists no change to the Article 33 breach reporting duty. The Article 5 principles were amended: the purpose-limitation rule changed."
         }
        ]
       },
@@ -9969,7 +9974,7 @@
        "rungs": [
         {
          "label": "In plain words",
-         "text": "Most of the old rulebook stays: the UK GDPR's principles (Article 5), the rights in Chapter III (except where changed), the lawful-basis rule, the security duty (Article 32) and the 72-hour breach reporting duty (Article 33). The ICO says the DUAA amends, but does not replace, the UK GDPR, the DPA 2018 and PECR, and that most changes offer an opportunity to do things differently rather than requiring specific changes. The main new requirement is the complaints process and the regulator's new name."
+         "text": "Most of the old rulebook stays: the rights in Chapter III (except where changed), the lawful-basis rule, the security duty (Article 32) and the 72-hour breach reporting duty (Article 33). The Article 5 principles stay too, except the amended purpose-limitation rules. The ICO says the DUAA amends, but does not replace, the UK GDPR, the DPA 2018 and PECR, and that most changes offer an opportunity to do things differently rather than requiring specific changes. The main new requirement is the complaints process and the regulator's new name."
         },
         {
          "label": "PECR storage rules and fines",
@@ -9977,7 +9982,7 @@
         },
         {
          "label": "EU adequacy to 27 December 2031",
-         "text": "On 19 December 2025 the European Commission renewed its adequacy decisions for the UK under the EU GDPR and the Law Enforcement Directive. Implementing Decision (EU) 2025/2574 amends the 2021 decision so that it expires on 27 December 2031 unless extended. Adequacy lets personal data flow from the EEA to the UK without additional safeguards or derogations, which matters to UK firms receiving EEA data.",
+         "text": "On 19 December 2025 the European Commission renewed its adequacy decisions for the UK under the EU GDPR and the Law Enforcement Directive. Implementing Decision (EU) 2025/2574 amends the 2021 EU GDPR adequacy decision so that it expires on 27 December 2031 unless extended; a separate decision covers law enforcement. Adequacy lets personal data flow from the EEA to the UK without additional safeguards or derogations, which matters to UK firms receiving EEA data.",
          "example": "**Why?** A UK company's German parent sends HR data to the UK for shared payroll. Does it need new transfer paperwork?\nNo. The EU's adequacy decision was renewed on 19 December 2025 and runs to 27 December 2031, so EEA organisations can send data to the UK without extra safeguards. The UK company still needs a lawful basis.\n**What it shows:** Adequacy simplifies EEA-to-UK flows; domestic duties remain."
         }
        ],
@@ -9998,7 +10003,7 @@
          "type": "match",
          "q": "Match each rule to its status at the end of 2026.",
          "left": [
-          "Principles in Article 5",
+          "The 72-hour breach reporting duty in Article 33",
           "Access clock in Article 12A",
           "Complaints duty in section 164A DPA 2018",
           "EU adequacy decision for the UK"
@@ -10011,7 +10016,7 @@
          ],
          "a": 1.3,
          "b": 0,
-         "why": "The principles stayed; Article 12A started on 5 February 2026; section 164A started on 19 June 2026; the adequacy decision was renewed on 19 December 2025 to 27 December 2031."
+         "why": "The 72-hour breach duty stayed; Article 12A started on 5 February 2026; section 164A started on 19 June 2026; the adequacy decision was renewed on 19 December 2025 to 27 December 2031."
         },
         {
          "q": "Since 5 February 2026, what is the highest penalty the regulator can impose for breaking PECR regulation 6 (storing or accessing information on a device)?",
@@ -10039,8 +10044,8 @@
         },
         {
          "label": "What the changes could let a wisker do",
-         "text": "The statistical-purpose exception in Schedule A1 may let a wisker set a simple cookie to count page views if that is its sole purpose and it gives clear information and a simple, free way to object. Recognised legitimate interests is unlikely to cover analytics; it is fixed to the Annex 1 purposes. If a wisker makes a significant decision about a learner solely by automated means, Articles 22A to 22D apply and that basis cannot be used.",
-         "example": "**Why?** A study page wants one cookie to count how many visitors finish a lesson, and offers an 'opt out of measurement' link.\nThat may fit the statistical-purpose exception: the cookie is only for statistics about use of the service, with a simple means of objecting. If it profiles people or feeds ads, it does not fit.\n**What it shows:** The exception is narrow; keep purpose and data separate."
+         "text": "The statistical-purpose exception in Schedule A1 may let a wisker set a simple cookie to count page views, if the site provides an information society service, the sole purpose is statistics about use with a view to making improvements to the service, the data is not shared except to help make improvements, and it gives clear and comprehensive information and a simple, free way to object. Recognised legitimate interests is unlikely to cover analytics; it is fixed to the Annex 1 purposes. If a wisker makes a significant decision about a learner solely by automated means, Articles 22A to 22D apply and that basis cannot be used.",
+         "example": "**Why?** A study page wants one cookie to count how many visitors finish a lesson, and offers an 'opt out of measurement' link.\nThat may fit the statistical-purpose exception: the cookie is only for statistics about use, collected with a view to improving the service, not shared except to help improve it, with clear information and a simple means of objecting. If it profiles people or feeds ads, it does not fit.\n**What it shows:** The exception is narrow; keep purpose and data separate."
         },
         {
          "label": "The clock and the complaints route",
@@ -10058,7 +10063,7 @@
          "answer": 0,
          "a": 1.2,
          "b": -1.2,
-         "why": "The statistical purposes exception covers storage or access only to collect information for statistics about how the service is used, and it requires a simple, free means of objecting."
+         "why": "The statistical purposes exception covers storage or access only to collect information for statistics about how the service is used, with a view to making improvements to it. It requires that the data is not shared except to help make improvements, and that there is clear information and a simple, free means of objecting."
         },
         {
          "type": "match",
@@ -10113,7 +10118,7 @@
         },
         {
          "label": "4 · Check cookies and the regulator's name",
-         "text": "Audit every script that stores or reads information on a device. Keep consent where no Schedule A1 exception applies; for statistical purposes, ensure that is the sole purpose and there is clear information and a simple, free way to object. Put the Information Commission's name and review date on your privacy notice."
+         "text": "Audit every script that stores or reads information on a device. Keep consent where no Schedule A1 exception applies; for statistical purposes, ensure that is the sole purpose, that it is with a view to making improvements to the service, that the data is not shared except to enable improvements, and that there is clear information and a simple, free way to object. Put the Information Commission's name and review date on your privacy notice."
         }
        ],
        "quiz": [
@@ -10258,9 +10263,9 @@
       "recognised legitimate interests": "A lawful basis under Article 6(1)(ea) for five purposes listed in Annex 1, such as safeguarding vulnerable people or preventing crime. It needs a necessity test but no balancing test.",
       "automated decision-making": "A decision about a person that is based solely on automated processing, with no meaningful human involvement, and has a legal or similarly significant effect.",
       "subject access request": "A request from a person under Article 15 to be told what personal data a controller holds about them and to get a copy.",
-      "personal data": "Any information about a person who can be identified, directly or indirectly: a name, an email address, a location, or an online identifier.",
+      "personal data": "Any information relating to an identified or identifiable person, directly or indirectly: for example a name, an email address, a location or an online identifier.",
       "controller": "The organisation that decides why and how personal data is used. It carries most of the legal duties.",
-      "legitimate interests": "A lawful basis for using data when you have a real interest, the use is needed for it, and it does not override the person's rights. It needs a written balance.",
+      "legitimate interests": "A lawful basis for using data when you have a real interest, the use is needed for it, and it does not override the person's rights. You should record the balance so you can show it; the UK GDPR does not require a specific written document.",
       "PECR": "The UK's Privacy and Electronic Communications Regulations. They cover storing or reading information on a person's device, and electronic marketing."
      },
      "check": {
@@ -10271,7 +10276,7 @@
        "The cookie is exempt because the DUAA repealed PECR, but the form is optional."
       ],
       "answer": 0,
-      "why": "From 5 February 2026 the revised PECR storage rules in Schedule A1 include a statistical-purposes exception; it requires the sole purpose to be statistics about use of the service and a simple, free means of objecting. From 19 June 2026 section 164A requires controllers to facilitate complaints, acknowledge within 30 days and respond without undue delay. The DUAA amended PECR; it did not repeal it."
+      "why": "From 5 February 2026 the revised PECR storage rules in Schedule A1 include a statistical-purposes exception; it requires the sole purpose to be statistics about use of the service with a view to improving it, no sharing except to enable improvements, clear information and a simple, free means of objecting. From 19 June 2026 section 164A requires controllers to facilitate complaints, acknowledge within 30 days and respond without undue delay. The DUAA amended PECR; it did not repeal it."
      },
      "quizzes": [
       {
@@ -10505,7 +10510,7 @@
         },
         {
          "label": "Q4-5 · Notice and device (Articles 12-13; PECR; ePrivacy Art 5(3))",
-         "text": "Tell buyers at collection who is responsible, why, the basis, recipients, transfers, keep-time and rights, in plain words (Articles 12-13). Storing or reading anything on their device needs [[consent]] unless a PECR exception fits. The ICO lists five; statistical purposes covers only aggregate data used to improve your own service, not online advertising or logs of individual visitors. Strictly necessary is judged from the user's side; ePrivacy Article 5(3) needs clear information and a right to refuse."
+         "text": "Tell buyers at collection who is responsible, why, the basis, recipients, transfers, keep-time and rights, in plain words (Articles 12-13). Storing or reading anything on their device needs [[consent]] unless a PECR exception fits. The ICO lists five; statistical purposes covers only aggregate data used to improve your own service, not online advertising or logs of individual visitors. Strictly necessary is judged from the user's side; ePrivacy Article 5(3) needs the user's consent, after clear and comprehensive information."
         },
         {
          "label": "Q6 · Processors and countries (Articles 28(3), 44-46)",
@@ -10581,11 +10586,11 @@
         },
         {
          "label": "Q7-8 · Keep-time and deletion (Articles 5(1)(e), 12(3), 17, 11(2))",
-         "text": "Give each record a keep-for period and put it in the notice (Article 13(2)(a)); make backups follow the same clock. Build a lookup from what a buyer can give you (email, account or the code on screen). Reply to access and erasure requests within one month, extendable by two further months for complex requests (Article 12(3)); if you cannot identify someone from what you hold, Articles 15-20 do not apply unless they add information (Article 11(2))."
+         "text": "Give each record a keep-for period and put it in the notice (Article 13(2)(a)); make backups follow the same clock. Build a lookup from what a buyer can give you (email, account or the code on screen). Reply to access and erasure requests within one month, extendable by two further months for complex requests (Article 12(3); in the UK, Article 12A); if you cannot identify someone from what you hold, Articles 15-20 do not apply unless they add information (Article 11(2))."
         },
         {
          "label": "Q9 · DPIA (Article 35)",
-         "text": "A DPIA is required before processing likely to result in high risk. Article 35(3) names systematic and extensive evaluation including profiling used for significant decisions, large-scale special category data, and large-scale monitoring of public areas. The ICO says it is also good practice for any major project.",
+         "text": "A DPIA is required before processing likely to result in high risk. Article 35(3) names systematic and extensive evaluation including profiling used for significant decisions, large-scale special category or criminal offence data, and systematic monitoring of publicly accessible areas on a large scale. The ICO says it is also good practice for any major project.",
          "example": "**Why?** Later the team adds cards that adapt to a buyer's clicks and a score that decides who gets a trial.\nChoosing content from clicks is profiling (Article 4(4)); systematic evaluation feeding a significant decision is an Article 35(3)(a) trigger.\n**What it shows:** New features need a new audit and DPIA screen."
         }
        ],
@@ -10611,7 +10616,7 @@
           "Search every system, the processor and the backups",
           "Erase from live systems, processors and backups, and reply within one month"
          ],
-         "why": "Article 12(3) sets the one-month clock; Article 11(2) allows you to need extra information to identify someone; Article 17 covers erasure.",
+         "why": "Article 12(3) (in the UK, Article 12A) sets the one-month clock; Article 12(6) lets you ask for only the information needed to confirm identity if you have reasonable doubts; Article 11(2) means Articles 15 to 20 do not apply to data you cannot link to someone unless they provide additional identifying information; Article 17 covers erasure.",
          "b": 0.3,
          "a": 1.2
         },
@@ -10637,7 +10642,7 @@
        "rungs": [
         {
          "label": "In plain words",
-         "text": "A personal data breach is a security incident leading to personal data being lost, destroyed, altered, disclosed or accessed without permission (Article 4(12)). Article 33 requires telling the regulator without undue delay and, where feasible, within 72 hours of becoming aware; Article 34 requires telling people if risk is high; processors must tell controllers without undue delay (Article 33(2))."
+         "text": "A personal data breach is a security incident leading to personal data being lost, destroyed, altered, disclosed or accessed without permission (Article 4(12)). Article 33 requires telling the regulator without undue delay and, where feasible, within 72 hours of becoming aware; Article 34 requires telling people without undue delay if the breach is likely to result in a high risk; processors must tell controllers without undue delay (Article 33(2))."
         },
         {
          "label": "Q10 · Breach plan (Articles 33-34)",
@@ -10708,7 +10713,7 @@
         },
         {
          "label": "The UK in 2026: two rulebooks (Article 3(2)(b))",
-         "text": "The Data (Use and Access) Act 2025 changed the UK GDPR and PECR; most provisions started on 5 February 2026. The EU GDPR still covers monitoring the behaviour of people in the EU (Article 3(2)(b)), so a wisker shown in both places answers to two versions.",
+         "text": "The Data (Use and Access) Act 2025 changed the UK GDPR and PECR; the majority of the data protection and privacy provisions in Part 5 started on 5 February 2026. The EU GDPR still covers monitoring the behaviour of people in the EU (Article 3(2)(b)), so a wisker shown in both places answers to two versions.",
          "example": "**Why?** A UK wisker is shown to buyers in Manchester and Munich.\nThe UK GDPR covers the UK buyers; the EU GDPR can cover the Munich buyers because the wisker monitors their behaviour in the EU (Article 3(2)(b)).\n**What it shows:** One campaign can need two sets of answers."
         }
        ],
@@ -10795,7 +10800,7 @@
         },
         {
          "label": "Q8-10 · Deletion, DPIA, breach, before and after",
-         "text": "Show a short [[deletion handle]] on the end screen; search every system including the processor and backups, and reply within one month (Article 12(3)). Screen for a DPIA: simple card counts usually fall outside Article 35(3); adaptive content or lead scoring may bring it in. Name the 72-hour caller and keep a breach log. Before: device ID, per-buyer rows, 12 months, policy link, US host, no delete route, no DPIA screen. After: no ID; counts, 30 days, three-line notice, UK/EU region, tested handle, DPIA screen, named owner and log.",
+         "text": "Show a short [[deletion handle]] on the end screen; search every system including the processor and backups, and reply within one month (Article 12(3); in the UK, Article 12A). Screen for a DPIA: simple card counts usually fall outside Article 35(3); adaptive content or lead scoring may bring it in. Name the 72-hour caller and keep a breach log. Before: device ID, per-buyer rows, 12 months, policy link, US host, no delete route, no DPIA screen. After: no ID; counts, 30 days, three-line notice, UK/EU region, tested handle, DPIA screen, named owner and log.",
          "example": "**Why?** A buyer emails the code from the ad's end screen and asks to be deleted.\nLook up the visit from that code, delete the live row, tell the processor and put backups beyond use; reply within one month.\n**What it shows:** A deletion handle turns a rights request into a lookup."
         }
        ],
@@ -11038,13 +11043,13 @@
      "terms": {
       "audit": "A short, written check of a design or campaign against a fixed list of questions, with a date and an owner for each answer.",
       "privacy notice": "A short statement shown when data is collected that says what is collected, why, who receives it, how long it is kept and what rights the person has.",
-      "personal data": "Any information about a person who can be identified, directly or indirectly: a name, an email address, a location, or an online identifier.",
+      "personal data": "Any information relating to an identified or identifiable person, directly or indirectly: for example a name, an email address, a location or an online identifier.",
       "online identifier": "A code tied to a device, browser or app, such as an IP address or a cookie ID, that can single a person out or be linked to them.",
       "controller": "The organisation that decides why and how personal data is used. It carries most of the legal duties.",
       "processor": "An organisation that handles personal data only on a controller's instructions, such as a hosting or email service.",
-      "consent": "A person's free, specific, informed and clear action saying yes to a use of their data. It can be withdrawn at any time.",
+      "consent": "A person's freely given, specific, informed and unambiguous indication, by a statement or clear affirmative action, that they agree to a use of their data. It can be withdrawn at any time.",
       "PECR": "The UK's Privacy and Electronic Communications Regulations. They cover storing or reading information on a person's device, and electronic marketing.",
-      "data protection impact assessment": "A written check, done before starting risky or large-scale processing, of what could go wrong for people and how you will reduce it.",
+      "data protection impact assessment": "A written check, done before starting processing that is likely to result in a high risk to people (such as large-scale processing of sensitive data or large-scale monitoring), of what could go wrong for people and how you will reduce it.",
       "deletion handle": "A short code shown to a person that lets them point to their record and ask for it to be deleted."
      },
      "check": {
