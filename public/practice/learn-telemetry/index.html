@@ -332,7 +332,7 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
 .lv-ex b.t { display: inline-block; margin-right: 7px; font: 700 10.5px/1 var(--body); letter-spacing: .07em; text-transform: uppercase; opacity: .6; }
 .sbody p.sintro { margin: 0 0 14px; max-width: 60ch; font-weight: 600; font-size: 15.5px; line-height: 1.5; }
 i.var { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700; font-size: 1.1em; padding-right: .06em; }
-.card > h3 { margin: 0; } .cardh { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; cursor: pointer; } .card:not(.open) > .cbody { display: none; } .card > .cbody { margin-top: 10px; }
+.card > h3 { margin: 0; } .card > h3 > .cardh.cardh { padding: 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; justify-content: space-between; } .cardh { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; cursor: pointer; } .card:not(.open) > .cbody { display: none; } .card > .cbody { margin-top: 10px; }
 .mh > .chev { flex: none; display: block; width: 7px; height: 7px; padding: 0; border: solid currentColor; border-width: 1.5px 1.5px 0 0; box-sizing: border-box; transform: rotate(45deg); transition: transform .2s; } .card.open .cardh > .chev { transform: rotate(135deg); }
 .sbody .card { margin-top: 10px; max-width: 420px; color: var(--ink); }
 .qz { max-width: 64ch; }
@@ -387,6 +387,12 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
 .s5 { display: inline-grid; grid-auto-flow: column; touch-action: manipulation; gap: 2px; padding: 3px; border-radius: 10px; background: var(--sheet); box-shadow: inset 0 0 0 1px var(--sheet-edge); }
 .s5 button { width: 24px; height: 24px; border: 0; border-radius: 7px; background: none; color: var(--muted); font: 600 12px/1 var(--body); cursor: pointer; transition: background-color 200ms ease, color 200ms ease, transform 140ms cubic-bezier(.23,1,.32,1); }
 .s5 button:active { transform: scale(.94); } .s5 button[aria-pressed="true"] { background: var(--hi); color: var(--on-hi); }
+.s5 button.fire, .s5 button.fire[aria-pressed="true"] { position: relative; background: linear-gradient(to top, #ef767a, var(--hi) 75%); color: #091540; font-weight: 800; box-shadow: 0 0 9px 2px rgba(239,118,122,.75), 0 0 20px 5px rgba(59,147,191,.38); animation: ember 900ms ease-in-out infinite alternate; }
+.fire b { position: relative; } .fire .flame { position: absolute; left: -3px; bottom: 82%; width: 30px; height: 24px; pointer-events: none; transform-origin: 50% 100%; animation: flicker 520ms ease-in-out infinite alternate; }
+.fire .f1 { fill: var(--hi); } .fire .f2 { fill: var(--lo); }
+@keyframes flicker { from { transform: scale(1, .86) skewX(-4deg); opacity: .88; } to { transform: scale(.94, 1.1) skewX(5deg); opacity: 1; } }
+@keyframes ember { to { box-shadow: 0 0 13px 3px rgba(239,118,122,.9), 0 0 28px 8px rgba(59,147,191,.45); } }
+@media (prefers-reduced-motion: reduce) { .s5 button.fire, .fire .flame { animation: none; } }
 @media (hover: hover) and (pointer: fine) { .s5 button:not([aria-pressed="true"]):hover { color: var(--ink); } }
 
 .spk .ref { opacity: 0; transition: opacity .18s; } .spk .ref.on { opacity: 1; } .spk .ref.seen { transition: none; }
@@ -431,7 +437,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     <div class="navfoot">
       <button type="button" class="toggle" id="pausebtn" disabled><span class="pl">Pause</span><span class="pz" aria-hidden="true"></span></button>
       <button type="button" class="toggle" id="voicetoggle" role="switch" aria-checked="true">Voice<span class="sw"></span></button><div class="vnote" id="voicenote"></div>
-      <div class="speed" id="speed" role="group" aria-label="Reading speed"><span>Reading speed</span><div class="s5"><button type="button" data-s="1">1</button><button type="button" data-s="2">2</button><button type="button" data-s="3">3</button><button type="button" data-s="4">4</button><button type="button" data-s="5" title="Double-click for level 6">5</button><button type="button" data-s="6" hidden>6</button></div></div>
+      <div class="speed" id="speed" role="group" aria-label="Reading speed"><span>Reading speed</span><div class="s5"><button type="button" data-s="1">1</button><button type="button" data-s="2">2</button><button type="button" data-s="3">3</button><button type="button" data-s="4">4</button><button type="button" data-s="5" title="Double-click for speed 6">5</button></div></div>
       <button type="button" class="toggle" id="tracktoggle" role="switch" aria-checked="true">Show reading times<span class="sw"></span></button>
       <span class="live" id="live">Reading</span>
       <div class="switch" id="switch" role="group" aria-label="Colour scheme"><button type="button" data-v="night">Night</button><button type="button" data-v="paper">Paper</button><button type="button" data-v="seaweed">Seaweed</button></div>
@@ -1292,9 +1298,17 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   function voiceNote() { var n = document.getElementById("voicenote"); if (!n) return; var t = ""; if (S.voice && route.name === "c" && VM && !Object.keys(VM).some(function (k) { return k.indexOf(route.id + "|") === 0; })) t = "No recording for this page yet. Item response theory has one."; n.textContent = t; }
   function applyVoice() { voiceNote(); vtg.setAttribute("aria-checked", S.voice ? "true" : "false"); }
   vtg.onclick = function () { S.voice = !S.voice; if (S.voice) unlockAudio(); applyVoice(); save(); WKT.ev(14, "ui", S.voice ? 1 : 0); }; applyVoice();
-  function applySpeed() { if (S.speed === 6) S.six = true; document.querySelector('#speed [data-s="6"]').hidden = !S.six; document.querySelectorAll("#speed .s5 button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.s === S.speed)); }); }
-  document.querySelectorAll("#speed .s5 button").forEach(function (b) { b.onclick = function () { var to = +b.dataset.s; if (to === S.speed) return; var from = S.speed; S.speed = to; applySpeed(); save(); WKT.ev(15, "ui", to); }; }); applySpeed();
-  document.querySelector('#speed [data-s="5"]').addEventListener("dblclick", function () { S.six = true; applySpeed(); document.querySelector('#speed [data-s="6"]').click(); save(); });
+  // speed 6 lives on tile 5: double-click it and it turns into a burning 6; one click puts it back to 5
+  var tile5 = document.querySelector('#speed [data-s="5"]');
+  var FLAME = '<svg class="flame" viewBox="0 0 24 20" aria-hidden="true"><path class="f1" d="M3 20C1 14 5 12 6 8c2 2 2 4 3 5 0-5 2-9 5-13 0 5 3 6 4 9 1-1 1-3 1-4 3 4 4 10 2 15z"/><path class="f2" d="M8 20c-2-4 1-6 3-10 1 3 4 5 5 7 .4 1 .2 2-.3 3z"/></svg>';
+  function applySpeed() {
+    document.querySelectorAll("#speed .s5 button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.s === Math.min(S.speed, 5))); });
+    var on = S.speed === 6; if (on === tile5.classList.contains("fire")) return;
+    tile5.classList.toggle("fire", on); tile5.innerHTML = on ? FLAME + "<b>6</b>" : "5"; tile5.setAttribute("aria-label", on ? "Speed 6" : "Speed 5");
+  }
+  function setSpeed(to) { if (to === S.speed) return; S.speed = to; applySpeed(); save(); WKT.ev(15, "ui", to); }
+  document.querySelectorAll("#speed .s5 button").forEach(function (b) { b.onclick = function () { setSpeed(+b.dataset.s); }; }); applySpeed();
+  tile5.addEventListener("dblclick", function () { setSpeed(6); });
   function applyTrack() { document.documentElement.classList.toggle("hide-track", !S.showTrack); tg.setAttribute("aria-checked", S.showTrack ? "true" : "false"); }
   tg.onclick = function () { S.showTrack = !S.showTrack; applyTrack(); save(); log("track-ui", { by: S.showTrack ? "on" : "off" }); WKT.ev(28, "ui", S.showTrack ? 1 : 0); };
   applyTrack();
