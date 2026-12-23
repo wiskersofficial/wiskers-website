@@ -1662,7 +1662,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   }
   var tg = $("#tracktoggle");
   var vtg = document.getElementById("voicetoggle");
-  function voiceNote() { var n = document.getElementById("voicenote"); if (!n) return; var t = ""; if (S.voice && route.name === "c" && VM && !Object.keys(VM).some(function (k) { return k.indexOf(route.id + "|") === 0; })) t = "No recording for this page yet. Item response theory has one."; n.textContent = t; }
+  function voiceNote() { var n = document.getElementById("voicenote"); if (!n) return; var t = ""; if (S.voice && route.name === "c" && VM && !Object.keys(VM).some(function (k) { return k.indexOf(route.id + "|") === 0; })) t = "No recording for this page yet."; n.textContent = t; }
   function applyVoice() { voiceNote(); vtg.setAttribute("aria-checked", S.voice ? "true" : "false"); }
   vtg.onclick = function () { S.voice = !S.voice; if (S.voice) unlockAudio(); applyVoice(); save(); WKT.ev(14, "ui", S.voice ? 1 : 0); }; applyVoice();
   // speed 6 lives on tile 5: double-click it and it turns into a burning 6; one click puts it back to 5

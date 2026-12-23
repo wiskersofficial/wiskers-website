@@ -19,6 +19,9 @@ const out = join(root, "voice");
 mkdirSync(out, { recursive: true });
 const SHELVES = (process.env.SHELVES || "maths").split(",");
 const ONLY = process.env.ONLY ? process.env.ONLY.split(",") : null; // concept ids; default: every concept with spoken:true
+const SKIP = (process.env.SKIP || "").split(",");
+const SHARD = process.env.SHARD ? process.env.SHARD.split("/").map(Number) : null; // "0/3": every third concept, into its own manifest, so several can run at once
+const PARK = process.env.WAVDIR || join(process.env.TMPDIR || ".", "lvwav");
 const VOICE = "af_heart", RATE = 24000, GAP = 0.16;
 const { KokoroTTS, TextSplitterStream } = await import(process.env.KOKORO_JS || "kokoro-js");
 
@@ -29,7 +32,7 @@ const plain = (t) => marked(t).replace(/\{\{|\}\}/g, "");
 const GREEK = { "α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "Δ": "delta", "ε": "epsilon", "θ": "theta", "λ": "lambda", "μ": "mu", "ρ": "rho", "σ": "sigma", "Σ": "sigma", "τ": "tau" };
 const varName = (v) => v.split("_").map((x) => GREEK[x] || x.toUpperCase()).join(" ");
 function speakVar(tok) {
-  return tok.replace(/\{\{([^{}]+)\}\}/g, (_, v) => " " + varName(v) + ", ").replace(/,\s*(?=[.,;:!?)])/g, "").replace(/\(\s*/g, "").replace(/\)/g, "").replace(/=/g, " equals ").replace(/[+]/g, " plus ").replace(/[−]/g, " minus ").replace(/[×·]/g, " times ").replace(/\s+([.,;:!?])/g, "$1").trim().split(/\s+/).map((w) => (/^\d+(\.\d+)?/.test(w) ? speak(w) : w)).join(" ");
+  return symbols(tok.replace(/\{\{([^{}]+)\}\}/g, (_, v) => " " + varName(v) + ", ").replace(/,\s*(?=[.,;:!?)])/g, "").replace(/\(\s*/g, "").replace(/\)/g, "").replace(/=/g, " equals ").replace(/[+]/g, " plus ").replace(/[−]/g, " minus ").replace(/[×·]/g, " times ").replace(/\s+([.,;:!?])/g, "$1").trim().split(/\s+/).map((w) => (/^\d+(\.\d+)?/.test(w) ? speak(w) : w)).join(" "));
 }
 const ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
 const TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
@@ -44,6 +47,12 @@ const SUP = { "⁻": "-", "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4
 function num(s) { // "0.73" -> "zero point seven three"
   const m = s.match(/^(\d+)(?:\.(\d+))?$/); if (!m) return s;
   return int(+m[1]) + (m[2] ? " point " + m[2].split("").map((d) => ONES[+d]).join(" ") : "");
+}
+/** Symbols the phonemizer drops or garbles, spelled out. */
+function symbols(s) {
+  return s.replace(/`/g, "").replace(/£(\d+(?:\.\d+)?)/g, "$1 pounds").replace(/log₂\s*/g, "log base two of ").replace(/β₁/gi, "beta one").replace(/β/gi, "beta").replace(/α/gi, "alpha")
+    .replace(/√\s*/g, " the square root of ").replace(/²/g, " squared").replace(/′/g, " prime").replace(/\^/g, " to the ").replace(/±\s*/g, " plus or minus ").replace(/≈/g, " about ")
+    .replace(/÷/g, " divided by ").replace(/ε/g, "epsilon").replace(/(\d)\s*\/\s*(?=\D)/g, "$1 over ").replace(/([A-Za-z])\/(?=[A-Za-z])/g, "$1 ").replace(/×/g, " times ").replace(/→/g, " to ").replace(/−\s*/g, " minus ").replace(/(\d)\s*\/\s*(\d)/g, "$1 out of $2").replace(/&/g, " and ").replace(/[–_]/g, " ").replace(/\s+/g, " ").trim();
 }
 /** One display token -> the words to say (trailing punctuation kept so Kokoro still pauses). */
 function speak(tok, prev = "", next = "") {
@@ -63,7 +72,7 @@ function speak(tok, prev = "", next = "") {
   else core = core.replace(/-/g, " ");
   // The phonemizer guesses the adjective ("sep-rit") for the verb after most words; this spelling forces "sep-a-rate".
   if (/^separates?$/i.test(core) && !/^(a|an|the|one|two|three|its|their|keep|kept|is|are|be|each|no)$/i.test(prev)) core = core.replace(/separ/i, (m) => m.slice(0, 3) + "er");
-  return lead.replace(/["'\u2018\u201c(]/g, "") + core + trail;
+  return symbols(lead.replace(/["'\u2018\u201c(]/g, "") + core + trail) || ",";
 }
 
 /* ---- audio helpers ---- */
@@ -119,18 +128,21 @@ function blocks(c) {
   return list;
 }
 
-const manifestPath = join(out, "manifest.json");
-const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, "utf8")) : {};
+const read = (p) => existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : {};
+const manifestPath = join(out, SHARD ? `manifest.shard-${SHARD[0]}.json` : "manifest.json");
+const manifest = SHARD ? { ...read(join(out, "manifest.json")), ...read(manifestPath) } : read(manifestPath);
+let nth = -1;
 const want = new Set(); let tts = null, made = 0, bad = 0;
 for (const shelf of SHELVES) {
   const data = JSON.parse(readFileSync(join(root, "data", shelf + ".json"), "utf8"));
   for (const g of data.groups) for (const c of g.concepts) {
+    nth++; if (SKIP.includes(c.id) || (SHARD && nth % SHARD[1] !== SHARD[0])) continue;
     if (ONLY ? !ONLY.includes(c.id) : !c.spoken) continue;
     for (const [sid, key, raw] of blocks(c)) {
       const src = plain(raw), toks = src.match(/\S+\s*/g) || [], mtoks = marked(raw).match(/\S+\s*/g) || [], saySrc = toks.map((t, i) => mtoks[i].includes("{{") ? speakVar(mtoks[i].trim()) : speak(t.trim(), (toks[i - 1] || "").trim(), (toks[i + 1] || "").trim()));
       const sig = createHash("sha1").update(VOICE + "|v2|" + saySrc.join(" ")).digest("hex").slice(0, 12), file = "v" + sig + ".m4a", mk = `${c.id}|${sid}|${key}`;
       want.add(file);
-      if (manifest[mk] && manifest[mk].f === file && existsSync(join(out, file))) continue;
+      if (manifest[mk] && manifest[mk].f === file && (existsSync(join(out, file)) || existsSync(join(PARK, file.replace(".m4a", ".wav"))))) continue;
       tts ??= await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { dtype: "q8", device: "cpu" });
       // sentences = runs of display tokens ending in . ! ? (kept whole so tokens stay in order)
       const sents = []; let cur = [];
@@ -149,10 +161,10 @@ for (const shelf of SHELVES) {
         pieces.push(a); pieces.push(new Float32Array(Math.round(RATE * GAP))); off += a.length / RATE + GAP;
       }
       const all = new Float32Array(pieces.reduce((n, a) => n + a.length, 0)); let q = 0; pieces.forEach((a) => { all.set(a, q); q += a.length; });
-      const wav = join(process.env.TMPDIR || ".", "_learn.wav"); writeFileSync(wav, wav16(all));
+      const wav = join(process.env.TMPDIR || ".", `_learn${process.pid}.wav`); writeFileSync(wav, wav16(all));
       try { execFileSync("afconvert", ["-f", "m4af", "-d", "aac", "-b", "48000", wav, join(out, file)], { stdio: "pipe" }); unlinkSync(wav); }
       catch { // the AAC encoder is unavailable in some sandboxes: park the WAV; convert later with scripts/convert-learn-voice.sh
-        const park = process.env.WAVDIR || join(process.env.TMPDIR || ".", "lvwav"); mkdirSync(park, { recursive: true }); writeFileSync(join(park, file.replace(".m4a", ".wav")), readFileSync(wav)); unlinkSync(wav);
+        const park = PARK; mkdirSync(park, { recursive: true }); writeFileSync(join(park, file.replace(".m4a", ".wav")), readFileSync(wav)); unlinkSync(wav);
       }
       manifest[mk] = { f: file, dur: +(all.length / RATE).toFixed(2), n: toks.length, p: src, t: times, ok: allOk ? 1 : 0 };
       made++; if (!allOk) bad++;
@@ -161,7 +173,10 @@ for (const shelf of SHELVES) {
     }
   }
 }
-for (const k of Object.keys(manifest)) if (!want.has(manifest[k].f)) delete manifest[k];
-for (const f of readdirSync(out)) if (f.endsWith(".m4a") && !want.has(f)) unlinkSync(join(out, f));
+// only a run over everything may clear out old audio: a partial run used to delete every other topic's clips
+if (!ONLY && !SHARD && !process.env.SKIP && ["maths", "psych", "learn", "design"].every((x) => SHELVES.includes(x))) {
+  for (const k of Object.keys(manifest)) if (!want.has(manifest[k].f)) delete manifest[k];
+  for (const f of readdirSync(out)) if (f.endsWith(".m4a") && !want.has(f)) unlinkSync(join(out, f));
+}
 writeFileSync(manifestPath, JSON.stringify(manifest));
 console.log(`done: ${want.size} clips, ${made} rendered now, ${bad} used the fallback alignment`);
