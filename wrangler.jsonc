@@ -18,7 +18,7 @@
     {
       "binding": "STUDY_DB",
       "database_name": "wiskers-study",
-      "database_id": "PENDING",
+      "database_id": "261323bc-dee5-4ee0-9a53-338d674e00f6",
       "migrations_dir": "migrations/study"
     }
   ],
