@@ -144,7 +144,7 @@
         case T.ex_open: case T.ex_close: { var ex = document.querySelector('[data-xk="' + K + '"]'); if (ex && ex.classList.contains("open") !== (r.type === T.ex_open)) ex.querySelector(".exh, .mh").click(); break; }
         case T.replay: { var sp = app.sp().filter(function (c) { return c.key === K; })[0]; if (sp) { delete this.last[K]; } break; }
         case T.voice: { var vt = $("#voicetoggle"); if (vt && (vt.getAttribute("aria-checked") === "true") !== !!r.a) vt.click(); break; }
-        case T.speed: { var sb = $('#speed button[data-s="' + r.a + '"]'); if (sb) sb.click(); break; }
+        case T.speed: { var sb = $('#speed button[data-s="' + Math.min(r.a, 5) + '"]'); if (sb) { if (r.a === 6) sb.dispatchEvent(new MouseEvent("dblclick")); else sb.click(); } break; }
         case T.scheme: { var sc = $('#switch button[data-v="' + ["night", "paper", "seaweed"][r.a] + '"]'); if (sc) sc.click(); break; }
         case T.track: { var tg = $("#tracktoggle"); if (tg && (tg.getAttribute("aria-checked") === "true") !== !!r.a) tg.click(); break; }
         case T.term: { var name = K.slice(5), tb = [].slice.call(document.querySelectorAll(".term")).filter(function (x) { return x.dataset.term === name; })[0]; if (tb) { tb.click(); await sleep(fast ? 10 : 30); } break; }
