@@ -172,6 +172,12 @@ if (argUrl) {
     const cross = await fetch(base + '/api/portfolio/step', { method: 'POST', headers: { Origin: 'https://evil.example', 'Content-Type': 'application/json' }, body: JSON.stringify({ s: 'stuff' }) });
     return good.status === 200 && bad.status === 400 && cross.status === 403 ? '' : `known ${good.status}, unknown ${bad.status}, other site ${cross.status}`;
   });
+  await check('api: study routes refuse other sites and unknown codes', async () => {
+    const cross = await fetch(base + '/api/study/open', { method: 'POST', headers: { Origin: 'https://evil.example', 'Content-Type': 'application/json' }, body: JSON.stringify({ code: 'AAAAAAAAAAAA', topic: 'irt' }) });
+    const call = await post('/api/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'submit_study', arguments: { code: 'AAAAAAAAAAAA', covered: 'x'.repeat(40), asked: 'x'.repeat(20), depth: 'deep', how: 'x'.repeat(10), unsure: 'nothing' } } });
+    const j = await call.json().catch(() => ({}));
+    return cross.status === 403 && j.result?.isError ? '' : `other site ${cross.status}, unknown code ${JSON.stringify(j).slice(0, 80)}`;
+  });
   await check('api: CV reading is off by default and answers "off" without calling any AI', async () => {
     const r = await post(`/api/portfolio/cv/read?id=${id}`, { text: 'x'.repeat(500) }, { 'X-Portfolio-Token': token }); const j = await r.json().catch(() => ({}));
     return r.status === 200 && j.available === false && j.reason === 'off' ? '' : `answered ${r.status} ${JSON.stringify(j).slice(0, 80)}`;
