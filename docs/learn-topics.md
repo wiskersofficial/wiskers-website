@@ -48,6 +48,10 @@ The authoritative list is `schemas/learn-topic.schema.json`; every field has a d
 
 `**bold**`, `[[term]]` (a glossary link), `{{x}}` (a formula variable: shown as a symbol and said by name in the voice), `[s1]` (a sentence mark the voice uses to stay in step). An example inside a rung is `**Why?** the question`, a line break, the example, a line break, `**What it shows:** the point`.
 
+### Quizzes (optional)
+
+Each section may carry a `quiz` array of questions (multiple choice, `sort`, `match`, `order`; `build` and `slide` are for formulas and ability lines). Every question needs `a` (how sharply it separates strong from weak, about 0.8 to 1.6) and `b` (how hard it is, about -1.5 easy to +1.5 hard): the page estimates the learner's level from them and picks the next question. Panels in the topic's `quizzes` list gather the questions of the sections they `cover` and show them after the section named in `after`. Both use **section ids** (`what`, `what2`, ...); a section's questions never show unless a panel covers its id, and the checker enforces that.
+
 ### Law and standards (`kind: regulation`)
 
 A topic about a law is different: it changes, and it differs by country. Set `"kind": "regulation"` and the checker requires:
@@ -73,6 +77,17 @@ These lists are in `index.html` today, so changing one is a code change, not a c
 ## Voice (optional)
 
 Without recordings a topic still reads with the timed reveal. To add recordings, follow the header of `scripts/render-learn-voice.mjs` (needs a Mac with `afconvert`). Clips are named by a hash of the spoken text and listed in `voice/manifest.json`; the checker warns about clips whose topic no longer exists.
+
+## Writing and checking a law topic
+
+The GDPR group (`data/law.json`, 16 topics) was written this way. Repeat it for any law or standard topic.
+
+1. **Draft from the official text, not from memory.** Give the writer the exact legal text, the topic format and one finished topic as the style model, and require every Article, number and date to come from a source it opened.
+2. **Have a second reader check it.** A separate session, briefed to assume errors and told to check every factual sentence and every quiz answer against the sources, found 3 to 15 problems in every topic. Typical findings: a rule stated too absolutely, a UK rule written in EU numbering, a quiz answer that was wrong, and a definition copied between topics with the same flaw. When a shared definition is wrong, fix it in every topic.
+3. **UK and EU differ, and the UK changed in 2026.** The Data (Use and Access) Act 2025 changed the UK rules in stages (mainly 5 February 2026). Examples found by the checks: the UK dropped Article 6(4) and added Article 8A; it replaced Articles 44 and 45 with 44A and 45A to 45C; and it replaced Article 22 with 22A to 22D. Name both versions wherever they differ.
+4. **Open every named case and every amount yourself.** Real organisations and penalties go in only after you have read the regulator's own page for them. Search snippets are not enough.
+5. **Read the statute for UK points.** legislation.gov.uk shows each provision with its start date; a provision's "in force" date is part of the fact.
+6. Set `review_by` and keep it. These topics go out of date.
 
 ## What the check does and does not do
 

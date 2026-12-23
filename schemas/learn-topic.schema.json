@@ -85,7 +85,7 @@
         "properties": {
           "after": { "type": "string", "description": "Section id the quiz panel appears after." },
           "head": { "type": "string" },
-          "covers": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+          "covers": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "Section ids (what, what2, why, ...) whose questions this panel shows." }
         }
       }
     },
@@ -156,14 +156,16 @@
       }
     },
     "quiz": {
-      "description": "An in-page question. No 'type' means multiple choice. a, b and v feed the item-response-theory drawing and are optional.",
+      "description": "An in-page question. No 'type' means multiple choice. a and b are required: the page estimates the learner's level from them.",
       "type": "object",
-      "required": ["q", "why"],
+      "required": ["q", "why", "a", "b"],
       "properties": {
         "type": { "enum": ["slide", "sort", "build", "order", "match"] },
         "q": { "type": "string" },
         "why": { "type": "string" },
-        "a": { "type": "number" }, "b": { "type": "number" }, "v": { "type": "number" }
+        "a": { "type": "number", "minimum": 0.2, "maximum": 4, "description": "How sharply the question separates people of different ability. About 0.8 to 1.6." },
+        "b": { "type": "number", "minimum": -4, "maximum": 4, "description": "How hard the question is on the ability scale: about -1.5 easy, 0 medium, +1.5 hard. The page uses a and b to estimate the learner's level and to pick the next question; it says the difficulties are our own guesses." },
+        "v": { "type": "number", "description": "Legacy; not needed. Saved answers are keyed by section id and question number." }
       },
       "allOf": [
         { "if": { "not": { "required": ["type"] } }, "then": { "required": ["options", "answer"], "properties": { "options": { "type": "array", "minItems": 2, "items": { "type": "string" } }, "answer": { "type": "integer", "minimum": 0 } } } },

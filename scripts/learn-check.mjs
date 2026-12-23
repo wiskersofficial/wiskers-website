@@ -72,6 +72,12 @@ for (const { shelf, t } of topics) {
   for (const id of secIds) if (!steps.includes(id)) warn(where, `map.steps has no line for section "${id}"`);
   for (const id of steps) if (!secIds.has(id)) warn(where, `map.steps has "${id}", which is not a section`);
   for (const q of t.quizzes || []) for (const id of [q.after, ...(q.covers || [])]) if (!secIds.has(id)) err(where, `quizzes refers to section "${id}", which does not exist`);
+  // At load the page replaces each section's `kind` with its id (the data kind only styles it), so a quizzes panel lists section ids.
+  const withQuiz = secs.filter((x) => (x.quiz || []).length);
+  if (withQuiz.length && (t.quizzes || []).length) {
+    const covered = new Set((t.quizzes || []).flatMap((q) => q.covers || []));
+    for (const x of withQuiz) if (!covered.has(x.id)) err(where, `section "${x.id}" has quiz questions but no quizzes panel covers "${x.id}", so they never show (covers lists section ids: "what", "what2", ...)`);
+  }
   if (t.check && t.check.options && t.check.answer >= t.check.options.length) err(where, "check.answer is past the end of check.options");
   const own = new Set(Object.keys(t.terms || {}).map((x) => x.toLowerCase()));
   const seen = new Set();
@@ -108,11 +114,23 @@ if (existsSync(manifestFile)) {
 }
 
 if (process.argv.includes("--links")) {
+  // One request at a time per site, with a pause, and one retry after a 429: bursts get rate-limited by the regulators' sites.
   const urls = new Map();
   for (const { shelf, t } of topics) for (const s of t.sources || []) urls.set(s.url, `${shelf}/${t.id}`);
-  await Promise.all([...urls].map(async ([url, where]) => {
-    try { const r = await fetch(url, { method: "HEAD", redirect: "follow", signal: AbortSignal.timeout(15000) }); if (r.status >= 400 && r.status !== 403 && r.status !== 405) warn(where, `source ${url} answered ${r.status}`); }
-    catch (e) { warn(where, `source ${url} did not answer (${e.name})`); }
+  const byHost = new Map();
+  for (const [url, where] of urls) { const h = new URL(url).host; byHost.set(h, [...(byHost.get(h) || []), [url, where]]); }
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const probe = async (url) => fetch(url, { method: "HEAD", redirect: "follow", signal: AbortSignal.timeout(15000) });
+  await Promise.all([...byHost.values()].map(async (list) => {
+    for (const [url, where] of list) {
+      try {
+        let r = await probe(url);
+        if (r.status === 429) { await sleep(4000); r = await probe(url); }
+        if (r.status === 429) warn(where, `source ${url} is rate-limited (429): could not check`);
+        else if (r.status >= 400 && r.status !== 403 && r.status !== 405) warn(where, `source ${url} answered ${r.status}`);
+      } catch (e) { warn(where, `source ${url} did not answer (${e.name})`); }
+      await sleep(700);
+    }
   }));
 }
 
