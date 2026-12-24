@@ -120,6 +120,7 @@
 
 .tool-bar .cap { grid-column: 2; min-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tool-bar .time { font-variant-numeric: tabular-nums; color: var(--muted); }
+.lesson-replay[hidden] ~ .cap { grid-column: 1 / span 2; }
 .lesson-replay { padding: 8px 15px; border: 1px solid rgba(243, 240, 233, .2); border-radius: 10px; background: rgba(243, 240, 233, .07); font-size: 13px; font-weight: 600; cursor: pointer; }
 .lesson-replay:hover { border-color: var(--kick); }
 .scrub { grid-column: 3; position: relative; height: 5px; border-radius: 3px; background: rgba(243, 240, 233, .14); }
@@ -284,6 +285,9 @@
 }
 
 @media print {
-  .lesson-replay { display: none !important; }
+  .lesson-replay, .pointer, .ctx, .sec .spanel { display: none !important; }
+  /* macOS Preview draws soft shadows as grey boxes and these glows as hard-edged discs. */
+  .deck-training *, .deck-training *::before, .deck-training *::after { box-shadow: none !important; }
+  .ambient { display: none; }
   .founders-photo { min-height: 640px; }
 }
