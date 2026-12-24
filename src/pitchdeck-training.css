@@ -14,28 +14,41 @@
 .deck-training .wave-invite { position: absolute; z-index: 2; right: var(--gutter); top: calc(var(--header) + 22px); white-space: nowrap; pointer-events: none; }
 .s-intro:has(.wave-stage:focus-visible) .wave-invite { outline: 2px solid var(--mint); outline-offset: 6px; border-radius: 4px; }
 
-/* ── 02 Problem ── the original layout, with the two headline numbers where the old journey sat. */
-.toll { display: grid; gap: clamp(14px, 2.2vh, 22px); padding: clamp(20px, 2vw, 30px) clamp(22px, 2.4vw, 36px); border-radius: var(--radius); }
-.toll p { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
-.toll b { font-family: var(--serif); font-weight: 400; line-height: .82; color: var(--coral); }
-.toll a { color: var(--muted); font-size: 12.5px; white-space: nowrap; text-underline-offset: 3px; }
-.toll-big { column-gap: clamp(18px, 2vw, 30px); font-size: clamp(17px, 1.35vw, 21px); line-height: 1.35; }
-.toll-big b { font-size: clamp(88px, min(9.4vw, 17vh), 156px); letter-spacing: -.03em; }
-.toll-small { column-gap: 18px; padding-top: clamp(12px, 2vh, 20px); border-top: 1px solid var(--line-strong); font-size: 15px; line-height: 1.42; color: var(--muted); }
-.toll-small b { font-size: clamp(38px, 3.2vw, 50px); }
-.toll-small strong { font-weight: 600; color: var(--ink); }
+/* ── 02 Problem ── */
+.s-gap { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(36px, 5vw, 88px); row-gap: clamp(16px, 2.6vh, 28px); align-items: center; --ax: 62%; --ay: -6%; --bx: 84%; --by: 40%; --cx: -8%; --cy: 64%; }
+.gap-copy { grid-row: 1 / span 2; display: grid; gap: clamp(22px, 4vh, 44px); }
+.s-gap h2 { font-size: clamp(42px, 4.9vw, 78px); }
+.gap-stats { display: grid; gap: clamp(12px, 2vh, 20px); }
+.gap-stats p { display: grid; align-items: center; }
+.gap-stats b { font-family: var(--serif); font-weight: 400; line-height: .8; color: var(--coral); }
+.gap-big { grid-template-columns: auto minmax(0, 1fr); column-gap: 22px; font-size: clamp(17px, 1.4vw, 21px); line-height: 1.35; }
+.gap-big b { font-size: clamp(100px, min(10.4vw, 19vh), 176px); letter-spacing: -.03em; }
+.gap-small { grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; padding-top: clamp(12px, 2vh, 20px); border-top: 1px solid var(--line-strong); font-size: 15px; line-height: 1.4; color: var(--muted); }
+.gap-small b { font-size: clamp(34px, 3vw, 46px); }
+.blind { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 3vw, 48px); }
+.blind li { display: grid; grid-template-columns: 72px minmax(0, 1fr); column-gap: 20px; row-gap: 4px; align-content: start; padding: clamp(14px, 2.7vh, 32px) 0; border-top: 1px solid var(--line-strong); }
+.blind svg { grid-row: 1 / span 2; width: 72px; margin-top: 5px; overflow: visible; }
+.blind h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(24px, 1.95vw, 31px); line-height: 1.08; }
+.blind p { font-size: clamp(15px, 1.12vw, 17px); line-height: 1.45; color: var(--muted); }
+.blind .q, .blind .hot { fill: none; stroke: rgba(13, 26, 69, .34); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.blind .hot { stroke: var(--coral); }
+.blind .dot { fill: var(--coral); }
+.blind .dash { stroke-dasharray: 1 6; }
+.gap-close { grid-column: 2; padding-top: clamp(12px, 2vh, 20px); border-top: 1px solid var(--line-strong); font-family: var(--serif); font-size: clamp(27px, 2.4vw, 38px); line-height: 1; color: var(--mint); }
+.sources { grid-column: 1 / -1; font-size: 12px; color: var(--muted); padding-right: 100px; }
+.sources a { color: inherit; text-underline-offset: 3px; }
+.gap-small strong { font-weight: 600; color: var(--ink); }
+.gap-close span { color: var(--ink); }
+
+/* ── Sourced numbers (slide 4) ── */
 .stat p:not([class]) { font-size: 14px; }
 .stat a, .stat .fine { font-size: 12px; color: var(--muted); }
 /* Stats lead with the claim: the bold headline sits above the figure. */
 .stat h4 { order: -1; margin-top: 0; }
 @media print, screen and (min-width: 1101px) {
-  .s-problem { gap: clamp(20px, 3vh, 30px); }
-  .s-problem h2 { font-size: clamp(42px, 4.4vw, 68px); }
-  .s-problem .evidence-group, .s-market .evidence-group { gap: 12px; }
-  .s-problem .stat { gap: 6px; }
-  .s-problem .stat-figure { font-size: clamp(40px, 3.4vw, 50px); }
+  .s-market .evidence-group { gap: 12px; }
   /* Reserve two headline lines so the big numbers share one baseline across cards. */
-  .s-problem .stat h4, .s-market .stat h4 { min-height: 2lh; }
+  .s-market .stat h4 { min-height: 2lh; }
 }
 
 /* ── 03 Lesson ── the lesson tool's Night look: its bars, cards, title face and replay bar. */
@@ -77,6 +90,24 @@
 .ctx b { font-size: 14px; font-weight: 650; transition: color .2s; }
 .ctx b.is-on { color: #1f7aa1; }
 .ctx small { font-size: 12px; color: rgba(9, 21, 64, .72); }
+/* While the learner is away in their own AI, the lesson is locked behind this. */
+.tool-learn { position: relative; }
+.lesson-body { transition: opacity .4s, filter .4s; }
+.lesson-body.is-on { opacity: .16; filter: blur(2px) saturate(.4); }
+.wait { position: absolute; z-index: 4; inset: 76px clamp(16px, 1.6vw, 26px) auto; display: grid; justify-items: center; gap: 14px; padding: 26px 24px; border-radius: 18px; background: #f3f0e9; color: #091540; box-shadow: 0 24px 60px rgba(2, 6, 24, .6); opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s var(--ease); pointer-events: none; }
+.wait.is-on { opacity: 1; transform: none; }
+.wait > svg { width: 46px; fill: #d9545a; }
+.wait > svg path { fill: none; stroke: #d9545a; stroke-width: 2.4; transform-origin: 16px 11px; transition: transform .35s var(--ease); }
+.wait > svg path.is-on { transform: rotate(32deg); }
+.wait h4 { display: grid; font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 1.05; text-align: center; }
+.wait h4 > * { grid-area: 1 / 1; font-weight: 400; transition: opacity .25s; }
+.wait h4 b, .wait h4:has(b.is-on) span { opacity: 0; }
+.wait h4 b.is-on { opacity: 1; color: #1a7f63; }
+.wait ol { display: grid; gap: 10px; width: 100%; max-width: 420px; }
+.wait li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; align-items: center; font-size: 15px; line-height: 1.35; color: rgba(9, 21, 64, .66); transition: color .3s; }
+.wait li::before { content: ''; display: grid; place-items: center; height: 24px; border: 1.5px solid rgba(9, 21, 64, .35); border-radius: 50%; font-size: 13px; color: #fff; transition: background .3s, border-color .3s; }
+.wait li.is-on { color: #091540; }
+.wait li.is-on::before { content: '✓'; background: #1a7f63; border-color: #1a7f63; }
 .check, .tool .card { border: 1px solid rgba(243, 240, 233, .16); border-radius: 16px; background: radial-gradient(circle at 50% -60%, rgba(255, 255, 255, .13), transparent 58%), rgba(243, 240, 233, .055); }
 .check { margin-top: 9px; }
 .check-h, .tool .card h4 { font: 600 11px/1.2 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
@@ -229,7 +260,6 @@
   .tool-bar { padding: 10px 76px 0 0; }
   .now-stats > div { padding: 10px 0; }
   .class-grid i[data-kind] { height: 20px; }
-  .s-problem .stat h4 { font-size: 15.5px; }
   .s-whynow .card { min-height: 0; }
   .deck-training .funds article { padding: 12px 16px; }
   .deck-training .funds b { font-size: 34px; }
@@ -246,12 +276,11 @@
   .tool .card-infer p { font-size: 19px; }
   .lesson-replay { padding: 3px 12px; }
   .tool-bar { padding-top: 7px; }
-  .s-problem { gap: 14px; }
-  .s-problem .slide-foot { padding-top: 10px; }
 }
 /* ── Phones and tablets ── */
 @media screen and (max-width: 900px) {
-  .s-lesson .slide-head, .tool, .s-now, .s-whynow .library, .ladder { grid-template-columns: minmax(0, 1fr); }
+  .s-gap, .s-lesson .slide-head, .tool, .s-now, .s-whynow .library, .ladder { grid-template-columns: minmax(0, 1fr); }
+  .gap-copy, .gap-close { grid-column: 1; grid-row: auto; }
   .head-side { justify-items: start; }
   .s-whynow .card { min-height: 0; }
   .journey-lineup { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -261,8 +290,9 @@
   .slide-count { display: none; }
   .deck-training .s-intro h1 { font-size: 15.5vw; }
   .deck-training .wave-stage { left: -90%; width: 280%; top: -20%; height: 130%; }
-  .toll-big { column-gap: 16px; }
-  .toll-big b { font-size: 80px; }
+  .blind { grid-template-columns: minmax(0, 1fr); }
+  .gap-big { column-gap: 16px; }
+  .gap-big b { font-size: 88px; }
   .tool-learn, .tool-see { padding: 16px 14px; border-radius: 20px; }
   .tool-learn { min-height: 500px; }
   .tile-head { flex-direction: column; gap: 6px; }
@@ -278,7 +308,7 @@
 }
 
 @media print {
-  .lesson-replay, .pointer, .ctx, .sec .spanel { display: none !important; }
+  .lesson-replay, .pointer, .ctx, .wait, .sec .spanel { display: none !important; }
   /* macOS Preview draws soft shadows as grey boxes and these glows as hard-edged discs. */
   .deck-training *, .deck-training *::before, .deck-training *::after { box-shadow: none !important; }
   .ambient { display: none; }
