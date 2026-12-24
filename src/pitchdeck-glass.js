@@ -2,19 +2,10 @@ import {mount as mountGlass} from './vendor/molten-glass/index.js';
 
 // Molten-glass tiles (vendored primitive, see vendor/SOURCES.md).
 // Each lens refracts a viewport-sized backdrop painted to match what sits behind
-// the tiles on that slide: its colour, its glows, or (slide 5) the founders photo.
+// the tiles on that slide: its colour and its glows.
 // Every lens is a WebGL context and browsers cap those, so lenses are only kept
 // on the active slide and its neighbours. Without WebGL the CSS glass finish stays.
 const LIGHT = new Set(['paper', 'mist', 'sage', 'blush']);
-const PHOTO = '/pitchdeck-assets/founders-josh-imran.jpg';
-
-// The photo is fetched only once slide 5 is near (see `focus`), not with the first page load.
-const photo = new Image();
-let photoReady = null;
-function loadPhoto() {
-  if (!photoReady) { photo.src = PHOTO; photoReady = photo.decode().catch(() => null); }
-  return photoReady;
-}
 
 function options(slide, backdrop) {
   const light = LIGHT.has(slide.dataset.theme);
@@ -31,19 +22,6 @@ function paintBackdrop(slide) {
   const sr = slide.getBoundingClientRect();
   ctx.fillStyle = getComputedStyle(slide).backgroundColor; ctx.fillRect(0, 0, w, h);
 
-  if (slide.id === 'slide-5' && photo.naturalWidth) {
-    // Blurred fill: draw tiny, scale up (a cheap blur that works in every browser).
-    const small = document.createElement('canvas'); small.width = 48; small.height = 36;
-    small.getContext('2d').drawImage(photo, 0, 0, 48, 36);
-    const cover = Math.max(w / 48, h / 36);
-    ctx.imageSmoothingEnabled = true; ctx.globalAlpha = .55;
-    ctx.drawImage(small, (w - 48 * cover) / 2, (h - 36 * cover) / 2, 48 * cover, 36 * cover);
-    ctx.globalAlpha = 1;
-    const sharp = slide.querySelector('.team-photo-sharp').getBoundingClientRect();
-    ctx.drawImage(photo, sharp.left, sharp.top - sr.top, sharp.width, sharp.height);
-    ctx.fillStyle = 'rgba(9, 21, 64, .3)'; ctx.fillRect(0, 0, w, h);
-    return canvas;
-  }
   for (const orb of slide.querySelectorAll('.ambient i')) {
     const r = orb.getBoundingClientRect(), color = getComputedStyle(orb).getPropertyValue('--orb').trim();
     const cx = r.left + r.width / 2, cy = r.top - sr.top + r.height / 2, rad = r.width / 2;
@@ -62,7 +40,6 @@ export function mountGlassTiles(slides) {
 
   function mountGroup(g) {
     if (g.lenses.length || disabled) return;
-    if (g.slide.id === 'slide-5' && !photo.naturalWidth) loadPhoto().then(refresh);
     g.backdrop = paintBackdrop(g.slide);
     for (const tile of g.tiles) {
       try { g.lenses.push(mountGlass(tile, options(g.slide, g.backdrop))); tile.classList.add('has-glass'); }
