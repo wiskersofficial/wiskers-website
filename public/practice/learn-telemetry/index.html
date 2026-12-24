@@ -376,7 +376,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
 .cued { animation: cued 1500ms ease-out 2; } @keyframes cued { 0% { box-shadow: 0 0 0 0 var(--hi), 0 0 0 0 var(--hi); } 25% { box-shadow: 0 0 0 2px var(--hi), 0 0 30px 2px color-mix(in srgb, var(--hi) 80%, transparent); } 100% { box-shadow: 0 0 0 2px transparent, 0 0 0 0 transparent; } }
 .sbody .qz.cued, .sbody .card.cued { animation-name: cuedlo; } @keyframes cuedlo { 0% { box-shadow: 0 0 0 0 var(--on); } 25% { box-shadow: 0 0 0 2.5px var(--on), 0 0 26px 0 color-mix(in srgb, var(--on) 55%, transparent); } 100% { box-shadow: 0 0 0 2px transparent; } }
 @media (prefers-reduced-motion: reduce) { .cued { animation: none; box-shadow: 0 0 0 2px var(--hi); } }
-.exin > div { white-space: pre-line; } .exin > div strong { font-weight: 750; }
+.said { display: none; } .lv-ex { white-space: pre-line; } .exin > div { white-space: pre-line; } .exin > div strong { font-weight: 750; }
 .cmap { margin: 6px 0 20px; padding: 16px 18px; border-radius: 18px; background: var(--heat0); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
 .cmap .bigf { font: 600 clamp(16px, 1.6vw + 9px, 27px)/1.5 Georgia, "Times New Roman", serif; text-align: center; padding: 4px 0 6px; overflow-wrap: anywhere; }
 .cmap .leg { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; margin: 0 0 12px; font-size: 12px; } .cmap .leg div { display: flex; gap: 5px; align-items: baseline; } .cmap dt { font-weight: 700; } .cmap dd { margin: 0; color: var(--muted); }
@@ -976,8 +976,12 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   });
   setInterval(function () { var now = performance.now(); SP.forEach(function (c) { c.step(now); }); SP = SP.filter(function (c) { var keep = c.root.isConnected || c.live(); if (!keep && c.dispose) c.dispose(); return keep; }); pzPaint(); if (now - spSave > 2000) { spSave = now; save(); } }, 50);
   window.addEventListener("pagehide", function () { SP.forEach(function (c) { c.flush("unload"); }); save(); });
+  /* what a box calls itself: the topic's own exampleLabel, or "Why?" when it opens with that question, "In practice" under a build move, otherwise "Example" */
+  function exLabel(id, k, it) { return it.exampleLabel || (/^\*\*Why\?\*\*/.test(it.example) ? "Why?" : (C[id].secs[k] || {}).cls === "design" ? "In practice" : "Example"); }
+  /* under a "Why?" heading the opening "Why?" is kept in the text but not shown: the recording still says it, and every word keeps its place in the clip */
+  function exHtml(id, k, it) { var h = rich(it.example, id); return exLabel(id, k, it) === "Why?" ? h.replace(/^<strong>Why\?<\/strong>/, '<strong class="said">Why?</strong>') : h; }
   function exampleBox(host, html, o, nodeForGate, tctl) {
-    var b = el("div", "exb"), h = el("button", "exh", '<span class="t">Example</span><span class="ct"></span><i class="chev"></i>'); h.type = "button"; h.setAttribute("aria-expanded", "false");
+    var b = el("div", "exb"), h = el("button", "exh", '<span class="t">' + esc(o.label || "Example") + '</span><span class="ct"></span><i class="chev"></i>'); h.type = "button"; h.setAttribute("aria-expanded", "false");
     b.dataset.xk = o.id + "|" + o.k + "|" + o.key + ":x"; var pn = el("div", "exp"), w = el("div"), inn = el("div", "exin"), sp = el("div"); inn.appendChild(sp); w.appendChild(inn); pn.appendChild(w); b.appendChild(h); b.appendChild(pn); host.appendChild(b);
     var ct = h.querySelector(".ct"), x = spokenText(sp, html, { id: o.id, k: o.k, key: o.key + ":x", vkey: o.id + "|" + o.k + "|" + o.key + ":x", src: o.src, gate: function () { return spGate(nodeForGate, b); }, onTick: function (p, n) { ct.textContent = p ? p + "/" + n : ""; } });
     var st = secState(o.id, o.k).rd[o.key + ":x"];
@@ -1015,7 +1019,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     if (spk && r.cue) { var cb = el("div", "cue", '<i class="cuei"></i><span></span>'); ri.appendChild(cb); var tg = null;
       ctl.c = spokenText(cb.querySelector("span"), rich(r.cue.text, id), { id: id, k: k, key: path + ":c", vkey: id + "|" + k + "|" + path + ":c", src: r.cue.text, after: ctl.t, gate: function () { return spGate(d, null); },
         onRun: function (on) { if (!on && ctl.c && ctl.c.done()) whenQuiet(cb, function () { cueCard(r.cue.target, cb); }); } }); }
-    if (r.example) { if (spk) ctl.x = exampleBox(ri, rich(r.example, id), { id: id, k: k, key: path, src: r.example }, d, ctl.t); else ri.appendChild(el("div", "lv-ex", '<b class="t">Example</b>' + rich(r.example, id))); }
+    if (r.example) { if (spk) ctl.x = exampleBox(ri, exHtml(id, k, r), { id: id, k: k, key: path, src: r.example, label: exLabel(id, k, r) }, d, ctl.t); else ri.appendChild(el("div", "lv-ex", '<b class="t">' + esc(exLabel(id, k, r)) + "</b>" + exHtml(id, k, r))); }
     if (r.viz === "coins") ri.appendChild(coinsBox());
     var kids = [];
     if (r.rungs) { var sub = el("div"); sub.style.marginTop = "10px"; r.rungs.forEach(function (x, i) { var e = rungEl(x, id, k, path + "." + i, i === r.rungs.length - 1, null); kids.push(e); sub.appendChild(e); }); wireLadder(kids, function (i) { rg(id, k, path + "." + i); }); ri.appendChild(sub); }
@@ -1044,9 +1048,9 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
       fm.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { var pi = +b.dataset.p, p = u.parts[pi], on = b.getAttribute("aria-pressed") === "true"; b.setAttribute("aria-pressed", String(!on)); WKT.ev(25, id + "|" + k + "|p" + pi, on ? 0 : 1); var ex = un.querySelector('[data-p="' + pi + '"]'); if (on) { if (ex) ex.remove(); return; } rg(id, k, "p" + pi);
         var d = el("div", ""); d.dataset.p = pi;
         if (C[id].c.spoken) { d.innerHTML = "<b>" + esc(p.t) + '.</b> <span class="pl"></span>'; un.appendChild(d); if (tail && !tail.done() && tail.root.isConnected) WKT.ev(13, id + "|" + k + "|p" + pi); var pt = spokenText(d.querySelector(".pl"), rich(p.plain, id), { id: id, k: k, key: "p" + pi, vkey: id + "|" + k + "|p" + pi, src: p.plain, after: tail, gate: function () { return spGate(d, null); } }); tail = pt;
-          if (p.example) exampleBox(d, rich(p.example, id), { id: id, k: k, key: "p" + pi, src: p.example }, d, pt);
+          if (p.example) exampleBox(d, exHtml(id, k, p), { id: id, k: k, key: "p" + pi, src: p.example, label: exLabel(id, k, p) }, d, pt);
           if (p.more) { var sbb = el("button", "sub", "what is \u201c" + esc(p.more.t) + "\u201d?"); sbb.type = "button"; d.appendChild(el("br")); d.appendChild(sbb); sbb.addEventListener("click", function () { WKT.ev(26, id + "|" + k + "|p" + pi + ":m"); var mi = el("i", ""); sbb.replaceWith(mi); tail = spokenText(mi, rich(p.more.plain, id), { id: id, k: k, key: "p" + pi + ":m", vkey: id + "|" + k + "|p" + pi + ":m", src: p.more.plain, after: pt, gate: function () { return spGate(d, null); } }); }); } return; }
-        d.innerHTML = "<b>" + esc(p.t) + ".</b> " + rich(p.plain, id) + (p.example ? ' <span class="lv-ex" style="display:block"><b class="t">Example</b>' + rich(p.example, id) + "</span>" : "") + (p.more ? ' <button type="button" class="sub">what is \u201c' + esc(p.more.t) + '\u201d?</button>' : ""); un.appendChild(d); var sb = d.querySelector(".sub"); if (sb) sb.addEventListener("click", function () { sb.outerHTML = "<br><i>" + rich(p.more.plain, id) + "</i>"; }); }); });
+        d.innerHTML = "<b>" + esc(p.t) + ".</b> " + rich(p.plain, id) + (p.example ? ' <span class="lv-ex" style="display:block"><b class="t">' + esc(exLabel(id, k, p)) + "</b>" + exHtml(id, k, p) + "</span>" : "") + (p.more ? ' <button type="button" class="sub">what is \u201c' + esc(p.more.t) + '\u201d?</button>' : ""); un.appendChild(d); var sb = d.querySelector(".sub"); if (sb) sb.addEventListener("click", function () { sb.outerHTML = "<br><i>" + rich(p.more.plain, id) + "</i>"; }); }); });
       lv.appendChild(fm); lv.appendChild(un);
       body._last = function () { return tail; };
     } else if (sec.recap) {
