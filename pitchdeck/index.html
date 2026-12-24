@@ -39,13 +39,13 @@
 
     <!-- 01 · Title -->
     <section class="slide s-intro" id="slide-1" aria-labelledby="title-1" data-slide="01" data-theme="navy">
-      <div class="intro-copy">
-        <h1 id="title-1">Unlock true visibility<br><em data-glyph-wave>into how people learn.</em></h1>
-        <p class="lead">Interactive training, built around your content and in your brand.</p>
-      </div>
       <div class="wave-stage" role="button" tabindex="0" aria-label="Create a coloured wave. Click, tap or press Enter.">
         <canvas class="wave-grid" aria-hidden="true"></canvas>
         <img class="wave-print" alt="A field of three-dimensional cubes carries coloured waves">
+      </div>
+      <div class="intro-copy">
+        <h1 id="title-1">Unlock true visibility <em data-glyph-wave>into how people learn.</em></h1>
+        <p class="lead">Interactive training, built around your content and in your brand.</p>
       </div>
       <p class="wave-invite">Click or tap to make a wave <span aria-hidden="true">↗</span></p>
       <aside hidden data-presenter-notes>10 seconds. We're wiskers. We turn training into something interactive that shows you how each person actually learned it.</aside>
@@ -54,64 +54,75 @@
     <!-- 02 · Problem -->
     <section class="slide s-gap" id="slide-2" aria-labelledby="title-2" data-slide="02" data-theme="paper">
       <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
-      <header class="slide-head">
-        <span class="eyebrow">The problem</span>
-        <h2 id="title-2">AI can pass your training.<br><em data-glyph-wave>Can your people?</em></h2>
-        <p class="lead">Over half of US employees say they have used AI to get through mandatory training. A good score no longer proves they learned it.</p>
-      </header>
-      <figure class="crutch">
-        <figcaption>Pupils who practised with a ChatGPT-style tool, against pupils who had none</figcaption>
-        <div class="crutch-bars">
-          <p class="up"><b>+48%</b><i aria-hidden="true"></i></p><p class="note">in practice, with the AI</p>
-          <p class="note low">in the exam, without it</p><p class="down"><i aria-hidden="true"></i><b>−17%</b></p>
+      <div class="gap-copy">
+        <header class="slide-head">
+          <span class="eyebrow">The problem</span>
+          <h2 id="title-2">A score hides<br><em data-glyph-wave>how they got there.</em></h2>
+          <p class="lead">Training platforms report who finished and what they scored. What decides whether anyone learned happens out of sight.</p>
+        </header>
+        <div class="gap-stats">
+          <p class="gap-big"><b data-count-to="52" data-suffix="%">52%</b><span>of US employees say they've used AI to do mandatory training</span></p>
+          <p class="gap-small"><b>−17%</b><span>in the exam, for pupils who had practised with a ChatGPT-style tool and then lost it</span></p>
         </div>
-      </figure>
-      <table class="unseen">
-        <tbody>
-          <tr><th scope="row">What platforms report</th><td>Who finished</td><td>What they scored</td><td>How sure they felt</td></tr>
-          <tr><th scope="row">What goes unseen</th><td>What they learned through their AI of choice</td><td>Whether the answer was really theirs</td><td>Why they got it wrong, and what to fix</td></tr>
-        </tbody>
-      </table>
-      <p class="sources">Sources: Bastani and others, PNAS, 2025 (nearly 1,000 school maths pupils). Moodle and Censuswide, 2025.</p>
-      <aside hidden data-presenter-notes>30 seconds. Learners now take your course to ChatGPT. Over half of US employees say they've used AI to get through mandatory training. In one study, pupils practising with AI did 48% better, then 17% worse in the exam once it was taken away. So a good score can hide a gap. Platforms tell you who finished, what they scored, maybe how sure they felt. Nobody shows you what happened with the AI, whose answer it was, or why it went wrong.</aside>
+      </div>
+      <ol class="blind">
+        <li><svg viewBox="0 0 72 40" aria-hidden="true"><path class="q" d="M2 6h68M2 20h68M2 34h44"/><path class="hot" d="M2 6h20M2 20h9"/></svg><h3>They rush it</h3><p>46% speed up the videos. You can't tell what they missed.</p></li>
+        <li><svg viewBox="0 0 72 40" aria-hidden="true"><path class="q" d="M6 3h34a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H16l-8 7v-7H6a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/><path class="hot" d="M34 30v3a4 4 0 0 0 4 4h28a4 4 0 0 0 4-4V19a4 4 0 0 0-4-4H51"/></svg><h3>They ask their own AI</h3><p>You never see what they asked ChatGPT, Gemini or Claude, or what it taught them.</p></li>
+        <li><svg viewBox="0 0 72 40" aria-hidden="true"><circle class="q" cx="11" cy="20" r="9"/><circle class="hot dot" cx="36" cy="20" r="9"/><circle class="q" cx="61" cy="20" r="9"/></svg><h3>They guess</h3><p>A lucky guess scores the same as knowing it.</p></li>
+        <li><svg viewBox="0 0 72 40" aria-hidden="true"><path class="q" d="M2 2v36h68"/><path class="q dash" d="M4 36 68 4"/><circle class="hot dot" cx="58" cy="29" r="5"/></svg><h3>They're sure, and wrong</h3><p>Nobody double-checks an answer they're certain of.</p></li>
+        <li><svg viewBox="0 0 72 40" aria-hidden="true"><g class="q"><rect x="2" y="3" width="14" height="14" rx="3"/><rect x="21" y="3" width="14" height="14" rx="3"/><rect x="40" y="3" width="14" height="14" rx="3"/><rect x="2" y="22" width="14" height="14" rx="3"/><rect x="21" y="22" width="14" height="14" rx="3"/><rect x="40" y="22" width="14" height="14" rx="3"/></g><path class="hot" d="M60 7a5 5 0 1 1 6 7c-1.600.8-2 2-2 4M64 25v.5"/></svg><h3>Trainers can't fix it</h3><p>They see people failed, but not which page let them down.</p></li>
+        <li><svg viewBox="0 0 72 40" aria-hidden="true"><path class="q" d="M2 20h56"/><path class="q" d="M12 15v10M26 15v10M40 15v10"/><circle class="hot dot" cx="63" cy="20" r="6"/></svg><h3>Gaps show up too late</h3><p>In the exam, on the job or in front of a customer.</p></li>
+      </ol>
+      <p class="gap-close">wiskers shows you all six.</p>
+      <p class="sources">Sources: Moodle and Censuswide, US employees, 2025 (52%, 46%). Bastani and others, PNAS, 2025, nearly 1,000 school maths pupils against pupils with no AI (−17%).</p>
+      <aside hidden data-presenter-notes>30 seconds. Training platforms give you a score. Over half of US employees say they've used AI to do mandatory training, so what is that score worth? And AI is only one of the blind spots. People rush. They guess. They're sure, and wrong. Trainers can see that people failed, but not which page let them down. And the gap turns up in the exam or on the job, when it's too late. We show you all six.</aside>
     </section>
 
-    <!-- 03 · Product -->
+    <!-- 03 · Product: the lesson tool's own parts, playing one sample session -->
     <section class="slide s-lesson" id="slide-3" aria-labelledby="title-3" data-slide="03" data-theme="midnight">
       <header class="slide-head">
-        <span class="eyebrow">What we do</span>
-        <h2 id="title-3">See how each learner <em data-glyph-wave>got there.</em></h2>
-        <p class="lead">Your content becomes an interactive lesson that records the whole session. Any session can be replayed, with no screen recording.</p>
-        <button class="lesson-replay" type="button">Play it again <span aria-hidden="true">↻</span></button>
+        <div><span class="eyebrow">What we do</span>
+        <h2 id="title-3">See how each learner <em data-glyph-wave>got there.</em></h2></div>
+        <p class="lead">Your content becomes an interactive lesson. wiskers records how each person works through it, and replays any session without recording their screen.</p>
       </header>
-      <div class="lesson" data-lesson>
-        <figure class="lesson-phone" aria-label="Sample lesson on compound interest">
-          <figcaption><span>Compound interest</span><small>Sample lesson</small></figcaption>
-          <p class="para" data-read="0.2,2.8">Simple interest is paid only on the money you put in, the <span class="term" data-at="6">principal</span>.</p>
-          <p class="para" data-at="3.4" data-kind="skim">Compound interest is also paid on the interest you have already earned.</p>
-          <p class="para" data-read="4.2,5.6">The more often it is added, the faster the total grows.</p>
-          <div class="ask" data-at="7">
-            <b>£100 at 10% a year, compounded. How much after two years?</b>
-            <div class="answers"><span data-at="8" data-kind="picked">£120</span><span>£121</span></div>
-            <div class="sure"><small>How sure are you?</small><i>Guessing</i><i>Fairly</i><i data-at="8.8" data-kind="picked">Very</i></div>
+      <div class="tool" data-lesson>
+        <div class="tool-learn">
+          <p class="tool-crumb"><span>Savings</span> / Compound interest</p>
+          <div class="bars-stack">
+            <div class="sec" data-open="0.5,4" style="--tone: 46%"><p class="shd"><span>Simple interest</span><small data-count="1"></small></p><div class="spanel"><div><p class="say" data-read="1.1,3.5">Simple interest is paid only on the money you put in. £100 at 10% earns £10 every year.</p></div></div></div>
+            <div class="sec" data-open="4.4,6.2" style="--tone: 24%"><p class="shd"><span>Interest on interest</span><small data-count="2"></small></p><div class="spanel"><div><p class="say" data-read="5,5.6,6">Compound interest is also paid on the interest you have already earned. So year two earns a little more than year one.</p></div></div></div>
+            <div class="sec" data-open="6.6,10.2" style="--tone: 0%"><p class="shd"><span>How often it is added</span><small data-count="3"></small></p><div class="spanel"><div><p class="say" data-read="7.2,8.4">The more often interest is added, the faster the total grows.</p></div></div>
+              <div class="ctx" data-span="8.8,10.1"><b data-at="9.5">Copy study prompt</b><small>For your own AI chat</small></div></div>
           </div>
-        </figure>
-        <section class="record" aria-label="Sample record of the session">
-          <h3>What we record <small>Sample data</small></h3>
-          <ol>
-            <li data-at="2.8"><time>0:00</time><b>Read</b><span>Simple interest, 12 seconds</span></li>
-            <li data-at="3.7" data-kind="warn"><time>0:12</time><b>Skimmed</b><span>Compound interest, 2 seconds</span></li>
-            <li data-at="5.6"><time>0:14</time><b>Read</b><span>How often it is added, 9 seconds</span></li>
-            <li data-at="6.2"><time>0:23</time><b>Looked up</b><span>“Principal”</span></li>
-            <li data-at="9" data-kind="warn"><time>0:41</time><b>Answered</b><span>£120. Very sure, and wrong</span></li>
-          </ol>
-          <div class="verdict" data-at="10">
-            <p><small>A normal report</small>Quiz: 0 out of 1</p>
-            <p><small>What the trainer sees</small>They skimmed the one paragraph this question tests.</p>
+          <div class="check" data-open="10.5">
+            <p class="check-h">Final question</p>
+            <div class="spanel"><div>
+              <p class="q">£100 at 10% a year, compounded. How much after two years?</p>
+              <p class="conf"><small>How sure are you?</small><i>Guessing</i><i>Think so</i><i data-at="11.5" id="t-sure">Sure</i></p>
+              <p class="opts"><span class="opt" data-at="12.3" data-kind="wrong" id="t-a"><kbd>A</kbd>£120</span><span class="opt" data-at="12.9" data-kind="right"><kbd>B</kbd>£121</span></p>
+            </div></div>
           </div>
-        </section>
+        </div>
+        <div class="tool-see">
+          <p class="tool-crumb">What the trainer sees <small>Sample data</small></p>
+          <section class="card" data-at="3.5"><h3>Words read</h3>
+            <ul class="read-bars"><li>Simple interest<i data-bar="1"></i><em data-frac="1"></em></li><li>Interest on interest<i data-bar="2"></i><em data-frac="2"></em></li><li>How often it is added<i data-bar="3"></i><em data-frac="3"></em></li></ul></section>
+          <section class="card" data-at="10.2"><h3>Their AI chat</h3>
+            <p><b>Asked</b> Does adding it monthly matter?</p><p><b>Still unsure</b> Why year two earns more</p></section>
+          <section class="card card-cal" data-at="12.9"><h3>How sure, how right</h3>
+            <svg viewBox="0 0 220 112" role="img" aria-label="They said they were sure, and the answer was wrong"><path class="grid" d="M34 8H212M34 48H212"/><path class="axis" d="M34 8V88H212"/><path class="ideal" d="M34 88 212 8"/><path class="fall" d="M184 21V80"/><circle class="ideal-dot" cx="184" cy="21" r="4"/><circle class="miss" cx="184" cy="82" r="7"/><text x="28" y="12" text-anchor="end">Right</text><text x="28" y="90" text-anchor="end">Wrong</text><text x="68" y="105" text-anchor="middle">Guessing</text><text x="128" y="105" text-anchor="middle">Think so</text><text class="k" x="184" y="105" text-anchor="middle">Sure</text></svg></section>
+          <section class="card card-infer" data-at="13.5"><h3>What wiskers works out</h3>
+            <p>Sure, and wrong. They skimmed <b>Interest on interest</b>, the section this question tests.</p>
+            <small>A normal report would say: 0 out of 1.</small></section>
+        </div>
+        <div class="tool-bar">
+          <button class="lesson-replay" type="button">Play again</button>
+          <p class="cap" aria-hidden="true"></p>
+          <span class="scrub" aria-hidden="true"><b></b></span><span class="time" aria-hidden="true">0:00 / 1:10</span>
+        </div>
+        <svg class="pointer" viewBox="0 0 20 24" aria-hidden="true"><path d="M2 2v17l4.600-4.200 3 7 3-1.300-3-6.800h6.200z"/></svg>
       </div>
-      <aside hidden data-presenter-notes>40 seconds. This is one lesson. On the left, someone learning. On the right, what we record: they read the first part, skimmed the second, looked up a word, then answered. Very sure, and wrong. A normal report says zero out of one. We show the trainer it was the one paragraph they skipped past, so they know what to fix.</aside>
+      <aside hidden data-presenter-notes>40 seconds. This is our tool replaying one lesson. They read the first section, skim the second, then take the third to their own AI, and that chat comes back to us. Then they answer. Sure, and wrong. A normal report says zero out of one. We show the trainer it was the section they skimmed, and that they were still unsure about it afterwards. So they know who to help and which page to fix.</aside>
     </section>
 
     <!-- 04 · Why now, and why us -->

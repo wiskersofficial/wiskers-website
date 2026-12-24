@@ -18,7 +18,7 @@ const clamp = v => Math.min(1, Math.max(0, v));
 let paused = reduce.matches, active = null, printing = false;
 const still = () => paused || reduce.matches || printing;
 
-const wave = mountDeckWaveGrid(document.querySelector('.wave-stage'));
+const wave = mountDeckWaveGrid(document.querySelector('.wave-stage'), {every: 5200});
 const lesson = mountLesson(document.getElementById('slide-3'));
 mountClassView(document.querySelector('[data-class-grid]'));
 const glyphs = initGlyphWaves(document);

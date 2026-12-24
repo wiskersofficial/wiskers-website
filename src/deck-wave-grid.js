@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 
 // Wiskers adaptation of the MIT 3D Wave Grid pattern: coloured, physical cube waves.
-export function mountDeckWaveGrid(host) {
+// `every` is the shortest gap between automatic pulses, in ms.
+export function mountDeckWaveGrid(host, {every = 1450} = {}) {
   const canvas=host.querySelector('canvas');
   let renderer;
   try {renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});}
@@ -28,7 +29,7 @@ export function mountDeckWaveGrid(host) {
       const h=(.45+height)*(.3+.7*edge);const g=gather*gather*(3-2*gather);helper.position.set(x*(1-g*.78),(h/2-1)*(1-g),z*(1-g*.78));helper.scale.set(1-g*.63,(h*Math.max(.05,reveal))*(1-g)+g*.24,1-g*.63);helper.updateMatrix();mesh.setMatrixAt(index,helper.matrix);blend.lerp(cream,(1-weight)*Math.max(0,(z+18)/50)*.22);mesh.setColorAt(index,blend);
     });mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;renderer.render(scene,camera);
   }
-  function tick(now){frame=0;if(!running||reduced)return;if(now-last>32){if(now>nextPulse){pulse();nextPulse=now+1450+Math.random()*500;}pulses=pulses.filter(p=>now/1000-p.start<7);draw(now);last=now;}frame=requestAnimationFrame(tick);}
+  function tick(now){frame=0;if(!running||reduced)return;if(now-last>32){if(now>nextPulse){pulse();nextPulse=now+every*(1+Math.random()*.35);}pulses=pulses.filter(p=>now/1000-p.start<7);draw(now);last=now;}frame=requestAnimationFrame(tick);}
   function resize(){const r=host.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.position.set(22,23,29);if(r.width<550)camera.position.multiplyScalar(1.1);camera.updateProjectionMatrix();draw(performance.now());}
   const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(host);
   const ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),pointer=new THREE.Vector2(),point=new THREE.Vector3();
