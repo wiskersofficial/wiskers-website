@@ -40,17 +40,6 @@
 .gap-small strong { font-weight: 600; color: var(--ink); }
 .gap-close span { color: var(--ink); }
 
-/* ── Sourced numbers (slide 4) ── */
-.stat p:not([class]) { font-size: 14px; }
-.stat a, .stat .fine { font-size: 12px; color: var(--muted); }
-/* Stats lead with the claim: the bold headline sits above the figure. */
-.stat h4 { order: -1; margin-top: 0; }
-@media print, screen and (min-width: 1101px) {
-  .s-market .evidence-group { gap: 12px; }
-  /* Reserve two headline lines so the big numbers share one baseline across cards. */
-  .s-market .stat h4 { min-height: 2lh; }
-}
-
 /* ── 03 Lesson ── the lesson tool's Night look: its bars, cards, title face and replay bar. */
 @font-face { font-family: 'Wiskers Title'; font-weight: 600; font-display: swap; src: url('/pitchdeck-assets/MontserratAlternates-SemiBold.ttf') format('truetype'); }
 .s-lesson { gap: clamp(20px, 3.2vh, 36px); }
@@ -168,11 +157,25 @@
 .slab-defs { position: absolute; }
 .no-motion .tool * { transition: none !important; }
 
-/* ── 04 to 06 ── venture case, why now and go to market, as on the demo day deck. */
-.s-market { --ax: 50%; --ay: -12%; --bx: 74%; --by: -8%; --cx: 8%; --cy: 44%; }
+/* ── 04 Venture case ── one number fills the slide; the facts get smaller as you read down. */
+.s-market { gap: clamp(16px, 3vh, 38px); --ax: 58%; --ay: -10%; --bx: 82%; --by: 30%; --cx: -6%; --cy: 58%; }
+.spend { display: grid; gap: clamp(12px, 2vh, 20px); justify-items: start; }
+.spend h2 { display: grid; width: 100%; font-size: clamp(38px, min(4.7vw, 8.2vh), 76px); line-height: 1; }
+.spend h2 b { font-weight: 400; font-size: min(18vw, 29vh); line-height: .86; letter-spacing: -.04em; margin: .07em 0 .1em -.02em; }
+.spend ~ ul a { display: grid; align-content: start; color: inherit; text-decoration: none; }
+.spend ~ ul a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.spend ~ ul b { font-family: var(--serif); font-weight: 400; line-height: 1; }
+.spend-main { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 48px); padding-top: clamp(14px, 2.4vh, 24px); border-top: 1px solid var(--line-strong); }
+.spend-main a { gap: 6px; font-size: clamp(16px, 1.3vw, 20px); line-height: 1.35; }
+.spend-main b { font-size: clamp(42px, min(4vw, 7vh), 64px); color: var(--mint); }
+.spend-main li:last-child b { color: var(--coral); }
+.spend-more { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px clamp(14px, 1.8vw, 30px); padding-top: clamp(12px, 2vh, 20px); border-top: 1px solid var(--line); }
+.spend-more a { gap: 4px; font-size: 14px; line-height: 1.35; color: var(--muted); }
+.spend-more b { font-size: 27px; color: var(--ink); }
+
+/* ── 05 and 06 ── why now and go to market, as on the demo day deck. */
 .s-whynow { --ax: 18%; --ay: 30%; --bx: 52%; --by: 34%; --cx: 78%; --cy: 26%; }
 .s-funnel { --ax: -6%; --ay: 26%; --bx: 44%; --by: 34%; --cx: 70%; --cy: 22%; }
-.s-market .stat .fine { margin-top: auto; padding-top: 6px; }
 .s-whynow .library { grid-template-columns: 1fr 1fr 1.38fr; }
 .s-whynow .card { min-height: clamp(230px, 32vh, 340px); }
 .s-whynow .door-first h3 { font-size: clamp(30px, 2.6vw, 44px); }
@@ -198,7 +201,6 @@
 
 .ladder li { align-content: start; }
 .s-whynow .card > .text-link { align-self: start; }
-.stat p a.in { margin: 0; padding: 0; font-size: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .door-first { border-color: rgba(239, 118, 122, .6); }
 .door-first .eyebrow-quiet { color: var(--coral); }
 .s-whynow .card p { font-size: 15px; line-height: 1.5; color: var(--muted); }
@@ -247,6 +249,13 @@
 
 /* ── Short laptop screens ── */
 @media screen and (max-height: 820px) and (min-width: 901px) {
+  .s-market { gap: 14px; padding-top: calc(var(--header) + 22px); padding-bottom: 30px; }
+  .spend h2 { font-size: min(4.4vw, 7.4vh); }
+  .spend h2 b { font-size: min(18vw, 27vh); }
+  .spend-main { padding-top: 14px; }
+  .spend-main b { font-size: 46px; }
+  .spend-more { padding-top: 12px; }
+  .spend-more b { font-size: 24px; }
   .s-lesson { gap: 18px; padding-top: calc(var(--header) + 22px); padding-bottom: 30px; }
   .s-lesson h2 { font-size: clamp(36px, 3.7vw, 54px); }
   .head-side { gap: 8px; }
@@ -285,12 +294,16 @@
   .s-whynow .card { min-height: 0; }
   .journey-lineup { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .contact-link { margin-bottom: 20px; }
+  .spend-more { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media screen and (max-width: 640px) {
   .slide-count { display: none; }
   .deck-training .s-intro h1 { font-size: 15.5vw; }
   .deck-training .wave-stage { left: -90%; width: 280%; top: -20%; height: 130%; }
   .blind { grid-template-columns: minmax(0, 1fr); }
+  .spend h2 b { font-size: 23vw; }
+  .spend-main { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .spend-more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gap-big { column-gap: 16px; }
   .gap-big b { font-size: 88px; }
   .tool-learn, .tool-see { padding: 16px 14px; border-radius: 20px; }
