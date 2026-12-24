@@ -6117,7 +6117,7 @@
         {
          "label": "Your supplier tells you",
          "text": "Article 33(2) says a [[processor]] must tell the controller 'without undue delay after becoming aware of a personal data breach'. The EDPB notes no explicit limit beyond that, and that the processor need not assess risk first. In principle the controller is aware once told.",
-         "example": "**Why?** At 4:50pm Friday your hosting supplier calls: a misconfigured bucket exposed a client's buyer list two days ago.\nYou are aware from that call, so your 72 hours starts now. The processor had to tell you without undue delay (Article 33(2)). Assess the risk and report if one is likely.\n**What it shows:** The supplier explains its delay; your clock starts when you are told."
+         "example": "**Why?** At 4:50pm Friday your hosting supplier calls: a misconfigured bucket exposed your own lead list two days ago.\nYou are aware from that call, so your 72 hours starts now. The processor had to tell you without undue delay (Article 33(2)). Assess the risk and report if one is likely.\nIf the list were a client's, held only on their instructions, you would be the processor: tell the client without undue delay, and the client decides whether to report.\n**What it shows:** The supplier explains its delay; your clock starts when you are told."
         }
        ],
        "quiz": [
@@ -6184,7 +6184,7 @@
         {
          "label": "Record every breach",
          "text": "Article 33(5) requires the controller to record any personal data breach — its facts, effects and remedial action — reportable or not. The ICO says to record all breaches and document why one was not reported; the EDPB encourages an internal register.",
-         "example": "**Why?** A client's buyer list is emailed by mistake to a colleague in another team, who deletes it and tells you at once. Must you report?\nProbably not, but log it: in an ICO case study an employee emailed a vulnerable client's file to a colleague, who deleted it at once, and only the breach log recorded it.\n**What it shows:** 'Not reportable' is not the same as 'nothing to do'."
+         "example": "**Why?** Your buyer list is emailed by mistake to a colleague in another team, who deletes it and tells you at once. Must you report?\nProbably not, but log it: in an ICO case study an employee emailed a vulnerable client's file to a colleague, who deleted it at once, and only the breach log recorded it.\n**What it shows:** 'Not reportable' is not the same as 'nothing to do'."
         }
        ],
        "quiz": [
@@ -6226,7 +6226,7 @@
          ],
          "items": [
           [
-           "An unencrypted laptop with a client's buyer list is stolen from a car",
+           "An unencrypted laptop with your buyer list is stolen from a car",
            0
           ],
           [
@@ -6234,7 +6234,7 @@
            0
           ],
           [
-           "Ransomware locks the only copy of the client reports, with no backup",
+           "Ransomware locks the only copy of your buyer reports, with no backup",
            0
           ],
           [
@@ -6270,7 +6270,7 @@
         {
          "label": "When only encrypted data is affected",
          "text": "Encryption lowers the risk; it does not undo the breach. The EDPB says a breach of properly encrypted data may not need notification where the key was not compromised and a backup exists; if the key is later compromised or a flaw emerges, notification may still be required. Losing the only copy with no backup is an availability breach that may need reporting.",
-         "example": "**Why?** A laptop holding a client's buyer list is stolen. Its drive is encrypted, the key is safe, and a backup exists. Must you report?\nProbably not. The EDPB's example is a lost, securely encrypted device: with the key safe and a copy elsewhere, the data is inaccessible.\n**What it shows:** Encryption can cut the risk to nothing reportable — but it is still a breach."
+         "example": "**Why?** A laptop holding your buyer list is stolen. Its drive is encrypted, the key is safe, and a backup exists. Must you report?\nProbably not. The EDPB's example is a lost, securely encrypted device: with the key safe and a copy elsewhere, the data is inaccessible.\n**What it shows:** Encryption can cut the risk to nothing reportable — but it is still a breach."
         },
         {
          "label": "UK: how to report, and who the regulator is",
@@ -6343,12 +6343,12 @@
         {
          "label": "A buyer list to the wrong person",
          "text": "Email is a common way a breach happens: autofill, a similar name, a reply-all. The ICO treats sending personal data to an incorrect recipient as a breach; the risk turns on the content and the recipient.",
-         "example": "**Why?** You send a client's quarterly report, but autofill picks a buyer at another company. The attached spreadsheet lists the client's buyers by name and work email. What now?\nAsk the recipient to delete it and confirm, and log it. A list of names and work emails sent to another business is a disclosure to the wrong recipient. Whether you must report it depends on the facts: the ICO says business contact details may not be personal data at all, and the EDPB says a small number of leaked email addresses may not need reporting where nothing sensitive is revealed. Report if a risk to people is likely.\n**What it shows:** A misdirected email is a breach when sent."
+         "example": "**Why?** You send your team a quarterly lead report, but autofill picks a buyer at another company. The attached spreadsheet lists your leads by name and work email. What now?\nAsk the recipient to delete it and confirm, and log it. A list of names and work emails sent to another business is a disclosure to the wrong recipient. Whether you must report it depends on the facts: the ICO says business contact details may not be personal data at all, and the EDPB says a small number of leaked email addresses may not need reporting where nothing sensitive is revealed. Report if a risk to people is likely.\n**What it shows:** A misdirected email is a breach when sent."
         }
        ],
        "quiz": [
         {
-         "q": "An email with a client's buyer list goes to the wrong company. The list is names and work emails, and the recipient says it was deleted. Is this notifiable?",
+         "q": "An email with your buyer list goes to the wrong company. The list is names and work emails, and the recipient says it was deleted. Is this notifiable?",
          "options": [
           "No: the recipient says it was deleted",
           "It depends: it is a disclosure to the wrong recipient, so log it and assess whether a risk to the buyers is likely; report within 72 hours if it is",
@@ -6656,14 +6656,14 @@
       }
      ],
      "check": {
-      "q": "It is 10am on Monday. Your hosting supplier has just told you that a misconfigured bucket exposed a client's buyer list over the weekend, and you do not yet know whether anyone downloaded it. What should you do first?",
+      "q": "It is 10am on Monday. Your hosting supplier has just told you that a misconfigured bucket exposed your own lead list over the weekend, and you do not yet know whether anyone downloaded it. What should you do first?",
       "options": [
        "Wait for the supplier's full report before telling anyone",
        "Contain the exposure, start the log, assess the risk, and report to the regulator within 72 hours of now if a risk is likely",
        "Tell the buyers straight away and the regulator next week"
       ],
       "answer": 1,
-      "why": "Under Article 33(2) the supplier had to tell you without undue delay, and the controller is usually aware once the processor tells it, so the 72-hour clock starts now. Article 33(4) lets you report in phases: report what you know within 72 hours if a risk is likely, update later, and tell the buyers without undue delay only if the risk is high."
+      "why": "It is your own list, so you are the controller. Under Article 33(2) the supplier had to tell you without undue delay, and the controller is usually aware once the processor tells it, so the 72-hour clock starts now. Article 33(4) lets you report in phases: report what you know within 72 hours if a risk is likely, update later, and tell the buyers without undue delay only if the risk is high."
      },
      "map": {
       "goal": "Know in advance who decides, who tells the regulator within 72 hours and who tells the people affected when a personal data breach happens.",
@@ -7781,7 +7781,7 @@
         {
          "label": "The money risks",
          "text": "Then the money. A person can claim [[compensation]] under Article 82 through the courts whether or not the regulator fines. A fine follows the Article 83(1) principle and the Article 83(2) factors. Failing to comply with an Article 58(2) order can be fined at the upper rate (Article 83(6)).",
-         "example": "**Why?** Does a late breach report change the fine?\nA laptop holding a client's buyer list is stolen, and the breach is reported to the ICO ten days later, only when a client chases it. Article 83(2)(h) tells the regulator to consider how the infringement became known, including whether and how well it was notified.\n**What it shows:** When and how you tell the regulator is one of the listed factors."
+         "example": "**Why?** Does a late breach report change the fine?\nA laptop holding your buyer list is stolen, and you report the breach to the ICO ten days later, only when a buyer chases it. Article 83(2)(h) tells the regulator to consider how the infringement became known, including whether and how well it was notified.\n**What it shows:** When and how you tell the regulator is one of the listed factors."
         }
        ],
        "quiz": [
