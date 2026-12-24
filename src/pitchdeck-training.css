@@ -9,14 +9,31 @@
 .deck-training .s-intro h1 { font-size: clamp(42px, 5.5vw, 96px); line-height: 1; }
 
 /* ── 02 Problem ── */
-.s-gap { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(32px, 6vw, 104px); align-items: center; --ax: 58%; --ay: 4%; --bx: 80%; --by: 50%; --cx: -8%; --cy: 60%; }
-.s-gap .slide-foot { grid-column: 1 / -1; }
-.gap-table { width: 100%; border-collapse: collapse; text-align: left; }
-.gap-table th { padding: 0 0 14px; font-size: 14px; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line-strong); }
-.gap-table td { padding: clamp(18px, 3vh, 30px) 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
-.gap-table td:first-child, .gap-table th:first-child { width: 38%; padding-right: 24px; }
-.gap-table td:first-child { font-size: 17px; color: var(--muted); }
-.gap-table td:last-child { font-family: var(--serif); font-size: clamp(25px, 2.35vw, 36px); line-height: 1.12; color: var(--ink); }
+.s-gap { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(32px, 5vw, 88px); row-gap: clamp(24px, 4.4vh, 48px); align-items: center; --ax: 62%; --ay: -6%; --bx: 84%; --by: 40%; --cx: -8%; --cy: 64%; }
+.crutch { display: grid; gap: 16px; --grow: clamp(0, calc((var(--p) - .35) / .55), 1); }
+.crutch figcaption { font-size: 14px; line-height: 1.45; color: var(--muted); }
+/* Both bars share one scale: 1% = --u. The line between them is the pupils without AI. */
+.crutch-bars { --u: clamp(2.3px, .4vh, 3.8px); display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
+.crutch-bars p { display: grid; gap: 8px; }
+.crutch i { display: block; }
+.crutch .up { grid-area: 1 / 1; align-content: end; }
+.crutch .up i { height: calc(48 * var(--u) * var(--grow)); background: var(--mint); border-radius: 6px 6px 0 0; }
+.crutch .down { grid-area: 2 / 2; align-content: start; }
+.crutch .down i { height: calc(17 * var(--u) * var(--grow)); background: var(--coral); border-radius: 0 0 6px 6px; }
+.crutch .note { grid-area: 2 / 1; padding-top: 10px; font-size: 15px; line-height: 1.4; }
+.crutch .low { grid-area: 1 / 2; align-self: end; padding: 0 0 10px; }
+.crutch .up, .crutch .low { border-bottom: 1.5px solid var(--ink); }
+.crutch .low { margin-left: -18px; padding-left: 18px; }
+.crutch b { font-family: var(--serif); font-weight: 400; font-size: clamp(38px, 3.6vw, 58px); line-height: 1; }
+.crutch .up b { color: var(--mint); } .crutch .down b { color: var(--coral); }
+.unseen { grid-column: 1 / -1; width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
+.unseen th { width: 19%; padding-right: 20px; font-size: 14px; font-weight: 600; color: var(--muted); vertical-align: baseline; }
+.unseen td { padding: 14px 28px 14px 0; border-top: 1px solid var(--line-strong); vertical-align: baseline; }
+.unseen th { padding-block: 14px; border-top: 1px solid var(--line-strong); }
+.unseen tr:first-child td { font-size: 16px; color: var(--muted); }
+.unseen tr:last-child th { color: var(--coral); }
+.unseen tr:last-child td { font-family: var(--serif); font-size: clamp(24px, 2.2vw, 34px); line-height: 1.12; }
+.sources { grid-column: 1 / -1; margin-top: -14px; font-size: 12px; color: var(--muted); padding-right: 100px; }
 
 /* ── 03 Lesson ── */
 .s-lesson { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: clamp(32px, 4.4vw, 72px); align-items: center; }
@@ -196,8 +213,9 @@
   .lesson-phone { width: 100%; max-width: 340px; justify-self: center; }
   .record li { grid-template-columns: 38px 82px minmax(0, 1fr); font-size: 14.5px; }
   .verdict { grid-template-columns: 1fr; }
-  .gap-table td:first-child { font-size: 15px; }
-  .gap-table td:last-child { font-size: 23px; }
+  .unseen, .unseen tbody, .unseen tr { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .unseen th, .unseen td { width: auto; padding: 10px 0; }
+  .unseen tr + tr { margin-top: 18px; }
   .class-view { padding: 18px 14px; }
   .class-grid { gap: 3px; }
   .class-grid small { font-size: 11.5px; padding-right: 4px; }
