@@ -1,6 +1,5 @@
 import {mountDeckWaveGrid} from './deck-wave-grid.js';
-import {mountWarehouseDemo} from './pitchdeck-demo.js';
-import {mountBagelPhone} from './pitchdeck-bagel.js';
+import {mountLesson, mountClassView} from './pitchdeck-lesson.js';
 import {mountGlassTiles} from './pitchdeck-glass.js';
 import {initGlyphWaves} from './home-v6/glyph-wave.js';
 import {initHoverWarp} from './home-v6/hover-warp.js';
@@ -15,13 +14,13 @@ const counter = document.getElementById('current-slide'), progressBar = document
 const motion = document.querySelector('.deck-motion'), brand = document.querySelector('.deck-brand img');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const LIGHT = new Set(['paper', 'mist', 'sage', 'blush']);
-const clamp = v => Math.min(1, Math.max(0, v)), ease = t => t * t * (3 - 2 * t);
+const clamp = v => Math.min(1, Math.max(0, v));
 let paused = reduce.matches, active = null, printing = false;
 const still = () => paused || reduce.matches || printing;
 
 const wave = mountDeckWaveGrid(document.querySelector('.wave-stage'));
-const demo = mountWarehouseDemo(document.getElementById('slide-3'));
-const bagel = mountBagelPhone(document.querySelector('[data-bagel]'));
+const lesson = mountLesson(document.getElementById('slide-3'));
+mountClassView(document.querySelector('[data-class-grid]'));
 const glyphs = initGlyphWaves(document);
 const glass = mountGlassTiles(slides);
 
@@ -36,8 +35,6 @@ const scenes = slides.map(slide => ({
   slide,
   glyphs: [...slide.querySelectorAll('.glyph-wave')],
   counts: [...slide.querySelectorAll('[data-count-to]')].map(el => ({el, to: Number(el.dataset.countTo), prefix: el.dataset.prefix || '', suffix: el.dataset.suffix || ''})),
-  cube: slide.querySelector('[data-word-cube]'),
-  steps: [...slide.querySelectorAll('.flow-step')],
 }));
 for (const {counts} of scenes) for (const c of counts) { c.el.style.display = 'inline-block'; c.el.style.minWidth = `${c.el.offsetWidth}px`; }
 document.fonts?.ready.then(() => { for (const {counts} of scenes) for (const c of counts) { c.el.style.minWidth = ''; c.el.style.minWidth = `${c.el.offsetWidth}px`; } });
@@ -52,7 +49,7 @@ function entry(slide) {
 }
 
 function paintScene(scene, p) {
-  const {slide, glyphs: targets, counts, cube, steps} = scene;
+  const {slide, glyphs: targets, counts} = scene;
   slide.style.setProperty('--p', p.toFixed(4));
   // Glyph waves: staggered through the slide's arrival, so headline words morph first.
   // The stagger shrinks on slides with many headings, so every one finishes by p = 1.
@@ -61,17 +58,6 @@ function paintScene(scene, p) {
   for (const c of counts) {
     const v = Math.round(c.to * (1 - Math.pow(1 - clamp((p - .15) / .85), 2)));
     c.el.textContent = `${c.prefix}${fmt(v)}${c.suffix}`;
-  }
-  // Slide 4: the signal's glow peaks on each card as it passes, then fades (none once finished).
-  steps.forEach((el, i) => el.style.setProperty('--glow', p >= 1 ? '0' : clamp(1 - Math.abs(p * 6.2 - 1.45 - i) * 1.4).toFixed(3)));
-  if (cube) {
-    // Three quarter-turns, holding each word, ending on the real copy.
-    const step = clamp((p - .15) / .75) * 3, face = Math.min(2, Math.floor(step)), turn = ease(clamp((step - face - .45) / .55));
-    const angle = -90 * (step >= 3 ? 3 : face + turn);
-    cube.style.setProperty('--cube-angle', `${angle}deg`);
-    const current = Math.round(-angle / 90) % 4;
-    cube.querySelectorAll('.cube-face').forEach((f, i) => f.classList.toggle('is-current', i === current));
-    cube.classList.toggle('is-turning', Math.abs(angle / 90 - Math.round(angle / 90)) > .02);
   }
 }
 
@@ -93,7 +79,6 @@ function frame(now = performance.now()) {
     const r = scene.slide.getBoundingClientRect();
     if (r.top < innerHeight && r.bottom > 0) {
       scene.slide.classList.add('is-visible');
-      if (scene.slide.id === 'slide-5' || scene.slide.id === 'slide-6') bagel.arm();
     }
   }
 }
@@ -118,8 +103,7 @@ function setActive(slide) {
   document.documentElement.classList.toggle('tone-light', light);
   brand.src = light ? '/pitchdeck-assets/wiskers-v2-wordmark-dark.svg' : '/pitchdeck-assets/wiskers-v2-wordmark-light.svg';
   slide.id === 'slide-1' ? wave.play() : wave.pause();
-  demo.activate(slide.id === 'slide-3');
-  bagel.activate(slide.id === 'slide-6');
+  lesson.activate(slide.id === 'slide-3');
   if (!printing) glass.focus(slide);
 }
 
@@ -133,9 +117,7 @@ addEventListener('scroll', () => requestAnimationFrame(pickActive), {passive: tr
 
 const observer = new IntersectionObserver(entries => {
   for (const {target, isIntersecting} of entries) {
-    if (!isIntersecting) continue;
-    target.classList.add('is-visible');
-    if (target.id === 'slide-5' || target.id === 'slide-6') bagel.arm();
+    if (isIntersecting) target.classList.add('is-visible');
   }
 }, {threshold: [0, .15]});
 slides.forEach(s => observer.observe(s));
@@ -144,7 +126,7 @@ function updateMotion() {
   document.documentElement.classList.toggle('no-motion', still());
   motion.disabled = reduce.matches; motion.setAttribute('aria-pressed', String(paused));
   motion.textContent = paused ? 'Resume motion' : 'Pause motion';
-  wave.setReduced(still()); demo.setReduced(still()); warp.setPaused(still()); bagel.setReduced(still());
+  wave.setReduced(still()); lesson.setReduced(still()); warp.setPaused(still());
   requestFrame();
 }
 motion.addEventListener('click', () => { paused = !paused; updateMotion(); });
@@ -182,9 +164,9 @@ addEventListener('beforeprint', () => {
   printing = true; finishAll(); glass.release();
   wave.setReduced(true);
   document.querySelector('.wave-print').src = document.querySelector('.wave-grid').toDataURL();
-  demo.beforePrint();
+  lesson.finish();
 });
-addEventListener('afterprint', () => { printing = false; updateMotion(); demo.afterPrint(); if (active) glass.focus(active); });
+addEventListener('afterprint', () => { printing = false; updateMotion(); lesson.resume(); if (active) glass.focus(active); });
 
 // Headless PDF export has no scroll, so show every slide finished straight away.
 // Automated checks (webdriver) also freeze effects at their finished state, so layouts are measured as presented.
