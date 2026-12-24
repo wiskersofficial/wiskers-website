@@ -2,8 +2,8 @@
 // Everything is driven by one clock, so the finished state (print, reduced motion) is simply its end.
 // data-at="s": on from s. data-span="a,b": on between them. data-open="a,b": a section opens, then closes (no b: stays open).
 // data-read="a,b,n": words arrive across that span, stopping after n of them (default: all).
-const END = 14.2, HOLD = 7, SESSION = 70;
-// What the replay bar says, and where the pointer goes.
+const END = 18.9, HOLD = 7, SESSION = 250;
+// What the replay bar says, and where the pointer goes (null: away in their own AI, so no pointer).
 const STEPS = [
   [.2, 'Opened Simple interest', '.sec:nth-child(1) .shd'],
   [3.5, 'Read it in full', '.sec:nth-child(1) .shd'],
@@ -11,9 +11,11 @@ const STEPS = [
   [6.1, 'Skimmed it', '.sec:nth-child(2) .shd'],
   [6.4, 'Opened How often it is added', '.sec:nth-child(3) .shd'],
   [9.1, 'Took it to their own AI', '.ctx b'],
-  [10.3, 'Opened the final question', '.check-h'],
-  [11.1, 'Said they were sure', '#t-sure'],
-  [11.9, 'Answered £120. Wrong', '#t-a'],
+  [10.4, 'Locked until the chat comes back', null],
+  [13.9, 'Brought the chat back', null],
+  [15, 'Opened the final question', '.check-h'],
+  [15.8, 'Said they were sure', '#t-sure'],
+  [16.6, 'Answered £120. Wrong', '#t-a'],
 ];
 
 export function mountLesson(slide) {
@@ -46,8 +48,8 @@ export function mountLesson(slide) {
     const f = Math.min(1, t / END), at = STEPS.findLastIndex(s => t >= s[0]);
     scrub.style.setProperty('--w', f); setText(time, `${clock(f * SESSION)} / ${clock(SESSION)}`);
     if (at !== step) { step = at; setText(cap, at < 0 ? '' : STEPS[at][1]); }
-    pointer.classList.toggle('is-on', at >= 0 && t < END - .6);
-    if (at >= 0) follow(root.querySelector(STEPS[at][2]));
+    pointer.classList.toggle('is-on', at >= 0 && !!STEPS[at][2] && t < END - .6);
+    if (at >= 0 && STEPS[at][2]) follow(root.querySelector(STEPS[at][2]));
   }
   // Follows the element while sections open and close around it.
   function follow(el) {
@@ -105,7 +107,7 @@ function splitWords(el) {
   return words;
 }
 
-// Slide 6: the class view. Rows are learners, columns are lesson sections.
+// Slide 7: the class view. Rows are learners, columns are lesson sections.
 // . read, s skimmed, x got stuck. Section 5 has five x's: the slide's text says so.
 const CLASS = ['....x...', '.s..x.s.', '........', '..s.x...', '....s...', '.s..x...', '......s.', '...sx.s.'];
 export function mountClassView(el) {
