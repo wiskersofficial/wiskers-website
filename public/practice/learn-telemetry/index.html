@@ -338,7 +338,8 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
 .lv-ex b.t { display: inline-block; margin-right: 7px; font: 700 10.5px/1 var(--body); letter-spacing: .07em; text-transform: uppercase; opacity: .6; }
 .sbody p.sintro { margin: 0 0 14px; max-width: 60ch; font-weight: 600; font-size: 15.5px; line-height: 1.5; }
 i.var { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700; font-size: 1.1em; padding-right: .06em; }
-.card > h3 { margin: 0; } .card > h3 > .cardh.cardh { padding: 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; justify-content: space-between; } .cardh { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; cursor: pointer; } .card:not(.open) > .cbody { display: none; } .card > .cbody { margin-top: 10px; }
+.card > h3 { margin: 0; } /* the header button fills the folded tile, so a press anywhere on the tile opens it */
+.card.tile { padding: 0; } .card.tile > h3 { display: block; } .card.tile > h3 > .cardh.cardh { display: flex; padding: 16px 18px; margin: 0; border: 0; border-radius: inherit; background: none; box-shadow: none; justify-content: space-between; } .card.tile > h3 { border-radius: 16px; } .cardh { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; cursor: pointer; } .card:not(.open) > .cbody { display: none; } .card.tile > .cbody { padding: 0 18px 16px; }
 .mh > .chev { flex: none; display: block; width: 7px; height: 7px; padding: 0; border: solid currentColor; border-width: 1.5px 1.5px 0 0; box-sizing: border-box; transform: rotate(45deg); transition: transform .2s; } .card.open .cardh > .chev { transform: rotate(135deg); }
 .sbody .card { margin-top: 10px; max-width: 420px; color: var(--ink); }
 .qz { max-width: 64ch; }
@@ -1108,7 +1109,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   function foldCard(card, id, name) {
     var h = card.querySelector("h3"); if (!h || card.querySelector(".cbody")) return;
     var body = el("div", "cbody"), b = el("button", "mh cardh", "<span>" + h.innerHTML + '</span><i class="chev"></i>'); b.type = "button"; b.setAttribute("aria-expanded", "false");
-    while (h.nextSibling) body.appendChild(h.nextSibling); h.textContent = ""; h.appendChild(b); card.appendChild(body); card.dataset.xk = id + "|rail|" + name;
+    while (h.nextSibling) body.appendChild(h.nextSibling); h.textContent = ""; h.appendChild(b); card.appendChild(body); card.classList.add("tile"); card.dataset.xk = id + "|rail|" + name;
     b.addEventListener("click", function () { var on = card.classList.toggle("open"); card.classList.remove("cued"); b.setAttribute("aria-expanded", String(on)); WKT.ev(on ? 10 : 11, card.dataset.xk, 0, 0); });
   }
   function glow(node) { node.classList.remove("cued"); void node.offsetWidth; node.classList.add("cued"); }
