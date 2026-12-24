@@ -2,12 +2,6 @@
    type, colours, header, slide frame, glass and print rules (the demo day deck shares it). */
 
 .slide::after { content: attr(data-slide) ' / 09'; }
-[data-draft] .slide::after { content: 'Draft for 14 January 2027  ·  ' attr(data-slide) ' / 09'; }
-.brand-row { display: flex; align-items: center; gap: 16px; }
-.draft-chip, .draft-note { display: none; }
-[data-draft] .draft-chip { display: inline-block; padding: 4px 10px; border: 1px solid var(--coral); border-radius: 999px; font-size: 11.5px; font-weight: 500; color: var(--ink); white-space: nowrap; }
-.tone-light [data-draft] .draft-chip { color: #0d1a45; }
-[data-draft] .draft-note { display: block; font-size: 14px; color: var(--muted); }
 .deck-training { --stuck: #ef767a; }
 
 /* ── 01 ── */
@@ -197,7 +191,6 @@
   .contact-link { margin-bottom: 20px; }
 }
 @media screen and (max-width: 640px) {
-  .draft-chip { font-size: 11px; }
   .slide-count { display: none; }
   .lesson, .protects ul, .pipe { grid-template-columns: minmax(0, 1fr); }
   .lesson-phone { width: 100%; max-width: 340px; justify-self: center; }
@@ -213,6 +206,6 @@
 }
 
 @media print {
-  .lesson-replay, .draft-chip { display: none !important; }
+  .lesson-replay { display: none !important; }
   .founders-photo { min-height: 640px; }
 }
