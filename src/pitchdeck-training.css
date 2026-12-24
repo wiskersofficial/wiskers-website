@@ -165,26 +165,52 @@
 .spend ~ ul a { display: grid; align-content: start; color: inherit; text-decoration: none; }
 .spend ~ ul a:hover span { text-decoration: underline; text-underline-offset: 3px; }
 .spend ~ ul b { font-family: var(--serif); font-weight: 400; line-height: 1; }
-.spend-main { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 48px); padding-top: clamp(14px, 2.4vh, 24px); border-top: 1px solid var(--line-strong); }
+/* The bar is the $6.2tn, cut to scale; each figure under it carries its slice's colour. */
+.spend-split { display: flex; gap: 4px; height: clamp(12px, 2vh, 18px); border-radius: 999px; overflow: hidden; }
+.spend-split i { background: var(--mint); flex: 433 1 0; transform-origin: left; transform: scaleX(clamp(0, calc((var(--p) - .2) / .6), 1)); }
+.spend-split i:nth-child(2) { background: #2f97c1; flex-grow: 145; }
+.spend-split i:nth-child(3) { background: var(--coral); flex-grow: 39; }
+.spend-main { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 48px); }
 .spend-main a { gap: 6px; font-size: clamp(16px, 1.3vw, 20px); line-height: 1.35; }
 .spend-main b { font-size: clamp(42px, min(4vw, 7vh), 64px); color: var(--mint); }
-.spend-main li:last-child b { color: var(--coral); }
+.spend-main li:nth-child(2) b { color: #1f7aa1; }
+.spend-main li:nth-child(3) b, .spend-more li:first-child b { color: var(--coral); }
 .spend-more { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px clamp(14px, 1.8vw, 30px); padding-top: clamp(12px, 2vh, 20px); border-top: 1px solid var(--line); }
 .spend-more a { gap: 4px; font-size: 14px; line-height: 1.35; color: var(--muted); }
 .spend-more b { font-size: 27px; color: var(--ink); }
 
-/* ── 05 and 06 ── why now and go to market, as on the demo day deck. */
-.s-whynow { --ax: 18%; --ay: 30%; --bx: 52%; --by: 34%; --cx: 78%; --cy: 26%; }
+/* ── 05 Why now ── a chart in plain HTML: --x is the survey date and --y the share, both in %. */
+.s-whynow { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(36px, 5vw, 84px); row-gap: clamp(16px, 2.8vh, 30px); align-items: center; --ax: 18%; --ay: 70%; --bx: 62%; --by: 0%; --cx: 86%; --cy: 50%; }
+.now-why { display: grid; gap: clamp(18px, 3.4vh, 36px); }
+.s-whynow h2 { font-size: clamp(40px, 4.3vw, 70px); }
+.s-whynow h2 em { display: block; text-wrap: balance; }
+.trend-plot > p span { text-wrap: balance; }
+.why-us { font-size: clamp(18px, 1.5vw, 23px); line-height: 1.4; }
+.why-rest { padding-top: clamp(12px, 2vh, 20px); border-top: 1px solid var(--line); font-size: 15px; line-height: 1.5; color: var(--muted); }
+.trend { --uk: #ef767a; --world: #7fd3bf; --us: #7cc7e4; --staff: #f3f0e9; }
+.trend figcaption { font-size: 14px; color: var(--muted); }
+.trend-plot { position: relative; height: clamp(320px, 54vh, 560px); margin-top: 74px; border-bottom: 1px solid var(--line-strong); }
+.trend-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; clip-path: inset(-20px calc(100% - 104% * clamp(0, calc((var(--p) - .15) / .75), 1)) -20px -20px); }
+.trend-plot polyline { fill: none; stroke: var(--c); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.trend-plot .t-uk { --c: var(--uk); } .trend-plot .t-world { --c: var(--world); } .trend-plot .t-us { --c: var(--us); } .trend-plot .t-staff { --c: var(--staff); }
+.trend-plot polyline.t-uk { stroke-width: 5; }
+.trend-plot > i, .trend-plot > p { position: absolute; left: calc(var(--x) * 1%); bottom: calc(var(--y) * 1%); opacity: clamp(0, calc((var(--p) - .15) * 13 - var(--x) * .1), 1); }
+.trend-plot > i { width: 12px; height: 12px; margin: 0 0 -6px -6px; border-radius: 50%; background: var(--c); }
+.trend-plot > i.t-staff { background: var(--bg); border: 3px solid var(--c); }
+.trend-plot > i small { position: absolute; left: 18px; top: 4px; font: 500 14px/1 var(--sans); color: var(--c); }
+.trend-plot > i.t-uk small { left: 6px; top: 20px; }
+.trend-plot > i.t-uk:first-of-type small { left: auto; right: 14px; top: -10px; }
+.trend-plot > i.t-world small { left: auto; right: 18px; top: -4px; }
+.trend-plot > i.t-us small { left: -4px; top: -20px; }
+.trend-plot > p { display: grid; gap: 4px; font-size: 14.5px; line-height: 1.3; color: var(--ink); }
+.trend-plot > p b { font-family: var(--serif); font-weight: 400; font-size: clamp(34px, 3.1vw, 48px); line-height: .85; color: var(--c); }
+.trend-plot > p.t-uk { width: 11em; transform: translate(-100%, -18px); text-align: right; }
+.trend-plot > p.t-world { width: 11em; transform: translate(calc(-100% - 20px), -20px); text-align: right; }
+.trend-plot > p.t-staff, .trend-plot > p.t-us { width: calc((100 - var(--x)) * 1% - 18px); transform: translate(18px, 50%); }
+.trend-years { display: grid; grid-template-columns: repeat(3, 1fr); padding-top: 8px; font-size: 14px; color: var(--muted); }
+
+/* ── 06 Go to market ── as on the demo day deck. */
 .s-funnel { --ax: -6%; --ay: 26%; --bx: 44%; --by: 34%; --cx: 70%; --cy: 22%; }
-.s-whynow .library { grid-template-columns: 1fr 1fr 1.38fr; }
-.s-whynow .card { min-height: clamp(230px, 32vh, 340px); }
-.s-whynow .door-first h3 { font-size: clamp(30px, 2.6vw, 44px); }
-.s-whynow .card .text-link { margin-top: auto; }
-.native-flow { margin-top: auto; width: 100%; height: auto; }
-.native-flow .nf-stroke { stroke: rgba(243, 240, 233, .34); stroke-width: 1; fill: none; }
-.native-flow .nf-dash { stroke-dasharray: 3 5; }
-.native-flow .nf-dot { stroke: rgba(243, 240, 233, .34); stroke-width: 1.5; }
-.native-flow text { font-family: var(--sans); font-size: 8.6px; letter-spacing: .08em; fill: rgba(243, 240, 233, .62); }
 
 .journey-lineup { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 26px); }
 .journey-lineup li { position: relative; display: grid; gap: 5px; padding: 14px 4px 0; border-top: 2px solid var(--line-strong); }
@@ -200,11 +226,6 @@
 .ladder li span { font-size: 12.5px; line-height: 1.45; color: var(--muted); }
 
 .ladder li { align-content: start; }
-.s-whynow .card > .text-link { align-self: start; }
-.door-first { border-color: rgba(239, 118, 122, .6); }
-.door-first .eyebrow-quiet { color: var(--coral); }
-.s-whynow .card p { font-size: 15px; line-height: 1.5; color: var(--muted); }
-.s-whynow .link-row { margin-top: auto; gap: 8px 16px; }
 
 /* ── 07 Where we are ── */
 .s-now { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); column-gap: clamp(32px, 5vw, 88px); align-items: center; --ax: 54%; --ay: 0%; --bx: 74%; --by: 46%; --cx: 36%; --cy: 50%; }
@@ -252,7 +273,6 @@
   .s-market { gap: 14px; padding-top: calc(var(--header) + 22px); padding-bottom: 30px; }
   .spend h2 { font-size: min(4.4vw, 7.4vh); }
   .spend h2 b { font-size: min(18vw, 27vh); }
-  .spend-main { padding-top: 14px; }
   .spend-main b { font-size: 46px; }
   .spend-more { padding-top: 12px; }
   .spend-more b { font-size: 24px; }
@@ -269,7 +289,6 @@
   .tool-bar { padding: 10px 76px 0 0; }
   .now-stats > div { padding: 10px 0; }
   .class-grid i[data-kind] { height: 20px; }
-  .s-whynow .card { min-height: 0; }
   .deck-training .funds article { padding: 12px 16px; }
   .deck-training .funds b { font-size: 34px; }
 }
@@ -288,10 +307,9 @@
 }
 /* ── Phones and tablets ── */
 @media screen and (max-width: 900px) {
-  .s-gap, .s-lesson .slide-head, .tool, .s-now, .s-whynow .library, .ladder { grid-template-columns: minmax(0, 1fr); }
+  .s-gap, .s-lesson .slide-head, .tool, .s-now, .s-whynow, .ladder { grid-template-columns: minmax(0, 1fr); }
   .gap-copy, .gap-close { grid-column: 1; grid-row: auto; }
   .head-side { justify-items: start; }
-  .s-whynow .card { min-height: 0; }
   .journey-lineup { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .contact-link { margin-bottom: 20px; }
   .spend-more { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -301,7 +319,8 @@
   .deck-training .s-intro h1 { font-size: 15.5vw; }
   .deck-training .wave-stage { left: -90%; width: 280%; top: -20%; height: 130%; }
   .blind { grid-template-columns: minmax(0, 1fr); }
-  .spend h2 b { font-size: 23vw; }
+  .spend h2 b { font-size: 21vw; }
+  .trend-plot > p { font-size: 13px; }
   .spend-main { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .spend-more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gap-big { column-gap: 16px; }
