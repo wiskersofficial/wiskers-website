@@ -336,6 +336,7 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
 .sbody { --on: var(--on-hi); padding: 4px 56px 24px 24px; } .sbody p { margin: 0; max-width: 64ch; } .sbody .lvb { opacity: 0; transform: translateY(6px); } .sec.open .sbody .lvb { opacity: 1; transform: none; transition: opacity 420ms ease 340ms, transform 520ms cubic-bezier(.23,1,.32,1) 340ms; }
 .lv-ex { margin-top: 10px; padding: 11px 15px; max-width: 64ch; border-radius: 12px; background: rgba(255,255,255,.34); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 3px 0 0 var(--lo); font-size: 14px; line-height: 1.55; }
 .lv-ex b.t { display: inline-block; margin-right: 7px; font: 700 10.5px/1 var(--body); letter-spacing: .07em; text-transform: uppercase; opacity: .6; }
+.sbody p.setup { margin: 0 0 14px; max-width: 60ch; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--lo) 24%, transparent); box-shadow: inset 3px 0 0 var(--lo); font-size: 14px; line-height: 1.55; }
 .sbody p.sintro { margin: 0 0 14px; max-width: 60ch; font-weight: 600; font-size: 15.5px; line-height: 1.5; }
 i.var { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700; font-size: 1.1em; padding-right: .06em; }
 .card > h3 { margin: 0; } /* the header button fills the folded tile, so a press anywhere on the tile opens it */
@@ -502,7 +503,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   var AXES = [["ease", "Ease"], ["signal", "Signal"], ["data", "Little data"], ["payoff", "Payoff"], ["evidence", "Evidence"]];
   var AXIS_INFO = { ease: "How easy it is to build into a wisker and explain. 5 is a spreadsheet formula; 1 needs a specialist model.", signal: "How far you can trust what it says about one person. 5 is a dependable individual score; 1 means only group averages are safe.", data: "How little data it needs. 5 works from one session; 1 needs hundreds of people or many sessions.", payoff: "How useful it is for wiskers' products right now. 5 is something a pilot can use straight away.", evidence: "How strong and well replicated the research is. 5 is rock solid; 1 is promising but disputed or thin." };
   var LEVELS = ["", "Stated answer", "Answer plus process", "Confidence and stakes", "Open exploration", "Consequences and adaptation", "Adaptive", "Time, teams, real world"];
-  var KIND = { what: "The idea", why: "Why", maths: "The maths", wisker: "In a wisker", design: "Build move", trap: "The trap", evidence: "The evidence" };
+  var KIND = { intro: "Start here", lesson: "Lesson", what: "The idea", why: "Why", maths: "The maths", wisker: "In a wisker", design: "Build move", trap: "The trap", evidence: "The evidence" };
   var CONF = [["guess", "Guessing", .4], ["think", "Think so", .7], ["sure", "Sure", .92]];
   var LEITNER = [0, 1, 3, 7, 16];
   var DAY = 864e5;
@@ -992,7 +993,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   }
   function spProg(id, k) {
     var sec = C[id].secs[k], rd = (secState(id, k).rd) || {}, p = 0, n = 0, keys = [];
-    if (sec.intro) keys.push(["i", sec.intro]);
+    if (sec.intro) keys.push(["i", sec.intro]); if (sec.setup) keys.push(["s", sec.setup]);
     (function walk(rs, pre) { (rs || []).forEach(function (r, i) { var q = pre + i; keys.push([q, r.text]); if (r.cue) keys.push([q + ":c", r.cue.text]); if (r.example) keys.push([q + ":x", r.example]); walk(r.rungs, q + "."); }); })(sec.rungs, "");
     ((sec.unpack || {}).parts || []).forEach(function (pt, i) { keys.push(["p" + i, pt.plain]); if (pt.example) keys.push(["p" + i + ":x", pt.example]); });
     keys.forEach(function (kv) { var st = rd[kv[0]] || {}; n += st.n || words(kv[1]); p += st.p || 0; });
@@ -1033,7 +1034,9 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   }
   function buildBody(sec, id, k) {
     var body = el("div", "sbody"), lv = el("div", "lvb"); body.appendChild(lv);
-    if (sec.intro) { var ip = el("p", "sintro"); lv.appendChild(ip); if (C[id].c.spoken) spokenText(ip, rich(sec.intro, id), { id: id, k: k, key: "i", vkey: id + "|" + k + "|i", src: sec.intro, gate: function () { return spGate(ip, null); } }); else ip.innerHTML = rich(sec.intro, id); }
+    var ic = null; if (sec.intro) { var ip = el("p", "sintro"); lv.appendChild(ip); if (C[id].c.spoken) ic = spokenText(ip, rich(sec.intro, id), { id: id, k: k, key: "i", vkey: id + "|" + k + "|i", src: sec.intro, gate: function () { return spGate(ip, null); } }); else ip.innerHTML = rich(sec.intro, id); }
+    // the outside thing this panel leans on (a lesson, an experiment), introduced before anything uses it
+    if (sec.setup) { var sp = el("p", "setup"); lv.appendChild(sp); if (C[id].c.spoken) ic = spokenText(sp, rich(sec.setup, id), { id: id, k: k, key: "s", vkey: id + "|" + k + "|s", src: sec.setup, after: ic, gate: function () { return spGate(sp, null); } }); else sp.innerHTML = rich(sec.setup, id); }
     if (sec.rungs) {
       var els = []; sec.rungs.forEach(function (r, i) { var e = rungEl(r, id, k, String(i), i === sec.rungs.length - 1, function () { open(i + 1); }); els.push(e); lv.appendChild(e); });
       var open = wireLadder(els, function (i) { rg(id, k, String(i)); });
@@ -1284,7 +1287,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   function newCode() { var a = "ACDEFHJKLMNPQRTUVWXY34679", r = new Uint32Array(12); crypto.getRandomValues(r); var s = [].map.call(r, function (n) { return a[n % a.length]; }).join(""); return [s.slice(0, 3), s.slice(3, 6), s.slice(6, 9), s.slice(9)]; }
   function secText(sec) {
     var out = [], add = function (t) { if (t) out.push(plain(t)); };
-    add(sec.intro);
+    add(sec.intro); add(sec.setup);
     (function walk(rs) { (rs || []).forEach(function (r) { add(r.text); if (r.example) add("Example: " + r.example); walk(r.rungs); }); })(sec.rungs);
     ((sec.unpack || {}).parts || []).forEach(function (pt) { add((pt.sym ? plain(pt.sym) + ": " : "") + pt.plain); if (pt.example) add("Example: " + pt.example); });
     (sec.bullets || []).forEach(function (b) { add(typeof b === "string" ? b : b.text); });
@@ -1607,8 +1610,8 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   }
   function brierLine(checks) { var c = checks.filter(function (x) { return x.conf !== "unsure"; }); if (!c.length) return "Set how sure you are to get a Brier score"; var b = c.reduce(function (a, x) { var p = CONF.filter(function (y) { return y[0] === x.conf; })[0][2]; return a + Math.pow(p - (x.right ? 1 : 0), 2); }, 0) / c.length; return "Brier score " + b.toFixed(2) + " (0 is perfect, .25 is coin-flip)"; }
   function kindBars() {
-    var t = {}, mx = 1; ORDER.forEach(function (id) { var st = cs(id); for (var k in st.sec) t[k] = (t[k] || 0) + st.sec[k].ms; }); for (var k in t) mx = Math.max(mx, t[k]);
-    var b = el("div", "bars"); Object.keys(KIND).forEach(function (k) { if (k === "evidence" && !t[k]) return; var r = el("div", "row", "<span>" + KIND[k] + '</span><span class="tb"><span style="width:' + (100 * (t[k] || 0) / mx).toFixed(0) + '%;background:' + (k === "trap" ? "var(--p-test)" : "rgba(var(--heat),.85)") + '"></span></span><em>' + fmt(t[k] || 0) + "</em>"); b.appendChild(r); }); return b;
+    var t = {}, mx = 1; ORDER.forEach(function (id) { var st = cs(id); for (var k in st.sec) { var g = k.replace(/\d+$/, ""); t[g] = (t[g] || 0) + st.sec[k].ms; } }); for (var k in t) mx = Math.max(mx, t[k]);
+    var b = el("div", "bars"); Object.keys(KIND).forEach(function (k) { if (/^(evidence|intro|lesson)$/.test(k) && !t[k]) return; var r = el("div", "row", "<span>" + KIND[k] + '</span><span class="tb"><span style="width:' + (100 * (t[k] || 0) / mx).toFixed(0) + '%;background:' + (k === "trap" ? "var(--p-test)" : "rgba(var(--heat),.85)") + '"></span></span><em>' + fmt(t[k] || 0) + "</em>"); b.appendChild(r); }); return b;
   }
   function calibration(checks) {
     var wrap = el("div"), rows = CONF.map(function (x) { var c = checks.filter(function (y) { return y.conf === x[0]; }); return { k: x, n: c.length, acc: c.length ? c.filter(function (y) { return y.right; }).length / c.length : null }; });
@@ -1739,7 +1742,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     if (cc && /^[abc]$/i.test(e.key)) { var b = cc.querySelectorAll(".opt")["abc".indexOf(e.key.toLowerCase())]; if (b && !b.disabled) b.click(); return; }
     if (route.name === "review" && cc && /^[123]$/.test(e.key)) { var cb = cc.querySelectorAll(".conf button")[+e.key - 1]; if (cb) cb.click(); return; }
     if (route.name !== "c") return;
-    if (/^[1-9]$/.test(e.key)) { var s = C[route.id].c.sections[+e.key - 1]; if (s) toggleSec(s.kind); return; }
+    if (/^[1-9]$/.test(e.key)) { var s = document.querySelectorAll(".secs > .sec")[+e.key - 1]; if (s) toggleSec(s.dataset.k); return; }
     if (e.key === "[" || e.key === "]") { var ids = ORDER.filter(function (x) { return C[x].shelf === C[route.id].shelf; }), i = ids.indexOf(route.id) + (e.key === "]" ? 1 : -1); if (ids[i]) go("#/c/" + ids[i]); }
   });
 

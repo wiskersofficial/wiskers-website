@@ -1,0 +1,59 @@
+{
+ "about": "Outside lessons and scenes the topics mention. `what` is a one-line description to base a panel's `setup` on; `match` is the wording that counts as naming it. npm run check:learn warns when a panel names one before the topic has introduced it. See docs/learn-topics.md.",
+ "scenes": [
+  {
+   "id": "loop",
+   "name": "the loop-the-loop lesson",
+   "what": "A short physics lesson. You guess how high a ball must start so that it makes it round a loop in the track, then you let it go and see.",
+   "match": "loop[- ]the[- ]loop|\\bloop (?:physics )?lesson|physics (?:lesson|hint)|(?:makes?|making|round) (?:it round )?the loop\\b|\\bthe loop's radius"
+  },
+  {
+   "id": "readiness",
+   "name": "the AI readiness check",
+   "what": "A short check of how someone works with AI. They sort 8 work tasks into 'hand it to AI', 'AI drafts, I check' or 'keep it human', then review an AI-written draft with a mistake planted in it.",
+   "match": "readiness check|\\b(?:8|eight)[- ]task sort|sprint[- ]tasks?\\b|planted flaw|'keep (?:it )?human'|\\bpress Ship\\b|'Ship'"
+  },
+  {
+   "id": "ad",
+   "name": "the product ad with cards",
+   "what": "An online ad made of closed cards, such as pricing or security. The buyer opens the ones they want to read, and leaves the rest shut.",
+   "match": "product cards?\\b|technical card|\\bcard opens\\b|\\bB2B ad\\b(?!-)"
+  },
+  {
+   "id": "curve",
+   "name": "the belief-curve tool",
+   "what": "A page where you drag a curve to show what you believe, and the summary numbers move with it.",
+   "match": "curve tool"
+  },
+  {
+   "id": "jar",
+   "name": "the jar game",
+   "what": "You guess how many marbles are in a jar, then the real count appears.",
+   "match": "\\bjar game"
+  },
+  {
+   "id": "study",
+   "name": "the study page",
+   "what": "A web page people learn from. It keeps a random code in the browser and records what each visitor opens.",
+   "match": "study page"
+  },
+  {
+   "id": "dashboard",
+   "name": "the team dashboard",
+   "what": "A page that shows a manager or client the results of a whole group, not of one person.",
+   "match": "(?:team|client) dashboards?\\b"
+  },
+  {
+   "id": "sprint",
+   "name": "the sprint-planning exercise",
+   "what": "A short exercise in which someone sorts a team's tasks for the next two weeks of work.",
+   "match": "sprint[- ]planning"
+  },
+  {
+   "id": "consequence",
+   "name": "a consequence scene",
+   "what": "A scene where you choose between options that pay off differently, and see what your choice led to.",
+   "match": "consequence scene"
+  }
+ ]
+}
