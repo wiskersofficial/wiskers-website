@@ -77,6 +77,7 @@ for (const { shelf, t } of topics) {
     for (const q of s.quiz || []) quizRules(where, s.id, q);
   }
   sceneRules(where, secs);
+  if (t.diagramAt) { const [sid, n] = t.diagramAt.split("."); if (!((secs.find((s) => s.id === sid) || {}).rungs || [])[n - 1]) err(where, `diagramAt "${t.diagramAt}" is not a step of this topic`); }
   const steps = Object.keys(t.map?.steps || {});
   for (const id of secIds) if (!steps.includes(id)) err(where, `map.steps has no line for section "${id}"`);
   for (const id of steps) if (!secIds.has(id)) err(where, `map.steps has "${id}", which is not a section`);

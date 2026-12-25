@@ -35,7 +35,7 @@ The authoritative list is `schemas/learn-topic.schema.json`; every field has a d
 | `purpose` | `measure`, `test`, `protect`, `model` or `design`: what a wisker would use it for. |
 | `level` | 1 to 7: how mature the measurement is (1 a stated answer, 7 time, teams and the real world). It is not difficulty. |
 | `ratings` | Five numbers 1 to 5: ease, signal, data (5 means little data needed), payoff, evidence. The page explains each. |
-| `diagram` | Which drawing to show. `none` is fine. |
+| `diagram`, `diagramAt` | Which drawing to show (`none` is fine), and the step it explains, such as `what.2`. The drawing joins that step once its text has been read. Without `diagramAt` it joins the `Connected` step, or the last one, of the first panel with steps. |
 | `sections` | The teaching panels, in reading order. No kind is compulsory and no order is fixed: add a panel because the reader needs it, never to match another topic. Ids are `intro`, `lesson`, `what`, `why`, `maths`, `wisker`, `design`, `trap`, `recap`, `evidence`, with a number for a second one (`what2`). `intro` says what this is and why you are here, assuming nothing. Each section has `rungs` (the steps inside it). |
 | `setup` (on a section) | One or two sentences introducing an outside thing the panel relies on, such as a lesson or an experiment. Shown and read straight after `intro`. See "Outside lessons and scenes". |
 | `exampleLabel` (on a rung or an unpack part) | The heading of its example box. Without it the page uses `Why?` when the text opens with `**Why?**`, `In practice` in a `design` section, otherwise `Example`. Set it when none of those is honest (a rule, a caution). |
@@ -55,6 +55,10 @@ The authoritative list is `schemas/learn-topic.schema.json`; every field has a d
 Nothing may be named before it has been explained. The lessons, tools and scenes the topics borrow (the loop-the-loop lesson, the AI readiness check, the product ad with cards and so on) are listed in `data/scenes.json`, each with a one-line description to base a `setup` on and the wording that counts as naming it.
 
 `npm run check:learn` warns when a panel names one that no `setup`, and no `intro` panel, has introduced in that panel or an earlier one, and prints the count. `-- --strict-scenes` turns those warnings into errors. When you borrow something new, add it to `data/scenes.json`.
+
+### How the page leads the reader
+
+The page works out the next step from what is open and read, so a topic of any length and order gets it for free. When everything is quiet, the one next thing glows once: the first panel, its first step, the box under it, `Go deeper`, the drawing beside the step it explains, the button to the next panel, the final question, then what to read next. Nothing is locked and the reader can jump anywhere. So do not write directions such as "now look at the picture" into the text: the page does that.
 
 ### Quizzes (optional)
 

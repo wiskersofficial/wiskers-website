@@ -13,6 +13,7 @@
     "purpose": { "enum": ["measure", "test", "protect", "model", "design"], "description": "What a wisker would use it for. Fixed list in index.html (PURPOSE)." },
     "level": { "type": "integer", "minimum": 1, "maximum": 7, "description": "Measurement maturity, 1 stated answer to 7 time, teams, real world (index.html LEVELS). Not about difficulty." },
     "diagram": { "enum": ["none", "bayes", "calibration", "cat", "did", "drift", "dual", "foraging", "forgetting", "gap", "interleave", "load", "logistic", "markov", "power", "privacy", "regression", "reversal", "saydo", "scatter", "softmax", "survival", "transfer"], "description": "Which drawing the page makes. Each is code in index.html; 'none' shows no drawing. A new drawing needs a code change." },
+    "diagramAt": { "type": "string", "pattern": "^[a-z]+[0-9]*\\.[1-9][0-9]*$", "description": "The step the drawing explains, as section id and step number: what.2 is the second step of `what`. The drawing joins that step once its text has been read. Left out: the 'Connected' step, else the last step, of the first panel with steps." },
     "ratings": {
       "type": "object",
       "additionalProperties": false,
