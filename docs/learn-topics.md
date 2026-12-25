@@ -1,6 +1,6 @@
 # Adding to the learning wisker
 
-The learning wisker (`/practice/learn-telemetry/`) is a study page. Its subjects are **shelves**, each one JSON file in `public/practice/learn-telemetry/data/`. A shelf holds **groups**, a group holds **topics**. A topic is one record: what it is, why it matters, what it means in a wisker, what to build, the common mistake, a check question and its sources.
+The learning wisker (`/practice/learn-telemetry/`) is a study page. Its subjects are **shelves**, each one JSON file in `public/practice/learn-telemetry/data/`. A shelf holds **groups**, a group holds **topics**. A topic is one record: its teaching panels, a check question and its sources. A topic has as many panels as it needs, from 1 to 20 or more, in any order.
 
 The page reads these files as they are. Nothing about a topic is in the page code, apart from the fixed lists under "What needs a code change".
 
@@ -10,7 +10,7 @@ The page reads these files as they are. Nothing about a topic is in the page cod
 npm run learn:new -- maths my-topic-id "My topic title" --group "Scoring one answer"
 ```
 
-1. That adds a skeleton to `data/maths.json`, in the layout the checker expects. Every placeholder starts with `TODO`.
+1. That adds a skeleton to `data/maths.json`, in the layout the checker expects. It starts with an `intro` and a `what` panel; `--panels intro,maths,lesson,trap` starts with others. Every placeholder starts with `TODO`.
 2. Replace every `TODO`. Copy the tone of a topic you like (`irt` in `maths.json` has the maths, quizzes and voice).
 3. `npm run check:learn` until it prints 0 errors. It fails while any `TODO` is left.
 4. `npm run dev`, open `/practice/learn-telemetry/`, read the topic through once on a phone-sized window and a wide one.
@@ -35,18 +35,34 @@ The authoritative list is `schemas/learn-topic.schema.json`; every field has a d
 | `purpose` | `measure`, `test`, `protect`, `model` or `design`: what a wisker would use it for. |
 | `level` | 1 to 7: how mature the measurement is (1 a stated answer, 7 time, teams and the real world). It is not difficulty. |
 | `ratings` | Five numbers 1 to 5: ease, signal, data (5 means little data needed), payoff, evidence. The page explains each. |
-| `diagram` | Which drawing to show. `none` is fine. |
-| `sections` | `what`, `why`, `wisker`, `design`, `trap` are required, in that order; `maths` (and `maths2`) goes after `why`, `recap` and extra `what2` parts where they fit. Each section has `rungs`: `In plain words` first, then more. |
+| `diagram`, `diagramAt` | Which drawing to show (`none` is fine), and the step it explains, such as `what.2`. The drawing joins that step once its text has been read. Without `diagramAt` it joins the `Connected` step, or the last one, of the first panel with steps. |
+| `sections` | The teaching panels, in reading order. No kind is compulsory and no order is fixed: add a panel because the reader needs it, never to match another topic. Ids are `intro`, `lesson`, `what`, `why`, `maths`, `wisker`, `design`, `trap`, `recap`, `evidence`, with a number for a second one (`what2`). `intro` says what this is and why you are here, assuming nothing. Each section has `rungs` (the steps inside it). |
+| `setup` (on a section) | One or two sentences introducing an outside thing the panel relies on, such as a lesson or an experiment. Shown and read straight after `intro`. See "Outside lessons and scenes". |
+| `exampleLabel` (on a rung or an unpack part) | The heading of its example box. Without it the page uses `Why?` when the text opens with `**Why?**`, `In practice` in a `design` section, otherwise `Example`. Set it when none of those is honest (a rule, a caution). |
 | `terms` | Definitions for words the topic introduces. `[[term]]` in any text links to them or to `data/glossary.json`. |
 | `check` | One question, 3 or 4 options, the index of the right one, and why. |
 | `next`, `prereq` | Topic ids to read after and before. They must exist. |
 | `sources` | At least one: `id` (`s1`, `s2`), `label`, `url`. Prefer the original paper or the official text. |
-| `map` | The one-line learning map: a line per section. |
+| `map` | The learning map. `steps` has one line for each section the topic really has; the checker fails on a missing or a left-over one. |
 | `spoken` | `true` turns on the timed reading animation. |
+
+### Changing a topic people have already read
+
+Progress is stored by position (section id, step number, question number). When you add, remove or reorder panels, steps or quiz questions, raise the topic's `rev` by one: the page sets aside anyone's old progress on it and starts that topic fresh. When only the final question changes meaning, raise `check.v` instead. When one quiz question changes, raise its own `v`.
 
 ### Text markup
 
 `**bold**`, `[[term]]` (a glossary link), `{{x}}` (a formula variable: shown as a symbol and said by name in the voice), `[s1]` (a sentence mark the voice uses to stay in step). An example inside a rung is `**Why?** the question`, a line break, the example, a line break, `**What it shows:** the point`.
+
+### Outside lessons and scenes
+
+Nothing may be named before it has been explained. The lessons, tools and scenes the topics borrow (the loop-the-loop lesson, the AI readiness check, the product ad with cards and so on) are listed in `data/scenes.json`, each with a one-line description to base a `setup` on and the wording that counts as naming it.
+
+`npm run check:learn` warns when a panel names one that no `setup`, and no `intro` panel, has introduced in that panel or an earlier one, and prints the count. `-- --strict-scenes` turns those warnings into errors. When you borrow something new, add it to `data/scenes.json`.
+
+### How the page leads the reader
+
+The page works out the next step from what is open and read, so a topic of any length and order gets it for free. When everything is quiet, the one next thing glows once: the first panel, its first step, the box under it, `Go deeper`, the drawing beside the step it explains, the button to the next panel, the final question, then what to read next. Nothing is locked and the reader can jump anywhere. So do not write directions such as "now look at the picture" into the text: the page does that.
 
 ### Quizzes (optional)
 
@@ -70,13 +86,13 @@ Use official sources (the text of the law, the regulator's guidance). Run `npm r
 These lists are in `index.html` today, so changing one is a code change, not a content change:
 
 - A new **drawing** (`diagram` value).
-- A new **purpose**, **rating axis**, **level** or **section kind**.
+- A new **purpose**, **rating axis**, **level** or **section kind** (the order and number of sections are content, not code).
 - A new kind of **quiz question** (the types are multiple choice, `slide`, `sort`, `build`, `order`, `match`).
 - A new **metric** or **event** in the telemetry. The event numbers and the per-topic counters are in `telemetry.js`, and the replay tab reads the same numbers.
 
 ## Voice (optional)
 
-Without recordings a topic still reads with the timed reveal. To add recordings, follow the header of `scripts/render-learn-voice.mjs` (needs a Mac with `afconvert`). Clips are named by a hash of the spoken text and listed in `voice/manifest.json`; the checker warns about clips whose topic no longer exists.
+Without recordings a topic still reads with the timed reveal. To add recordings, follow the header of `scripts/render-learn-voice.mjs` (needs a Mac with `afconvert`). Clips are named by a hash of the spoken text and listed in `voice/manifest.json`; the checker warns about clips whose topic no longer exists. `node scripts/render-learn-voice.mjs --say draft.json` prints exactly what will be said without recording anything. A section's `setup` is voiced after its `intro`; `exampleLabel` is a heading and is not. Word times come from Kokoro's own phoneme durations; `--retime` recomputes them without touching the audio. All sound goes through `VOICE` in `index.html`, which is silent when the Voice switch is off; the checker fails if the page gains a second source of sound.
 
 ## Writing and checking a law topic
 

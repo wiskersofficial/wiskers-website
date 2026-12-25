@@ -13,6 +13,7 @@
     "purpose": { "enum": ["measure", "test", "protect", "model", "design"], "description": "What a wisker would use it for. Fixed list in index.html (PURPOSE)." },
     "level": { "type": "integer", "minimum": 1, "maximum": 7, "description": "Measurement maturity, 1 stated answer to 7 time, teams, real world (index.html LEVELS). Not about difficulty." },
     "diagram": { "enum": ["none", "bayes", "calibration", "cat", "did", "drift", "dual", "foraging", "forgetting", "gap", "interleave", "load", "logistic", "markov", "power", "privacy", "regression", "reversal", "saydo", "scatter", "softmax", "survival", "transfer"], "description": "Which drawing the page makes. Each is code in index.html; 'none' shows no drawing. A new drawing needs a code change." },
+    "diagramAt": { "type": "string", "pattern": "^[a-z]+[0-9]*\\.[1-9][0-9]*$", "description": "The step the drawing explains, as section id and step number: what.2 is the second step of `what`. The drawing joins that step once its text has been read. Left out: the 'Connected' step, else the last step, of the first panel with steps." },
     "ratings": {
       "type": "object",
       "additionalProperties": false,
@@ -28,9 +29,9 @@
     },
     "sections": {
       "type": "array",
-      "minItems": 5,
+      "minItems": 1,
       "items": { "$ref": "#/$defs/section" },
-      "description": "In reading order. Every topic has what, why, wisker, design and trap; maths, recap and extra what/maths parts are optional."
+      "description": "In reading order. Any number from 1, any kinds, any order: as many panels as the topic needs and no more. No kind is compulsory."
     },
     "terms": { "type": "object", "additionalProperties": { "type": "string", "minLength": 10 }, "description": "Topic-specific glossary entries: term to plain definition. [[term]] in any text links to these or to data/glossary.json." },
     "check": {
@@ -42,6 +43,7 @@
         "q": { "type": "string", "minLength": 10 },
         "options": { "type": "array", "minItems": 3, "maxItems": 4, "items": { "type": "string", "minLength": 1 } },
         "answer": { "type": "integer", "minimum": 0, "description": "Index into options." },
+        "v": { "type": "integer", "minimum": 1, "description": "Raise by one when the question changes meaning, so old answers stop counting." },
         "why": { "type": "string", "minLength": 10 }
       }
     },
@@ -71,10 +73,11 @@
         "useful": { "type": "string" },
         "apply": { "type": "string" },
         "formula": { "type": "string", "description": "Empty string when the topic has no formula." },
-        "steps": { "type": "object", "propertyNames": { "pattern": "^(what|why|maths|wisker|design|trap|recap|evidence)[0-9]*$" }, "additionalProperties": { "type": "string" }, "description": "One line per section id: the learning map." },
+        "steps": { "type": "object", "propertyNames": { "pattern": "^(intro|lesson|what|why|maths|wisker|design|trap|recap|evidence)[0-9]*$" }, "additionalProperties": { "type": "string" }, "description": "One line for each section id this topic really has, no more and no fewer: the learning map. The page shows them in the order of the sections." },
         "legend": { "type": "array", "items": { "type": "array" } }
       }
     },
+    "rev": { "type": "integer", "minimum": 1, "description": "Raise by one when panels, steps or quiz questions are moved, added or removed. Progress is stored by position, so the page sets old progress on this topic aside and starts it fresh." },
     "use": { "type": "string", "description": "A short note on how a wisker uses it." },
     "quizzes": {
       "type": "array",
@@ -101,16 +104,18 @@
 
   "$defs": {
     "id": { "type": "string", "pattern": "^[a-z0-9-]{1,48}$" },
+    "exampleLabel": { "type": "string", "minLength": 2, "maxLength": 24, "description": "The heading of this example box. Leave it out and the page works it out: 'Why?' when the text opens with **Why?**, 'In practice' in a design section, otherwise 'Example'." },
     "rating": { "type": "integer", "minimum": 1, "maximum": 5 },
     "section": {
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "kind", "head", "intro"],
       "properties": {
-        "id": { "type": "string", "pattern": "^(what|why|maths|wisker|design|trap|recap|evidence)[0-9]*$" },
-        "kind": { "enum": ["what", "why", "maths", "wisker", "design", "trap", "recap", "evidence"] },
+        "id": { "type": "string", "pattern": "^(intro|lesson|what|why|maths|wisker|design|trap|recap|evidence)[0-9]*$" },
+        "kind": { "enum": ["intro", "lesson", "what", "why", "maths", "wisker", "design", "trap", "recap", "evidence"] },
         "head": { "type": "string", "minLength": 3 },
         "intro": { "type": "string", "minLength": 10 },
+        "setup": { "type": "string", "minLength": 20, "maxLength": 400, "description": "One or two sentences introducing an outside thing this section relies on, such as a lesson or an experiment. Shown and read straight after intro, before anything else. Known outside things are in data/scenes.json." },
         "rungs": { "type": "array", "items": { "$ref": "#/$defs/rung" } },
         "unpack": {
           "type": "object",
@@ -124,7 +129,7 @@
                 "type": "object",
                 "additionalProperties": false,
                 "required": ["t", "plain"],
-                "properties": { "t": { "type": "string" }, "plain": { "type": "string" }, "example": { "type": "string" }, "more": {} }
+                "properties": { "t": { "type": "string" }, "plain": { "type": "string" }, "example": { "type": "string" }, "exampleLabel": { "$ref": "#/$defs/exampleLabel" }, "more": {} }
               }
             }
           }
@@ -149,6 +154,7 @@
         "label": { "type": "string", "description": "'In plain words' is first in nearly every section; 'Connected' ties it to wiskers." },
         "text": { "type": "string", "minLength": 10 },
         "example": { "type": "string", "description": "'**Why?** question', a newline, the example, a newline, '**What it shows:** ...'." },
+        "exampleLabel": { "$ref": "#/$defs/exampleLabel" },
         "formula": {},
         "cue": {},
         "viz": {},
