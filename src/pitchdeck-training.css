@@ -1,7 +1,7 @@
 /* wiskers investor deck: the training pitch. Loaded after pitchdeck.css, which owns the
    type, colours, header, slide frame, glass and print rules (the demo day deck shares it). */
 
-.slide::after { content: attr(data-slide) ' / 09'; }
+.slide::after { content: attr(data-slide) ' / 10'; }
 .deck-training { --stuck: #ef767a; }
 
 /* ── 01 ── the wave fills the slide; the words sit on it. */
@@ -162,20 +162,17 @@
 .spend { display: grid; gap: clamp(12px, 2vh, 20px); justify-items: start; }
 .spend h2 { display: grid; width: 100%; font-size: clamp(38px, min(4.7vw, 8.2vh), 76px); line-height: 1; }
 .spend h2 b { font-weight: 400; font-size: min(18vw, 29vh); line-height: .86; letter-spacing: -.04em; margin: .07em 0 .1em -.02em; }
-.spend ~ ul a { display: grid; align-content: start; color: inherit; text-decoration: none; }
-.spend ~ ul a:hover span { text-decoration: underline; text-underline-offset: 3px; }
-.spend ~ ul b { font-family: var(--serif); font-weight: 400; line-height: 1; }
-/* The bar is the $6.2tn, cut to scale; each figure under it carries its slice's colour. */
-.spend-split { display: flex; gap: 4px; height: clamp(12px, 2vh, 18px); border-radius: 999px; overflow: hidden; }
-.spend-split i { background: var(--mint); flex: 433 1 0; transform-origin: left; transform: scaleX(clamp(0, calc((var(--p) - .2) / .6), 1)); }
-.spend-split i:nth-child(2) { background: #2f97c1; flex-grow: 145; }
-.spend-split i:nth-child(3) { background: var(--coral); flex-grow: 39; }
+.s-market ul a { display: grid; align-content: start; color: inherit; text-decoration: none; }
+.s-market ul a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.s-market ul b { font-family: var(--serif); font-weight: 400; line-height: 1; }
+.spend-extra { display: grid; gap: clamp(8px, 1.6vh, 16px); padding-top: clamp(12px, 2vh, 20px); border-top: 1px solid var(--line-strong); }
+.spend-extra h3 { font: 600 14px/1.3 var(--sans); color: var(--muted); }
 .spend-main { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 48px); }
 .spend-main a { gap: 6px; font-size: clamp(16px, 1.3vw, 20px); line-height: 1.35; }
 .spend-main b { font-size: clamp(42px, min(4vw, 7vh), 64px); color: var(--mint); }
-.spend-main li:nth-child(2) b { color: #1f7aa1; }
-.spend-main li:nth-child(3) b, .spend-more li:first-child b { color: var(--coral); }
-.spend-more { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px clamp(14px, 1.8vw, 30px); padding-top: clamp(12px, 2vh, 20px); border-top: 1px solid var(--line); }
+.spend-more li:first-child b { color: var(--mint); }
+.spend-more li:nth-child(2) b { color: var(--coral); }
+.spend-more { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px clamp(14px, 1.8vw, 30px); padding-top: clamp(12px, 2vh, 20px); border-top: 1px solid var(--line); }
 .spend-more a { gap: 4px; font-size: 14px; line-height: 1.35; color: var(--muted); }
 .spend-more b { font-size: 27px; color: var(--ink); }
 
@@ -186,7 +183,6 @@
 .s-whynow h2 em { display: block; text-wrap: balance; }
 .trend-plot > p span { text-wrap: balance; }
 .why-us { font-size: clamp(18px, 1.5vw, 23px); line-height: 1.4; }
-.why-rest { padding-top: clamp(12px, 2vh, 20px); border-top: 1px solid var(--line); font-size: 15px; line-height: 1.5; color: var(--muted); }
 .trend { --uk: #ef767a; --world: #7fd3bf; --us: #7cc7e4; --staff: #f3f0e9; }
 .trend figcaption { font-size: 14px; color: var(--muted); }
 .trend-plot { position: relative; height: clamp(320px, 54vh, 560px); margin-top: 74px; border-bottom: 1px solid var(--line-strong); }
@@ -209,7 +205,30 @@
 .trend-plot > p.t-staff, .trend-plot > p.t-us { width: calc((100 - var(--x)) * 1% - 18px); transform: translate(18px, 50%); }
 .trend-years { display: grid; grid-template-columns: repeat(3, 1fr); padding-top: 8px; font-size: 14px; color: var(--muted); }
 
-/* ── 06 Go to market ── as on the demo day deck. */
+/* ── 06 Why us ── rivals as separate pieces on the left; wiskers joins them up on the right. */
+.s-whyus { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(18px, 3.6vh, 40px) clamp(36px, 5vw, 84px); --ax: 70%; --ay: -6%; --bx: 90%; --by: 52%; --cx: -8%; --cy: 60%; }
+.s-whyus .slide-head, .whyus-close { grid-column: 1 / -1; }
+.s-whyus h2 { font-size: clamp(40px, 5vw, 80px); }
+.s-whyus h2 em { display: block; }
+.pieces { display: grid; grid-auto-rows: 1fr; gap: clamp(10px, 1.8vh, 18px); }
+.pieces li { display: grid; align-content: center; gap: 4px; padding: clamp(12px, 2vh, 22px) 22px; border: 1.5px dashed rgba(13, 26, 69, .3); border-radius: 18px; }
+.pieces b { font-size: 15px; font-weight: 600; color: var(--muted); }
+.pieces span { font-family: var(--serif); font-size: clamp(22px, 1.75vw, 28px); line-height: 1.12; }
+.whole { display: grid; align-content: space-between; gap: 18px; padding: clamp(20px, 2.2vw, 36px); border-radius: 24px; background: radial-gradient(90% 80% at 100% 0%, rgba(239, 118, 122, .24), transparent 62%), #091540; color: #f3f0e9; }
+.whole h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: clamp(22px, 1.8vw, 28px); font-weight: 600; }
+.whole h3 span { font-size: 16px; font-weight: 400; color: rgba(243, 240, 233, .66); }
+.whole ol { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2.6vh, 28px) clamp(18px, 2vw, 34px); }
+.whole li { display: grid; align-content: start; gap: 5px; padding-top: clamp(12px, 1.8vh, 18px); border-top: 3px solid #7fd3bf; opacity: clamp(.15, calc((var(--p) - .2) * 6), 1); }
+.whole li:nth-child(2) { opacity: clamp(.15, calc((var(--p) - .36) * 6), 1); border-color: #ef767a; }
+.whole li:nth-child(3) { opacity: clamp(.15, calc((var(--p) - .52) * 6), 1); }
+.whole li:nth-child(4) { opacity: clamp(.15, calc((var(--p) - .68) * 6), 1); }
+.whole li b { font-family: var(--serif); font-weight: 400; font-size: clamp(27px, 2.4vw, 38px); line-height: 1; }
+.whole li span { font-size: 16px; line-height: 1.4; color: rgba(243, 240, 233, .74); }
+.whole p { font-size: 14px; color: rgba(243, 240, 233, .62); }
+.whyus-close { font-family: var(--serif); font-size: clamp(26px, 2.4vw, 38px); line-height: 1.1; }
+.whyus-close em { color: var(--coral); }
+
+/* ── 07 Go to market ── as on the demo day deck. */
 .s-funnel { --ax: -6%; --ay: 26%; --bx: 44%; --by: 34%; --cx: 70%; --cy: 22%; }
 
 .journey-lineup { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 26px); }
@@ -227,7 +246,7 @@
 
 .ladder li { align-content: start; }
 
-/* ── 07 Where we are ── */
+/* ── 08 Where we are ── */
 .s-now { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); column-gap: clamp(32px, 5vw, 88px); align-items: center; --ax: 54%; --ay: 0%; --bx: 74%; --by: 46%; --cx: 36%; --cy: 50%; }
 .s-now h2 { font-size: clamp(40px, 4.6vw, 72px); }
 .now-copy { display: grid; gap: clamp(22px, 3.6vh, 36px); }
@@ -250,7 +269,7 @@
 .class-key li { display: flex; align-items: center; gap: 7px; }
 .class-key li::before { content: ''; width: 12px; height: 12px; border-radius: 3px; }
 
-/* ── 09 Raise ── the original layout: money top right, roadmap below. */
+/* ── 10 Raise ── the original layout: money top right, roadmap below. */
 .deck-training .s-raise h2 { font-size: clamp(42px, 4.9vw, 78px); }
 .deck-training .funds { grid-template-columns: 1fr 1fr; }
 .deck-training .split { grid-column: 1 / -1; }
@@ -273,7 +292,10 @@
   .s-market { gap: 14px; padding-top: calc(var(--header) + 22px); padding-bottom: 30px; }
   .spend h2 { font-size: min(4.4vw, 7.4vh); }
   .spend h2 b { font-size: min(18vw, 27vh); }
-  .spend-main b { font-size: 46px; }
+  .spend-main b { font-size: 38px; }
+  .spend-extra { gap: 6px; padding-top: 12px; }
+  .s-whyus { row-gap: 18px; padding-top: calc(var(--header) + 24px); padding-bottom: 32px; }
+  .s-whyus h2 { font-size: clamp(38px, 4.2vw, 58px); }
   .spend-more { padding-top: 12px; }
   .spend-more b { font-size: 24px; }
   .s-lesson { gap: 18px; padding-top: calc(var(--header) + 22px); padding-bottom: 30px; }
@@ -292,7 +314,7 @@
   .deck-training .funds article { padding: 12px 16px; }
   .deck-training .funds b { font-size: 34px; }
 }
-@media screen and (max-height: 750px) and (min-width: 901px) {
+@media screen and (max-height: 790px) and (min-width: 901px) {
   .s-lesson { gap: 10px; padding-top: calc(var(--header) + 9px); padding-bottom: 12px; }
   .s-lesson .lead { font-size: 15px; }
   .tool { --h: 36px; gap: 8px 18px; }
@@ -307,7 +329,7 @@
 }
 /* ── Phones and tablets ── */
 @media screen and (max-width: 900px) {
-  .s-gap, .s-lesson .slide-head, .tool, .s-now, .s-whynow, .ladder { grid-template-columns: minmax(0, 1fr); }
+  .s-gap, .s-lesson .slide-head, .tool, .s-now, .s-whynow, .s-whyus, .ladder { grid-template-columns: minmax(0, 1fr); }
   .gap-copy, .gap-close { grid-column: 1; grid-row: auto; }
   .head-side { justify-items: start; }
   .journey-lineup { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -321,6 +343,7 @@
   .blind { grid-template-columns: minmax(0, 1fr); }
   .spend h2 b { font-size: 21vw; }
   .trend-plot > p { font-size: 13px; }
+  .whole ol { grid-template-columns: minmax(0, 1fr); }
   .spend-main { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .spend-more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gap-big { column-gap: 16px; }
