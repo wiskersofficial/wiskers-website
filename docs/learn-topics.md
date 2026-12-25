@@ -62,7 +62,7 @@ Nothing may be named before it has been explained. The lessons, tools and scenes
 
 ### How the page leads the reader
 
-The page works out the next step from what is open and read, so a topic of any length and order gets it for free. When everything is quiet, the one next thing glows once: the first panel, its first step, the box under it, the number of the next step (it stays lit until pressed), the drawing beside the step it explains, the button to the next panel, the final question, then what to read next. Nothing is locked and the reader can jump anywhere. So do not write directions such as "now look at the picture" into the text: the page does that.
+The page works out the next step from what is open and read, so a topic of any length and order gets it for free. When everything is quiet, the one next thing glows once: the first panel, its first step, the box under it, the number of the next step (it stays lit until pressed), the drawing beside the step it explains, the next panel (it stays lit and its w leans to the right), the final question, then what to read next. A finished step's number turns into its replay control. Nothing is locked and the reader can jump anywhere. So do not write directions such as "now look at the picture" into the text: the page does that.
 
 ### Quizzes (optional)
 
