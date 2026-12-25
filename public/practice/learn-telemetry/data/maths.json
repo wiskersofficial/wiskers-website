@@ -617,7 +617,7 @@
     {
      "id": "beta-binomial",
      "title": "Bayesian updating (Beta-binomial)",
-     "tagline": "Start with a best guess, let each answer move it; honest with tiny samples",
+     "tagline": "Start with a cautious guess, count what happens, and say only as much as the count supports",
      "purpose": "measure",
      "level": 1,
      "diagram": "bayes",
@@ -630,184 +630,429 @@
      },
      "sections": [
       {
-       "id": "what",
-       "kind": "what",
-       "head": "Estimating a rate from a few answers",
-       "intro": "We want to estimate how often something happens when you have seen only a handful of cases. You'll learn to start with a best guess and let each answer move it.",
+       "id": "intro",
+       "kind": "intro",
+       "head": "One buyer and two kinds of card",
+       "intro": "One example runs through this whole topic: one buyer, one advert, and a question we have to answer after only a few taps.",
        "rungs": [
         {
-         "label": "In plain words",
-         "text": "You want to know how often a buyer picks the technical card, but you have seen only a few buyers. Start with a **best guess**, then let every answer nudge it. Few answers mean small nudges and a wobbly guess. More answers mean bigger, steadier nudges.",
-         "example": "**Why?** How should our guess about buyers move as each new one answers?\nYour starting guess is 'about half pick the technical card'. Buyer 1 picks it: guess moves up a little. Buyer 2 does not: it drifts back. After 4 buyers you hold a leaning, not a fact."
+         "label": "The advert",
+         "text": "wiskers turns an advert into a short page that a buyer can explore. The one in our example sells office software. In each round it puts two cards side by side, and the buyer opens one. The **technical card** explains how the software works. The **money card** explains what it costs and what it saves.",
+         "example": "The technical card says 'How it connects to your other systems'. The money card says 'What a team of 20 pays'. The buyer opens the technical card.",
+         "exampleLabel": "Round 1"
         },
         {
-         "label": "A bag of coins",
-         "text": "A bag holds 100 coins: 10 are two-headed and 90 are fair. You pull one out and flip it three times: heads, heads, heads. Is it two-headed? Only 10% of the bag was, but three heads is a big clue: about **47%**. Of roughly 21 coins showing three heads, 10 are two-headed and 90 / 8 = 11.25 are fair, so 10 / 21.25 = 0.47. Flip the coins to see it.",
-         "viz": "coins"
+         "label": "What we want to know",
+         "text": "Does this buyer care more about the technical side? Put it as a number. If we could offer them hundreds of rounds, in what share of them would they open the technical card? We will call that share their **leaning**. We can never see it directly. We only see the few cards they open.",
+         "example": "A leaning of 90%: nearly always the technical card.\nA leaning of 50%: no preference.\nA leaning of 10%: nearly always the money card.",
+         "exampleLabel": "Three different buyers"
         },
         {
-         "label": "Connected",
-         "text": "A starting belief is called a [[prior]]. It works like [[pseudo-counts]]: [[Beta]](1, 1) means 'one hit and one miss seen before I start'. After the answers arrive you hold a whole curve of plausible rates, not a single number. That curve is the [[posterior]]. [s1]",
-         "example": "**Why?** What can four buyers tell us about how often the technical card is picked?\nBuyers: 3 picked technical, 1 did not. Starting from Beta(1, 1), the curve now leans toward 'more than half pick it' but still allows anything from about 30% to 95%.\n**What it shows:** The evidence leans towards most buyers picking it, but the range is still wide, so it would be risky to act as if certain."
+         "label": "Why a plain percentage lets us down",
+         "text": "After round 1, the buyer has opened one technical card out of one. As a plain percentage that is 100%. But one tap cannot tell us that they would open the technical card every time. We need a number that starts cautious and firms up as more cards are opened. That is what we build next."
+        }
+       ],
+       "quiz": [
+        {
+         "q": "We say a buyer's leaning is 70%. What does that mean?",
+         "options": [
+          "They have opened 7 technical cards so far",
+          "We are 70% sure they work in a technical job",
+          "Over many rounds, they would open the technical card about 7 times in 10"
+         ],
+         "answer": 2,
+         "why": "A leaning is about the long run, over many rounds. The cards opened so far are only our clue to it.",
+         "b": -1.2,
+         "a": 1.2
+        }
+       ]
+      },
+      {
+       "id": "what",
+       "kind": "what",
+       "head": "Start with a guess, then count",
+       "intro": "The method rests on one small trick. Before the buyer does anything, pretend you have already seen them open one card of each kind. After that, you just count.",
+       "rungs": [
+        {
+         "label": "The pretend start",
+         "text": "Write down two counts: technical 1, money 1. Neither open really happened. They stand for 'no idea yet', because 1 technical out of 2 is 50%. [s2]"
+        },
+        {
+         "label": "Add each real open",
+         "text": "Each time the buyer opens a card, add 1 to the count for that kind. Your estimate of the leaning is the technical count divided by both counts added together. [s1]",
+         "example": "Start: technical 1, money 1. That is 1 out of 2, or 50%.\nOpens technical: 2 and 1. That is 2 out of 3, or 67%.\nOpens technical: 3 and 1. That is 3 out of 4, or 75%.\nOpens technical: 4 and 1. That is 4 out of 5, or 80%.\n**What it shows:** Three technical cards out of three take us to 80%, not to 100%.",
+         "exampleLabel": "Rounds 1 to 3"
+        },
+        {
+         "label": "When an open goes the other way",
+         "text": "In round 4 the buyer opens the money card. Add 1 to money: 4 and 2. The estimate drops from 80% to 4 out of 6, or 67%. One surprise moves it, but does not wipe out what came before.",
+         "example": "The plain percentage is now 3 out of 4, or 75%. Our 67% sits between that and the 50% we started from. If the buyer reached 30 technical cards out of 40, the plain percentage would still be 75%, and ours would be 31 out of 42, or 74%.\n**What it shows:** The pretend opens hold the estimate back when there is little to go on. Later they hardly matter.",
+         "exampleLabel": "What the pretend opens do"
+        },
+        {
+         "label": "The proper names",
+         "text": "What you believe before an open is called the [[prior]]. What you believe after it is called the [[posterior]]. Moving from one to the other is **Bayesian updating**. The posterior after round 3 becomes the prior for round 4, and the order of the opens makes no difference to where you end up. [s3]"
+        }
+       ],
+       "quiz": [
+        {
+         "type": "build",
+         "q": "The buyer opens 2 technical cards and no money cards. Add the pretend start, then build the estimate.",
+         "parts": [
+          "estimate  =  ",
+          null,
+          "  out of  ",
+          null
+         ],
+         "answer": [
+          "3",
+          "4"
+         ],
+         "bank": [
+          "2",
+          "4",
+          "1",
+          "3"
+         ],
+         "why": "Technical is 1 pretend plus 2 real, so 3. Money is still 1. That makes 3 out of 4. Two out of two would forget the pretend start.",
+         "b": -0.4,
+         "a": 1.2
+        },
+        {
+         "type": "order",
+         "q": "Always begin from one pretend open of each kind. Put these in order, lowest estimate of a technical leaning at the top.",
+         "items": [
+          "One money card opened",
+          "No cards opened yet",
+          "One technical card opened",
+          "Three technical cards opened, no money cards"
+         ],
+         "why": "One money card pulls the estimate below the 50% start. Technical cards push it up, and three push it further than one.",
+         "b": 0,
+         "a": 1.2
+        },
+        {
+         "q": "Two buyers each open 3 technical cards and 1 money card. Ana opened the money card first. Ben opened it last. How do their estimates compare?",
+         "options": [
+          "Ben's is lower, because his latest open was a money card",
+          "They are the same",
+          "Ana's is lower, because first choices count for more"
+         ],
+         "answer": 1,
+         "why": "Only the counts matter: both end on 4 and 2. If you think recent opens should count for more, you need a different method.",
+         "b": 0.5,
+         "a": 1.2
         }
        ]
       },
       {
        "id": "why",
        "kind": "why",
-       "head": "How a small sample's uncertainty narrows over time",
-       "intro": "A few answers can't make anyone certain. This is about why a good method should admit that at first, then grow more confident only as the evidence builds up.",
+       "head": "How sure are we? Adding a range",
+       "intro": "An estimate of 67% could rest on 4 opens or on 4,000. This panel adds the missing half: how far from the truth that estimate might be.",
        "rungs": [
         {
-         "label": "In plain words",
-         "text": "With only three answers, you cannot be sure of much. A good method says so. It should start out humble and get surer only as evidence piles up.",
-         "example": "Three buyers, all picked the technical card. 'Everyone picks it: 100%' would be silly. 'Probably most do, but we are early' is honest."
+         "label": "Many leanings could fit",
+         "text": "Our buyer has opened 3 technical cards and 1 money card. Someone with a true leaning of 60% could easily do that. So could someone at 80%. Someone at 5% almost never would. So we do not hold one answer. We hold a **spread** of possible leanings, some more believable than others.",
+         "cue": {
+          "target": "diagram",
+          "text": "Look at the picture on your screen. Left to right are the possible leanings, and a higher line means more believable. The dashed line is what we believed before the answers. The solid hill is what we believe after them."
+         }
         },
         {
-         "label": "How the curve narrows",
-         "text": "Each new answer adds one count to the hits or to the misses, so the curve gets narrower as data arrives. [s1] Because the prior counts as data, 3 out of 3 does not jump to 100%.",
-         "example": "**Why?** Does a perfect record mean the true rate is certain to be perfect?\nFlat prior Beta(1, 1), then 3 hits and 0 misses gives Beta(4, 1). Its mean is 4 / 5 = 0.80, not 1.00. After 30 hits and 0 misses: Beta(31, 1), mean 31 / 32 = 0.97.\n**What it shows:** The estimate stays below certainty and creeps closer as successes pile up, so a short lucky run cannot mislead you badly."
+         "label": "Put a range on it",
+         "text": "A computer can find the middle 90% of that spread. We call it the **90% range**: starting from our pretend opens, there is a 90% chance that the true leaning is inside it. [s4] Its formal name is a [[credible interval]].",
+         "example": "3 technical, 1 money: the estimate is 67%, and the 90% range runs from 34% to 92%.\n**What it shows:** This buyer probably leans technical, but four opens still leave room for no preference at all.",
+         "exampleLabel": "Our buyer after round 4"
         },
         {
-         "label": "Why the sums are easy",
-         "text": "Beta and [[binomial]] are a [[conjugate prior]] pair. In plain words: the updated belief has the same shape as the starting belief, so updating is just adding. No heavy computation is needed, so it runs in a browser. [s2]",
-         "example": "**Why?** What has to be worked out when one more answer arrives?\nBeta(4, 2) plus one more hit is Beta(5, 2). Plus one more miss instead: Beta(4, 3). Nothing else changes.\n**What it shows:** Updating is just adding one to the right count, so the belief can be kept current cheaply while someone uses the page."
+         "label": "More opens, narrower range",
+         "text": "Every open makes some leanings harder to believe, so the range tends to shrink as opens add up. The plain percentage cannot show you this.",
+         "example": "3 technical out of 4: range 34% to 92%.\n30 out of 40: range 62% to 84%.\n300 out of 400: range 71% to 78%.\n**What it shows:** Each of these is '75%' as a plain percentage. Only the range shows how much is behind it.",
+         "exampleLabel": "Same percentage, three amounts of evidence"
+        }
+       ],
+       "quiz": [
+        {
+         "type": "match",
+         "q": "Connect each set of opens to its 90% range. No sums needed: think about how wide each range should be.",
+         "left": [
+          "1 technical out of 1",
+          "3 out of 4",
+          "30 out of 40",
+          "300 out of 400"
+         ],
+         "right": [
+          "22% to 98%",
+          "34% to 92%",
+          "62% to 84%",
+          "71% to 78%"
+         ],
+         "why": "The fewer the opens, the wider the range. One open rules out very little.",
+         "b": 0.2,
+         "a": 1.2
+        },
+        {
+         "q": "A buyer's 90% range is 34% to 92%. What does that tell you?",
+         "options": [
+          "There is a 90% chance that their true leaning is somewhere in there",
+          "They will open the technical card 90% of the time",
+          "90% of all buyers have a leaning in there"
+         ],
+         "answer": 0,
+         "why": "The range is about this one buyer. The 90% says how sure we are, not how often they open the card.",
+         "b": 0.8,
+         "a": 1.2
         }
        ]
       },
       {
        "id": "maths",
        "kind": "maths",
-       "head": "Updating a rate with hits and misses",
-       "intro": "Time to do the sums yourself. You'll choose starting counts for successes and failures, then see how new answers update them to give a fresh estimate of the rate.",
-       "rungs": [
-        {
-         "label": "1 · Write the start as counts",
-         "text": "Pick the starting counts for hits and misses. The no-opinion start is one of each, written Beta(1, 1). Call the hit count {{α}} (alpha) and the miss count {{β}} (beta). [s1]",
-         "example": "**Why?** What should we assume before we have seen any answers?\nFlat prior: {{α}} = 1, {{β}} = 1.\n**What it shows:** This start favours neither hits nor misses, so the real answers soon do the talking."
-        },
-        {
-         "label": "2 · Add what you see",
-         "text": "Say you try {{n}} times and see {{s}} hits. Add {{s}} to the hit count. Add the {{n}} − {{s}} misses to the miss count. Nothing else changes. [s1]",
-         "example": "**Why?** How do a learner's answers change our starting belief?\n3 right out of 4: {{s}} = 3, {{n}} = 4, so misses = 1. Beta(1 + 3, 1 + 1) = Beta(4, 2).\n**What it shows:** The belief now leans towards success, while the starting counts stop a few answers from pushing it too far.",
-         "formula": "Beta(<i>α</i>, <i>β</i>) + <i>s</i> hits in <i>n</i> tries → Beta(<i>α</i> + <i>s</i>, <i>β</i> + <i>n</i> − <i>s</i>)"
-        },
-        {
-         "label": "3 · Read off the middle",
-         "text": "The [[mean]] of the curve is the hit count divided by all counts. Compare it with the raw share: the prior pulls the estimate gently toward the middle.",
-         "example": "**Why?** What single success rate should we report after these answers?\nMean = 4 / (1 + 1 + 4) = 4 / 6 = 0.67. The raw share is 3 / 4 = 0.75. The gap is the pull of the [[flat prior]].\n**What it shows:** The estimate sits below the raw share and nearer the middle, which guards against reading too much into very few tries.",
-         "formula": "mean = (<i>α</i> + <i>s</i>) / (<i>α</i> + <i>β</i> + <i>n</i>)"
-        }
-       ]
-      },
-      {
-       "id": "maths2",
-       "kind": "maths",
-       "head": "The update rule, piece by piece",
-       "intro": "Here is the update rule laid out part by part. By the end you should be able to explain what you believed before, what you saw, and what you believe now.",
+       "head": "The same counting, written in symbols",
+       "intro": "There is no new idea here. This is the counting rule in the short form used in other topics and in code. Open each piece to see what it stands for.",
        "unpack": {
         "formula": "Beta(α, β) + s hits in n tries → Beta(α + s, β + n − s)",
         "parts": [
          {
           "t": "Beta(α, β)",
-          "plain": "Your belief before the new answers, written as pretend counts: {{α}} hits and {{β}} misses.",
-          "example": "Beta(1, 1): one pretend hit, one pretend miss.",
+          "plain": "What you believe before the new opens: the spread of leanings that comes from two counts. {{α}} (alpha) counts hits and {{β}} (beta) counts misses. For us a hit is a technical card and a miss is a money card. A miss is not a bad thing, just the other one.",
+          "example": "One pretend open of each kind is written Beta(1, 1).",
+          "exampleLabel": "Our start",
           "more": {
-           "t": "α",
-           "plain": "Greek letter alpha. Here it just means 'the count of hits so far', pretend or real."
+           "t": "Beta",
+           "plain": "The name of the curve that turns two counts into a spread of believable shares between 0% and 100%."
           }
          },
          {
           "t": "s hits",
-          "plain": "How many of the new tries were a hit.",
-          "example": "3 right answers."
+          "plain": "How many of the new opens were technical.",
+          "example": "3 technical cards, so {{s}} = 3.",
+          "exampleLabel": "Our buyer",
+          "more": {
+           "t": "binomial",
+           "plain": "The standard name for counting hits in a fixed number of tries. It gives this topic its full name: a Beta belief, updated with a binomial count."
+          }
          },
          {
           "t": "n tries",
-          "plain": "How many new tries in all, hits and misses together.",
-          "example": "4 predictions, so {{n}} = 4."
+          "plain": "How many new opens there were in all, of both kinds.",
+          "example": "4 rounds, so {{n}} = 4.",
+          "exampleLabel": "Our buyer"
          },
          {
           "t": "Beta(α + s, β + n − s)",
-          "plain": "Your belief afterwards. Hits go up by {{s}}. Misses go up by the number of tries that were not hits, {{n}} − {{s}}.",
-          "example": "**Why?** What do we believe after adding the new hits and misses?\nBeta(1 + 3, 1 + 1) = Beta(4, 2).\n**What it shows:** The updated counts hold both the starting belief and the evidence, ready for the next answers to be added."
+          "plain": "What you believe afterwards. The hits go up by {{s}}. The misses go up by everything that was not a hit, which is {{n}} − {{s}}.",
+          "example": "Beta(1 + 3, 1 + 4 − 3) is Beta(4, 2): the same 4 and 2 we counted by hand. The estimate is 4 out of 4 + 2, or 67%.",
+          "exampleLabel": "Our buyer after round 4"
          }
         ]
-       }
-      },
-      {
-       "id": "wisker",
-       "kind": "wisker",
-       "head": "Reading early predictions in the physics lesson",
-       "intro": "In the loop the loop physics lesson, learners guess before they test. We look at how to judge their predictions fairly when there have only been a few goes.",
-       "rungs": [
+       },
+       "quiz": [
         {
-         "label": "In plain words",
-         "text": "In the loop-the-loop physics lesson, a learner guesses the starting height first, then tests it. Each test asks 'will it make the loop?'. We want a fair read on how well they predict, after only a few tests.",
-         "example": "**Why?** How well can this learner predict whether the ball will make the loop?\nA learner gets 3 of 4 predictions right.\n**What it shows:** Most predictions were right, but so few tries make this only an early sign of how good the learner is."
+         "type": "match",
+         "q": "Connect each symbol to what it counts.",
+         "left": [
+          "{{α}}",
+          "{{β}}",
+          "{{s}}",
+          "{{n}}"
+         ],
+         "right": [
+          "hits before the new opens",
+          "misses before the new opens",
+          "new hits",
+          "all the new tries"
+         ],
+         "why": "α and β are where you start. s and n are what you have just seen.",
+         "b": 0.3,
+         "a": 1.2
         },
         {
-         "label": "What the update says",
-         "text": "The flat prior gives Beta(4, 2): a mean of 0.67 with a wide spread, not a confident '75%'. A B2B ad can do the same for a buyer: after 3 card opens, show a leaning, not a verdict.",
-         "example": "**Why?** What can we honestly say about a buyer after only a few card opens?\n'Leaning technical, early days' after 3 opens fits the evidence. 'Technical buyer' does not."
+         "type": "build",
+         "q": "Build the belief after the new opens. Two tiles are not needed.",
+         "parts": [
+          "Beta(α + ",
+          null,
+          ",  β + ",
+          null,
+          " − ",
+          null,
+          ")"
+         ],
+         "answer": [
+          "s",
+          "n",
+          "s"
+         ],
+         "bank": [
+          "n",
+          "α",
+          "s",
+          "β",
+          "s"
+         ],
+         "why": "Hits go up by s. Misses go up by the tries that were not hits, n − s.",
+         "b": 1,
+         "a": 1.2
         }
        ]
       },
       {
-       "id": "design",
-       "kind": "design",
-       "head": "Showing ranges and early-stage labels",
-       "intro": "How should early results be stored and shown? The goal is to keep track of how much evidence sits behind each figure, so nobody mistakes an early estimate for a firm one.",
+       "id": "wisker",
+       "kind": "wisker",
+       "head": "Choosing words for the dashboard",
+       "intro": "The dashboard is the screen where the advertiser sees what buyers did. We now have to put our estimate into words that are useful, but no stronger than the opens behind them.",
        "rungs": [
         {
-         "label": "In plain words",
-         "text": "Keep the raw counts for each person and each topic: hits and tries. Never store only a percentage, or you lose the information about how much evidence there is.",
-         "example": "**Why?** Why should we keep the number of tries as well as the success rate?\nStore 'hits 3, tries 4'. From '75%' alone, you could not tell 3 of 4 from 300 of 400."
+         "label": "Let the evidence pick the words",
+         "text": "Ask one question of the spread: how likely is it that the leaning is above 50%? Under 80% likely, we say 'Too early to say'. From 80% to 99%, 'Leaning technical, early days'. Over 99%, 'Mostly opens technical cards'. For a buyer who leans to the money card, use the same rule the other way round. These cut-offs are our own choice, not a law of statistics.",
+         "example": "1 out of 1 technical: 75% likely. 'Too early to say.'\n3 out of 3: 94% likely. 'Leaning technical, early days.'\n3 out of 4: 81% likely. 'Leaning technical, early days.'\n30 out of 40: over 99% likely. 'Mostly opens technical cards.'",
+         "exampleLabel": "The rule at work"
         },
         {
-         "label": "Fix the prior",
-         "text": "Pick the starting prior once, write it down, and keep it fixed across the page.",
-         "example": "'Beta(1, 1) everywhere' is easy to explain and to check later."
+         "label": "Why not 'Technical buyer'?",
+         "text": "'Leaning technical, early days' after 3 opens fits the evidence. 'Technical buyer' does not. It turns three taps into a fact about a person, and the 90% range after 3 out of 3 still runs from 47% to 99%."
+        },
+        {
+         "label": "Keep the counts",
+         "text": "Save the two counts for each buyer, and show them next to the words. If you save only a percentage, you can never get back to how much evidence there was.",
+         "example": "Leaning technical, early days\n3 of 3 cards opened were technical",
+         "exampleLabel": "On the dashboard"
+        },
+        {
+         "label": "The same counting for a learner",
+         "text": "This works for anything with two outcomes. wiskers also has a physics lesson in which a toy car rolls down a slope and into an upright loop. The learner guesses how high the car must start to get all the way round, then lets it go and finds out. Count a right guess as a hit and a wrong one as a miss.",
+         "example": "3 right guesses out of 4 gives 67%, with a range of 34% to 92%. So 'Getting the hang of it, early days' is fair. '75% mastered' is not.",
+         "exampleLabel": "One learner"
+        }
+       ],
+       "quiz": [
+        {
+         "type": "sort",
+         "q": "A buyer has opened 3 cards, all technical. Which lines are fair to show?",
+         "bins": [
+          "Fair",
+          "Says too much"
+         ],
+         "items": [
+          [
+           "Leaning technical, early days",
+           0
+          ],
+          [
+           "Technical buyer",
+           1
+          ],
+          [
+           "3 of 3 cards opened were technical",
+           0
+          ],
+          [
+           "Always opens technical cards",
+           1
+          ]
+         ],
+         "why": "The fair lines describe what happened, or a leaning. The others turn three taps into a certainty.",
+         "b": -0.6,
+         "a": 1.2
+        },
+        {
+         "q": "A dashboard saves only '75%' for each buyer. What has been lost?",
+         "options": [
+          "Nothing, because the percentage sums it all up",
+          "Which kind of card the 75% refers to",
+          "Whether it came from 4 opens or 400"
+         ],
+         "answer": 2,
+         "why": "3 out of 4 and 300 out of 400 are both 75%, but one deserves far more trust. The counts tell them apart.",
+         "b": -0.3,
+         "a": 1.2
         }
        ]
       },
       {
        "id": "trap",
        "kind": "trap",
-       "head": "Choosing a prior and what it hides",
-       "intro": "Your starting guess is never free of influence. We want you to spot when it is so strong that real answers hardly get a say, and what that can hide.",
+       "head": "Three ways to fool yourself",
+       "intro": "The sums are easy, so mistakes hide elsewhere: in the pretend start, and in what you choose to count.",
        "rungs": [
         {
-         "label": "The catch",
-         "text": "A prior is not free. Beta(20, 20) says 'I have already seen 40 answers', so a handful of real ones will barely shift it. The data hardly gets a say.",
-         "example": "**Why?** How much can real answers change our mind if we start out very sure?\nBeta(20, 20) plus 3 hits in 3 tries gives Beta(23, 20). Mean = 23 / 43 = 0.53, barely above 0.50. A flat prior would give 0.80.\n**What it shows:** The strong starting belief almost drowns the evidence, so a heavy prior can hide what people are actually doing."
+         "label": "A pretend start that is too heavy",
+         "text": "Pretend opens weigh as much as real ones. Start with 20 of each and you are claiming to have seen 40 opens already. A few real ones will hardly move you.",
+         "example": "Our buyer opens 3 technical cards out of 3.\nStarting from 1 and 1: 4 out of 5, or 80%.\nStarting from 20 and 20: 23 out of 43, or 53%.\n**What it shows:** The heavy start nearly hides what the buyer did.",
+         "exampleLabel": "Light start against heavy start"
         },
         {
-         "label": "The rule",
-         "text": "A prior picked after seeing the data is not a prior. Fix it first.",
-         "example": "Decide 'Beta(1, 1)' before the first buyer arrives. Do not nudge it later to make the numbers look nicer."
+         "label": "Changing the start afterwards",
+         "text": "Choose the pretend start before you look at any opens, write it down, and use the same one for every buyer. If you adjust it once you have seen the results, you can get almost any answer you like."
+        },
+        {
+         "label": "Opens that are not a fair test",
+         "text": "The counting assumes that every round is a fresh go with the same leaning behind it. If something else is steering the opens, or the leaning itself is changing, the range may look surer than it should.",
+         "example": "If the technical card is always on the left, some people may open it only because it comes first. Swap the sides at random.\nA learner in the physics lesson should improve with practice, so early misses may no longer describe them. The topic 'Bayesian knowledge tracing' deals with that.",
+         "exampleLabel": "Two things to watch"
+        }
+       ],
+       "quiz": [
+        {
+         "q": "One team starts every buyer at 50 pretend opens of each kind. What will their dashboard show after 3 real opens?",
+         "options": [
+          "Close to 50% for nearly everyone",
+          "Close to 100% for anyone who opened 3 technical cards",
+          "The same as if they had started from 1 of each"
+         ],
+         "answer": 0,
+         "why": "One hundred pretend opens drown out three real ones: even 3 out of 3 gives 53 out of 103.",
+         "b": 0.4,
+         "a": 1.2
+        },
+        {
+         "type": "sort",
+         "q": "Does this break the idea of a fair test of one steady leaning?",
+         "bins": [
+          "Breaks it",
+          "Fine"
+         ],
+         "items": [
+          [
+           "The technical card is always on the left",
+           0
+          ],
+          [
+           "The sides are swapped at random",
+           1
+          ],
+          [
+           "A colleague takes over halfway through",
+           0
+          ],
+          [
+           "The buyer opens a money card after three technical ones",
+           1
+          ]
+         ],
+         "why": "A mixed set of opens is normal, even with a steady leaning. A fixed position or a second person changes what you are measuring.",
+         "b": 0.9,
+         "a": 1.2
         }
        ]
       }
      ],
      "terms": {
-      "prior": "Your starting belief about a rate, before the new answers arrive, written as pretend past results. Beta(1, 1) means 'one hit and one miss seen before I start', a shrug. Beta(20, 20) means 'I have already seen 40 answers', which is a strong opinion. A weak prior lets real answers take over quickly.",
-      "pseudo-counts": "Pretend past results used to express a starting belief. 'Two pretend hits and two pretend misses' says the rate is probably middling but I am unsure. They are added to the real counts, so real data gradually outweighs them.",
-      "Beta": "A curve over rates between 0 and 1, described by two counts: hits and misses so far. See the [[Beta distribution]]. Beta(4, 2) leans high but stays wide.",
-      "posterior": "Your belief after the answers are folded in. It is a curve of which rates are plausible, taller where they are likelier. With 3 right out of 4 from a flat start its average is about two-thirds (0.67), it peaks at 0.75, and it stays wide. Each extra answer narrows it.",
-      "binomial": "The pattern for counting hits across a fixed number of tries where each try is a hit or a miss, like 3 right out of 4. For a given underlying rate it gives the chance of each possible count. Beta and binomial fit together as a [[conjugate prior]] pair.",
-      "conjugate prior": "A prior whose updated belief keeps the same shape, so updating is just adding. For hit-or-miss data, a hit adds 1 to one count and a miss adds 1 to the other. It can run in a browser with no heavy computation. Not every prior has this convenient property.",
-      "flat prior": "A prior that favours no rate over another, here Beta(1, 1). It is the 'no opinion' start. It still counts as one pretend hit and one pretend miss, which is why 3 out of 3 reads as less than 100%."
+      "prior": "What you believe before the next piece of evidence arrives. In this topic it is written as two counts. One pretend open of each kind means 'no idea yet'. Twenty of each is a strong opinion that real opens will struggle to shift.",
+      "posterior": "What you believe once the new evidence has been added. It is a whole spread of possible values, some more believable than others. After 3 technical cards and 1 money card, its average is 67%. It then serves as the [[prior]] for the next open.",
+      "credible interval": "A range that holds a chosen share of what you believe, such as the middle 90%. After 3 technical cards out of 4, starting from one pretend open of each kind, the 90% range is 34% to 92%. A wide range means there is little evidence so far."
      },
      "check": {
-      "q": "A learner gets 3 of 4 predictions right with a flat Beta(1, 1) prior. What is the best summary?",
+      "q": "Someone makes 4 guesses and gets 3 of them right. You want to know how often they guess right. You start from one pretend hit and one pretend miss. Which summary is best?",
       "options": [
-       "75% mastery",
-       "Mean about 0.67, with a wide range",
-       "Nothing: four answers is too few for any estimate"
+       "They have mastered 75% of it",
+       "About 67%, with a wide range around it",
+       "Nothing can be said from four guesses"
       ],
       "answer": 1,
-      "why": "The posterior is Beta(4, 2), mean 0.67 and wide, which is an honest estimate that still carries the uncertainty."
+      "why": "3 right plus 1 pretend is 4, out of 6 in all: 67%. Four guesses do tell you something, as long as you show how wide the range is."
      },
      "next": [
       "brier-calibration",
@@ -817,29 +1062,39 @@
      "sources": [
       {
        "id": "s1",
-       "label": "glmbayes vignette. Beta–Binomial Conjugacy for One Proportion (CRAN).",
-       "url": "https://cran.r-project.org/web/packages/glmbayes/vignettes/Chapter-02-S03.html"
+       "label": "Johnson, Ott & Dogucu (2022). Bayes Rules! Chapter 3: The Beta-Binomial Bayesian model.",
+       "url": "https://www.bayesrulesbook.com/chapter-3"
       },
       {
        "id": "s2",
-       "label": "Wikipedia. Conjugate prior (Bernoulli/binomial and Beta pair).",
-       "url": "https://en.wikipedia.org/wiki/Conjugate_prior"
+       "label": "Wikipedia. Rule of succession (starting from one pretend success and one pretend failure).",
+       "url": "https://en.wikipedia.org/wiki/Rule_of_succession"
+      },
+      {
+       "id": "s3",
+       "label": "Johnson, Ott & Dogucu (2022). Bayes Rules! Chapter 4: Balance and sequentiality in Bayesian analyses.",
+       "url": "https://www.bayesrulesbook.com/chapter-4"
+      },
+      {
+       "id": "s4",
+       "label": "Johnson, Ott & Dogucu (2022). Bayes Rules! Chapter 8: Posterior inference and prediction.",
+       "url": "https://www.bayesrulesbook.com/chapter-8"
       }
      ],
      "spoken": true,
      "map": {
-      "goal": "Update an estimate of how often something happens as each hit or miss arrives, and say honestly how sure you are.",
-      "useful": "With only a few buyers or answers, a raw percentage looks far more certain than it really is.",
-      "apply": "Keep each person's hits and tries, start from one fixed prior, and show a range rather than a confident percentage.",
+      "goal": "Turn a handful of yes-or-no results into an estimate, a range, and words that claim no more than the evidence supports.",
+      "useful": "After a few opens a plain percentage looks far more certain than it is.",
+      "apply": "Keep two counts for each person, start everyone from the same pretend start, and let the evidence choose the words on the dashboard.",
       "formula": "Beta({{α}}, {{β}}) + {{s}} hits in {{n}} tries → Beta({{α}} + {{s}}, {{β}} + {{n}} − {{s}})",
       "legend": [
        [
         "α",
-        "pretend count of hits before new answers"
+        "hits before the new tries, pretend ones included"
        ],
        [
         "β",
-        "pretend count of misses before new answers"
+        "misses before the new tries, pretend ones included"
        ],
        [
         "s",
@@ -851,20 +1106,40 @@
        ]
       ],
       "steps": {
-       "what": "Start with a best guess about a rate and let a few answers move it.",
-       "why": "Next, see why that estimate should stay unsure early on and narrow as answers arrive.",
-       "maths": "Now do the sum: add hits and misses to your starting counts and read the mean.",
-       "maths2": "Break that rule into parts, so you can explain belief before and after.",
-       "wisker": "Use it on physics lesson predictions, where a few tests cannot support a confident figure.",
-       "design": "Decide how to store counts and show ranges, so the evidence behind each number stays visible.",
-       "trap": "Last, check your starting guess is not so strong that real answers barely shift it."
+       "intro": "Meet the buyer, the two cards, and the number we are after.",
+       "what": "Start from one pretend open of each kind, then count the real ones.",
+       "why": "Add a range, so 4 opens never look like 400.",
+       "maths": "See the same counting written in symbols.",
+       "wisker": "Turn the numbers into fair words for the dashboard.",
+       "trap": "Check the start and the test before you trust the answer."
       }
-     }
+     },
+     "use": "Use it wherever a wisker has two outcomes and only a few tries: which card a buyer opens, or whether a learner's guess was right.",
+     "quizzes": [
+      {
+       "after": "maths",
+       "head": "Halfway quiz: counting and ranges",
+       "covers": [
+        "intro",
+        "what",
+        "why",
+        "maths"
+       ]
+      },
+      {
+       "after": "trap",
+       "head": "End quiz: saying the right amount",
+       "covers": [
+        "wisker",
+        "trap"
+       ]
+      }
+     ]
     },
     {
      "id": "brier-calibration",
-     "title": "Brier score, calibration and meta-d′",
-     "tagline": "Do they know what they know? Score confidence, not just correctness",
+     "title": "Brier score and calibration",
+     "tagline": "Do people know what they know? Score how sure they were, not only whether they were right",
      "purpose": "measure",
      "level": 3,
      "diagram": "calibration",
@@ -872,235 +1147,505 @@
       "ease": 4,
       "signal": 3,
       "data": 3,
-      "payoff": 5,
+      "payoff": 4,
       "evidence": 4
      },
      "sections": [
       {
        "id": "what",
        "kind": "what",
-       "head": "What confidence ratings reveal about people",
-       "intro": "Think of saying you are sure as placing a bet. You'll see how confidence ratings let us score how good someone's bets are, as well as whether they were right.",
+       "head": "When a forecaster says 70%",
+       "intro": "Getting an answer right is one skill. Knowing how likely you are to be right is another. This topic is about checking the second one, and weather forecasts are the easiest way in.",
        "rungs": [
         {
-         "label": "In plain words",
-         "text": "Saying 'I am sure' is a bet. Be sure and wrong, and you have made a bad bet. Be unsure and wrong, and not much is lost. We can score people on how good their bets are, not just on whether the answer was right.",
-         "example": "**Why?** Are all wrong answers equally bad?\nTwo people both give the wrong answer. One said 'certain'. The other said 'just a guess'. The first made a worse bet.\n**What it shows:** The confident answer was the worse bet, so a good score should look at how sure people were, not only whether they were right."
+         "label": "Picture this",
+         "text": "A weather forecaster says there is a 70% chance of rain tomorrow. Tomorrow comes and it stays dry. Was the forecast wrong? You cannot tell from one day. A 70% chance of rain leaves room for dry days, about 3 in every 10.",
+         "example": "Ten days each get a 70% forecast. If the forecaster's numbers can be trusted, about seven are wet and three are dry. This may simply have been one of the three."
         },
         {
-         "label": "Connected",
-         "text": "The [[Brier score]] grades a stated probability against what happened. [s3] [[Calibration]] asks whether the answers given at 70% [[confidence]] are right about 70% of the time. [s1] [[Meta-d′]] separates how good someone's answers are from how well their confidence tracks right and wrong. [s2]",
-         "example": "**Why?** When someone says how sure they are, can we take them at their word?\n20 answers at 70% confidence: calibrated means about 14 are right. If only 10 are right, the person is overconfident."
+         "label": "How to check a forecaster",
+         "text": "Gather every day on which they said 70%, and count how many were wet. If it was about 70 in every 100, their 70% means what it says. Then do the same for the days they said 90%, and the days they said 50%.",
+         "example": "Out of 100 days at 70%, rain falls on 71. Good. If rain fell on only 50, the forecaster was saying 70% when they should have been saying 50%."
+        },
+        {
+         "label": "Now you are the forecaster",
+         "text": "When you answer a question and say 'I am 70% sure', you are making a forecast about your own answer. A wet day is your answer turning out **right**. A dry day is your answer turning out **wrong**. So we can check you the same way: gather all the answers you were 70% sure of, and count how many were right."
+        },
+        {
+         "label": "The name for it",
+         "text": "When how sure you say you are matches how often you are right, that is good [[calibration]]. Say 90% but be right less often than that, and you are [[overconfident]]. Say 50% but be right more often than that, and you are [[underconfident]]. [s1]",
+         "cue": {
+          "target": "diagram",
+          "text": "Look at the drawing on this page. Further right means more sure. Further up means right more often. The dashed line is a perfect match. The dots on the right sit below it: this person said 90% but was right only about two times in three."
+         }
+        }
+       ],
+       "quiz": [
+        {
+         "q": "A forecaster says 70% chance of rain, and it stays dry. What does that tell you about the forecaster?",
+         "options": [
+          "Their forecast was wrong",
+          "They should have said 30%",
+          "Very little, until you have seen many of their 70% days"
+         ],
+         "answer": 2,
+         "why": "A 70% chance means about 3 dry days in 10. One dry day fits that perfectly well.",
+         "b": -0.9,
+         "a": 1.2
+        },
+        {
+         "type": "match",
+         "q": "Connect the forecast to your own answers.",
+         "left": [
+          "The forecast",
+          "A wet day",
+          "A dry day",
+          "All the 70% days"
+         ],
+         "right": [
+          "how sure you say you are",
+          "your answer is right",
+          "your answer is wrong",
+          "every answer you were 70% sure of"
+         ],
+         "why": "You are forecasting your own answers. Rain stands for being right.",
+         "b": -0.6,
+         "a": 1.2
+        },
+        {
+         "type": "sort",
+         "q": "Is each person too sure of themselves, or not sure enough?",
+         "bins": [
+          "Too sure",
+          "Not sure enough"
+         ],
+         "items": [
+          [
+           "Says 90%, is right 6 times in 10",
+           0
+          ],
+          [
+           "Says 50%, is right 8 times in 10",
+           1
+          ],
+          [
+           "Says 100% every time, is right 7 times in 10",
+           0
+          ],
+          [
+           "Says 60%, is right 9 times in 10",
+           1
+          ]
+         ],
+         "why": "Compare what they said with how often they were right. Said more: too sure. Said less: not sure enough.",
+         "b": 0,
+         "a": 1.2
         }
        ]
       },
       {
        "id": "why",
        "kind": "why",
-       "head": "Telling apart equal scores with different confidence",
-       "intro": "Two people can get the same score and still be very different. Here we find out what confidence ratings reveal about whether someone knows which of their answers are shaky.",
+       "head": "Why matching is not enough",
+       "intro": "A forecaster's numbers can match the weather perfectly and still be no help to you. There is a second skill, and it is the one that tells you what to do today.",
        "rungs": [
         {
-         "label": "In plain words",
-         "text": "Two people can both get 70% right and still be different. One knows which answers are shaky. The other feels equally sure about everything. Only their confidence ratings reveal this. [s1]",
-         "example": "**Why?** Can two people with the same score differ in how well they know what they know?\nBoth score 7 of 10. Person A says 90% on the 7 they got right and 40% on the 3 they got wrong. Person B says 70% on all ten. A knows what they know."
+         "label": "Two forecasters, the same ten days",
+         "text": "It is wet on seven of the ten days. Tom says 70% every single day. Mia says 90% on each of the seven wet days and 20% on each of the three dry ones. Tom's number matches the weather perfectly: 70% said, 70% wet. But he never helps you decide whether to take an umbrella **today**."
         },
         {
-         "label": "Allowing for hard tasks",
-         "text": "Meta-d′ asks how well confidence separates right from wrong **after allowing for the skill of the answers**, so a hard task does not penalise anyone. [s2] This ability to judge your own thinking is called [[metacognition]].",
-         "example": "A very hard task will have many wrong answers. A person is not marked down for that, only for confidence that fails to tell their right answers from their wrong ones."
+         "label": "The second skill: telling days apart",
+         "text": "Mia's numbers do not match perfectly. It rained on every one of her 90% days, not nine in ten. But her numbers go up for wet days and down for dry ones, which is exactly what you need. This second skill, telling the wet days from the dry ones, is called [[resolution]]. [s2]"
+        },
+        {
+         "label": "The same thing in a quiz",
+         "text": "How sure people were can show you something the mark hides: whether they know which of their answers are shaky.",
+         "example": "**Why?** Two people each get 7 out of 10. Do they know the same amount about their own answers?\nLeo says he is 70% sure of every answer. Sara is 90% sure of the seven she gets right and 20% sure of the three she gets wrong.\n**What it shows:** The marks are equal, but Sara knows which three answers to look up. Leo does not."
+        }
+       ],
+       "quiz": [
+        {
+         "q": "Tom says 70% every day, and it rains on 7 days in 10. Why is he still not much help?",
+         "options": [
+          "His number does not match the weather",
+          "His number never tells you which days will be wet",
+          "He should say 100% on more days"
+         ],
+         "answer": 1,
+         "why": "His 70% matches perfectly over the ten days. It just never moves, so it cannot help you with today.",
+         "b": -0.2,
+         "a": 1.2
+        },
+        {
+         "q": "Two people both get 7 out of 10. What can how sure they were tell you that the mark cannot?",
+         "options": [
+          "Which of them knows which answers need checking",
+          "Which of them got more right",
+          "Which of them studied for longer"
+         ],
+         "answer": 0,
+         "why": "The mark is the same. Only their sureness shows whether they can tell their good answers from their shaky ones.",
+         "b": -0.5,
+         "a": 1.2
         }
        ]
       },
       {
        "id": "maths",
        "kind": "maths",
-       "head": "Computing the Brier score step by step",
-       "intro": "We'll compute the Brier score one step at a time, so you can take a set of confidence ratings and outcomes and say how well the two matched.",
+       "head": "The Brier score, one forecast at a time",
+       "intro": "We want one number that rewards both skills: matching the weather, and telling the days apart. It takes a subtraction, a multiplication and an average.",
        "rungs": [
         {
-         "label": "1 · Turn right and wrong into numbers",
-         "text": "Write your confidence as a number between 0 and 1 (95% is 0.95), and the outcome as 1 if you were right or 0 if wrong. [s3]",
-         "example": "**Why?** How do we turn a statement of confidence into numbers we can score?\n'95% sure' and wrong: confidence 0.95, outcome 0. '90% sure' and right: confidence 0.90, outcome 1.\n**What it shows:** Each answer becomes a pair of numbers, how sure and whether right, which can then be compared."
+         "label": "Turn both into numbers",
+         "text": "Write the forecast as a number from 0 to 1, so 90% becomes 0.9. Then write what happened: 1 if it rained, 0 if it stayed dry. For your own answers, write 1 if you were right and 0 if you were wrong. [s2]"
         },
         {
-         "label": "2 · Gap, then square",
-         "text": "Take confidence minus outcome. Square it, so big misses cost far more than small ones and the sign does not matter. [s3]",
-         "example": "**Why?** How badly should each answer be marked, given how sure the person was?\n95% sure, wrong: (0.95 − 0)² = 0.90. 60% sure, wrong: (0.60 − 0)² = 0.36. 90% sure, right: (0.90 − 1)² = 0.01.\n**What it shows:** Being confidently wrong costs far more than being unsure and wrong, while being confident and right costs almost nothing."
+         "label": "Measure the miss, then square it",
+         "text": "Take the forecast and subtract what happened. That is the miss. Now multiply the miss by itself, which is called squaring it. The result is the penalty for that forecast, so **smaller is better**. [s2]",
+         "example": "90% sure and right: 0.9 − 1 = −0.1, and squared that is 0.01.\n60% sure and wrong: 0.6 − 0 = 0.6, and squared that is 0.36.\n90% sure and wrong: 0.9 − 0 = 0.9, and squared that is 0.81.\nBeing very sure and wrong costs by far the most.",
+         "exampleLabel": "Three answers"
         },
         {
-         "label": "3 · Average and compare",
-         "text": "Add up the squared gaps and divide by the number of answers. Lower is better. Always saying 50% scores exactly 0.25, because (0.5)² = 0.25 whatever happens. That is the score to beat.",
-         "example": "**Why?** Overall, were these confidence ratings better than saying fifty fifty every time?\nThree answers scoring 0.90, 0.36 and 0.01: sum = 1.27, average = 1.27 / 3 = 0.42. Worse than 0.25, so these bets were worse than shrugging.",
-         "formula": "Brier = (1 / <i>N</i>) × Σ (<i>f</i><sub><i>i</i></sub> − <i>o</i><sub><i>i</i></sub>)<sup>2</sup>"
+         "label": "Why square it?",
+         "text": "Squaring makes honesty pay. If the penalty were just the size of the miss, people could do better by exaggerating. With squaring, the best plan is to say how sure you really are. [s3]",
+         "example": "Say you are right 7 times in 10.\nWithout squaring, always saying 70% costs 0.42 on average, but always saying 100% costs only 0.30. Exaggerating wins.\nWith squaring, always saying 70% costs 0.21 and always saying 100% costs 0.30. Honesty wins.",
+         "exampleLabel": "Worked out"
+        },
+        {
+         "label": "Take the average",
+         "text": "Add up the penalties and divide by the number of forecasts. That average is the [[Brier score]], named after Glenn Brier, who proposed it for weather forecasts in 1950. [s3] The best possible score is 0 and the worst is 1. [s2] Saying 50% every time always scores 0.25, because every miss is 0.5 and 0.5 × 0.5 = 0.25. So a score above 0.25 means your numbers did worse than never committing at all.",
+         "example": "**Why?** Does the score reward Mia for telling the days apart?\nMia: seven penalties of 0.01 and three of 0.04 add up to 0.19. Divide by ten: 0.019.\nTom: seven penalties of 0.09 and three of 0.49 add up to 2.10. Divide by ten: 0.21.\n**What it shows:** Both beat 0.25, but Mia's score is far better, because her numbers moved with the weather."
+        },
+        {
+         "label": "The same steps in symbols",
+         "text": "Here {{f}} is the forecast and {{o}} is the outcome, meaning what happened. {{N}} is the number of forecasts. The sign {{Σ}} means 'work this out for every forecast and add them all up'. Read it as: miss, square, add up, divide.",
+         "formula": "Brier score = (1 / <i>N</i>) × Σ (<i>f</i> − <i>o</i>)<sup>2</sup>"
+        }
+       ],
+       "quiz": [
+        {
+         "type": "order",
+         "q": "Put these in order by penalty, smallest at the top.",
+         "items": [
+          "90% sure and right",
+          "60% sure and right",
+          "60% sure and wrong",
+          "90% sure and wrong"
+         ],
+         "why": "Being sure pays when you are right and costs most when you are wrong. The penalties are 0.01, 0.16, 0.36 and 0.81.",
+         "b": 0.1,
+         "a": 1.2
+        },
+        {
+         "type": "build",
+         "q": "Build the Brier score.",
+         "parts": [
+          "Brier score  =  ",
+          null,
+          "  ÷  ",
+          null
+         ],
+         "answer": [
+          "all the penalties added up",
+          "the number of forecasts"
+         ],
+         "bank": [
+          "the number you got right",
+          "all the penalties added up",
+          "the largest penalty",
+          "the number of forecasts"
+         ],
+         "why": "It is an average penalty. Dividing by the number of forecasts lets you compare ten answers with a hundred.",
+         "b": -0.5,
+         "a": 1
+        },
+        {
+         "q": "Someone has a Brier score of 0.40. What does that tell you?",
+         "options": [
+          "They were right 40% of the time",
+          "They would have scored better by saying 50% every time",
+          "They did better than someone who scored 0.20"
+         ],
+         "answer": 1,
+         "why": "Saying 50% every time always scores 0.25, and lower is better. At 0.40 their sureness was pointing the wrong way too often.",
+         "b": 0.7,
+         "a": 1.2
+        },
+        {
+         "q": "Suppose we did not square the miss. How would someone who is right 7 times in 10 get the best score?",
+         "options": [
+          "By saying 70% every time",
+          "By saying 50% every time",
+          "By saying 100% every time"
+         ],
+         "answer": 2,
+         "why": "Without squaring, claiming to be certain gives the smallest average penalty. Squaring removes that reward for exaggerating.",
+         "b": 1.2,
+         "a": 1.2
         }
        ]
-      },
-      {
-       "id": "maths2",
-       "kind": "maths",
-       "head": "The Brier formula, piece by piece",
-       "intro": "Let's open up the Brier formula piece by piece. You should be able to explain how each answer's miss is measured and how those misses combine into one score.",
-       "unpack": {
-        "formula": "Brier = (1 / N) × Σ (f − o)²",
-        "parts": [
-         {
-          "t": "f − o",
-          "plain": "Confidence minus outcome for one answer. It is the size of that one miss.",
-          "example": "**Why?** How far was this confident answer from what actually happened?\n0.95 − 0 = 0.95.\n**What it shows:** A large gap means the person was very sure of something that turned out wrong.",
-          "more": {
-           "t": "o",
-           "plain": "The outcome: 1 if the answer was right, 0 if wrong."
-          }
-         },
-         {
-          "t": "²",
-          "plain": "Squared. Big misses count much more than small ones, and the answer is never negative.",
-          "example": "**Why?** What does squaring do to big and small misses?\n0.95² = 0.90 but 0.60² = 0.36.\n**What it shows:** The bigger miss is punished much harder, which discourages people from claiming certainty they do not have."
-         },
-         {
-          "t": "Σ",
-          "plain": "Greek capital sigma: 'add up what follows, over every answer'.",
-          "example": "**Why?** What is the total penalty across all the answers?\n0.90 + 0.36 + 0.01 = 1.27.\n**What it shows:** The total is mostly made up of the confident mistake, though it still needs averaging before sets of different sizes can be compared."
-         },
-         {
-          "t": "1 / N",
-          "plain": "Divide by the number of answers {{N}}, to get an average.",
-          "example": "**Why?** What is the typical penalty for each answer?\n1.27 / 3 = 0.42.\n**What it shows:** The average gives one score where lower is better, so you can compare people who answered different numbers of questions."
-         }
-        ]
-       }
       },
       {
        "id": "wisker",
        "kind": "wisker",
-       "head": "Adding a confidence slider to the sort",
-       "intro": "What changes if we ask people how sure they are? See how adding this to the AI readiness check could show us more than just which choices they made.",
+       "head": "When to ask 'how sure are you?'",
+       "setup": "The AI readiness check is a demo wisker we built. People sort eight work tasks by how much of each to hand to AI. Then they review five approval rules written by AI. One of the five is wrong on purpose. It does not ask how sure people are, but it could.",
+       "intro": "Asking people how sure they are tells you something new. It also gets in their way. So the question is not only how to ask, but when it is worth asking.",
        "rungs": [
         {
-         "label": "In plain words",
-         "text": "In the AI readiness check, add 'how sure are you?' after each sorting task, and after the person reviews the AI-written acceptance criteria that has a planted flaw. Now we see not only what they chose but how much they trusted it.",
-         "example": "**Why?** How much did this person trust a choice about handing work to AI?\nA person sorts 'contract clause' as 'hand it to AI' and slides to 'very sure'.\n**What it shows:** The rating reveals strong trust in that choice, which matters most if the choice turns out to be risky."
+         "label": "What it adds",
+         "text": "The review is a good moment to ask. Two people approve all five rules and miss the wrong one. One says 90% sure and the other says 60%. It is the same wrong answer, but not the same problem. The second person already has a doubt that could make them check. The first has no reason to look again.",
+         "example": "Being 90% sure and wrong gets a penalty of 0.81. Being 60% sure and wrong gets 0.36, less than half as much."
         },
         {
-         "label": "What it reveals",
-         "text": "Someone who accepts the flawed draft at 95% scores badly. Someone who flags it at 60% scores better even if wrong. **That gap is the thing worth training.**",
-         "example": "**Why?** Does it matter how sure someone was when they accepted a flawed draft?\nAccepting the flawed draft at 95%: penalty 0.90. Accepting at 60%: penalty 0.36. Same mistake, two fifths of the sting for the careful one.\n**What it shows:** The same mistake costs the cautious person much less, rewarding the habit of doubting AI work before relying on it."
+         "label": "What it costs",
+         "text": "Each time you ask, people have to stop, think about their own thinking and rate it. They came to learn and answer questions, not to rate themselves. Ask after every answer and the rating becomes a chore, and people may start tapping anything to get past it."
+        },
+        {
+         "label": "So ask rarely",
+         "text": "Save it for a moment where being sure and wrong would really matter, or for the end of a big topic. Everywhere else, right or wrong is enough.",
+         "example": "In the readiness check, ask once, after the review of the rules. Do not ask after each of the eight tasks."
+        },
+        {
+         "label": "Make it one tap",
+         "text": "Offer three buttons, not a slider. Show the number as well as the word, because words such as 'likely' mean different things to different people. [s4]",
+         "example": "'Just guessing, 50%', 'Fairly sure, 75%', 'Certain, 95%'. These suit a question with two answers, where a pure guess is right half the time. Each button is already a number you can score.",
+         "exampleLabel": "Three buttons"
         }
-       ]
-      },
-      {
-       "id": "design",
-       "kind": "design",
-       "head": "Choosing a confidence scale for answers",
-       "intro": "Picking a confidence scale sounds small, but it matters. We look at what makes one easy for people to answer and easy for you to turn into a number.",
-       "rungs": [
+       ],
+       "quiz": [
         {
-         "label": "In plain words",
-         "text": "A 3 or 4 point scale (guess, fairly sure, certain) is easy to answer and easy to turn into a number.",
-         "example": "**Why?** How can we turn a quick confidence choice into a number we can score?\nGuess = 0.5, fairly sure = 0.75, certain = 0.95. Four taps beat dragging a slider to an exact percentage.\n**What it shows:** A few taps give numbers good enough to score, with much less effort for the person answering."
+         "type": "sort",
+         "q": "Where is it worth asking 'how sure are you?'",
+         "bins": [
+          "Worth asking",
+          "Leave it out"
+         ],
+         "items": [
+          [
+           "After approving a contract written by AI",
+           0
+          ],
+          [
+           "After each of twenty quick practice questions",
+           1
+          ],
+          [
+           "Once, at the end of a big topic",
+           0
+          ],
+          [
+           "After choosing which article to read first",
+           1
+          ]
+         ],
+         "why": "Ask where being sure and wrong would matter. Skip quick practice, and skip choices that have no right answer.",
+         "b": -0.1,
+         "a": 1.2
         },
         {
-         "label": "Report by band, carefully",
-         "text": "Group answers into [[confidence band]]s and report calibration by band, but only when each band has enough answers.",
-         "example": "If only 2 answers fall in 'certain', do not say '50% of certain answers were right'. Show 'too few to say'."
+         "q": "Two people miss the same mistake. One was 90% sure and one was 60% sure. Who most needs to hear about it?",
+         "options": [
+          "The 90% one, who has no reason to look again",
+          "The 60% one, who was less sure",
+          "Neither more than the other, since both were wrong"
+         ],
+         "answer": 0,
+         "why": "Someone with a doubt may check on their own. Someone who feels certain will not.",
+         "b": 0,
+         "a": 1.2
+        },
+        {
+         "q": "Why put a number on each button as well as a word?",
+         "options": [
+          "It makes people more accurate",
+          "People take the same word to mean different numbers",
+          "It makes people think for longer before tapping"
+         ],
+         "answer": 1,
+         "why": "One person's 'fairly sure' is another's 'certain'. A number gives everyone the same scale.",
+         "b": 0.1,
+         "a": 1.2
         }
        ]
       },
       {
        "id": "trap",
        "kind": "trap",
-       "head": "How many judgements calibration curves need",
-       "intro": "Before you read too much into one person's confidence, you need to know how few answers a short wisker gives, and why that makes individual results jumpy.",
+       "head": "What a few answers can tell you",
+       "intro": "If you ask rarely, you only get a few ratings from each person. Here is how to say something useful without claiming too much.",
        "rungs": [
         {
-         "label": "In plain words",
-         "text": "A short wisker gives too few answers per person for a stable curve. One or two wrong answers can swing the picture a lot.",
-         "example": "**Why?** How much can we read into one person's confidence from a short quiz?\n8 answers spread across 3 bands leaves about 3 per band. One mistake changes a band's result by a third.\n**What it shows:** With so few answers in each band, a single slip changes the picture greatly, so individual results are fragile."
+         "label": "A few answers swing wildly",
+         "text": "One dry day told us almost nothing about the forecaster. In the same way, a few ratings tell you little about whether a person's 'certain' can be trusted.",
+         "example": "Someone says 'certain' four times and is right three times. That is 75%. Had one answer gone the other way it would have been 100%, or 50%. A single answer moves the result by 25 points."
         },
         {
-         "label": "Meta-d′ and scale habits",
-         "text": "Meta-d′ needs even more [[trial]]s, so use Brier first and meta-d′ only when you have many. [s2] People also use confidence scales differently: some never say 'certain'.",
-         "example": "Two equally calibrated people: one uses all four steps, the other never goes above 'fairly sure'. Compare each person with themselves over time."
+         "label": "Say what you saw",
+         "text": "Give the count, say that it is early, and suggest one thing to do. Save words such as 'overconfident' for when you have many answers, or for a whole group taken together.",
+         "example": "Say: 'You were certain four times and right three times. Early days, but worth a second look when you feel certain.'\nDo not say: 'You are overconfident.'",
+         "exampleLabel": "Two ways to put it"
+        },
+        {
+         "label": "Only compare like with like",
+         "text": "The Brier score also depends on how often you are right. Someone who knows more, or who got easier questions, will usually score better even if both people judge themselves equally well. So compare people on the same questions, or compare one person with themselves on similar questions.",
+         "example": "**Why?** Ana scores 0.09 and Ben scores 0.24. Is Ana better at judging herself?\nAna says 90% every time and is right 9 times in 10. Ben says 60% every time and is right 6 times in 10.\n**What it shows:** No. Both match perfectly. Ana's score is lower only because she gets more right."
+        }
+       ],
+       "quiz": [
+        {
+         "q": "Someone said 'certain' four times and was right three times. What is fairest to tell them?",
+         "options": [
+          "'You are overconfident'",
+          "'You were right three times out of four when certain. Early days'",
+          "Nothing at all, because four answers are useless"
+         ],
+         "answer": 1,
+         "why": "The count is true and useful. The verdict is not earned yet, because one answer could have changed it.",
+         "b": 0,
+         "a": 1.2
+        },
+        {
+         "type": "sort",
+         "q": "Which Brier scores can you fairly compare?",
+         "bins": [
+          "Fair",
+          "Not fair"
+         ],
+         "items": [
+          [
+           "Two people who answered the same ten questions",
+           0
+          ],
+          [
+           "One person on an easy quiz and another on a hard one",
+           1
+          ],
+          [
+           "The same person in May and June, on similar questions",
+           0
+          ],
+          [
+           "Beginners on a beginners' test and experts on an experts' test",
+           1
+          ]
+         ],
+         "why": "Easier questions give better scores to everyone. Keep the questions the same, or very alike, and the comparison means something.",
+         "b": 0.4,
+         "a": 1.2
+        },
+        {
+         "q": "Ana and Ben both know exactly how often they are right. Ana's Brier score is still lower. Why?",
+         "options": [
+          "Ana is more honest about how sure she is",
+          "Ana gets more answers right",
+          "Ana answered more questions"
+         ],
+         "answer": 1,
+         "why": "The score rewards knowing the subject as well as judging yourself well. It is an average, so answering more questions does not lower it by itself.",
+         "b": 1.1,
+         "a": 1.2
         }
        ]
       }
      ],
      "terms": {
-      "Brier score": "A grade for stated confidence. For each answer, take how sure you said you were minus what happened (1 if right, 0 if wrong), square it, and average. Being 95% sure and wrong is punished hard, while being 60% sure and wrong is punished lightly. Lower is better, and always saying 50% scores 0.25.",
-      "Calibration": "Whether your confidence matches reality. If you say 70% sure on a batch of answers, about 70% of them should be right. Someone too sure is overconfident, and someone too cautious is underconfident. It is a skill separate from getting answers right.",
-      "Meta-d′": "A measure of how well someone's confidence separates their right answers from their wrong ones, after allowing for how hard the task was. It is higher when they feel sure about right answers and unsure about wrong ones. It needs many [[trial]]s per person to be stable.",
-      "metacognition": "Thinking about your own thinking: how well you can tell what you know and what you do not. Example: someone who feels unsure about a flawed AI draft, and so checks it, shows good metacognition. [[Calibration]] and meta-d′ are two ways to measure it.",
-      "confidence band": "A group of answers given at similar confidence, such as everything rated 'fairly sure'. You check how often each band was right. Each band needs enough answers, or the result is just [[noise]]."
+      "Brier score": "A penalty for how far your stated sureness was from what happened. For each answer, take how sure you were, from 0 to 1, and subtract 1 if you were right or 0 if you were wrong. Square that, then average over all your answers. The best score is 0, and saying 50% every time scores 0.25.",
+      "calibration": "How well the sureness you state matches how often you are right. With good calibration, about 70 in every 100 of your '70% sure' answers are right.",
+      "overconfident": "More sure than you should be: you say 90% but are right less often than that.",
+      "underconfident": "Less sure than you could be: you say 50% but are right more often than that.",
+      "resolution": "How well your sureness goes up for answers that are right and down for answers that are wrong. Someone who says 70% every time has none, even if they are right exactly 70% of the time."
      },
      "check": {
-      "q": "Which person has the better Brier score on one wrong answer?",
+      "q": "Three people give the same wrong answer. Who gets the smallest Brier penalty?",
       "options": [
-       "Someone who said 95% sure",
-       "Someone who said 60% sure",
-       "They score the same, since both were wrong"
+       "The one who said 95% sure",
+       "The one who said 55% sure",
+       "They all get the same, because they were all wrong"
       ],
       "answer": 1,
-      "why": "The penalty grows with the square of confidence: 0.36 for 60% against 0.90 for 95%."
+      "why": "The penalty is the miss multiplied by itself: 0.55 × 0.55 is about 0.30, while 0.95 × 0.95 is about 0.90."
      },
      "next": [
       "dunning-kruger",
-      "icc-reliability"
+      "hypercorrection"
      ],
-     "prereq": [
-      "beta-binomial"
-     ],
+     "prereq": [],
      "sources": [
       {
        "id": "s1",
        "label": "Fleming & Lau (2014). How to measure metacognition. Frontiers in Human Neuroscience.",
-       "url": "https://doi.org/10.3389/fnhum.2014.00443"
+       "url": "https://www.frontiersin.org/journals/human-neuroscience/articles/10.3389/fnhum.2014.00443/full"
       },
       {
        "id": "s2",
-       "label": "Maniscalco & Lau (2012). A signal detection theoretic approach for estimating metacognitive sensitivity from confidence ratings. Consciousness and Cognition.",
-       "url": "https://doi.org/10.1016/j.concog.2011.09.021"
+       "label": "Joint Working Group on Forecast Verification Research. Forecast verification: methods and FAQ (Brier score, reliability, resolution).",
+       "url": "https://jwgfvr.github.io/forecastverification"
       },
       {
        "id": "s3",
-       "label": "Wikipedia. Brier score (formula and 0 to 1 scale; Brier 1950, Monthly Weather Review 78, 1–3).",
-       "url": "https://en.wikipedia.org/wiki/Brier_score"
+       "label": "Gneiting & Raftery (2007). Strictly proper scoring rules, prediction, and estimation. Journal of the American Statistical Association (author's copy).",
+       "url": "https://sites.stat.washington.edu/people/raftery/Research/PDF/Gneiting2007jasa.pdf"
+      },
+      {
+       "id": "s4",
+       "label": "Wintle, Fraser, Wills, Nicholson & Fidler (2019). Verbal probabilities: Very likely to be somewhat more confusing than numbers. PLoS ONE.",
+       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6469752/"
       }
      ],
      "spoken": true,
      "map": {
-      "goal": "Score a set of confidence ratings against what actually happened, and tell whether someone knows which of their answers are shaky.",
-      "useful": "Two people with the same score can differ greatly in whether they know when to check.",
-      "apply": "Add a confidence question after each task in the AI readiness check, then score each rating against whether the person was right.",
-      "formula": "Brier = (1 / {{N}}) × {{Σ}} ({{f}} − {{o}})²",
+      "goal": "Take how sure someone said they were, compare it with whether they were right, and turn that into one fair score.",
+      "useful": "Two people with the same mark can differ greatly in whether they know which answers to check.",
+      "apply": "Ask 'how sure are you?' once, at a moment where being sure and wrong would matter, and report the result as a plain count.",
+      "formula": "Brier score = (1 / {{N}}) × {{Σ}} ({{f}} − {{o}})²",
       "legend": [
        [
         "N",
-        "number of answers"
+        "how many answers there are"
        ],
        [
         "Σ",
-        "add up over every answer"
+        "work it out for every answer and add them up"
        ],
        [
         "f",
-        "stated confidence, from 0 to 1"
+        "how sure they said they were, from 0 to 1"
        ],
        [
         "o",
-        "outcome: 1 if right, 0 if wrong"
+        "what happened: 1 if right, 0 if wrong"
        ]
       ],
       "steps": {
-       "what": "Start with confidence as a bet, which can be scored against what happened.",
-       "why": "Then see why two people with equal scores can still differ in what they know.",
-       "maths": "Now compute the Brier score: miss, square, add up and average.",
-       "maths2": "Break the formula apart, so each symbol explains how one miss is counted.",
-       "wisker": "Put it to work by asking how sure people are during the task sort.",
-       "design": "Choose a confidence scale people can answer easily and you can turn into numbers.",
-       "trap": "Finally, check how few answers one person gives before reading much into their curve."
+       "what": "Start with a weather forecast, and what it means for one to be trustworthy.",
+       "why": "See why numbers that match are not always numbers that help.",
+       "maths": "Score one forecast, then many, and see why the miss is squared.",
+       "wisker": "Decide when asking people how sure they are is worth the interruption.",
+       "trap": "Say something useful from a few answers without claiming too much."
       }
-     }
+     },
+     "use": "Best used sparingly in a wisker: ask how sure people are at one or two important moments, not after every answer.",
+     "quizzes": [
+      {
+       "after": "maths",
+       "head": "Halfway quiz: forecasts and the score",
+       "covers": [
+        "what",
+        "why",
+        "maths"
+       ]
+      },
+      {
+       "after": "trap",
+       "head": "End quiz: asking and reporting",
+       "covers": [
+        "wisker",
+        "trap"
+       ]
+      }
+     ]
     }
    ]
   },
@@ -1111,266 +1656,511 @@
     {
      "id": "drift-diffusion",
      "title": "Response time and the drift-diffusion model",
-     "tagline": "Speed and accuracy together split 'how clear' from 'how careful'",
+     "tagline": "Was the question hard, or were they just being careful? Speed and mistakes together can tell you",
      "purpose": "model",
      "level": 2,
      "diagram": "drift",
      "ratings": {
       "ease": 2,
       "signal": 2,
-      "data": 3,
-      "payoff": 4,
+      "data": 2,
+      "payoff": 2,
       "evidence": 5
      },
      "sections": [
       {
        "id": "what",
        "kind": "what",
-       "head": "Two-way choices as evidence building up",
-       "intro": "Picture a choice as evidence slowly piling up towards one option or the other. We want you to understand what speed and accuracy together can say about how that happens.",
+       "head": "Cat or fox? A choice as a tug of war",
+       "intro": "Someone takes a long time to answer a question. Was it hard for them, or were they just being careful? This topic gives you a way to tell. It starts with a small animal at dusk.",
        "rungs": [
         {
-         "label": "In plain words",
-         "text": "Picture a bucket filling with drips of evidence, a little wobbly. When it reaches the top line you pick one card. When it reaches the bottom line you pick the other. How **fast** it fills and how **far apart** the lines are decide how long you take and how often you are right.",
-         "example": "A buyer sees two product cards. Each second, a few drips of 'card A looks better' or 'card B looks better' arrive. The first line reached decides the click."
+         "label": "Picture this",
+         "text": "It is getting dark and a small animal trots along the far side of the road. Is it a cat or a fox? Those are the only two answers, and you want to call out the right one. You never get one perfect look. You get a stream of quick glimpses, and each glimpse is a small clue.",
+         "example": "A bushy tail: that looks like a fox. Rather small: perhaps a cat. A long pointed nose: fox again. The clues do not all agree.",
+         "exampleLabel": "Three glimpses"
         },
         {
-         "label": "Connected",
-         "text": "The [[drift-diffusion model]] sees a two-way choice as noisy evidence accumulating over time until it reaches a [[threshold]]. [s2] The speed of pile-up is the [[drift rate]]: how clear the evidence is. The gap between the two thresholds is the [[boundary]]: how careful the person is. [s2]",
-         "example": "Clear favourite: evidence flows fast in one direction (high drift). Two near-identical cards: it wanders (low drift). Someone who wants to be sure sets the lines far apart (wide boundary)."
+         "label": "A tug of war in your head",
+         "text": "Now imagine those clues playing tug of war. A ribbon is tied to the middle of the rope. Team Fox pulls one way and Team Cat pulls the other. Each clue is **one tug**. A clue for fox moves the ribbon towards Team Fox. A clue for cat moves it back towards Team Cat. So the ribbon shows which way you are leaning right now. It starts in the middle, because before the first glimpse you have no idea."
         },
         {
-         "label": "The shortcut",
-         "text": "[[EZ-diffusion]] is a shortcut that computes these numbers from three summaries: mean [[response time]], its [[variance]] and accuracy. No heavy fitting is needed. [s1]",
-         "example": "**Why?** What can we learn from just response times and how often people are right?\nInputs: mean response time 1.2 s, spread of times, 80% correct. Outputs: a drift rate and a boundary for that person or group.\n**What it shows:** These simple summaries are enough to estimate how clear the evidence was and how careful people were."
+         "label": "Two finishing lines",
+         "text": "There is a line on the grass on each side, the same distance from the middle. If the ribbon crosses the line on Team Fox's side, you call out 'fox'. If it crosses the line on Team Cat's side, you call out 'cat'. Whichever line it crosses first is your answer, and the longer the pulling goes on, the longer you take.",
+         "example": "Say each line is two steps from the middle and each clue moves the ribbon one step. The clues arrive as fox, cat, fox, fox. The ribbon goes one step towards fox, back to the middle, one step towards fox, then a second step. It is over the line. You call out 'fox' after four clues.",
+         "exampleLabel": "One contest, tug by tug"
+        },
+        {
+         "label": "Why you can still get it wrong",
+         "text": "Say it really is a fox. Then Team Fox is the stronger team and wins most of the tugs, but not all of them. A few misleading glimpses early on can drag the ribbon over the cat line, and you call out 'cat'. That random wobble in the clues is called [[noise]]. [s1]",
+         "cue": {
+          "target": "diagram",
+          "text": "Look at the drawing on this page. Time runs from left to right. Each wobbly path is the ribbon in one try at the same choice, starting in the middle. The straight lines at the top and bottom are the two finishing lines. Say the top one is fox and the bottom one is cat."
+         }
+        },
+        {
+         "label": "Its proper name",
+         "text": "This picture is called the [[drift-diffusion model]]. The drift is the ribbon's overall movement towards the stronger team. The diffusion is the wobble on the way. The time from seeing the question to giving the answer is the [[response time]]. [s1]"
+        }
+       ],
+       "quiz": [
+        {
+         "type": "order",
+         "q": "Follow one decision from start to finish. Put the first step at the top.",
+         "items": [
+          "The ribbon sits in the middle",
+          "Clues tug it one way and the other",
+          "It crosses one of the two lines",
+          "You call out that answer"
+         ],
+         "why": "Nothing is decided until a line is crossed. Until then the ribbon can still go either way.",
+         "b": -1.3,
+         "a": 1
+        },
+        {
+         "type": "match",
+         "q": "Connect each piece of the tug of war to what it stands for.",
+         "left": [
+          "The ribbon",
+          "One tug",
+          "The stronger team",
+          "A finishing line"
+         ],
+         "right": [
+          "which way you are leaning right now",
+          "one clue",
+          "the answer most of the clues point to",
+          "the point where you commit to an answer"
+         ],
+         "why": "The clues do the pulling, the ribbon keeps track, and the lines decide when you stop and answer.",
+         "b": -0.6,
+         "a": 1.2
+        },
+        {
+         "q": "It really was a fox, but you called out 'cat'. What happened in the tug of war?",
+         "options": [
+          "Team Cat was the stronger team",
+          "The ribbon never reached a line, so you guessed",
+          "Some misleading clues dragged the ribbon over the cat line first"
+         ],
+         "answer": 2,
+         "why": "The stronger team wins most tugs, not all of them. A short run of misleading clues can end the contest on the wrong side.",
+         "b": 0,
+         "a": 1.2
         }
        ]
       },
       {
        "id": "why",
        "kind": "why",
-       "head": "Separating difficulty from caution in slow answers",
-       "intro": "A slow answer could mean a hard choice or a careful person. This is about why you need both timing and correctness, plus a model, to tell those apart.",
+       "head": "Two reasons for a slow answer",
+       "intro": "The same tug of war can drag on for two quite different reasons. Each one leaves its own mark on how often you are wrong.",
        "rungs": [
         {
-         "label": "In plain words",
-         "text": "Slow can mean two different things. The choice may be hard, or the person may be taking care. Accuracy alone cannot tell you which. Speed alone cannot either. Together, with a model, they can.",
-         "example": "**Why?** If two buyers are equally slow, were they slow for the same reason?\nImagine two buyers, each taking about 3 seconds. Buyer A found the two cards almost identical. Buyer B could tell them apart but wanted to be sure.\n**What it shows:** The same delay can come from a hard choice or a careful buyer, and each calls for a different fix."
+         "label": "Reason one: the clues are murky",
+         "text": "Fog rolls in. Every glimpse is blurry, so a clue for cat turns up nearly as often as a clue for fox. The two teams are almost evenly matched. The ribbon wanders, takes a long time to reach a line, and quite often reaches the wrong one. Murky clues make you **slow and often wrong**. How strongly the clues pull towards one answer is called the [[drift rate]]. [s1]",
+         "example": "In good light, perhaps nine glimpses in ten say fox. In fog, perhaps six in ten say fox and four say cat."
         },
         {
-         "label": "Two ways to be slow",
-         "text": "Two people with equal accuracy and equal speed can still differ in how they got there. [s1] A wide boundary means slow, careful answers with fewer errors. A low drift rate means slow answers with **more** errors. [s2]",
-         "example": "**Why?** Can accuracy help explain why two buyers were both slow?\nIllustrative: Buyer A (low drift) picks the 'right' card 70% of the time. Buyer B (wide boundary) picks it 95% of the time. Both are slow.\n**What it shows:** The less accurate buyer probably found the choice unclear, while the more accurate one was probably being careful."
+         "label": "Reason two: you are being careful",
+         "text": "The fog clears, but now a mistake matters. Your neighbour keeps hens. Call 'cat' when it is a fox and they may lose one. Call 'fox' when it is a cat and you wake them for nothing. You want to be surer before you speak, so you move both lines further from the middle. The ribbon has further to go. A few misleading clues are no longer enough to drag it over the wrong line. Care makes you **slow and mostly right**. The distance between the two lines is called the [[boundary separation]]. [s2]",
+         "example": "The clues decide how strong each team is. You decide where the lines go.",
+         "exampleLabel": "Who controls what"
         },
         {
-         "label": "Why you need both numbers",
-         "text": "Accuracy alone, or speed alone, cannot split these two. The spread of response times carries the extra clue, which is why the model uses it. [s1]",
-         "example": "**Why?** Does the average response time tell the whole story?\nMany very fast and a few very slow answers look different from everything bunched at 3 s, even if both average 3 s.\n**What it shows:** Matching averages can hide very different patterns, and that difference helps reveal how people were deciding."
+         "label": "The opposite: you are rushing",
+         "text": "If you are in a hurry you move the lines in close. One or two tugs now settle it. You are **quick, but a little bad luck is enough to make you wrong**. Getting faster by accepting more mistakes is called the [[speed-accuracy trade-off]]. [s2]"
+        },
+        {
+         "label": "So look at speed and mistakes together",
+         "text": "A slow answer alone could mean murky clues or lines set far apart. Count the mistakes as well, and the two come apart. Slow with many mistakes points to murky clues. Slow with few mistakes points to care.",
+         "example": "**Why?** Two people sort the same 50 animals and are equally slow. Were they slow for the same reason?\nPriya gets 47 of the 50 right. Dan gets 33 right.\n**What it shows:** Priya was probably taking care. Dan probably could not tell the animals apart. Telling them both to hurry up would help neither."
+        }
+       ],
+       "quiz": [
+        {
+         "type": "sort",
+         "q": "What does each change: how clear the clues are, or how far apart you set the lines?",
+         "bins": [
+          "How clear the clues are",
+          "How far apart the lines are"
+         ],
+         "items": [
+          [
+           "Fog rolls in",
+           0
+          ],
+          [
+           "You are told a mistake will be expensive",
+           1
+          ],
+          [
+           "The animal walks under a street lamp",
+           0
+          ],
+          [
+           "You have a bus to catch",
+           1
+          ]
+         ],
+         "why": "Fog and light change what you can see. Stakes and hurry change how sure you want to be before you speak.",
+         "b": -0.5,
+         "a": 1.2
+        },
+        {
+         "q": "You move both lines further from the middle. The clues stay just as good. What happens?",
+         "options": [
+          "You get slower and make more mistakes",
+          "You get slower and make fewer mistakes",
+          "You get faster and make fewer mistakes"
+         ],
+         "answer": 1,
+         "why": "The ribbon has further to travel, so it takes longer. It also takes more bad luck to reach the wrong line.",
+         "b": 0,
+         "a": 1.2
+        },
+        {
+         "q": "Someone is slow and gets a lot wrong. What is the most likely reason?",
+         "options": [
+          "They are being very careful",
+          "They have set the lines too close together",
+          "The clues are murky to them"
+         ],
+         "answer": 2,
+         "why": "Care costs time but cuts mistakes. Lines set too close make people quick. Slow and wrong together point to murky clues.",
+         "b": 0.6,
+         "a": 1.2
         }
        ]
       },
       {
        "id": "maths",
        "kind": "maths",
-       "head": "Drift rate and boundary from response times",
-       "intro": "You'll work from the share of correct answers and the spread of response times towards an estimate of how clear the evidence was and how cautious people were.",
+       "head": "The same contest with numbers you can count",
+       "intro": "You can check all this by counting steps. We keep the fox, the ribbon and the two lines, and put small round numbers on them.",
        "rungs": [
         {
-         "label": "1 · What goes in",
-         "text": "Three numbers go in: the share correct ({{P_c}}), the variance of response times ({{VRT}}) and a fixed scaling constant {{s}}, set to 0.1 by convention. [s1] One of the steps uses a [[logit]], so here is that first.",
-         "example": "**Why?** What do we need to measure before the model can be worked out?\nExample inputs: {{P_c}} = 0.80, {{VRT}} = some spread, {{s}} = 0.1.\n**What it shows:** These are all the ingredients: how often people were right, how much their times varied and a fixed scale.",
-         "rungs": [
-          {
-           "label": "What is a logit?",
-           "text": "A logit turns a chance into 'how many times likelier right than wrong, on a log scale'. Take the odds (right divided by wrong) and take the natural log.",
-           "example": "**Why?** How can we turn the share of right answers into a form the next formulas can use?\n{{P_c}} = 0.80. Odds = 0.8 / 0.2 = 4. Logit = ln(4) = 1.39. At {{P_c}} = 0.90: odds 9, logit = ln(9) = 2.20.\n**What it shows:** Higher accuracy gives a higher logit, so this number carries how strongly right answers outweigh wrong ones.",
-           "formula": "logit(<i>P</i><sub>c</sub>) = ln( <i>P</i><sub>c</sub> / (1 − <i>P</i><sub>c</sub>) )"
-          }
-         ]
+         "label": "One step to the line",
+         "text": "It really is a fox, and it is foggy. Say 6 clues in 10 point to fox and 4 in 10 point to cat. Each clue moves the ribbon one step. If the lines are just **one step** from the middle, the very first clue decides. So you are right 6 times in 10, or 60%."
         },
         {
-         "label": "2 · Drift rate {{v}}",
-         "text": "The drift rate comes from accuracy and the spread of times. The sign is positive when the person is right more than half the time. The paper gives the exact working. The shape matters more than the algebra: more clear-cut accuracy and tighter times mean a higher drift. [s1]",
-         "example": "**Why?** How clear was the evidence for a buyer with this accuracy and spread of times?\nYou rarely work this by hand. A tool takes {{P_c}} and {{VRT}} and returns {{v}}. Say it returns {{v}} = 0.2 for a buyer with 80% correct.\n**What it shows:** The drift rate summarises how quickly this buyer gathered evidence towards the right choice, ready for working out their caution.",
-         "formula": "<i>v</i> = sign(<i>P</i><sub>c</sub> − ½) × <i>s</i> × [ logit(<i>P</i><sub>c</sub>) × (<i>P</i><sub>c</sub><sup>2</sup>·logit(<i>P</i><sub>c</sub>) − <i>P</i><sub>c</sub>·logit(<i>P</i><sub>c</sub>) + <i>P</i><sub>c</sub> − ½) / <i>VRT</i> ]<sup>1/4</sup>"
+         "label": "Two steps to the line",
+         "text": "Now move each line to **two steps** from the middle. You need a lead of two clues before you speak. You end up right 69% of the time instead of 60%, but it takes about 4 clues on average instead of 1.",
+         "example": "Take the clues two at a time.\nBoth say fox: 0.6 × 0.6 = 0.36, so 36 times in 100. You are right.\nBoth say cat: 0.4 × 0.4 = 0.16, so 16 times in 100. You are wrong.\nOne of each: the other 48 times. The ribbon is back in the middle and you start again.\nSo for every 16 wrong answers there are 36 right ones. That is 36 out of 52, or 69%.",
+         "exampleLabel": "Worked out"
         },
         {
-         "label": "3 · Boundary {{a}}",
-         "text": "Once you have {{v}}, the boundary follows. Illustrative numbers: higher accuracy at the same drift needs a wider boundary. [s1]",
-         "example": "**Why?** How cautious was the buyer, given their accuracy and drift rate?\n{{P_c}} = 0.80, logit 1.39. With {{v}} = 0.2: {{a}} = 0.1² × 1.39 / 0.2 = 0.0139 / 0.2 = 0.07. With {{v}} = 0.1: {{a}} = 0.14. At {{P_c}} = 0.90 (logit 2.20) and {{v}} = 0.2: {{a}} = 0.0220 / 0.2 = 0.11.\n**What it shows:** A weaker drift or higher accuracy means a wider boundary: the person needed more evidence before committing.",
-         "formula": "<i>a</i> = <i>s</i><sup>2</sup> × logit(<i>P</i><sub>c</sub>) / <i>v</i>"
+         "label": "Clear the fog",
+         "text": "Leave the lines at two steps, but let 8 clues in 10 point to fox. Now you are right 94% of the time, and it takes about 3 clues instead of 4. Taking more care bought accuracy by spending time. Clearer clues improved both at once.",
+         "example": "Both say fox: 0.8 × 0.8 = 0.64. Both say cat: 0.2 × 0.2 = 0.04.\nThat is 64 right for every 4 wrong: 64 out of 68, or 94%.",
+         "exampleLabel": "Worked out"
+        },
+        {
+         "label": "All four cases together",
+         "text": "Put clear or murky clues with close or far lines and you get four kinds of contest. Clearer clues always get you more right answers. Moving the lines out does too, as long as the clues lean towards the right answer, but you pay for it in time.",
+         "example": "Clear clues, close lines: right 80% of the time, after 1 clue.\nClear clues, far lines: right 94%, after about 3 clues.\nMurky clues, close lines: right 60%, after 1 clue.\nMurky clues, far lines: right 69%, after about 4 clues.",
+         "exampleLabel": "Side by side"
+        },
+        {
+         "label": "One slow answer proves very little",
+         "text": "Luck changes how long a single decision takes, even when nothing else changes. Go back to the fog with the lines two steps away. About half of the decisions are over after two clues. Yet about 1 in 9 takes eight clues or more. Same person, same fog, same lines. You need many answers before a pattern means anything.",
+         "example": "Each pair of clues has a 48 in 100 chance of cancelling out. To still be going after six clues, that has to happen three times in a row: 0.48 × 0.48 × 0.48 = 0.11, or about 1 in 9.",
+         "exampleLabel": "Worked out"
+        }
+       ],
+       "quiz": [
+        {
+         "q": "In the fog, moving the lines from one step to two steps took you from 60% right to 69% right. What paid for the improvement?",
+         "options": [
+          "Clearer clues",
+          "Better luck",
+          "More clues, and so more time"
+         ],
+         "answer": 2,
+         "why": "The clues were exactly as foggy as before. You simply waited for a bigger lead.",
+         "b": 0.2,
+         "a": 1.2
+        },
+        {
+         "q": "The fog is now so thick that clues for fox and for cat are equally likely. You move the lines much further apart. What happens?",
+         "options": [
+          "You take longer and are still right only half the time",
+          "You take longer and are nearly always right",
+          "You are right less than half the time"
+         ],
+         "answer": 0,
+         "why": "Care can only bring out a difference that is there in the clues. With evenly matched teams, a longer contest is still a coin toss.",
+         "b": 1.3,
+         "a": 1.2
+        },
+        {
+         "q": "One person takes far longer than usual over a single answer. What can you conclude?",
+         "options": [
+          "The question was hard for them",
+          "Very little yet",
+          "They were being careful"
+         ],
+         "answer": 1,
+         "why": "Luck alone makes some decisions long. Look at many answers, and at the mistakes too.",
+         "b": 0.5,
+         "a": 1.2
+        },
+        {
+         "type": "match",
+         "q": "Connect what you see over many answers to its most likely cause.",
+         "left": [
+          "Quick, few mistakes",
+          "Quick, many mistakes",
+          "Slow, few mistakes",
+          "Slow, many mistakes"
+         ],
+         "right": [
+          "The clues are clear",
+          "The lines are too close together",
+          "The lines are far apart",
+          "The clues are murky"
+         ],
+         "why": "Speed alone cannot separate the two slow cases, or the two quick ones. The mistakes do that.",
+         "b": 0.8,
+         "a": 1.4
         }
        ]
       },
       {
        "id": "wisker",
        "kind": "wisker",
-       "head": "Reading response speed in a product choice",
-       "intro": "Imagine a buyer choosing between product cards in an advert. We look at what timing that choice, from the cards appearing to the click, might add to what we learn.",
+       "head": "Where this fits in a wisker",
+       "setup": "The practice round in this panel is imagined; we have not built it. Short items appear one after another, such as 'a customer's home address'. For each one you answer the same question: is it safe to paste into a public AI tool, yes or no?",
+       "intro": "Most of what people do in a wisker is not a tug of war like this one. Here is how to spot a round that is, and what it could tell you.",
        "rungs": [
         {
-         "label": "In plain words",
-         "text": "In a B2B ad, a buyer chooses between two product cards. We can time how long it takes from the cards appearing to the click.",
-         "example": "**Why?** Do two buyers who click the same card necessarily feel the same about it?\nBuyer 1 clicks card A in 1.5 s. Buyer 2 clicks card A in 4 s.\n**What it shows:** The choice is identical but the time taken differs greatly, a clue that clicks alone would miss."
+         "label": "Four things to check",
+         "text": "The model is meant for fast choices between two answers, made in one step. On average they should take less than about one to one and a half seconds. [s1] To count mistakes, one of the answers has to be right. And because one answer proves little, you need the same kind of question many times.",
+         "example": "The safe-to-paste round could pass. There are two answers, yes and no. One of them is right. If the items are only a few words long, each takes about a second. And you can ask forty in a row.",
+         "exampleLabel": "Does our round pass?"
         },
         {
-         "label": "What the model adds",
-         "text": "The model can say one buyer had high drift (the choice was clear) and the other a wide boundary (deliberated and was cautious). The same split applies to a learner answering the loop-the-loop prediction.",
-         "example": "**Why?** What might lie behind a quick click and a slow click on the same card?\nBuyer 1: high drift, quick, confident. Buyer 2: same final choice, but a cautious boundary. Same click, different story."
+         "label": "What fails the check",
+         "text": "Most of our screens fail. You can still time them, but the time will not tell you whether the clues were murky or the person was careful.",
+         "example": "Choosing which product to read about: no answer is right, so there are no mistakes to count.\nSorting a task into one of three piles: three answers, not two.\nWorking out a physics problem: many steps, not one.",
+         "exampleLabel": "Three that fail"
+        },
+        {
+         "label": "What you would do with the answer",
+         "text": "Each pattern asks for a different response. Slow with many mistakes: the clues are murky, so teach that part again or reword the items. Quick with many mistakes: ask people to slow down. Slow with few mistakes: they are being careful, so leave them to it.",
+         "example": "A group is slow on items about personal data, and wrong 4 times in 10. The rule itself is unclear to them, so explain the rule. Telling them to slow down would not help."
+        }
+       ],
+       "quiz": [
+        {
+         "type": "sort",
+         "q": "Which of these rounds suit the model?",
+         "bins": [
+          "Suits it",
+          "Does not suit it"
+         ],
+         "items": [
+          [
+           "Real logo or fake logo? Forty quick ones",
+           0
+          ],
+          [
+           "Which article would you like to read next?",
+           1
+          ],
+          [
+           "Is this short word spelled correctly? Fifty in a row",
+           0
+          ],
+          [
+           "Explain in your own words why a ball falls",
+           1
+          ]
+         ],
+         "why": "It needs two answers, one of them right, given quickly and many times over.",
+         "b": 0.2,
+         "a": 1.2
+        },
+        {
+         "q": "A group is slow, and often wrong, on one kind of item. What is the best next step?",
+         "options": [
+          "Tell them to take more care",
+          "Give them less time per item",
+          "Explain the rule behind those items"
+         ],
+         "answer": 2,
+         "why": "They are already taking their time. The clues are murky to them, so make the clues clearer.",
+         "b": 0.4,
+         "a": 1.2
+        },
+        {
+         "q": "Why can we not read care or murkiness into which product someone chooses to read about?",
+         "options": [
+          "There is no right answer, so there are no mistakes to count",
+          "People choose products too slowly to be timed",
+          "The choice is too easy"
+         ],
+         "answer": 0,
+         "why": "The method rests on speed and mistakes together. Where nothing counts as a mistake, half of it is missing.",
+         "b": 0.7,
+         "a": 1.2
         }
        ]
       },
       {
        "id": "design",
        "kind": "design",
-       "head": "Recording when choices appear and get made",
-       "intro": "To use response times, you have to capture them properly. Here the job is to know which moments to record and what the gap between them stands for.",
+       "head": "Recording and reading the times",
+       "intro": "If you do run a round like that, a little care in what you record keeps the times honest. Software then does the sums for you.",
        "rungs": [
         {
-         "label": "In plain words",
-         "text": "Timestamp the moment a choice appears and the moment it is made. The gap is the response time.",
-         "example": "**Why?** How long did this buyer take to decide?\nCard pair shown at 12:00:05.200. Click at 12:00:06.900. Response time = 1.7 s.\n**What it shows:** This gap is the response time, the basic measurement the model needs from every choice."
+         "label": "What to record",
+         "text": "For every answer, record when the question appeared, when the person answered, and whether they were right. The gap between the two moments is the response time.",
+         "example": "The question appears at 12:00:05.2 and the answer comes at 12:00:06.1. The response time is 0.9 seconds, and the answer was right."
         },
         {
-         "label": "Clean the edges",
-         "text": "Cap response times that include someone leaving their desk. A 5 minute 'decision' is not a decision.",
-         "example": "Drop or cap anything beyond, say, 10 s for a quick two-way choice, and say what the cap was."
-        }
-       ]
-      },
-      {
-       "id": "trap",
-       "kind": "trap",
-       "head": "The trial counts this model needs",
-       "intro": "This model only suits certain kinds of choice. We want you to recognise when a task breaks its assumptions and when you haven't collected enough trials to trust it.",
-       "rungs": [
-        {
-         "label": "In plain words",
-         "text": "The model assumes a quick two-way choice. Slower, many-option or open choices break it. [s2]",
-         "example": "Picking one card of two within seconds fits. Choosing among six pages after a long read does not."
+         "label": "Some of that time is not deciding",
+         "text": "The clock also runs while the eyes take in the screen and the finger reaches the button. In our picture, that is the teams walking on to the grass before the first tug, and you calling out the answer after the last one. The model keeps this apart from the contest and calls it [[non-decision time]]. [s1]"
         },
         {
-         "label": "Few answers, shaky numbers",
-         "text": "With few [[trial]]s the estimates are unstable, so report groups, not individuals.",
-         "example": "**Why?** How many choices do we need before the estimates can be trusted?\nOne buyer's 6 choices are too few. 200 buyers' choices pooled give a stable group drift and boundary.\n**What it shows:** Pooling many buyers gives a steadier picture, so report on the group rather than judging one person."
+         "label": "Let software do the sums",
+         "text": "A shortcut called [[EZ-diffusion]] takes three figures: how often people were right, their average response time, and how spread out their times were. It gives back three: how clear the clues were, how far apart the lines were, and how much time was not deciding. [s2]",
+         "example": "**Why?** Amy is quicker than Rich but makes more mistakes. Is she worse at the task?\nIn the example from the research paper, invented to show the method, Rich is right 95% of the time and Amy 88%. EZ-diffusion finds the clues equally clear to both. Amy's lines are closer together: 0.08 against 0.12 on the model's own scale. [s2]\n**What it shows:** Amy is not worse at it. She takes more risks."
+        },
+        {
+         "label": "Before you trust it",
+         "text": "Set aside times when someone clearly looked away, and say what your cut-off was. Then wait for plenty of answers, because the figures grow steadier as answers add up. [s2] Describe a group, or one person over many answers. Never judge a person on one.",
+         "example": "Most answers in a round take about a second. One takes 40 seconds. That is somebody answering the door."
+        }
+       ],
+       "quiz": [
+        {
+         "type": "build",
+         "q": "Build the response time.",
+         "parts": [
+          "response time  =  ",
+          null,
+          "  −  ",
+          null
+         ],
+         "answer": [
+          "when they answer",
+          "when the question appears"
+         ],
+         "bank": [
+          "when the question appears",
+          "when the page loads",
+          "when they answer",
+          "the time limit"
+         ],
+         "why": "Start the clock when the question appears, not when the page loads, or you count time they were not deciding.",
+         "b": -1,
+         "a": 1
+        },
+        {
+         "q": "Two people are equally accurate, but one always taps the button a little later because of a stiff finger. Where should the model put that extra time?",
+         "options": [
+          "Murkier clues",
+          "Lines set further apart",
+          "Non-decision time"
+         ],
+         "answer": 2,
+         "why": "The finger only starts moving once a line has been crossed. It says nothing about the clues or the care taken.",
+         "b": 0.6,
+         "a": 1.2
+        },
+        {
+         "q": "Amy is quicker than Rich and makes more mistakes. The model finds the clues equally clear to both. What differs?",
+         "options": [
+          "Amy sets her lines closer together",
+          "Amy understands the task less well",
+          "Amy was unlucky with her clues"
+         ],
+         "answer": 0,
+         "why": "With equally clear clues, quicker and less accurate means she commits on a smaller lead.",
+         "b": 0.9,
+         "a": 1.2
         }
        ]
-      },
-      {
-       "id": "recap",
-       "kind": "recap",
-       "head": "Three profiles on the same two-card choice",
-       "intro": "Let's put the different response patterns side by side on the same choice, so you can tell clear evidence from murky evidence and a cautious person from a hasty one.",
-       "recap": {
-        "cols": [
-         "High drift, narrow gap",
-         "High drift, wide gap",
-         "Low drift"
-        ],
-        "rows": [
-         [
-          "What it is",
-          "Clear evidence, little caution",
-          "Clear evidence, lots of caution",
-          "Murky evidence"
-         ],
-         [
-          "Speed",
-          "Fast",
-          "Slower",
-          "Slow"
-         ],
-         [
-          "Errors",
-          "Few",
-          "Fewest",
-          "More"
-         ],
-         [
-          "Plain reading",
-          "Obvious choice, taken quickly",
-          "Could tell, made sure",
-          "Hard to tell the cards apart"
-         ]
-        ]
-       }
       }
      ],
      "terms": {
-      "drift-diffusion model": "A model of quick two-way choices. It pictures noisy evidence building up over time until it hits one of two lines, and whichever line is hit is the answer. How long that takes gives the response time, and which line gives the choice. Example: choosing between two product cards.",
-      "drift rate": "How fast evidence builds up toward a choice. High drift means the evidence is clear, so answers come quickly and are mostly right. Low drift means a murky choice, slow and more error-prone. Example: a buyer who clearly prefers one card has high drift.",
-      "EZ-diffusion": "A shortcut that works out the drift-diffusion [[parameter]]s directly from three summary numbers instead of heavy fitting. It is quick to use. It is rough when there are few [[trial]]s.",
-      "response time": "How long someone takes to answer, from the moment the choice appears to the moment they act. It is cheap to record but ambiguous on its own, because quick can mean certain or careless. Pair it with accuracy, as this model does.",
-      "boundary": "The gap between the two thresholds, the lines the evidence must reach. A wider gap means more evidence is needed first, so the person is slower but makes fewer errors. It is this model's version of caution."
+      "drift-diffusion model": "A model of quick choices between two answers. Clues pull you one way and the other, like a tug of war, until you have leaned far enough one way to commit. It explains both which answer you give and how long you take.",
+      "noise": "Random wobble that has nothing to do with the right answer. In the tug of war it is the misleading clue that turns up now and then, such as a fox that looks small from far away. Because of noise, the same person can answer the same question differently on two tries.",
+      "response time": "How long someone takes to answer, from the moment the question appears to the moment they respond. On its own it is hard to read, because a slow answer can mean a hard question or a careful person.",
+      "drift rate": "How strongly the clues pull towards one answer. When it is high the clues are clear, and answers come quickly and are mostly right. When it is low the clues are murky, and answers are slower and more often wrong.",
+      "boundary separation": "The distance between the two finishing lines: how big a lead you want before you commit. Further apart means slower answers and fewer mistakes. It is this model's measure of caution.",
+      "speed-accuracy trade-off": "Going faster by accepting more mistakes, or making fewer mistakes by going slower. In the tug of war it comes from moving the finishing lines in or out.",
+      "non-decision time": "The part of a response time spent on anything except deciding, such as taking in the screen and pressing the button.",
+      "EZ-diffusion": "A shortcut that works out clarity, caution and non-decision time from three figures: how often people were right, their average response time and how spread out their times were."
      },
      "check": {
-      "q": "Two people have the same accuracy and the same average speed. What can the model still say?",
+      "q": "Two people take equally long over the same questions. One gets nearly all of them right. The other gets many wrong. What is the best reading?",
       "options": [
-       "Nothing, they are identical",
-       "One may have found it easy, the other hard but cautious",
-       "One is more intelligent"
+       "Both found the questions equally hard",
+       "The first was being careful; the second found the clues murky",
+       "The second was rushing"
       ],
       "answer": 1,
-      "why": "Accuracy and mean speed can match while the spread of times differs, and that spread is what lets drift and caution be separated."
+      "why": "They were equally slow, so neither was rushing. Care brings few mistakes. Murky clues bring many."
      },
      "next": [
       "survival-dwell",
-      "dwell-time"
+      "dual-process"
      ],
-     "prereq": [
-      "beta-binomial"
-     ],
+     "prereq": [],
      "sources": [
       {
        "id": "s1",
-       "label": "Wagenmakers, van der Maas & Grasman (2007). An EZ-diffusion model for response time and accuracy. Psychonomic Bulletin & Review.",
-       "url": "https://doi.org/10.3758/BF03194023"
+       "label": "Ratcliff & McKoon (2008). The diffusion decision model: theory and data for two-choice decision tasks. Neural Computation (free full text).",
+       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2474742/"
       },
       {
        "id": "s2",
-       "label": "Ratcliff & McKoon (2008). The diffusion decision model: theory and data for two-choice decision tasks. Neural Computation.",
-       "url": "https://doi.org/10.1162/neco.2008.12-06-420"
+       "label": "Wagenmakers, van der Maas & Grasman (2007). An EZ-diffusion model for response time and accuracy. Psychonomic Bulletin & Review (author's copy).",
+       "url": "https://www.ejwagenmakers.com/2007/EZ.pdf"
       }
      ],
      "spoken": true,
      "map": {
-      "goal": "Use accuracy and response times on a quick two way choice to separate how clear the choice was from how careful the person was.",
-      "useful": "A slow answer alone cannot tell you whether the choice was hard or the person cautious.",
-      "apply": "Time how long buyers take to pick between two product cards, then compare groups on clarity of evidence and caution.",
-      "formula": "{{a}} = {{s}}² × logit({{P_c}}) / {{v}}",
-      "legend": [
-       [
-        "a",
-        "boundary: how much evidence the person wants"
-       ],
-       [
-        "s",
-        "fixed scaling constant, set to 0.1"
-       ],
-       [
-        "P_c",
-        "share of choices that were correct"
-       ],
-       [
-        "v",
-        "drift rate: how fast evidence builds"
-       ]
-      ],
+      "goal": "Look at how long people take and how often they are wrong, and tell whether a question was unclear to them or they were being careful.",
+      "useful": "Slow answers have two very different causes, and each needs a different response from you.",
+      "apply": "Use it for quick rounds of two-answer questions, asked many times. Do not use it for long reads or open choices.",
+      "formula": "",
+      "legend": [],
       "steps": {
-       "what": "Start by picturing a choice as noisy evidence piling up until it reaches a line.",
-       "why": "Then see why speed or accuracy alone cannot separate a hard choice from a careful one.",
-       "maths": "Feed accuracy and timing spread in, to get drift rate and then boundary.",
-       "wisker": "Read what drift and boundary would say about a buyer choosing between two cards.",
-       "design": "Capture the moment a choice appears and is made, so the timings are trustworthy.",
-       "trap": "Check the task is quick, two way and well sampled before using the model.",
-       "recap": "Bring it together by comparing three profiles of clarity and caution on one choice."
+       "what": "Start with one choice, cat or fox, and picture it as a tug of war.",
+       "why": "See the two reasons a contest can drag on, and how mistakes tell them apart.",
+       "maths": "Check it by counting steps, with nothing harder than multiplying.",
+       "wisker": "Decide which questions suit the model, and what to do about each pattern.",
+       "design": "Record the right moments, then let software do the sums."
       }
-     }
+     },
+     "use": "We do not use this in our wiskers today. It would suit a quick practice round of two-answer questions, which we have not built.",
+     "quizzes": [
+      {
+       "after": "maths",
+       "head": "Halfway quiz: the tug of war",
+       "covers": [
+        "what",
+        "why",
+        "maths"
+       ]
+      },
+      {
+       "after": "design",
+       "head": "End quiz: using it",
+       "covers": [
+        "wisker",
+        "design"
+       ]
+      }
+     ]
     },
     {
      "id": "survival-dwell",
      "title": "Survival analysis for dwell time",
-     "tagline": "How long things stay open, handling the people who never closed them",
+     "tagline": "How long a card really holds people, when some of them never finished while you were watching",
      "purpose": "model",
      "level": 2,
      "diagram": "survival",
@@ -1383,184 +2173,465 @@
      },
      "sections": [
       {
-       "id": "what",
-       "kind": "what",
-       "head": "Time until a box is closed, including unfinished reads",
-       "intro": "How long does someone keep a box open? You'll learn to think about reading time fairly, including the people who were still reading when you had to stop watching.",
+       "id": "intro",
+       "kind": "intro",
+       "head": "Ten people open a pricing card",
+       "intro": "One small, made-up example runs through this whole topic. Ten people open the same card, and we want to know how long it holds them.",
        "rungs": [
         {
-         "label": "In plain words",
-         "text": "Put a stopwatch on every box someone opens. It stops when they close it. Some people are still reading when you have to stop watching (the session ends). You do not know how long they would have stayed, only that it was **at least this long**.",
-         "example": "**Why?** How should we count a buyer who is still reading when we stop watching?\n10 buyers open the pricing card. 9 close it within a minute. 1 is still reading at 60 s when the session ends. That last buyer is 'still going', not 'zero seconds'."
+         "label": "The card and the stopwatch",
+         "text": "The card belongs to a wiskers advert, which is a short page that a buyer can explore. Tapping 'Pricing' opens the card and starts a stopwatch. Tapping its close button stops the stopwatch. The time in between is called the [[dwell]]."
         },
         {
-         "label": "Connected",
-         "text": "[[Survival analysis]] describes the time until an event ends something. Here the event is closing a box or leaving. [s1] A [[censored]] case is one where the event hadn't happened when observation stopped. [s1]",
-         "example": "The buyer still reading at 60 s is censored at 60 s: we know they lasted at least 60 s."
+         "label": "Four people close the card",
+         "text": "They close it after 10, 10, 20 and 30 seconds. For these four we have the whole story."
         },
         {
-         "label": "The standard tool",
-         "text": "The [[Kaplan–Meier curve]] shows the share still going after each moment. It steps down each time someone closes. [s1]",
-         "example": "**Why?** What share of readers are still reading as time goes on?\nAfter 10 s: 80% still reading. After 20 s: 69%. Read left to right, the curve only goes down.\n**What it shows:** The falling share shows how quickly the box loses people, and when most of that loss happens."
+         "label": "Six people never do",
+         "text": "Three visits are cut off at 15 seconds with the card still open, because the tab was shut or the connection dropped. Three more people are still reading at 60 seconds, when we stop and collect the data. We never saw these six close the card. A time like this is called [[censored]]. In this topic we will mostly say **unfinished**. [s1]",
+         "example": "Cut off at 15 seconds: they stayed at least 15 seconds.\nStill reading at 60 seconds: they stayed at least 60 seconds.\n**What it shows:** An unfinished time is not a missing time. It tells us the least it could be.",
+         "exampleLabel": "What we do know"
+        }
+       ],
+       "quiz": [
+        {
+         "type": "sort",
+         "q": "Did we see the whole read, or is it unfinished?",
+         "bins": [
+          "Whole read",
+          "Unfinished"
+         ],
+         "items": [
+          [
+           "Taps close after 12 seconds",
+           0
+          ],
+          [
+           "Battery dies after 25 seconds, card still open",
+           1
+          ],
+          [
+           "Taps close after 1 second",
+           0
+          ],
+          [
+           "Still reading when we collect the data",
+           1
+          ]
+         ],
+         "why": "It is a whole read if we saw the close, however short it was. Otherwise it is unfinished.",
+         "b": -1,
+         "a": 1.2
+        },
+        {
+         "q": "A visit is cut off after 15 seconds with the card open. What do we know about how long that person would have kept it open?",
+         "options": [
+          "Exactly 15 seconds",
+          "Nothing we can use",
+          "At least 15 seconds"
+         ],
+         "answer": 2,
+         "why": "We saw them reading for 15 seconds, so it cannot be less. We did not see the end, so it could be more.",
+         "b": -0.8,
+         "a": 1.2
         }
        ]
       },
       {
        "id": "why",
        "kind": "why",
-       "head": "Averages of time spent and who is left out",
-       "intro": "Simply averaging the times of people who closed a box sounds sensible. We want you to see who that leaves out and why the answer comes out too short.",
+       "head": "What goes wrong without it",
+       "intro": "Those six unfinished reads are awkward. There are three quick ways to deal with them, and each one bends the answer.",
        "rungs": [
         {
-         "label": "In plain words",
-         "text": "The tempting shortcut is to average the times of people who closed the box. But that quietly drops the people who read the longest, so the average comes out too short.",
-         "example": "**Why?** What goes wrong if we average only the people who closed the box?\n6 people close at 10, 10, 12, 14, 18 and 20 s: total 84 s, average 14 s. 4 more are still reading at 60 s. Their times are at least 60, so the true average is at least (84 + 240) / 10 = 32.4 s.\n**What it shows:** The shortcut badly understates how long people read, because it throws out the most interested readers."
+         "label": "Shortcut 1: leave them out",
+         "text": "Average only the four people who closed the card and you get 17.5 seconds. But you have just thrown away three people who were still there at 60. The longest reads are the likeliest to be unfinished, so the average comes out too short. [s2]",
+         "example": "Add up all ten times, using the last moment we saw each person: 295 seconds, or 29.5 each. Since six of those people may have stayed longer, the true average is at least 29.5 seconds.",
+         "exampleLabel": "How far out is 17.5?"
         },
         {
-         "label": "Keep them in the count",
-         "text": "Dropping the people still reading throws away exactly the longest [[dwell]]s. [s1] The [[Kaplan–Meier curve]] keeps them in until they leave the data, then stops counting them.",
-         "example": "**Why?** How can we use a reader whose session ended before they closed the box?\nA reader censored at 15 s counts as 'still reading' for every moment up to 15 s, and not after.\n**What it shows:** We keep what we know about them without guessing what happened afterwards."
+         "label": "Shortcut 2: count them as closed",
+         "text": "Pretend that everyone closed the card at the moment we lost sight of them. Then only 3 of the 10 are still reading after 30 seconds: 30%. This treats 'we stopped looking' as 'they had had enough', so it can only make the card look worse than it is."
         },
         {
-         "label": "Reading the shape",
-         "text": "The curve tells the story. A steep early drop means people leave fast. A slow [[tail]] means a few stay long.",
-         "example": "**Why?** What does the shape of the curve say about readers?\nA curve that falls to 30% by 10 s and then sits there: most bounce quickly, a few are engaged.\n**What it shows:** Most people leave early while a smaller group stays on, two audiences that a single average would blur together."
+         "label": "Shortcut 3: count them as still reading",
+         "text": "Pretend that all six stayed for good. Then 6 of the 10 are still reading after 30 seconds: 60%. This can only make the card look better than it is, because some of the people cut off at 15 seconds might have closed it by then."
+        },
+        {
+         "label": "The fair way",
+         "text": "[[Survival analysis]] counts each person for exactly as long as we could see them, and no longer. For our ten readers it says that 48% are still reading after 30 seconds. The next panel shows where that comes from."
+        }
+       ],
+       "quiz": [
+        {
+         "type": "match",
+         "q": "Connect each way of handling unfinished reads to what it does.",
+         "left": [
+          "Leave them out",
+          "Count them as closed",
+          "Count them as reading for good",
+          "Count them only while we see them"
+         ],
+         "right": [
+          "loses many of the longest reads",
+          "share still reading can only come out too low",
+          "share still reading can only come out too high",
+          "uses what we know and no more"
+         ],
+         "why": "The three shortcuts all pretend to know something. The last one stops where our knowledge stops.",
+         "b": 0.2,
+         "a": 1.2
         }
        ]
       },
       {
        "id": "maths",
        "kind": "maths",
-       "head": "Building the survival curve step by step",
-       "intro": "Starting from the moment when nobody has closed the box yet, we build the survival curve step by step, so you can work out the share still reading over time.",
+       "head": "Building the curve by hand",
+       "intro": "We follow the ten readers from the start. Each time somebody closes the card, we ask one question: of the people we could still see, what share stayed?",
        "rungs": [
         {
-         "label": "1 · Start with everyone",
-         "text": "At time 0 nobody has closed the box yet. So the share still open, {{S}}, is 1 (100%). [s1]",
-         "example": "**Why?** Where does the curve start before anyone has had a chance to leave?\n10 readers open the box. {{S}} = 1.\n**What it shows:** Everyone is still reading, so every later figure is a share of this starting group."
+         "label": "0 seconds: everyone is here",
+         "text": "Ten people have just opened the card and nobody has closed it. The share still reading is 100%."
         },
         {
-         "label": "2 · Each closing shrinks it",
-         "text": "At each moment someone closes, multiply {{S}} by the share who stayed among those still being watched. Write {{d}} for the number who closed and {{n}} for the number still watched. [s1]",
-         "example": "**Why?** What share are still reading after the first people close the box?\n2 close at 10 s with 10 watched: {{S}} = 1 × 8/10 = 0.80.\n**What it shows:** The share drops in step with those who left, out of everyone we were still watching."
+         "label": "10 seconds: two people close",
+         "text": "We can see 10 people. Two close the card and 8 stay. The share still reading is 8 out of 10, or 80%. [s1]"
         },
         {
-         "label": "3 · Censored readers leave quietly",
-         "text": "A censored reader is not a closing, so {{S}} does not step down for them. They just stop being counted among those watched from then on.",
-         "example": "**Why?** How does losing sight of one reader change the later share?\nOne of the 8 left is still reading when their session ends at 15 s. So 7 are watched. 1 closes at 20 s: {{S}} = 0.80 × 6/7 = 0.686, about 0.69.\n**What it shows:** The lost reader does not count as leaving, but the next person to close now weighs a little more."
+         "label": "15 seconds: three are cut off",
+         "text": "Nobody closed the card, so the share stays at 80%. But we have lost sight of three people. From now on we can only see 5 of the 8 who were left."
         },
         {
-         "label": "4 · Why it matters",
-         "text": "Pretending the censored reader was still being watched at 20 s gives 0.80 × 7/8 = 0.70. Close here, but the gap grows as censoring does.",
-         "example": "**Why?** Does it matter whether we stop counting a reader we can no longer see?\n0.69 against 0.70 with one censored reader. With 5 censored readers the gap would be much wider.\n**What it shows:** Treating unseen readers as watched makes retention look better than we can justify, especially when many sessions end early."
+         "label": "20 seconds: one person closes",
+         "text": "We can see 5 people. One closes the card and 4 stay, so four fifths of them got past this moment. Only 80% had got this far, so we take four fifths of 80%, which is 64%. [s1]",
+         "example": "To be reading after 20 seconds you had to get past 10 seconds, and then past 20 as well. So the second share is a share of the first.",
+         "exampleLabel": "Why multiply?"
+        },
+        {
+         "label": "30 seconds: one more closes",
+         "text": "We can see 4 people. One closes the card and 3 stay. Three quarters of 64% is 48%. Nobody else closes it before we stop at 60 seconds, so the line stays level at 48%."
+        },
+        {
+         "label": "Read the curve",
+         "text": "Plot those shares against time and you get a staircase going down. This is the [[Kaplan–Meier curve]]. Look for the moment it reaches half or less. Here that is 30 seconds, called the [[median]] time. [s1] The shortcut average said 17.5.",
+         "cue": {
+          "target": "diagram",
+          "text": "Look at the picture on your screen. The lines show two different boxes, with the share still reading going down as the seconds pass. The upper box loses people slowly. The lower one loses them fast."
+         }
+        }
+       ],
+       "quiz": [
+        {
+         "q": "Three people are cut off at 15 seconds and nobody closes the card. What happens to the curve at that moment?",
+         "options": [
+          "It stays level, and we have fewer people to count from then on",
+          "It drops, because three people have gone",
+          "It goes up, because the people left are keener"
+         ],
+         "answer": 0,
+         "why": "The curve only steps down for a close we saw. People who are cut off just leave the group we can see.",
+         "b": 0.3,
+         "a": 1.2
+        },
+        {
+         "type": "build",
+         "q": "The share still reading is 80%. We can see 5 people, and 1 closes the card. Build the new share.",
+         "parts": [
+          "80%  ×  ",
+          null,
+          " / ",
+          null
+         ],
+         "answer": [
+          "4",
+          "5"
+         ],
+         "bank": [
+          "1",
+          "5",
+          "10",
+          "4"
+         ],
+         "why": "4 of the 5 we could see stayed. The 10 we started with no longer matters, because some of them are out of sight.",
+         "b": 0.5,
+         "a": 1.2
+        },
+        {
+         "type": "order",
+         "q": "Put the steps for each close in order, first at the top.",
+         "items": [
+          "Count the people we can still see",
+          "Take away those who close the card now",
+          "Work out what share of them stayed",
+          "Multiply the running share by it"
+         ],
+         "why": "You need the number we can see before the close. The share who stayed then shrinks the running total.",
+         "b": 0,
+         "a": 1.2
         }
        ]
       },
       {
        "id": "maths2",
        "kind": "maths",
-       "head": "The survival formula, piece by piece",
-       "intro": "Here the survival formula is broken into its parts. The aim is for you to explain how each closing moment changes the share of boxes that are still open.",
+       "head": "The same steps in one formula",
+       "intro": "You have just worked this out by hand. Here is the short way to write it. Open each piece to match it to a step you already know.",
        "unpack": {
-        "formula": "S(t) = Π (1 − d / n), over every closing moment up to t",
+        "formula": "S(t) = Π (1 − d / n), for every close up to time t",
         "parts": [
          {
           "t": "S(t)",
-          "plain": "The share still open at time {{t}}.",
-          "example": "**Why?** What does a point on this curve mean in plain terms?\n{{S}}(20 s) = 0.69 means about 69 in 100 are still reading at 20 s.\n**What it shows:** It tells you how much of the audience still has the box open by that moment.",
+          "plain": "The share of people still reading at time {{t}}, counted in seconds since they opened the card.",
+          "example": "{{S}}(20) = 64%.",
+          "exampleLabel": "Our card at 20 seconds",
           "more": {
-           "t": "t",
-           "plain": "A moment in time, such as 20 seconds after opening."
+           "t": "S",
+           "plain": "S is for survival. The method is widely used in medicine, to follow how long patients live. Here, 'surviving' only means the card is still open."
           }
          },
          {
           "t": "Π",
-          "plain": "Greek capital pi: 'multiply together everything that follows', once per closing moment.",
-          "example": "**Why?** How are the separate closing moments combined into one share?\n0.80 × 6/7 multiplies two steps.\n**What it shows:** Each step keeps a share of those left by the step before, giving the overall share still reading."
+          "plain": "The Greek capital letter pi. It means 'multiply all of these together', one for each moment when somebody closed the card. What gets multiplied is the share who stayed: 1, less the share who closed.",
+          "example": "8/10 × 4/5 × 3/4 = 48%.",
+          "exampleLabel": "Our card at 30 seconds"
          },
          {
           "t": "d",
-          "plain": "How many closed at that moment.",
-          "example": "**Why?** How many people left at the first closing moment?\n2 closed at 10 s, so {{d}} = 2.\n**What it shows:** This count says how big a step down the curve takes at that moment."
+          "plain": "How many people closed the card at that moment. People who were cut off are not included.",
+          "example": "{{d}} = 1.",
+          "exampleLabel": "At 20 seconds"
          },
          {
           "t": "n",
-          "plain": "How many were still being watched just before that moment. Censored readers are gone from {{n}} after they drop out of view.",
-          "example": "**Why?** How many people were we still watching at each closing moment?\n{{n}} = 10 at the first step, and {{n}} = 7 at the second.\n**What it shows:** The group shrinks as people close the box or drop out of view, so each later closing counts for more."
+          "plain": "How many people we could still see just before that moment.",
+          "example": "{{n}} = 5. Ten people started, 2 had closed the card and 3 had been cut off. So the share who stayed is 1 − 1/5, or 4/5.",
+          "exampleLabel": "At 20 seconds"
          }
         ]
-       }
+       },
+       "quiz": [
+        {
+         "type": "build",
+         "q": "Build the formula. One tile is not needed.",
+         "parts": [
+          "S(t)  =  Π (",
+          null,
+          " − ",
+          null,
+          " / ",
+          null,
+          ")"
+         ],
+         "answer": [
+          "1",
+          "{{d}}",
+          "{{n}}"
+         ],
+         "bank": [
+          "{{n}}",
+          "{{t}}",
+          "1",
+          "{{d}}"
+         ],
+         "why": "d / n is the share who closed the card. Take it from 1 and you have the share who stayed.",
+         "b": 0.8,
+         "a": 1.2
+        },
+        {
+         "q": "Somebody is cut off with the card open. Which number changes at the next close because of them?",
+         "options": [
+          "d goes up by 1",
+          "n is 1 lower",
+          "Neither d nor n"
+         ],
+         "answer": 1,
+         "why": "d counts only closes we saw. n counts the people we could still see, and there is one fewer.",
+         "b": 1,
+         "a": 1.2
+        }
+       ]
       },
       {
        "id": "wisker",
        "kind": "wisker",
-       "head": "Reading drop-off on the product card",
-       "intro": "For the product cards in a B2B advert, we can watch how the share of buyers still reading changes over time. See what that might tell you about each card.",
+       "head": "What it changes: which card is winning",
+       "intro": "The same advert has a second card, called Security, about keeping data safe. Ten people open that one too, and all ten close it. Which card holds people better?",
        "rungs": [
         {
-         "label": "In plain words",
-         "text": "For the product-card box in a B2B ad, we can plot the share of buyers still reading each card as time passes.",
-         "example": "**Why?** How well does the card hold buyers' attention over time?\nAfter 10 s, 20 s and 40 s: say 85%, 60% and 30% of buyers are still reading card A.\n**What it shows:** The fall shows when buyers give up on the card, which suggests where its content may need work."
+         "label": "The average picks Security",
+         "text": "The ten Security times average 22 seconds. The Pricing average, from the four people who closed it, is 17.5. On those numbers you might rewrite the Pricing card.",
+         "example": "10, 10, 15, 15, 20, 20, 25, 25, 40 and 40 seconds. They add up to 220.",
+         "exampleLabel": "The Security times"
         },
         {
-         "label": "Compare and follow up",
-         "text": "Compare curves across cards to see which holds attention and which loses it. Pair it with what happened next: did they open another card, or leave?",
-         "example": "**Why?** Does a card that loses readers quickly necessarily do a worse job?\nCard A holds 30% at 40 s but card B only 10%. If B's readers then open card C, B may have done its job quickly."
+         "label": "The curve picks Pricing",
+         "text": "After 30 seconds, 20% of the Security readers are still reading, against 48% for Pricing. Half have closed Security by 20 seconds, and Pricing by 30. Pricing lost the first comparison because its longest reads were unfinished and had been left out."
+        },
+        {
+         "label": "What to put on the dashboard",
+         "text": "The dashboard is where the advertiser sees what buyers did. Show the time by which half had closed the card, instead of an average. Beside it, show how many people opened the card and how many reads were unfinished.",
+         "example": "Pricing: half have closed it by about 30 seconds\n10 opens, 6 unfinished. Early days.\n**What it shows:** Ten people is only a hint. The counts tell the advertiser how far to trust it.",
+         "exampleLabel": "On the dashboard"
+        },
+        {
+         "label": "Where to look next",
+         "text": "A steep drop in the curve shows when a card loses people, so check what they have reached by then. The curve cannot tell you why they closed it. They may have been bored, or they may have found what they came for. See what they did next."
+        }
+       ],
+       "quiz": [
+        {
+         "q": "Pricing has the shorter average, but more people are still reading it after 30 seconds. How can both be true?",
+         "options": [
+          "One of the two sums must be wrong",
+          "People who like a card close it sooner",
+          "The average left out its longest reads, which were unfinished"
+         ],
+         "answer": 2,
+         "why": "The average used only people who closed the card. The curve also used the ones we saw reading on.",
+         "b": 0,
+         "a": 1.2
+        },
+        {
+         "type": "sort",
+         "q": "Can the curve tell you this?",
+         "bins": [
+          "Yes",
+          "No, look elsewhere"
+         ],
+         "items": [
+          [
+           "The share still reading after 20 seconds",
+           0
+          ],
+          [
+           "Why people closed the card",
+           1
+          ],
+          [
+           "When the card loses most of its readers",
+           0
+          ],
+          [
+           "Whether people understood the prices",
+           1
+          ]
+         ],
+         "why": "The curve is about time only. For reasons and understanding, look at what people did next, or ask them something.",
+         "b": -0.4,
+         "a": 1.2
         }
        ]
       },
       {
        "id": "design",
        "kind": "design",
-       "head": "Logging open, close and session-end times",
-       "intro": "Good dwell figures depend on good logging. You should come away knowing which moments to record so that unfinished reads can be marked properly rather than lost.",
+       "head": "What to save so that it works",
+       "intro": "We can only count unfinished reads if we saved them. If the page records a time only when somebody taps close, six of our ten readers vanish.",
        "rungs": [
         {
-         "label": "In plain words",
-         "text": "Log an 'end of session' time as well as open and close times, so boxes still open can be marked censored.",
-         "example": "**Why?** How long can we say a box stayed open if nobody closed it?\nBox opened at 12:00:30, session ended at 12:01:10, no close logged: record 'censored at 40 s'.\n**What it shows:** We record it as at least that long, so the reader still counts without us inventing a closing time."
+         "label": "Two facts for every open",
+         "text": "Save how many seconds we saw the card open, and how it ended: 'closed' or 'unfinished'.",
+         "example": "Opened at 12:00:30. Last seen open at 12:01:10. No tap on close.\nSave: 40 seconds, unfinished.",
+         "exampleLabel": "One saved read"
         },
         {
-         "label": "Show who is in each curve",
-         "text": "Plot one curve per box, and show the number of people so readers can judge it.",
-         "example": "'Pricing card ({{n}} = 38)' tells the reader how steady the curve is."
+         "label": "Catch people as they leave",
+         "text": "A page may get no warning that it is about to be shut. What the browser does announce is that the page has become hidden, because someone switched tab, changed app or closed it. That is the last moment a page can rely on. [s3] So save the time then. If the person comes back, carry on from there."
+        }
+       ],
+       "quiz": [
+        {
+         "q": "What should the page save each time a card is opened?",
+         "options": [
+          "The seconds, but only when somebody taps close",
+          "The seconds seen, and whether it ended in a close",
+          "The average time for the card so far"
+         ],
+         "answer": 1,
+         "why": "Without the second fact, you cannot tell a 40-second read from one that was cut off at 40 seconds.",
+         "b": -0.5,
+         "a": 1.2
         }
        ]
       },
       {
        "id": "trap",
        "kind": "trap",
-       "head": "Long dwell times that aren't interest",
-       "intro": "Does a long time open really mean interest? We look at how someone stepping away from their desk can distort the picture, and why the data needs cleaning first.",
+       "head": "When the curve can mislead",
+       "intro": "The curve is fairer than an average, but it trusts what you feed it. Check these three things before you act on one.",
        "rungs": [
         {
-         "label": "In plain words",
-         "text": "A person who left their desk makes a very long dwell. Cap and clean the data first, or the long tail fills with absent people.",
-         "example": "A box 'open' for 22 minutes is probably a forgotten tab, not 22 minutes of attention."
+         "label": "The empty chair",
+         "text": "A card left open for 22 minutes probably means that someone walked away. Stop the stopwatch when the page is hidden, or when nothing has moved for a while. Save the time up to the last sign of life, marked unfinished."
         },
         {
-         "label": "What a drop means",
-         "text": "A drop in the curve says people closed it, not why.",
-         "example": "A steep drop at 5 s could mean 'found what they needed' or 'bored'. Pair with other signals before concluding."
+         "label": "People who vanish for a reason",
+         "text": "The method assumes that the people we lose sight of would have carried on much like the people we can still see. [s1] A dropped connection fits that. Someone who sees the price and shuts the whole tab does not: for them, that was the close.",
+         "example": "If the three people cut off at 15 seconds count as unfinished, 48% are still reading after 30 seconds.\nIf they count as closing the card at 15 seconds, it is 30%.\n**What it shows:** When you cannot tell which is right, work it out both ways and show both. [s4] The truth probably lies between them.",
+         "exampleLabel": "Work it out both ways"
+        },
+        {
+         "label": "The thin end of the curve",
+         "text": "Fewer people are left to count as time goes on, so the right-hand end of the curve is the shakiest part. [s1] After 30 seconds, our Pricing curve rests on just three people. Do not read much into it."
+        }
+       ],
+       "quiz": [
+        {
+         "q": "A card has been open for 22 minutes. The last scroll or tap came at 40 seconds. What should you save?",
+         "options": [
+          "22 minutes, closed",
+          "Nothing, because the read is spoiled",
+          "40 seconds, unfinished"
+         ],
+         "answer": 2,
+         "why": "At 40 seconds we had good reason to think they were there. After that we were timing an empty chair.",
+         "b": 0.2,
+         "a": 1.2
+        },
+        {
+         "q": "Lots of people shut the whole tab while the Pricing card is open. The price may have put them off. What is the safest way to report it?",
+         "options": [
+          "Work out the curve with them as unfinished, then as closes, and show both",
+          "Mark them unfinished and show one curve, since that is what the method is for",
+          "Leave them out, since we cannot know their reasons"
+         ],
+         "answer": 0,
+         "why": "Unfinished reads are only harmless when people vanish for reasons that have nothing to do with the card. Showing both shows how much it matters.",
+         "b": 1.1,
+         "a": 1.2
+        },
+        {
+         "q": "One person is still reading at 58 seconds. Everyone else has closed the card or been cut off. How far should you trust the curve there?",
+         "options": [
+          "Fully, because it handles unfinished reads",
+          "Very little, because it rests on one person",
+          "Not at all, and the rest of the curve is spoiled too"
+         ],
+         "answer": 1,
+         "why": "The early part had plenty of people behind it and still stands. The far end depends on what one person does.",
+         "b": 0.6,
+         "a": 1.2
         }
        ]
       }
      ],
      "terms": {
-      "Survival analysis": "A set of methods for the time until something ends. Example: how long a box stays open before someone closes it. Its special skill is handling people who are still going when you stop watching.",
-      "censored": "A case where the event had not happened yet when observation stopped. Example: someone still reading when the session ended. You know they lasted at least that long, so you keep them in the count until they drop out of view instead of throwing them away.",
-      "Kaplan–Meier curve": "A curve showing the share of people still going after each moment, such as still reading a card. It steps down each time someone leaves, and it handles [[censored]] people by counting them only while they are watched. Example: the share still reading after 10, 20 and 40 seconds.",
-      "tail": "The far end of a distribution, where the rare extreme values sit. Here a long tail means a few people stay a very long time. It matters because the average hides these few, and they can also be people who walked away."
+      "dwell": "How long someone keeps something open, such as a card. It is easy to record, but it does not say why they stayed: careful reading, confusion and an empty chair can all look the same.",
+      "censored": "A time we saw only part of. Someone is still reading when we stop watching, so we know they stayed at least that long, but not how much longer. In this topic we call it unfinished.",
+      "Survival analysis": "A set of methods for the time until something happens, such as a card being closed. What sets it apart is that it can use the cases where that had not happened yet when we stopped watching.",
+      "Kaplan–Meier curve": "A staircase line showing the share of people still going as time passes. It steps down each time someone is seen to finish. People who are [[censored]] count while we can see them, and cause no step when we lose them.",
+      "median": "The halfway point. For a card, it is the first moment when half the readers or fewer still have it open. Unlike an average, it can often be found even when the longest reads are unfinished."
      },
      "check": {
-      "q": "Why not just average the dwell times of people who closed a box?",
+      "q": "Why not just average the times of the people who closed the card?",
       "options": [
-       "It's fine if the sample is large",
-       "It ignores people still reading when the session ended, so dwell looks shorter than it was",
-       "Averages can't be calculated on times"
+       "It is fine, as long as enough people closed it",
+       "It leaves out people who were still reading when we lost sight of them, so the card looks shorter-lived than it is",
+       "Times cannot be averaged"
       ],
       "answer": 1,
-      "why": "People still reading are censored. Leaving them out drops the longest dwells and biases the average down."
+      "why": "Unfinished reads include many of the longest ones. A bigger group does not help, because the same kind of person goes missing each time."
      },
      "next": [
       "dwell-time",
@@ -1570,48 +2641,85 @@
      "sources": [
       {
        "id": "s1",
-       "label": "Clark, Bradburn, Love & Altman (2003). Survival analysis part IV: further concepts and methods in survival analysis. British Journal of Cancer.",
-       "url": "https://doi.org/10.1038/sj.bjc.6601117"
+       "label": "Clark, Bradburn, Love & Altman (2003). Survival analysis part I: basic concepts and first analyses. British Journal of Cancer.",
+       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2394262/"
+      },
+      {
+       "id": "s2",
+       "label": "lifelines documentation. Introduction to survival analysis: censoring, and why leaving it out gives too short an average.",
+       "url": "https://lifelines.readthedocs.io/en/latest/Survival%20Analysis%20intro.html"
+      },
+      {
+       "id": "s3",
+       "label": "MDN Web Docs. Document: visibilitychange event.",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document/visibilitychange_event"
+      },
+      {
+       "id": "s4",
+       "label": "Clark, Bradburn, Love & Altman (2003). Survival analysis part IV: further concepts and methods. British Journal of Cancer.",
+       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2394469/"
       }
      ],
      "spoken": true,
      "map": {
-      "goal": "Work out the share of readers still reading a box at each moment, including people who never closed it.",
-      "useful": "Averaging only the people who closed a box quietly drops the longest readers.",
-      "apply": "Log open, close and session end times, plot one curve per product card, and compare which cards hold attention.",
-      "formula": "S({{t}}) = {{Π}} (1 − {{d}} / {{n}}), over every closing moment up to {{t}}",
+      "goal": "Work out how long a card holds people, using everyone who opened it, finished or not.",
+      "useful": "An average of finished reads leaves out many of the longest ones, and can make the better card look worse.",
+      "apply": "Save the seconds and how each read ended, then compare cards by their curves and halfway times.",
+      "formula": "{{S}}({{t}}) = {{Π}} (1 − {{d}} / {{n}}), for every close up to time {{t}}",
       "legend": [
        [
         "S",
-        "share still open"
+        "share still reading"
        ],
        [
         "t",
-        "time since the box was opened"
+        "seconds since the card was opened"
        ],
        [
         "Π",
-        "multiply together, once per closing moment"
+        "multiply together, once for each moment with a close"
        ],
        [
         "d",
-        "how many closed at that moment"
+        "how many closed the card at that moment"
        ],
        [
         "n",
-        "how many were still watched just before"
+        "how many we could still see just before it"
        ]
       ],
       "steps": {
-       "what": "Start with a stopwatch on each box, including readers still there when watching stops.",
-       "why": "Then see why a simple average leaves out exactly those longest readers.",
-       "maths": "Now build the curve, stepping down each time somebody closes the box.",
-       "maths2": "Break the formula into parts, so each step down makes sense.",
-       "wisker": "Plot it for product cards, and see which ones lose readers and when.",
-       "design": "Log session ends too, so unfinished reads can be marked and counted properly.",
-       "trap": "Finally, remember a long time open may just mean someone left their desk."
+       "intro": "Meet the ten readers, six of whom never finish while we watch.",
+       "why": "See how three quick shortcuts bend the answer.",
+       "maths": "Build the fair answer by hand, one close at a time.",
+       "maths2": "Match each step to a piece of the formula.",
+       "wisker": "See the winning card change once unfinished reads count.",
+       "design": "Save the two facts that make it possible.",
+       "trap": "Check who vanished, and why, before you trust it."
       }
-     }
+     },
+     "use": "Use it for anything with an open and a close: a card in an advert, or a hint in a lesson. It needs every read saved, including the unfinished ones.",
+     "quizzes": [
+      {
+       "after": "maths2",
+       "head": "Halfway quiz: unfinished reads and the curve",
+       "covers": [
+        "intro",
+        "why",
+        "maths",
+        "maths2"
+       ]
+      },
+      {
+       "after": "trap",
+       "head": "End quiz: using it on real cards",
+       "covers": [
+        "wisker",
+        "design",
+        "trap"
+       ]
+      }
+     ]
     },
     {
      "id": "markov-paths",
