@@ -107,7 +107,7 @@ function splitWords(el) {
   return words;
 }
 
-// Slide 7: the class view. Rows are learners, columns are lesson sections.
+// Slide 8: the class view. Rows are learners, columns are lesson sections.
 // . read, s skimmed, x got stuck. Section 5 has five x's: the slide's text says so.
 const CLASS = ['....x...', '.s..x.s.', '........', '..s.x...', '....s...', '.s..x...', '......s.', '...sx.s.'];
 export function mountClassView(el) {
