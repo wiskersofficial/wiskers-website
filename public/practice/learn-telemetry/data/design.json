@@ -66,7 +66,7 @@
         },
         {
          "label": "How strong is the evidence?",
-         "text": "Showing a quantity moving teaches its direction and size faster than a sentence stating them. But that is a design claim from essays, not a measured result. [s1][s2]"
+         "text": "We think seeing a quantity move teaches its direction and size better than a sentence stating them. That is our design belief, not a measured result. The review does cite a study where guessing first helped recall. [s2]"
         }
        ]
       },
@@ -78,18 +78,18 @@
        "rungs": [
         {
          "label": "Two pages you can play with",
-         "text": "On our pages you drag a curve to say what you believe, and the summary numbers move with it. In the jar game you guess how many marbles are in a jar before the count appears.",
+         "text": "In our belief-curve tool you drag a bar under a chart to say what you expect, and the curve and its numbers move with it. In the jar game you guess what share of the marbles are coral before the true share appears.",
          "example": "**Why?** What does letting someone play add over telling them?\nBoth are 'show' instead of 'tell'. A paragraph can say what a belief is. The curve lets you feel it."
         },
         {
          "label": "Connected",
-         "text": "The belief-curve tool is the show version of 'what is a prior': the reader drags the curve and watches the summary numbers move. The jar game is a [[prediction prompt]]: the guess is stored before the reveal, so the size of the miss is a number we can read.",
-         "example": "**Why?** How far was the reader's guess from the truth, and can we record it?\nYou guess 40 marbles, the jar holds 52. We store the guess, the answer and the miss of 12 (52 - 40 = 12).\n**What it shows:** The guess was 12 marbles short. Because it was saved before the reveal, the miss shows what the reader believed beforehand."
+         "text": "The belief-curve tool is the show version of 'what is a prior': the reader drags a bar and watches the curve and its numbers move. The jar game is a [[prediction prompt]]: the guess is stored before the reveal, so the size of the miss is a number we can read.",
+         "example": "**Why?** How far was the reader's guess from the truth, and can we record it?\nYou guess 40% coral, and the jar is 52% coral. We store the guess and the answer, so the miss is 12 points (52 - 40 = 12).\n**What it shows:** The guess was 12 points low. Because it was saved before the reveal, the miss shows what the reader believed beforehand."
         },
         {
          "label": "What we log",
-         "text": "The telemetry library's term tooltips are [[details on demand]]. Which terms get clicked says which words a paragraph should have shown instead. In the AI readiness check, doing the 8 sprint tasks replaces asking people how they use AI.",
-         "example": "**Why?** Which word in the paragraph are readers struggling with most?\nSay 30 of 40 readers click the 'prior' tooltip (75%) and 2 click 'mean' (5%). Then 'prior' needs a worked example in the paragraph itself.\n**What it shows:** Far more readers needed help with prior than with mean, 75 against 5 per cent, so the writing effort should go on prior."
+         "text": "The telemetry library's term tooltips are [[details on demand]]. Which terms get clicked hints at which words a paragraph should have shown instead. In the AI readiness check, sorting the 8 sprint tasks stands in for asking people how they use AI.",
+         "example": "**Why?** Which word in the paragraph might readers be struggling with most?\nSay 30 of 40 readers click the 'prior' tooltip (75%) and 2 click 'mean' (5%). Then 'prior' needs a worked example in the paragraph itself.\n**What it shows:** Far more readers opened prior than mean, 75 against 5 per cent, so the writing effort should start with prior."
         }
        ]
       },
@@ -134,7 +134,7 @@
         },
         {
          "label": "The evidence is thin",
-         "text": "The sources here are an essay and a design review of published articles. Neither tests whether readers learn more. [s1][s2]"
+         "text": "The sources here are an essay and a design review of published articles. Neither ran its own test of whether readers learn more. [s1][s2] The review cites some studies where interaction helped, and says the evidence is limited. [s2]"
         },
         {
          "label": "Counting moves misleads",
@@ -145,18 +145,18 @@
       }
      ],
      "terms": {
-      "explorable explanation": "A piece of writing whose main claims can be tested by the reader, who changes an input and watches the result. Example: a page on conversion where the reader types their own traffic figure and sees the funnel resize. Bret Victor coined the term in 2011.",
+      "explorable explanation": "A piece of writing whose main claims can be tested by the reader, who changes an input and watches the result. Example: a page on conversion where the reader types their own traffic figure and sees the funnel resize. Bret Victor set out the idea in a 2011 essay.",
       "reactive document": "A document where changing one number updates the other numbers and charts that depend on it. Example: a budget paragraph whose totals change as the reader moves the headcount slider. It makes the author's model visible and open to challenge.",
       "contextual information": "Related material shown next to the point where the reader needs it, so they do not have to leave the page. Example: the meaning of 'prior' appearing beside the sentence that uses it. It lowers the effort of checking a claim.",
       "details on demand": "Extra depth that stays hidden until the reader asks for it. Example: a dotted-underlined word that opens a two-line definition on click. The overview stays visible, and each click is a record of who wanted more.",
-      "prediction prompt": "A request to guess before the answer is shown. Example: 'How many marbles are in the jar?' before the count appears. The distance between guess and truth is both a learning moment and a measurement."
+      "prediction prompt": "A request to guess before the answer is shown. Example: 'What share of the marbles are coral?' before the true share appears. The distance between guess and truth is both a learning moment and a measurement."
      },
      "check": {
       "q": "A page explains 'prior' with a paragraph. Which change moves it closest to an explorable explanation?",
       "options": [
-       "Add a longer paragraph with more examples",
-       "Add a draggable curve that shows how the belief shifts as answers arrive",
-       "Add a glossary link at the bottom"
+       "Add a longer paragraph with several more examples",
+       "Add a draggable curve that shifts as answers arrive",
+       "Add a glossary link for the word at the bottom"
       ],
       "answer": 1,
       "why": "The reader changes an input and sees the result, which is what makes an explanation explorable."
@@ -248,7 +248,7 @@
         {
          "label": "Rules learned by watching",
          "text": "Because every step shows its result, the user learns the rule by watching it hold. That is how a toy teaches physics.",
-         "example": "**Why?** Can a reader work out a rule just by moving something and watching?\nDrag the curve's peak to the right and the average number moves right too. After three drags you know the rule without reading it."
+         "example": "**Why?** Can a reader work out a rule just by moving something and watching?\nDrag the bar under the curve to the right and the average moves right too. After three drags you know the rule without reading it."
         },
         {
          "label": "How fast is fast enough",
@@ -261,21 +261,21 @@
        "id": "wisker",
        "kind": "wisker",
        "head": "What a drag gives us that a click cannot",
-       "intro": "Think about what you can learn from watching someone drag that a single click would never show you, especially about how sure they were.",
+       "intro": "Think about what you can learn from watching someone drag that a single click would never show you, and what even a drag cannot prove.",
        "rungs": [
         {
          "label": "A drag versus a click",
-         "text": "In the belief-curve tool the reader drags a curve. A click records one answer. A drag records how sure the person was on the way to it, which is closer to the belief than the endpoint.",
-         "example": "**Why?** Do two identical final answers mean two equally sure readers?\nTwo readers both stop at 70%. Reader A goes straight there in 1 s. Reader B goes up to 90%, back to 50%, then settles on 70% after 8 s. The final number is the same. The beliefs are not.\n**What it shows:** No. The quick, direct drag suggests more certainty than the long, wandering one. Recording only 70 per cent would hide that difference."
+         "text": "In the belief-curve tool the reader drags a bar to shape a curve. A click records one answer. A drag may also hint at how sure the person was on the way to it. That is our idea, and we have not tested it yet.",
+         "example": "**Why?** Do two identical final answers mean two equally sure readers?\nTwo readers both stop at 70%. Reader A goes straight there in 1 s. Reader B goes up to 90%, back to 50%, then settles on 70% after 8 s. The final number is the same. The beliefs may not be.\n**What it shows:** Not always. The quick, direct drag may mean more certainty than the long, wandering one. Recording only 70 per cent would hide that possibility."
         },
         {
          "label": "The trajectory",
-         "text": "A drag is a [[trajectory]]: start, path, speed, hesitations and where it stops. We keep all of it, because the path holds information the end point does not."
+         "text": "A drag is a [[trajectory]]: start, path, speed, hesitations and where it stops. Today the tool keeps only where it stops. We should keep the path too, because it may hold information the end point does not."
         },
         {
          "label": "Timing in the jar game",
-         "text": "In the jar game, the time between first touch and release separates a quick hunch from a worked estimate.",
-         "example": "**Why?** What can the time taken to guess tell us about how the guess was made?\nA guess released after 2 s is probably a hunch. One released after 25 s, with the handle nudged up and down, looks like someone counting.\n**What it shows:** Longer, adjusted guesses suggest more effort, so we might treat them differently from quick hunches. Time alone cannot prove either."
+         "text": "In the jar game, we store how long each round takes and how many times the guess moves. Together they may help tell a quick hunch from a worked estimate.",
+         "example": "**Why?** What can the time taken to guess tell us about how the guess was made?\nA guess locked in after 2 s and one move is probably a hunch. One locked in after 25 s, nudged up and down as marbles come out, looks like someone weighing each draw.\n**What it shows:** Longer, adjusted guesses suggest more effort, so we might treat them differently from quick hunches. Time alone cannot prove either."
         }
        ]
       },
@@ -318,12 +318,12 @@
         },
         {
          "label": "The source is thin",
-         "text": "The three-property list is normally quoted from Shneiderman's 1982 and 1983 papers. The 1983 citation is confirmed. The exact wording in the original was not checked. [s1][s2]"
+         "text": "The three-property list is usually credited to Shneiderman's 1982 and 1983 papers. A 1985 paper quotes it from the 1982 one, and that is our source here. [s2]"
         },
         {
          "label": "Not everything has a picture",
          "text": "Direct manipulation suits things that have a spatial picture. Abstract choices, such as a policy, may need words.",
-         "example": "**Why?** Which choices can sensibly be dragged, and which cannot?\nYou can drag a curve's peak. You cannot drag 'how strict should the refund policy be' in any way that means much."
+         "example": "**Why?** Which choices can sensibly be dragged, and which cannot?\nYou can drag a curve to a new place. You cannot drag 'how strict should the refund policy be' in any way that means much."
         }
        ]
       }
@@ -340,12 +340,12 @@
      "check": {
       "q": "In the belief-curve tool, someone drags a handle for 8 seconds, back and forth, then releases. What should telemetry store?",
       "options": [
-       "Only the release position",
-       "The path and timing, with the release marked as the commit",
-       "Only the number of drags"
+       "Only the release position, as the final answer",
+       "The path and timing, with the release marked",
+       "Only the number of drags and the total time"
       ],
       "answer": 1,
-      "why": "The endpoint is one answer; the path shows hesitation, and marking the commit stops exploration being read as a final answer."
+      "why": "The endpoint is one answer; the path may show hesitation, and marking the commit stops exploration being read as a final answer."
      },
      "next": [
       "ladder-of-abstraction",
@@ -362,7 +362,7 @@
       },
       {
        "id": "s2",
-       "label": "Hutchins, E., Hollan, J., & Norman, D. (1985). Direct manipulation interfaces. Human-Computer Interaction, 1(4). Attributes the three-property list to Shneiderman (seen via search only).",
+       "label": "Hutchins, E., Hollan, J., & Norman, D. (1985). Direct manipulation interfaces. Human-Computer Interaction, 1(4). Attributes the three-property list to Shneiderman.",
        "url": "https://vis.csail.mit.edu/classes/6.859/readings/pdfs/Hutchins-DirectManipulationInterfaces.pdf"
       },
       {
@@ -374,7 +374,7 @@
      "spoken": true,
      "map": {
       "goal": "Recognise direct manipulation and record a drag's whole path, not just where it ends.",
-      "useful": "A drag's path and hesitations can show how sure someone was, which one click cannot.",
+      "useful": "A drag's path and hesitations may hint at how sure someone was, which one click cannot.",
       "apply": "Sample position during a drag in the curve tool, mark release separately from exploring, and keep an undo.",
       "formula": "",
       "legend": [],
@@ -410,7 +410,7 @@
        "rungs": [
         {
          "label": "In plain words",
-         "text": "A ladder of abstraction has two ends. At the bottom you look at **one real case**. At the top you look at **all cases together** as a pattern. You understand best by moving up and down.",
+         "text": "A ladder of abstraction has two ends. At the bottom you look at **one real case**. At the top you look at **all cases together** as a pattern. The idea is that you understand best by moving up and down.",
          "example": "**Why?** Does one buyer's score reflect how the ten buyers did as a group?\nTen buyers answer 4 questions. Bottom rung: one buyer got 3 right (75%). Top rung: the ten scores were 3, 4, 2, 3, 3, 1, 4, 3, 2, 3, which add to 28, so the average is 2.8 of 4 (28 ÷ 10 = 2.8, which is 70%).\n**What it shows:** This buyer got 75 per cent against a group average of 70, close here, but you only know that by looking at both."
         },
         {
@@ -451,7 +451,7 @@
         },
         {
          "label": "A built-in check",
-         "text": "Moving between rungs also tests a result: if the pattern and the case disagree, one of them is wrong. [s1]",
+         "text": "Moving between rungs also tests a result: if a case sits far from the pattern, find out why. It may be a mistake, or just an unusual case.",
          "example": "**Why?** Why would a buyer score 1 when the average is 2.8?\nThe chart says buyers average 2.8 of 4. You open one buyer who scored 1 and see why: they skipped two questions. Now the pattern and the case make sense together.\n**What it shows:** The skipped questions explain the low score, so it may reflect missing answers more than missing knowledge."
         }
        ]
@@ -459,13 +459,13 @@
       {
        "id": "wisker",
        "kind": "wisker",
-       "head": "Two rungs in the belief-curve tool",
-       "intro": "Here we find both ends of the ladder inside the belief curve tool, so you can tell which view shows one buyer and which shows them all.",
+       "head": "Two rungs for the belief-curve tool",
+       "intro": "Here we find the bottom of the ladder in the belief curve tool and imagine the top, so you can tell which view shows one buyer and which would show them all.",
        "rungs": [
         {
          "label": "Down and up",
-         "text": "Down: one buyer's four answers and the curve those four make. Up: every buyer's curve laid over each other, with the spread showing how much buyers disagree.",
-         "example": "**Why?** Where do buyers agree, and where do they differ?\nDown: buyer 7 answers right, right, wrong, right. Up: the ten buyers' curves overlap in a band, wide where they disagree."
+         "text": "Down: one buyer's four answers and the curve those four make. The tool shows this now. Up: every buyer's curve laid over each other, with the spread showing how much buyers disagree. We could add this.",
+         "example": "**Why?** Where do buyers agree, and where do they differ?\nDown: buyer 7 answers right, right, wrong, right. Up: the ten buyers' curves would overlap in a band, wide where they disagree."
         },
         {
          "label": "Same habit in our library",
@@ -532,9 +532,9 @@
      "check": {
       "q": "A learner looks at a chart of many buyers' curves, picks one, and sees how its four answers made it. Which move is that?",
       "options": [
-       "Abstracting over a variable",
+       "Stepping up by abstracting over a variable",
        "Stepping down to a concrete instance",
-       "Running a sweep"
+       "Running a sweep across many values"
       ],
       "answer": 1,
       "why": "Moving from the pattern to one case is stepping down the ladder; the reverse is stepping up."
@@ -562,8 +562,8 @@
       "legend": [],
       "steps": {
        "what": "Start with a ladder: one case at the bottom, all together above.",
-       "why": "Then see why checking each against the other catches mistakes.",
-       "wisker": "Find both levels in the belief curve tool.",
+       "why": "Then see why checking each against the other can catch mistakes.",
+       "wisker": "Find one level in the belief curve tool, and imagine the other.",
        "design": "Build a visible route up and down, and log each switch.",
        "trap": "Finally, remember the source is an essay, and summaries hide subgroups."
       }
@@ -629,7 +629,7 @@
         },
         {
          "label": "The request is a signal",
-         "text": "For us the request itself is a signal: opening a hidden section is an explicit 'I want this', a stronger signal than seeing it. [s1]",
+         "text": "For us the request itself is a signal: opening a hidden section is an explicit 'I want this', which we take as a stronger signal than seeing it.",
          "example": "**Why?** Which action tells us more about what a reader wants?\nA reader who scrolls past a section has maybe seen it. A reader who taps it open has asked for it."
         }
        ]
@@ -650,8 +650,8 @@
          "text": "The 'trap' section is the second level. Whether a reader opens it says whether they read for limits as well as ideas."
         },
         {
-         "label": "Two levels in total",
-         "text": "A term tooltip is a second level inside a first, so we keep it to two levels in total. The AI readiness check shows one sprint task at a time, a staged flow."
+         "label": "More than two levels",
+         "text": "These pages go past two levels: a section, a step, an example, then a term. Nielsen's warning applies to us too, so check whether readers get lost. The AI readiness check shows only a couple of sprint tasks at a time, which is closer to a staged flow."
         }
        ]
       },
@@ -715,9 +715,9 @@
      "check": {
       "q": "Nobody opens a section titled 'More'. What does Nielsen's guidance suggest first?",
       "options": [
-       "Delete it",
-       "Check the label tells people what is inside, and test it",
-       "Open it by default for everyone"
+       "Delete the section, since nobody wants it",
+       "Check the label says what is inside, and test it",
+       "Open the section by default for every reader"
       ],
       "answer": 1,
       "why": "Labels should set accurate expectations; low opens may be a label problem, and testing separates that from lack of interest."
@@ -781,12 +781,12 @@
        "rungs": [
         {
          "label": "In plain words",
-         "text": "A door with a flat plate says 'push'. A door with a handle says 'pull'. What the door lets you do is its **affordance**. The visible clue that tells you is its **signifier**.",
+         "text": "A flat plate on a door hints 'push'. A handle hints 'pull'. What the door lets you do, be pushed or pulled, is its **affordance**. The plate or handle that tells you is its **signifier**.",
          "example": "On a page, a button can be clicked: that is what it allows. Its shading and shadow are the clue that says 'click me'."
         },
         {
          "label": "Norman's two ideas",
-         "text": "In the 2013 revised edition of The Design of Everyday Things Don Norman added the [[signifier]] and treated it as the more important idea for designers. [s1] An [[affordance]] defines what actions are possible; a signifier is the perceptible sign that tells people where and how to act. [s1]",
+         "text": "In the 2013 revised edition of The Design of Everyday Things Don Norman added the [[signifier]] and treated it as the more important idea for designers. [s1] An [[affordance]] is what a particular person can do with a thing; a signifier is the perceptible sign that tells people where and how to act. [s1]",
          "example": "**Why?** What goes wrong when a sign suggests an action that is not there?\nA button's shading is the signifier; being clickable is the affordance. A heading styled like a link signals an action that does not exist."
         },
         {
@@ -825,16 +825,16 @@
        "rungs": [
         {
          "label": "Dead clicks",
-         "text": "On the telemetry library, a click on a section heading that does not respond is a [[dead click]]. Many of them mean the heading signals more than it does.",
+         "text": "On the telemetry library, a click on a section heading that does not respond is a [[dead click]]. Many of them suggest the heading signals more than it does. We log where people click, but do not yet mark the dead ones.",
          "example": "**Why?** How often do readers try to tap a heading that does nothing?\nSay 25 of 100 readers tap a heading that is not a button. The heading looks tappable but is not.\n**What it shows:** A quarter of readers were misled, so the heading should either open something or stop looking like a button."
         },
         {
          "label": "Hovered, not clicked",
-         "text": "A term underline that gets hovered but not clicked suggests a weak signifier or an unclear word."
+         "text": "On a computer, a term underline that gets hovered but not clicked may mean a weak signifier or an unclear word. Phones have no hover, and we do not log hovers separately yet."
         },
         {
          "label": "Time to first touch",
-         "text": "In the jar game, the time before the first touch is a discoverability measure: long means the reader did not see what to do. In the belief-curve tool, whether the handle is touched at all is the first test.",
+         "text": "In the jar game, the time before the first touch could be a discoverability measure: a long wait may mean the reader did not see what to do. In the belief-curve tool, whether the handle is touched at all is the first test.",
          "example": "**Why?** What does the wait before the first touch say about the jar's design?\nSay the jar is touched after 2 s on average: readers saw it at once. After 20 s: they hunted for what to do.\n**What it shows:** A much longer wait suggests the action was not obvious, so the visual clue needs work."
         }
        ]
@@ -888,21 +888,21 @@
       }
      ],
      "terms": {
-      "affordance": "What an object lets you do. Example: a flat panel can be pushed, a handle can be pulled. Norman says affordances define what actions are possible, whether or not anyone can see them.",
+      "affordance": "What an object lets a particular person do. Example: a flat panel can be pushed, a handle can be pulled, and a high shelf can be reached only by some people. Norman says affordances define what actions are possible, whether or not anyone can see them.",
       "signifier": "A visible cue that shows where and how to act. Example: a shaded border and an arrow on a button. Norman says it is the signifier, not the bare affordance, that designers control.",
       "discoverability": "How easily a person can find out what actions exist. Example: a first-time reader finds the 'open trap' control without being told. Poor discoverability looks, in the data, like no interest.",
       "feedback": "The visible result right after an action, so the person knows it worked. Example: the curve moving as soon as it is dragged. Without it, people repeat the action or give up.",
       "dead click": "A click or tap that produces no response. Example: tapping a heading that is not interactive. A cluster of them marks a place where the design promises more than it does."
      },
      "check": {
-      "q": "A reader hovers over an underlined term five times and never clicks. Which cause is most worth testing first?",
+      "q": "On a computer, a reader hovers over an underlined term five times and never clicks. Which cause is most worth testing first?",
       "options": [
-       "The term is too easy",
-       "The underline is a weak signifier or the click target is unclear",
-       "The reader is not interested in anything"
+       "The term is too easy for this reader to need it",
+       "The underline is a weak clue that it can be clicked",
+       "The reader is not interested in anything on the page"
       ],
       "answer": 1,
-      "why": "Hover without a click suggests the signifier invited but did not make the action clear; testing with a few readers will tell."
+      "why": "Hover without a click may mean the signifier drew the eye but did not make the action clear; testing with a few readers will tell."
      },
      "next": [
       "recognition-over-recall",
@@ -975,22 +975,22 @@
       {
        "id": "why",
        "kind": "why",
-       "head": "Why every label is a cost",
-       "intro": "This is about the hidden price of words on a screen. You should be able to judge when a label earns its place and when something else could.",
+       "head": "When a label earns its place",
+       "intro": "Words take time to read, but a missing name makes people guess. You should be able to judge which words a screen needs and which ones the design already covers.",
        "rungs": [
         {
          "label": "In plain words",
-         "text": "Every word on screen has to be read. If a picture already says it, the word is extra work.",
-         "example": "**Why?** Can the design of the handle replace a written instruction?\n'Drag the handle sideways to change the weight' is 8 words. A handle with grip marks and arrows needs none.\n**What it shows:** The reader saves 8 words of reading, provided the marks and arrows are understood without them."
+         "text": "Names on fields, buttons and icons should stay visible, so nobody has to remember or guess. [s1][s2] What you can trim is wordy instruction that the design already makes clear.",
+         "example": "**Why?** Can the design of the handle replace a written instruction?\n'Drag the handle sideways to change the weight' is 8 words. A handle with grip marks, named 'Weight', needs 1.\n**What it shows:** The reader saves 7 words and still sees the name of what they are changing."
         },
         {
-         "label": "A rule of thumb",
-         "text": "'Labels as a last resort' is our rule of thumb. Nielsen's wording is that help should be rarely needed, so treat it as our reading of heuristic 10, not his phrase. [s1]"
+         "label": "What not to cut",
+         "text": "Keep the name even when there is an icon, because most icons do not mean the same thing to everyone. [s2] 'Cut instructions, not names' is our rule of thumb, not Nielsen's phrase."
         },
         {
-         "label": "A shown example",
-         "text": "A shown example does the job of a [[label]] without asking anyone to read a rule.",
-         "example": "**Why?** Can a filled box explain what to type without stating the rule?\nInstead of the rule 'enter a number between 0 and 100', show the box already holding 50.\n**What it shows:** A value of 50 hints at the kind of number wanted with less reading, though it does not spell out the limits."
+         "label": "Examples go beside the box",
+         "text": "An example helps, but put it beside the box with the [[label]], not inside the box. Some people take words inside a box for an answer already given, and skip it. [s3]",
+         "example": "**Why?** How can we show what to type without answering for the reader?\nLabel: 'Your guess, 0 to 100'. Box: empty.\n**What it shows:** The limits are clear and nothing is filled in. A box already holding 50 might be left alone, or pull guesses towards 50."
         }
        ]
       },
@@ -1001,13 +1001,13 @@
        "intro": "You're going to read clicks on our terms and labels as evidence, noticing what they reveal about words or ideas the reader could not place.",
        "rungs": [
         {
-         "label": "A term click is a missed word",
-         "text": "Every term click in the telemetry library is a recall failure caught on record: the reader met a word they could not place.",
-         "example": "**Why?** What does a tap on a term tell us about our writing?\nA reader taps 'posterior'. We now know that word was not clear on that page."
+         "label": "A term click may be a missed word",
+         "text": "A term click in the telemetry library often means the reader met a word they did not know or could not place.",
+         "example": "**Why?** What does a tap on a term tell us about our writing?\nA reader taps 'posterior'. That word may not have been clear on that page."
         },
         {
          "label": "Shapes and whole tasks",
-         "text": "The belief-curve tool shows the three possible answers as shapes, so the reader recognises one rather than typing a number. The AI readiness check shows the whole sprint task on screen so no instructions need remembering."
+         "text": "The belief-curve tool draws a belief as a shape beside its numbers, so the reader can see it rather than hold it in mind. The AI readiness check keeps each task and the three piles on screen, so little needs remembering."
         },
         {
          "label": "Heads for scanning",
@@ -1023,7 +1023,7 @@
        "rungs": [
         {
          "label": "1 · Show, do not tell",
-         "text": "Replace an instruction ('drag the handle') with an affordance that looks draggable.",
+         "text": "Replace an instruction ('drag the handle') with a signifier: a handle that looks draggable, with its name beside it.",
          "example": "Swap the sentence 'drag the handle' for a handle with grip marks."
         },
         {
@@ -1031,9 +1031,9 @@
          "text": "Put help beside the thing it explains, via a [[tooltip]], and log its opens."
         },
         {
-         "label": "3 · Count the words",
-         "text": "Count label-words per screen; fewer is better when the picture already says it.",
-         "example": "**Why?** Which of two screens for the same task asks people to read less?\nScreen A has 40 label-words and Screen B has 12 for the same task. B probably lets the picture do more."
+         "label": "3 · Count the instructions",
+         "text": "Count instruction words per screen. Fewer is better, as long as every control keeps its name.",
+         "example": "**Why?** Which of two screens for the same task asks people to read less?\nScreen A has 40 words of instruction and Screen B has 12 for the same task. Both name every control. B asks for less reading."
         },
         {
          "label": "4 · Read the tooltip rate",
@@ -1067,18 +1067,18 @@
       "recognition rather than recall": "The principle that seeing options is easier than remembering them. Example: a menu listing the choices beats a blank box where you must type one from memory. Nielsen lists it as heuristic 6.",
       "help and documentation": "Support material for when the interface alone is not enough. Example: a one-line explanation beside a field. Nielsen's heuristic 10 asks that it be searchable, brief, task-based and available at the moment of need.",
       "visibility of system status": "Keeping the user told what the system is doing. Example: a progress bar during a load, or a saved tick. It is Nielsen's heuristic 1 and links to feedback.",
-      "label": "Text attached to a control or object to say what it is. Example: the word 'Reset' on a button. A label is cheap but costs reading time and fails if it is misread.",
+      "label": "Text attached to a control or object to say what it is. Example: the word 'Reset' on a button. Without one, people have to guess or remember.",
       "tooltip": "A small box that appears on demand with an explanation. Example: clicking 'prior' shows a 3-sentence definition. It keeps the page short while letting those who need help get it in place."
      },
      "check": {
       "q": "Readers keep clicking the tooltip for the word 'posterior'. What follows from recognition over recall?",
       "options": [
-       "Hide the tooltip",
-       "Show the term with a small example in place, so no recall is needed",
-       "Add a glossary page"
+       "Hide the tooltip, so the page looks cleaner",
+       "Show a small example in place, beside the word",
+       "Add a glossary page that lists all the words"
       ],
       "answer": 1,
-      "why": "Repeated lookups mark a recall failure, and an in-place example removes the need to remember."
+      "why": "Repeated lookups suggest a word readers cannot place, and an example in place saves them having to remember it."
      },
      "next": [
       "progressive-disclosure",
@@ -1092,18 +1092,28 @@
        "id": "s1",
        "label": "Nielsen, J. 10 Usability Heuristics for User Interface Design. Nielsen Norman Group (original 1994; reviewed Jan 2024).",
        "url": "https://www.nngroup.com/articles/ten-usability-heuristics/"
+      },
+      {
+       "id": "s2",
+       "label": "Harley, A. (2014). Icon Usability. Nielsen Norman Group.",
+       "url": "https://www.nngroup.com/articles/icon-usability/"
+      },
+      {
+       "id": "s3",
+       "label": "Sherwin, K. (2014). Placeholders in Form Fields Are Harmful. Nielsen Norman Group.",
+       "url": "https://www.nngroup.com/articles/form-design-placeholders/"
       }
      ],
      "spoken": true,
      "map": {
       "goal": "Replace memory demands and instructions with visible options and help placed where it is needed.",
-      "useful": "Choosing from what you see is easier than recalling it, and every extra word costs reading.",
-      "apply": "Make handles look draggable, put tooltips beside hard terms, log their opens and compare terms with each other.",
+      "useful": "Choosing from what you see is easier than recalling it, so names should stay visible.",
+      "apply": "Make handles look draggable, keep every control named, put tooltips beside hard terms, log their opens and compare terms with each other.",
       "formula": "",
       "legend": [],
       "steps": {
        "what": "Start with choosing from what you can see being easier than recalling.",
-       "why": "Then ask whether each label earns the reading it costs.",
+       "why": "Then keep names visible, and trim instructions the design already covers.",
        "wisker": "Read term clicks as moments where someone could not place a word.",
        "design": "Swap instructions for visible state, with help beside it.",
        "trap": "Finally, balance visibility against clutter, especially for experts."
@@ -1143,12 +1153,12 @@
         },
         {
          "label": "Choosing: Hick and Hyman",
-         "text": "The [[Hick–Hyman law]] (Hick 1952; Hyman 1953) says [[choice reaction time]] grows with the log of the number of options. [s2][s3] Doubling the number of equally likely buttons from 4 to 8 adds about one [[bit]] of decision time, not double.",
+         "text": "The [[Hick–Hyman law]] (Hick 1952; Hyman 1953) says [[choice reaction time]] grows with the log of the number of options. [s2][s3] Doubling the number of equally likely buttons from 4 to 8 adds a little under one [[bit]], a small step, rather than doubling the time.",
          "rungs": [
           {
            "label": "What is a bit?",
            "text": "A bit is the information in one yes/no answer between two equally likely options. Each extra bit doubles the number of options you are choosing between.",
-           "example": "**Why?** How many more options does one extra bit cover?\n1 bit tells apart 2 options (2^1 = 2). 3 bits tell apart 8 (2^3 = 8). Going from 4 buttons (2 bits) to 8 (3 bits) is one more bit.\n**What it shows:** Doubling from 4 buttons to 8 adds just 1 bit, so choice difficulty grows more slowly than the number of buttons."
+           "example": "**Why?** How many more options does one extra bit cover?\n1 bit tells apart 2 options (2^1 = 2). 3 bits tell apart 8 (2^3 = 8). Going from 4 buttons (2 bits) to 8 (3 bits) is one more bit.\n**What it shows:** Doubling from 4 buttons to 8 adds just 1 bit (0.85 in the law's own version, which adds 1 to the count). So choice difficulty grows more slowly than the number of buttons."
           }
          ]
         }
@@ -1242,7 +1252,7 @@
        "rungs": [
         {
          "label": "In plain words",
-         "text": "Make something bigger or nearer and people hit it faster and miss less. Take choices away and they decide faster."
+         "text": "Make something bigger or nearer and people hit it faster and miss less. For quick, simple choices, take options away and they decide faster."
         },
         {
          "label": "Connected",
@@ -1263,18 +1273,18 @@
        "rungs": [
         {
          "label": "Card size",
-         "text": "In a B2B ad wisker with six cards, the card size sets the cost of a click; small cards on a phone make errors that look like indecision.",
+         "text": "In a B2B ad wisker with six cards, the card size sets the cost of a click; small cards on a phone can cause errors that look like indecision.",
          "example": "**Why?** Do missed taps mean the reader cannot decide?\nA reader keeps tapping just beside a small card. They are not unsure. The card is too small to hit."
         },
         {
          "label": "Tap offset",
-         "text": "The offset between a tap and the centre of its target tells us whether size was the problem.",
-         "example": "**Why?** Was a missed tap caused by doubt or by a small target?\nIf taps land 30 px from the centre of a 20 px card, the card was too small, not the reader unsure."
+         "text": "The offset between a tap and the centre of its target helps us tell whether size was the problem.",
+         "example": "**Why?** Was a missed tap caused by doubt or by a small target?\nIf taps aimed at a 20 px button land 15 px from its centre, just outside it, the button was probably too small, not the reader unsure."
         },
         {
          "label": "Time to first choice",
-         "text": "Time to first choice against the number of cards shown tests Hick-Hyman on our own readers. See choice overload: fewer options is not always better for liking, only for speed.",
-         "example": "**Why?** How much faster should people choose if we show three cards instead of six?\nSix cards give log2(7) = 2.81 bits. Three cards give log2(4) = 2 bits. With {{b}} = 0.15 s per bit, we would expect about 0.12 s gap (0.81 × 0.15 = 0.12).\n**What it shows:** Only about 0.12 seconds, so speed is a weak reason to cut cards. Our own timings can test this prediction."
+         "text": "Hick-Hyman does not tell us how long people take to pick an ad card. It describes quick, simple responses, while cards are read and compared. [s4] So measure time to first choice for different numbers of cards rather than predicting it. See choice overload for why fewer is not always better.",
+         "example": "**Why?** What could we learn by showing three cards instead of six?\nBy chance, half the buyers see six cards and half see three. Compare their time to first choice.\n**What it shows:** Reading the cards will probably take far longer than any step the law predicts, so only our own timings can answer this."
         }
        ]
       },
@@ -1298,7 +1308,7 @@
         },
         {
          "label": "4 · Compare first and return visits",
-         "text": "Compare first-visit and return-visit times; practice changes the Hick slope.",
+         "text": "Compare first-visit and return-visit times; practice changes how much time each extra option costs.",
          "example": "**Why?** Does practice make the same layout quicker to choose from?\nA reader's first visit takes 3.0 s to choose; the fifth takes 1.5 s. The same layout, but they now know where things are.\n**What it shows:** Time halved from 3 to 1.5 seconds, so first and later visits should not be lumped together when judging a design."
         }
        ]
@@ -1310,8 +1320,8 @@
        "intro": "Lab laws only stretch so far. Here you find out when they stop applying, and why a slower response is not always a problem.",
        "rungs": [
         {
-         "label": "Hick needs equal, unfamiliar choices",
-         "text": "Hick's law holds for equally likely, unfamiliar choices. Once people know the options, or one is obviously right, the time does not grow this way."
+         "label": "Hick needs simple, equal choices",
+         "text": "Hick's law holds for simple, equally likely choices. After a lot of practice, or when one option is obviously right, the time does not grow this way. A 2020 review argues that the law rarely fits interface design. [s4]"
         },
         {
          "label": "Fitts is about pointing",
@@ -1357,7 +1367,7 @@
          [
           "Where it stops holding",
           "It says nothing about which target people want",
-          "Familiar or obviously-right options"
+          "Well-practised or obviously right options, or cards people read"
          ]
         ]
        }
@@ -1368,18 +1378,18 @@
       "target width": "The size of the thing to hit, measured along the direction of movement. Example: a 40 px wide button. A wider target makes the movement easier and faster.",
       "index of difficulty": "A measure of how hard a pointing task is, in bits: log2(2A/W). Example: a far, small target scores high and a near, big one low. Each halving of width or doubling of distance adds one bit.",
       "Hick–Hyman law": "A rule that the time to choose grows with the logarithm of the number of options. Example: picking among 8 equally likely buttons takes a little longer than among 4, not twice as long. It was reported by Hick in 1952 and Hyman in 1953.",
-      "choice reaction time": "The time from when options appear to when a person responds with a choice. Example: the pause before tapping one of six cards. It includes seeing, deciding and moving.",
+      "choice reaction time": "The time from when options appear to when a person responds with a choice. Example: the pause before tapping one of six cards. It covers seeing and deciding. On a page, the time to move to the target comes on top.",
       "bit": "The unit of information in a choice between two equally likely options. Example: a yes/no answer carries one bit, a choice among 8 carries three. Both laws here use it to measure difficulty."
      },
      "check": {
       "q": "A phone page doubles the number of equally likely buttons from 4 to 8. By the Hick–Hyman law, what happens to choice time?",
       "options": [
-       "It doubles",
-       "It adds one step on the log scale, a small increase",
-       "It does not change"
+       "It doubles, because there are twice as many",
+       "It rises by one small step, not double",
+       "It stays the same, as all are equally likely"
       ],
       "answer": 1,
-      "why": "Choice time grows with log2(n+1), so doubling the options adds roughly one bit of decision time."
+      "why": "Choice time grows with log2(n+1), so going from 4 to 8 adds about 0.85 bit, far less than double the time."
      },
      "next": [
       "choice-overload",
@@ -1403,6 +1413,11 @@
        "id": "s3",
        "label": "Hyman, R. (1953). Stimulus information as a determinant of reaction time. Journal of Experimental Psychology, 45(3), 188-196.",
        "url": "https://doi.org/10.1037/h0056940"
+      },
+      {
+       "id": "s4",
+       "label": "Liu, W., et al. (2020). How Relevant is Hick's Law for HCI? CHI 2020.",
+       "url": "https://doi.org/10.1145/3313831.3376878"
       }
      ],
      "spoken": true,
@@ -1524,7 +1539,7 @@
         },
         {
          "label": "The View Transition API",
-         "text": "The View Transition API does the same job natively: `document.startViewTransition()` takes a [[snapshot]] of the old and new states and animates between them. [s2]"
+         "text": "The View Transition API does the same job natively: `document.startViewTransition()` takes a still [[snapshot]] of the old state and animates it into a live view of the new one. [s2]"
         },
         {
          "label": "Matching things up",
@@ -1571,7 +1586,7 @@
         },
         {
          "label": "Frequent opens",
-         "text": "The same tile should not animate at every open in the telemetry library; frequent opens get no motion."
+         "text": "The same tile should not animate at every open in the telemetry library; frequent opens should get no motion."
         },
         {
          "label": "Reduced motion",
@@ -1629,7 +1644,7 @@
      "terms": {
       "FLIP": "A technique for smooth animation: record First position, move to Last, Invert with a transform to look like the start, then Play. Example: a list item that moves 90 px down is inverted by -90 px and then released. It does the costly measuring before the animation runs.",
       "transform": "A browser style property that moves, scales or rotates an element without re-laying out the page. Example: translateY(-90px). It is cheap to animate, which is why FLIP uses it.",
-      "snapshot": "A frozen image of how part of the page looked at one moment. Example: the View Transition API keeps one of the old view and a live one of the new view. It animates between them.",
+      "snapshot": "A frozen image of how part of the page looked at one moment. Example: the View Transition API keeps a still picture of the old view and animates it into the live new view.",
       "interruptible": "Able to be stopped or redirected while running. Example: tapping a tile again while it expands makes it close from where it is. Motion that cannot be interrupted makes the interface feel slow.",
       "high-frequency action": "Something a person does many times a day. Example: opening a menu or toggling a switch. Practitioners advise little or no animation there, since the delay adds up."
      },
@@ -1637,8 +1652,8 @@
       "q": "A tile expands from the tapped card. Telemetry shows dwell on the new screen begins 300 ms 'late'. What is the cause to check first?",
       "options": [
        "The animation time is counted as reading",
-       "The reader is slow",
-       "The server is down"
+       "The reader was slower than usual that day",
+       "The server was slow to send the new page"
       ],
       "answer": 0,
       "why": "If the animation is not excluded, dwell includes time the content was still moving; log start and end and subtract."
@@ -1663,7 +1678,7 @@
       },
       {
        "id": "s3",
-       "label": "Freiberg, R. Invisible Details of Interaction Design. rauno.me (via the research note; undated).",
+       "label": "Freiberg, R. Invisible Details of Interaction Design. rauno.me (undated).",
        "url": "https://rauno.me/craft/interaction-design"
       },
       {
@@ -1747,11 +1762,11 @@
        "rungs": [
         {
          "label": "In plain words",
-         "text": "You may see '400 ms' quoted as a magic speed. It comes from an old IBM report, not from a modern study."
+         "text": "You may see '400 ms' quoted as a magic speed. It is credited to an old IBM report, not to a modern study."
         },
         {
          "label": "Connected",
-         "text": "Doherty and Thadhani's 1982 IBM report, 'The Economic Value of Rapid Response Time', is the source of the '400 ms Doherty threshold'. The report is catalogued as IBM form GE20-0752, not as a journal paper as some posts say. [s2]"
+         "text": "Doherty and Thadhani's 1982 IBM report, 'The Economic Value of Rapid Response Time', is usually named as the source of the '400 ms Doherty threshold'. We could not confirm the number there, so do not quote it as a finding. The report is catalogued as IBM form GE20-0752, not as a journal paper as some posts say. [s2]"
         }
        ]
       },
@@ -1781,11 +1796,11 @@
        "id": "wisker",
        "kind": "wisker",
        "head": "Logging latency next to dwell",
-       "intro": "On our wiskers we want to keep delay and reading apart. You'll learn what gets stored for each interaction and why the drag must keep up.",
+       "intro": "On our wiskers we want to keep delay and reading apart. You'll learn what should be stored for each interaction and why the drag must keep up.",
        "rungs": [
         {
          "label": "In plain words",
-         "text": "On every wisker, we store the time from the tap to the moment the result first appears on screen, for each interaction."
+         "text": "On every wisker, we should store the time from the tap to the moment the result first appears on screen, for each interaction."
         },
         {
          "label": "Belief-curve tool",
@@ -1794,7 +1809,7 @@
         },
         {
          "label": "AI readiness check",
-         "text": "For the AI readiness check, a task that loads slowly will look 'harder' in the timing; flag sessions with slow loads."
+         "text": "For the AI readiness check, a task that loads slowly may look 'harder' in the timing; flag sessions with slow loads."
         },
         {
          "label": "Telemetry library",
@@ -1835,11 +1850,11 @@
         },
         {
          "label": "The 400 ms figure",
-         "text": "The 400 ms figure is quoted secondhand in most places; the report itself has not been read here. [s2]"
+         "text": "The 400 ms figure is quoted secondhand in most places, and we could not trace it to the report. Set budgets from Nielsen's limits instead. [s1]"
         },
         {
-         "label": "A follow-up study",
-         "text": "A 1983 follow-up by Barber and Lucas is reported to find smaller productivity gains than the IBM work and only for data-entry tasks; this is known from a search summary only. [s3]"
+         "label": "Faster is not all",
+         "text": "Barber and Lucas (1983) studied people at work on a computer system. As replies got slower, they finished fewer transactions and liked the job less. But errors fell as delays grew to about 12 seconds, and only then rose. [s3]"
         }
        ]
       }
@@ -1855,8 +1870,8 @@
       "q": "Readers on slow phones show longer dwell on a task. Why might this mislead us?",
       "options": [
        "Slow phones belong to more careful readers",
-       "Dwell includes waiting, so latency should be recorded and controlled for",
-       "Dwell is always unreliable"
+       "Dwell includes time spent waiting for the page",
+       "Dwell times are unreliable on every phone"
       ],
       "answer": 1,
       "why": "Latency adds to dwell without any change in interest, so recording it lets us separate the two."
@@ -1876,13 +1891,13 @@
       },
       {
        "id": "s2",
-       "label": "Doherty, W. J., & Thadhani, A. J. (1982). The Economic Value of Rapid Response Time. IBM report GE20-0752 (catalogue page; seen via search results only).",
+       "label": "Doherty, W. J., & Thadhani, A. J. (1982). The Economic Value of Rapid Response Time. IBM report GE20-0752 (catalogue page).",
        "url": "https://www.vm.ibm.com/devpages/jelliott/evrrt1.html"
       },
       {
        "id": "s3",
-       "label": "Barber, R. E., & Lucas, H. C. (1983). System response time, operator productivity and job satisfaction (seen via search summary only).",
-       "url": "https://core.ac.uk/download/162458296.pdf"
+       "label": "Barber, R. E., & Lucas, H. C. (1983). System response time, operator productivity and job satisfaction (abstract).",
+       "url": "https://archive.nyu.edu/handle/2451/14592"
       }
      ],
      "spoken": true,
@@ -1947,7 +1962,7 @@
         },
         {
          "label": "Connected",
-         "text": "Sources attribute this to [[distributional convergence]]: a model produces the statistical centre of what it has seen. [s1][s2]"
+         "text": "One writer calls this [[distributional convergence]]: a model produces the statistical centre of what it has seen. [s2]"
         },
         {
          "label": "More tells",
@@ -1989,7 +2004,7 @@
         },
         {
          "label": "What is missing",
-         "text": "No study found tests whether people can tell generated UIs from human-made ones, or which cues they use. Older studies on first impressions of visual complexity exist but do not test generated pages."
+         "text": "We found no study that tests whether people can tell generated websites from human-made ones, or which cues they use. Older studies on first impressions of visual complexity exist but do not test generated pages."
         }
        ]
       },
@@ -2069,7 +2084,7 @@
      ],
      "terms": {
       "vibe coding": "Building software by describing it to an AI and accepting what it produces with little review. Example: asking for 'a landing page for a SaaS' and shipping the first result. The term here refers to the look that results.",
-      "distributional convergence": "The tendency of a generative model to produce the most typical output from what it learned. Example: every landing page ends up with the same hero and three cards. The sources use it to explain why generated interfaces look alike.",
+      "distributional convergence": "The tendency of a generative model to produce the most typical output from what it learned. Example: every landing page ends up with the same hero and three cards. One writer uses it to explain why generated interfaces look alike.",
       "happy path": "The ideal route through a product where everything goes right. Example: a sign-up that works the first time. Generated demos often design only this.",
       "empty state": "What a screen shows when there is nothing yet to display. Example: a dashboard with no data and one clear next step. Crafted interfaces design these.",
       "design token": "A named design value used everywhere, such as one corner radius or one accent colour. Example: radius-md = 8 px. It stops each screen picking its own."
@@ -2077,12 +2092,12 @@
      "check": {
       "q": "Which finding best describes the evidence that generated-UI tells exist?",
       "options": [
-       "Large controlled studies confirm them",
-       "Practitioner opinion and one qualitative review, with no detection study found",
-       "Eye-tracking proves each one"
+       "Large controlled studies that confirm each tell",
+       "Opinion and one qualitative review, no direct test",
+       "Eye-tracking studies that show people notice them"
       ],
       "answer": 1,
-      "why": "The research note found blogs, vendor writing and a qualitative review; no study of whether people can detect them."
+      "why": "We found blogs, vendor writing and one qualitative review, but no study of whether people can spot generated websites."
      },
      "next": [
       "motion-with-origin",
