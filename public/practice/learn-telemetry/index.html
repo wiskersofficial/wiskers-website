@@ -450,6 +450,13 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
 @media (hover: hover) and (pointer: fine) { .book:hover { box-shadow: inset 0 0 0 1.5px var(--pc), 0 16px 28px -22px rgba(0,0,0,.6); } .book:hover::after { transform: none; } }
 .book:focus-visible { outline: 2px solid var(--pc); outline-offset: 3px; }
 
+/* insight: the lean after a quiz, and a line per topic on the dashboard */
+.ins summary { cursor: pointer; } .ins ul { margin: 8px 0; padding: 0; list-style: none; font-size: 13px; } .ins li { display: flex; justify-content: space-between; gap: 14px; padding: 4px 0; } .sbody .ins li { padding: 4px 0; } .ins li::before, .sbody .ins li::before { content: none; } .ins li span:last-child { flex: none; opacity: .75; font-variant-numeric: tabular-nums; }
+.insgo { padding: 8px 15px; border: 0; border-radius: 999px; background: var(--accent); color: var(--on-accent); font: 650 12.5px/1 var(--body); cursor: pointer; } .qzb .insgo { background: var(--on); color: var(--hi); }
+.qzb .ins { color: var(--on); } .qzb .ins > details { margin-top: 12px; color: var(--on); font-size: 13px; } .qzb .ins details p { font-size: 13px; }
+.inscard .ins { border-top: 1px solid var(--line); padding: 9px 0; } .inscard > h3 + .ins { border-top: 0; } .inscard .ins > summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; list-style: none; font-size: 14px; color: var(--muted); } .inscard .ins > summary::-webkit-details-marker { display: none; }
+.inscard .ins > summary b { color: var(--ink); font-weight: 600; } .inscard .ins > summary b::after { content: "\203A"; display: inline-block; margin-left: 9px; color: var(--faint); transition: transform .2s; } .inscard .ins[open] > summary b::after { transform: rotate(90deg); }
+.inscard .ins > p { margin: 8px 0 0; max-width: 72ch; color: var(--muted); font-size: 13.5px; line-height: 1.5; } .inscard .ins > ul { max-width: 72ch; color: var(--muted); } .inscard .insgo { margin-top: 10px; } .inscard .statsub a { color: var(--kick); }
 </style>
 </head>
 <body>
@@ -634,8 +641,8 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   function status(id) {
     var st = cs(id), m = mastery(id), last = st.checks[st.checks.length - 1];
     if (!st.views && !opened(id)) return ["new", "New"];
-    if (last && !last.right) return ["shaky", last.conf === "sure" ? "Confident miss" : "Shaky"];
-    if (st.box >= 3) return ["mastered", "Mastered"];
+    if (last && !last.right) return ["shaky", last.conf === "sure" ? "Confident miss" : "Check missed"];
+    if (st.box >= 3) return ["mastered", "Check held"];
     if (last && last.right) return ["checked", "Checked"];
     if (m.read >= .6) return ["read", "Read"];
     return ["started", "Started"];
@@ -739,7 +746,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     right.appendChild(tc);
     g.appendChild(left); g.appendChild(right); w.appendChild(g); v.appendChild(w);
   }
-  var STATUSES = [["started", "Started", .3], ["read", "Read", .55], ["shaky", "Shaky", null], ["checked", "Checked", .8], ["mastered", "Mastered", 1]];
+  var STATUSES = [["started", "Started", .3], ["read", "Read", .55], ["shaky", "Check missed", null], ["checked", "Checked", .8], ["mastered", "Check held", 1]];
   function stCol(s) { return s[0] === "shaky" ? "var(--warn)" : "rgba(var(--heat)," + s[2] + ")"; }
   function shelfProgress() {
     var p = el("div", "prog");
@@ -1282,14 +1289,10 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   };
   function quizBody(id, k, def) {
     var box = el("div", "qz"), body = el("div", "qzb"), items = quizItems(C[id].c, def); box.appendChild(body);
-    function level() {
-      var a = ability(id), word = a.th < -.5 ? "still getting the basics" : a.th < .7 ? "solid on the basics" : "strong", f = function (v) { return (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1); };
-      return '<p class="qlv"><b>Your level: ' + word + "</b> (ability " + f(a.th) + ", likely " + f(a.th - a.sd) + " to " + f(a.th + a.sd) + ")<br><small>" + a.right + " of " + a.n + " right on this page. A rough figure: the difficulties are our own guesses so far.</small></p>";
-    }
     function show() {
       var seen = cs(id).quiz || (cs(id).quiz = {}), left = items.filter(function (x) { return !seen[x.key]; });
       body.textContent = "";
-      if (!left.length) { body.appendChild(el("div", "", level())); return; }
+      if (!left.length) { body.appendChild(insightResult(id)); return; }
       var th = ability(id).th; left.sort(function (x, y) { return info(th, y.it) - info(th, x.it); });   // the question that would tell us most comes next
       var x = left[0], it = x.it; body.appendChild(el("p", "qn", "Question " + (items.length - left.length + 1) + " of " + items.length)); body.appendChild(el("p", "q", qRich(it.q)));
       var host = qEl("div", "qhost"), go = qEl("button", "submit", "Submit"), view = null; go.disabled = true; body.appendChild(host);
@@ -1299,7 +1302,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
         var at = x.key.split("|"); WKT.ev(31, id + "|" + at[0] + "|q" + at[1], pick, ok, Math.round(ability(id).th * 100)); save(); view.reveal(); go.remove(); box._view = null;
         var st = document.querySelector('.sec[data-k="' + k + '"] .st'); if (st) st.textContent = quizLabel(id, k);
         body.appendChild(el("p", "qfb", (ok ? "<b>Right.</b> " : '<b class="no">Not quite.</b> ') + qRich(it.why)));
-        var nx = qEl("button", "submit qnext", items.some(function (y) { return !seen[y.key]; }) ? "Next question" : "See your level"); nx.addEventListener("click", show); body.appendChild(nx);
+        var nx = qEl("button", "submit qnext", items.some(function (y) { return !seen[y.key]; }) ? "Next question" : "See where you stand"); nx.addEventListener("click", show); body.appendChild(nx);
       });
     }
     // replay: answer the question on screen the way it was answered then, then move on
@@ -1613,6 +1616,107 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
       .catch(function (e) { if (w.isConnected) w.appendChild(el("p", "empty", "Could not load the patents (" + esc(e.message) + ").")); });
   }
 
+  /* ---------- insight: what the answers so far suggest about a topic, in words (start) ----------
+     One sentence with a lean and how firm it is, then what it is based on, then one next step. It talks about the topic, never the person.
+     The numbers come from the same model as ability(): a spread of belief over ability, where 0 is where everyone starts and 0.7 is
+     a clear step above it. Two things are read off that spread, never a raw percentage:
+       the lean, from P0 = the chance of being above 0, and P7 = the chance of being above 0.7
+         P7 >= .80 Strong | P0 >= .95 Solid | P0 >= .60 Leaning solid | P0 > .35 Mixed | P0 > .05 Leaning shaky | else Needs another pass
+       how firm it is, from sd = the width of the spread (1 before any answer)
+         sd > .72 early days (about 4 answers or fewer) | sd <= .55, or P0 past .99 either way, with 12 or more answers: good evidence | else fair evidence
+     In early days nothing is called more than "leaning". .60 is on purpose a little bold: this is training,
+     and any miss is still named with a step to fix it.
+     It takes 2 answers to lean at all. A right final question marked "Guessing" is left out of the sums. */
+  function belief(items) {
+    var s = 0, m = 0, q = 0, p0 = 0, p7 = 0;
+    for (var j = -40; j <= 40; j++) { var th = j / 10, w = Math.exp(-th * th / 2);
+      items.forEach(function (x) { var p = x.g + (1 - x.g) / (1 + Math.exp(-x.a * (th - x.b))); w *= x.r ? p : 1 - p; });
+      s += w; m += w * th; q += w * th * th; p0 += j > 0 ? w : j ? 0 : w / 2; p7 += j > 7 ? w : j === 7 ? w / 2 : 0; }
+    m /= s; return { th: m, sd: Math.sqrt(Math.max(0, q / s - m * m)), p0: p0 / s, p7: p7 / s };
+  }
+  /* e: items [{a, b, g (chance of a lucky right answer), r (right), k (part)}], parts [{k, head, depth 0-4, replays}], left (quiz questions unanswered),
+     quiz {k, head} (the next unfinished quiz), fin {right, conf, streak, g} or null, hasFin, finOpen, next (title of the topic that follows) */
+  function insightWords(e) {
+    var n = e.items.length, right = e.items.filter(function (x) { return x.r; }).length, miss = n - right, fin = e.fin, lucky = fin && fin.right && fin.conf === "guess";
+    var used = e.items.concat(fin && !lucky ? [{ a: 1, b: 0, g: fin.g, r: fin.right }] : []), B = belief(used), N = used.length, one = N === 1 && used[0].r;
+    var name = function (p) { return "\u201c" + p.head + "\u201d"; }, lean, firm = "", basis = [], next, at = null;
+    if (N >= 2) {
+      var early = B.sd > .72, sure = Math.max(B.p0, 1 - B.p0);
+      lean = B.p7 >= .8 ? "Strong" : B.p0 >= .95 ? "Solid" : B.p0 >= .6 ? "Leaning solid" : B.p0 > .35 ? "Mixed" : B.p0 > .05 ? "Leaning shaky" : "Needs another pass";
+      if (early) lean = { Strong: "Leaning strong", Solid: "Leaning solid", "Needs another pass": "Leaning shaky" }[lean] || lean;
+      firm = early ? "early days" : N >= 12 && (B.sd <= .55 || sure >= .99) ? "on good evidence" : "on fair evidence";
+    } else if (N && !n && fin.streak >= 3) { lean = "Good sign"; firm = "and it is sticking"; }
+    else if (N) { lean = one ? "Good sign" : "One miss"; firm = one ? "very early days" : "too early to lean"; }
+    else { lean = "No lean yet"; }
+
+    // where the wrong answers came from
+    var by = e.parts.map(function (p) { var xs = e.items.filter(function (x) { return x.k === p.k; }); return { p: p, n: xs.length, miss: xs.filter(function (x) { return !x.r; }).length }; });
+    var bad = by.filter(function (x) { return x.miss; }), top = Math.max.apply(0, [0].concat(bad.map(function (x) { return x.miss; }))), tops = bad.filter(function (x) { return x.miss === top; }), clear = right && tops.length === 1 && (top >= 3 || top * 2 > miss) || bad.length === 1, hit = clear ? tops[0] : bad[0];
+    if (n) {
+      var tally = right === n ? (n === 1 ? "The one quiz answer so far is right" : n === 2 ? "Both quiz answers right" : "All " + n + " quiz answers right") : right ? right + " of " + n + " quiz answers right" : n === 1 ? "The one quiz answer so far was a miss" : n === 2 ? "Neither quiz answer right yet" : "None of " + n + " quiz answers right yet";
+      if (miss === 1) tally += n === 1 ? ", in " + name(hit.p) : "; the miss was in " + name(hit.p);
+      else if (miss && bad.length === 1) tally += "; " + (miss === 2 ? "both" : "all " + miss) + " misses were in " + name(hit.p);
+      else if (miss && clear) tally += top * 2 >= miss ? "; " + (top * 2 > miss ? "most" : "half") + " of the misses (" + top + " of " + miss + ") were in " + name(hit.p) : "; the misses are spread out, most often in " + name(hit.p) + " (" + top + " of " + miss + ")";
+      else if (miss && right) tally += "; the misses are spread over " + bad.length + " parts";
+      basis.push(tally + ".");
+    }
+    if (fin) {
+      var also = n ? "The final question" : "Based on the final question alone: it";
+      basis.push(lucky ? "The final question was right, but you marked it as a guess, so it is not counted." : fin.right ? (fin.streak >= 3 ? (n ? "The final question was" : "The final question,") + " right " + fin.streak + " times running" + (n ? "." : ". It is the same question each time, so it shows memory more than range.") : also + " was right" + (fin.conf === "sure" ? ", and you were sure." : "."))
+        : also + " was missed" + (fin.conf === "sure" ? " when you felt sure, which makes it well worth fixing." : "."));
+    }
+    var seen = e.parts.filter(function (p) { return p.depth >= 2; }).length, unread = e.parts.filter(function (p) { return p.depth < 2; })[0];
+    if (!n && !fin) basis.push(seen ? "You have read " + seen + " of " + e.parts.length + " parts and not answered anything yet." : "Nothing read or answered yet.");
+
+    // one next step, the most useful first
+    if (hit) { at = hit.p.k;
+      next = clear ? (hit.p.depth < 2 ? "read " + name(hit.p) + ", which you have hardly opened" : "go back over " + name(hit.p)) + (hit.p.replays >= 2 ? "; you replayed it " + hit.p.replays + " times, so take it slowly" : "") : (right ? "go back to " + name(hit.p) + ", the earliest part with a miss" : "start again from " + name(hit.p));
+    } else if (fin && !fin.right) { if (unread) { at = unread.k; next = "read " + name(unread) + ", then try the final question again"; } else next = "try the final question again, it is waiting in Review"; }
+    else if (lucky && !n) next = "try it again when it comes round in Review";
+    else if (n && e.left) { at = e.quiz.k; next = "answer the " + (e.left === 1 ? "last question" : e.left + " questions left") + " to firm this up"; }
+    else if (!n && e.quiz && seen) { at = e.quiz.k; next = "take " + name(e.quiz) + " for a first reading"; }
+    else if (e.hasFin && !fin && e.finOpen && (n || seen)) next = "take the final question" + (n ? "" : " for a first reading");
+    else if (unread) { at = unread.k; next = "read " + name(unread); }
+    else if (e.next) next = "move on to " + name({ head: e.next });
+    else next = "nothing more to do here for now";
+    return { lean: lean, firm: firm, head: lean + (firm ? ", " + firm : "") + ".", basis: basis.join(" "), next: "Next: " + next + ".", at: at, tested: n + (fin ? 1 : 0), est: N >= 2 ? B : null, by: by.filter(function (x) { return x.n; }) };
+  }
+  /* insight: end of the wording; below, the page's own data goes in and the result is drawn */
+  function insightFor(id) {
+    var c = C[id].c, st = cs(id), seen = st.quiz || {}, items = [], quiz = null, left = 0, ck = st.checks, last = ck[ck.length - 1], run = 0;
+    quizDefs(c).forEach(function (def, q) { quizItems(c, def).forEach(function (x) { var r = seen[x.key]; if (r) items.push({ a: x.it.a, b: x.it.b, g: floorOf(x.it), r: !!r.r, k: x.key.split("|")[0] }); else { left++; quiz = quiz || { k: "quiz" + q, head: plain(def.head) }; } }); });
+    for (var i = ck.length - 1; i >= 0 && ck[i].right; i--) run++;
+    var nx = (c.next || []).filter(function (x) { return C[x] && !cs(x).views; })[0];
+    return insightWords({ items: items, left: left, quiz: quiz, hasFin: !!c.check, finOpen: coverage(id) >= .5, next: nx && C[nx].c.title,
+      fin: last ? { right: last.right, conf: last.conf, streak: run, g: 1 / ((c.check && c.check.options.length) || 3) } : null,
+      parts: c.sections.map(function (s) { var rd = (st.sec[s.kind] || {}).rd || {}, rp = 0; Object.keys(rd).forEach(function (k) { if (k.indexOf(":") < 0) rp += rd[k].rp || 0; }); return { k: s.kind, head: plain(s.head), depth: secDepth(id, s.kind), replays: rp }; }) });
+  }
+  function insightMore(id, x) {   // the workings, only when asked for
+    var f = function (v) { return (v >= 0 ? "+" : "\u2212") + Math.abs(v).toFixed(1); }, o = "";
+    if (x.by.length) o += "<ul>" + x.by.map(function (b) { return "<li><span>" + esc(b.p.head) + "</span><span>" + (b.n - b.miss) + " of " + b.n + " right \u00b7 " + DEPTHW[b.p.depth] + "</span></li>"; }).join("") + "</ul>";
+    if (x.est) o += "<p>Estimated ability here: " + f(x.est.th) + ", probably between " + f(x.est.th - x.est.sd) + " and " + f(x.est.th + x.est.sd) + ". Everyone starts at 0. How hard each question is remains our own guess for now, so treat this as a guide.</p>";
+    return o;
+  }
+  function insightGo(id, x, label) { var b = el("button", "insgo", label); b.type = "button"; b.onclick = function () { if (route.name === "c" && route.id === id) { if (x.at && openSec !== x.at) toggleSec(x.at); } else { pendingSec = x.at; go("#/c/" + id); } }; return b; }
+  function insightResult(id) {   // after a quiz
+    var x = insightFor(id), d = el("div", "ins", "<p><b>" + esc(x.head) + "</b> " + esc(x.basis) + "</p><p>" + esc(x.next) + "</p>"), more = insightMore(id, x);
+    if (x.at) d.appendChild(insightGo(id, x, "Take me there"));
+    if (more) d.appendChild(el("details", "", "<summary>How we worked this out</summary>" + more));
+    return d;
+  }
+  function insightCard() {   // the dashboard: a line per topic, newest answers first
+    var card = el("div", "card inscard"), rows = [], untested = []; card.style.marginBottom = "14px"; card.appendChild(el("h3", "", "What your answers suggest"));
+    ORDER.forEach(function (id) { var st = cs(id), t = 0; for (var k in st.quiz || {}) t = Math.max(t, st.quiz[k].t || 0); st.checks.forEach(function (c) { t = Math.max(t, c.t || 0); }); var x = st.views || t ? insightFor(id) : null; if (!x) return; if (x.tested) rows.push({ id: id, x: x, t: t }); else if (coverage(id) > 0) untested.push(id); });
+    rows.sort(function (a, b) { return b.t - a.t; });
+    var line = function (r) { var d = el("details", "ins", "<summary><span>" + esc(C[r.id].c.title) + "</span><b>" + esc(r.x.head) + "</b></summary><p>" + esc(r.x.basis) + "</p><p>" + esc(r.x.next) + "</p>" + insightMore(r.id, r.x)); d.appendChild(insightGo(r.id, r.x, "Open the topic")); return d; };
+    rows.slice(0, 6).forEach(function (r) { card.appendChild(line(r)); });
+    if (rows.length > 6) { var m = el("details", "ins insrest", "<summary><span></span><b>" + (rows.length - 6) + " more</b></summary>"); rows.slice(6).forEach(function (r) { m.appendChild(line(r)); }); card.appendChild(m); }
+    if (!rows.length) card.appendChild(el("p", "empty", "Nothing to go on yet. Answer a quiz or a final question and a first reading appears here."));
+    if (untested.length) card.appendChild(el("p", "statsub", "Read, not tested yet: " + untested.slice(0, 3).map(function (id) { return '<a href="#/c/' + id + '">' + esc(C[id].c.title) + "</a>"; }).join(", ") + (untested.length > 3 ? " and " + (untested.length - 3) + " more" : "") + "."));
+    return card;
+  }
+  /* ---------- insight (end) ---------- */
+
   /* ---------- reading log: the dashboard ---------- */
   function vLog(v) {
     crumbs([["Dashboard"]]); var w = el("div", "wrap");
@@ -1620,8 +1724,8 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     var touched = ORDER.filter(function (id) { return cs(id).views; }), secOpens = 0, secTot = 0, checks = [];
     ORDER.forEach(function (id) { var st = cs(id); secTot += Object.keys(C[id].secs).length; secOpens += opened(id); checks = checks.concat(st.checks.map(function (x) { return x; })); });
     var kp = el("div", "kpis");
-    [[fmt(S.activeMs), "active reading", "Visit " + S.visits + " · away " + fmt(S.awayMs) + " · idle " + fmt(S.idleMs) + ", neither counted", "L2"], [touched.length + "<small>/ " + ORDER.length + "</small>", "books opened", secOpens + " of " + secTot + " sections opened", "L4"], [Object.keys(S.terms).length + "<small>terms</small>", "looked up", Object.values(S.terms).reduce(function (a, b) { return a + b; }, 0) + " clicks on definitions", "L4"], [checks.filter(function (x) { return x.right; }).length + "<small>/ " + checks.length + "</small>", "checks right", brierLine(checks), "L3"]].forEach(function (k) { var c = el("div", "card"); c.appendChild(el("h3", "", k[1] + ' <span class="lvl">' + k[3] + "</span>")); c.appendChild(el("div", "stat", k[0])); c.appendChild(el("p", "statsub", k[2])); kp.appendChild(c); });
-    w.appendChild(kp);
+    [[fmt(S.activeMs), "active reading", "Visit " + S.visits + " · away " + fmt(S.awayMs) + " · idle " + fmt(S.idleMs) + ", neither counted", "L2"], [touched.length + "<small>/ " + ORDER.length + "</small>", "books opened", secOpens + " of " + secTot + " sections opened", "L4"], [Object.keys(S.terms).length + "<small>terms</small>", "looked up", Object.values(S.terms).reduce(function (a, b) { return a + b; }, 0) + " clicks on definitions", "L4"], [checks.filter(function (x) { return x.right; }).length + "<small>/ " + checks.length + "</small>", "finals right", brierLine(checks), "L3"]].forEach(function (k) { var c = el("div", "card"); c.appendChild(el("h3", "", k[1] + ' <span class="lvl">' + k[3] + "</span>")); c.appendChild(el("div", "stat", k[0])); c.appendChild(el("p", "statsub", k[2])); kp.appendChild(c); });
+    w.appendChild(kp); w.appendChild(insightCard());
     var g = el("div", "grid2");
     var inf = el("div", "card"); inf.appendChild(el("h3", "", 'What a wisker would infer about you <span class="lvl">L2–L5</span>')); inf.appendChild(inferences()); g.appendChild(inf);
     var hm = el("div", "card"); hm.appendChild(el("h3", "", 'Attention map <span class="lvl">L4</span>'));
@@ -1640,7 +1744,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     var dl = el("button", "btn", "Download the data"); dl.type = "button"; dl.onclick = exportData; var tr = el("button", "btn ghost", "Reading trace (.ndjson)"); tr.type = "button"; tr.onclick = function () { WKT.download(); }; var im = el("button", "btn ghost", "Import"); im.type = "button"; im.onclick = importData; var rs = el("button", "btn ghost", "Reset everything"); rs.type = "button"; rs.onclick = function () { if (confirm("Wipe all reading data from this browser?")) { S = fresh(); S.visits = 1; save(); render(); } };
     bt.appendChild(dl); bt.appendChild(tr); bt.appendChild(im); bt.appendChild(rs); ev.appendChild(bt); w.appendChild(ev); v.appendChild(w);
   }
-  function brierLine(checks) { var c = checks.filter(function (x) { return x.conf !== "unsure"; }); if (!c.length) return "Set how sure you are to get a Brier score"; var b = c.reduce(function (a, x) { var p = CONF.filter(function (y) { return y[0] === x.conf; })[0][2]; return a + Math.pow(p - (x.right ? 1 : 0), 2); }, 0) / c.length; return "Brier score " + b.toFixed(2) + " (0 is perfect, .25 is coin-flip)"; }
+  function brierLine(checks) { var c = checks.filter(function (x) { return x.conf !== "unsure"; }); if (!c.length) return "Set how sure you are to get a Brier score"; var b = c.reduce(function (a, x) { var p = CONF.filter(function (y) { return y[0] === x.conf; })[0][2]; return a + Math.pow(p - (x.right ? 1 : 0), 2); }, 0) / c.length; return "Brier score " + b.toFixed(2) + " from " + c.length + (c.length === 1 ? " answer" : " answers") + (c.length < 8 ? ", early days" : "") + " (0 is perfect, .25 is coin-flip)"; }
   function kindBars() {
     var t = {}, mx = 1; ORDER.forEach(function (id) { var st = cs(id); for (var k in st.sec) t[k] = (t[k] || 0) + st.sec[k].ms; }); for (var k in t) mx = Math.max(mx, t[k]);
     var b = el("div", "bars"); Object.keys(KIND).forEach(function (k) { if (k === "evidence" && !t[k]) return; var r = el("div", "row", "<span>" + KIND[k] + '</span><span class="tb"><span style="width:' + (100 * (t[k] || 0) / mx).toFixed(0) + '%;background:' + (k === "trap" ? "var(--p-test)" : "rgba(var(--heat),.85)") + '"></span></span><em>' + fmt(t[k] || 0) + "</em>"); b.appendChild(r); }); return b;
@@ -1661,7 +1765,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
       if (r.acc != null) {
         var y = Y(r.acc), rad = 5 + Math.min(6, r.n), above = y > T + 30;
         o += '<path class="gap" d="M' + x.toFixed(1) + " " + Y(r.k[2]).toFixed(1) + "V" + y.toFixed(1) + '"/><circle class="pt" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + rad + '"/>';
-        o += '<text class="k" x="' + x.toFixed(1) + '" y="' + (above ? y - rad - 6 : y + rad + 13).toFixed(1) + '" text-anchor="middle">' + Math.round(r.acc * 100) + "% of " + r.n + "</text>";
+        o += '<text class="k" x="' + x.toFixed(1) + '" y="' + (above ? y - rad - 6 : y + rad + 13).toFixed(1) + '" text-anchor="middle">' + Math.round(r.acc * r.n) + " of " + r.n + "</text>";
       }
     });
     o += '<text class="at" x="' + (L + W / 2) + '" y="' + (B + 52) + '" text-anchor="middle">How sure you said you were</text><text class="at" transform="translate(10 ' + (T + H / 2) + ') rotate(-90)" text-anchor="middle">How often you were right</text>';
@@ -1672,13 +1776,15 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     var ul = el("ul", "infer"), items = [], touched = ORDER.filter(function (id) { return cs(id).views; });
     if (!touched.length) { ul.appendChild(el("li", "", "Nothing to infer yet. Open a book.")); return ul; }
     var pt = {}; touched.forEach(function (id) { var p = C[id].c.purpose; pt[p] = (pt[p] || 0) + cs(id).ms; }); var tot = Object.values(pt).reduce(function (a, b) { return a + b; }, 0) || 1, topP = Object.keys(pt).sort(function (a, b) { return pt[b] - pt[a]; })[0];
-    items.push(["You gravitate to <b>" + PURPOSE[topP].toLowerCase() + "</b> tools: " + Math.round(100 * pt[topP] / tot) + "% of your reading time.", "Revealed preference from dwell, not a question you answered."]);
+    var few = touched.length < 4 ? ", early days" : "", of = function (n) { return n + (n === 1 ? " topic" : " topics"); };
+    if (pt[topP] / tot >= .5) items.push(["Leaning towards <b>" + PURPOSE[topP].toLowerCase() + "</b> tools" + few + ".", fmt(pt[topP]) + " of " + fmt(tot) + " reading time, over " + of(touched.length) + " opened. What you spent time on, not something you told us."]);
+    else items.push(["No clear favourite kind of tool" + few + ".", "Your time is spread over " + of(touched.length) + "."]);
     var trapO = 0, trapN = 0, mathO = 0, mathN = 0; touched.forEach(function (id) { if (C[id].secs.trap) { trapN++; if ((cs(id).sec.trap || {}).opens) trapO++; } if (C[id].secs.maths) { mathN++; if ((cs(id).sec.maths || {}).opens) mathO++; } });
-    if (trapN) items.push(["You opened the trap in <b>" + trapO + " of " + trapN + "</b> books you visited.", trapO / trapN < .5 ? "Low: you may be reading for the idea, not its limits." : "High: you read for limits as well as ideas."]);
+    if (trapN) items.push(["You opened the trap in <b>" + trapO + " of " + trapN + "</b> books you visited.", trapN < 4 ? "Too few so far to call it a habit." : trapO / trapN < .5 ? "Leaning towards the idea more than its limits." : "Leaning towards limits as well as ideas."]);
     if (mathN) items.push(["You opened the maths in <b>" + mathO + " of " + mathN + "</b> books that have it.", "A stand-in for appetite for formal detail."]);
-    var d = []; touched.forEach(function (id) { Object.keys(C[id].secs).forEach(function (k) { if ((cs(id).sec[k] || {}).opens) d.push(secDepth(id, k)); }); }); if (d.length) { var deep = d.filter(function (x) { return x >= 3; }).length; items.push(["<b>" + Math.round(100 * deep / d.length) + "%</b> of the sections you opened were read in full; the rest were glanced or skimmed.", "Depth compares your time with the section's length at " + WPM + " words a minute. Long can also mean stuck."]); }
-    var tl = Object.keys(S.terms).length; if (tl) items.push(["You looked up <b>" + tl + "</b> terms" + (tl > 6 ? ", so the vocabulary is a real barrier worth designing around." : "."), "Clicked definitions are a direct signal of a knowledge gap."]);
-    var ch = []; ORDER.forEach(function (id) { ch = ch.concat(cs(id).checks); }); var cm = ch.filter(function (x) { return !x.right && x.conf === "sure"; }).length; if (ch.length) items.push(["<b>" + cm + "</b> confident misses out of " + ch.length + " answers.", "These are the highest-value things to revisit (hypercorrection)."]);
+    var d = []; touched.forEach(function (id) { Object.keys(C[id].secs).forEach(function (k) { if ((cs(id).sec[k] || {}).opens) d.push(secDepth(id, k)); }); }); if (d.length) { var deep = d.filter(function (x) { return x >= 3; }).length; items.push(["<b>" + deep + " of " + d.length + "</b> sections you opened were read in full" + (deep < d.length ? "; the rest were glanced or skimmed." : "."), "Depth compares your time with the section's length at " + WPM + " words a minute. Long can also mean stuck."]); }
+    var tl = Object.keys(S.terms).length; if (tl) items.push(["You looked up <b>" + tl + "</b> terms" + (tl > 6 ? ", so the vocabulary may be slowing you down." : "."), "A lookup can mean a gap, or just checking."]);
+    var ch = []; ORDER.forEach(function (id) { ch = ch.concat(cs(id).checks); }); var cm = ch.filter(function (x) { return !x.right && x.conf === "sure"; }).length; if (ch.length) items.push(["<b>" + cm + "</b> confident " + (cm === 1 ? "miss" : "misses") + " out of " + ch.length + " final question answers.", "These are the highest-value things to revisit (hypercorrection)."]);
     items.forEach(function (x) { ul.appendChild(el("li", "", x[0] + "<small>" + x[1] + "</small>")); }); return ul;
   }
   var WN = {}; Object.keys(WKT.WHY).forEach(function (k) { WN[WKT.WHY[k]] = k; });
