@@ -295,6 +295,7 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
 .keybox summary::-webkit-details-marker { display: none; }
 .keybox summary:hover { background: var(--heat0); color: var(--ink); }
 .keybox summary .chev { margin-left: auto; color: var(--faint); transition: transform .3s var(--ease); }
+.keybox .dl { display: block; width: 100%; padding: 8px 10px 8px 36px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; } .keybox .dl:hover { background: var(--heat0); color: var(--ink); }
 .keybox[open] summary .chev { transform: rotate(90deg); }
 .keygrp { margin: 4px 0 8px 10px; }
 .keygrp > span { display: block; margin: 8px 0 3px; color: var(--faint); font: 600 9.5px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; }
@@ -486,6 +487,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     <a class="nl" href="#/patents" data-r="patents"><span class="ico">§</span>Patents</a>
     <a class="nl" href="/practice/learn-telemetry/lab/"><span class="ico">⚗</span>Lab<span class="n">new</span></a>
     <details class="keybox" id="keybox"><summary><span class="ico">⌗</span>Key<span class="chev">›</span></summary><div id="keylist"></div></details>
+    <details class="keybox" id="databox"><summary><span class="ico">⇅</span>Your data<span class="chev">›</span></summary><button type="button" class="dl" id="dataout">Export everything</button><button type="button" class="dl" id="datain">Import a file</button></details>
     <div class="navfoot">
       <button type="button" class="toggle" id="pausebtn" disabled><span class="pl">Pause</span><span class="pz" aria-hidden="true"></span></button>
       <button type="button" class="toggle" id="voicetoggle" role="switch" aria-checked="true">Voice<span class="sw"></span></button><div class="vnote" id="voicenote"></div>
@@ -600,7 +602,8 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   S.visits++;
   var REPLAY = /[?&]replay=/.test(location.search);
   if (REPLAY) { S = fresh(); S.speed = 2; S.voice = false; S.voiceV = 2; S.visits = 1; }
-  function save() { if (REPLAY) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  var FROZEN = false; /* true once an import has replaced the store: this tab must not write its old copy back */
+  function save() { if (REPLAY || FROZEN) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function cs(id) { var c = C[id] && C[id].c; return S.c[id] || (S.c[id] = { ms: 0, views: 0, sec: {}, terms: {}, src: {}, checks: [], box: 0, due: 0, rev: c && c.rev || 0, cv: c && c.check.v || 0 }); }
   function log(type, o) { var ev = { t: Date.now(), type: type }; if (o) for (var k in o) ev[k] = o[k]; S.events.push(ev); if (S.events.length > 3000) S.events.splice(0, S.events.length - 3000); save(); }
 
@@ -1862,7 +1865,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     var bx = el("div", "scrollbox"); bx.innerHTML = '<table class="ev"><thead><tr><th>Time</th><th>Event</th><th>Book</th><th>Detail</th></tr></thead><tbody>' + S.events.slice(-200).concat(WKT.recent(200).map(wktRow)).sort(function (a, b) { return a.t - b.t; }).slice(-200).reverse().map(function (e) { var d = []; ["sec", "rung", "pos", "len", "spd", "tpos", "tlen", "xo", "xpos", "xlen", "ms", "why", "page", "term", "pick", "right", "conf", "by", "to", "rel", "n"].forEach(function (k) { if (e[k] != null) d.push(k + "=" + (k === "ms" ? fmt(e[k]) : e[k])); }); return "<tr><td>" + new Date(e.t).toLocaleTimeString("en-GB") + "</td><td>" + e.type + "</td><td>" + (e.id && C[e.id] ? esc(C[e.id].c.title) : "") + "</td><td>" + esc(d.join(" · ")) + "</td></tr>"; }).join("") + "</tbody></table>";
     ev.appendChild(bx);
     var bt = el("div"); bt.style.cssText = "display:flex;gap:8px;margin-top:12px";
-    var dl = el("button", "btn", "Download the data"); dl.type = "button"; dl.onclick = exportData; var tr = el("button", "btn ghost", "Reading trace (.ndjson)"); tr.type = "button"; tr.onclick = function () { WKT.download(); }; var im = el("button", "btn ghost", "Import"); im.type = "button"; im.onclick = importData; var rs = el("button", "btn ghost", "Reset everything"); rs.type = "button"; rs.onclick = function () { if (confirm("Wipe all reading data from this browser?")) { S = fresh(); S.visits = 1; save(); render(); } };
+    var dl = el("button", "btn", "Export everything"); dl.type = "button"; dl.onclick = exportData; var tr = el("button", "btn ghost", "Reading trace (.ndjson)"); tr.type = "button"; tr.onclick = function () { WKT.download(); }; var im = el("button", "btn ghost", "Import a file"); im.type = "button"; im.onclick = importData; var rs = el("button", "btn ghost", "Reset everything"); rs.type = "button"; rs.onclick = function () { if (confirm("Wipe all reading data from this browser?")) { S = fresh(); S.visits = 1; save(); render(); } };
     bt.appendChild(dl); bt.appendChild(tr); bt.appendChild(im); bt.appendChild(rs); ev.appendChild(bt); w.appendChild(ev); v.appendChild(w);
   }
   function brierLine(checks) { var c = checks.filter(function (x) { return x.conf !== "unsure"; }); if (!c.length) return "Set how sure you are to get a Brier score"; var b = c.reduce(function (a, x) { var p = CONF.filter(function (y) { return y[0] === x.conf; })[0][2]; return a + Math.pow(p - (x.right ? 1 : 0), 2); }, 0) / c.length; return "Brier score " + b.toFixed(2) + " from " + c.length + (c.length === 1 ? " answer" : " answers") + (c.length < 8 ? ", early days" : "") + " (0 is perfect, .25 is coin-flip)"; }
@@ -1910,7 +1913,15 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   }
   var WN = {}; Object.keys(WKT.WHY).forEach(function (k) { WN[WKT.WHY[k]] = k; });
   function wktRow(r) { var p = String(r.key).split("|"), t = r.type; return { t: r.t, type: t, id: p[0], sec: p[1] || undefined, rung: p[2] || undefined, pos: r.a, len: r.b, why: t === "pause" ? WN[r.c] : undefined, n: t === "voice" || t === "speed" ? r.a : undefined }; }
-  function exportData() { var out = JSON.parse(JSON.stringify(S)); out.wkt = { v: WKT.v, did: WKT.did, dict: WKT.dict(), stats: WKT.stats() }; out.books = ORDER.map(function (id) { var st = cs(id); return { id: id, title: C[id].c.title, shelf: C[id].shelf, ms: Math.round(st.ms), coverage: +coverage(id).toFixed(2), status: status(id)[1], mastery: mastery(id).score, sections: Object.keys(C[id].secs).map(function (k) { var s = st.sec[k] || { opens: 0, ms: 0 }; return { kind: k, opens: s.opens, ms: Math.round(s.ms), depth: DEPTHW[secDepth(id, k)] }; }) }; }); var bl = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }), a = document.createElement("a"), mk = URL.createObjectURL; a.href = mk.call(URL, bl); a.download = "telemetry-library.json"; a.click(); log("export"); }
+  /* one file holds everything: progress, answers, settings, and the full reading trace that Replay plays back */
+  function exportData() {
+    save();
+    var out = { kind: "wiskers-learning", v: 1, saved: new Date().toISOString(), state: JSON.parse(JSON.stringify(S)) }; out.books = ORDER.map(function (id) { var st = cs(id); return { id: id, title: C[id].c.title, shelf: C[id].shelf, ms: Math.round(st.ms), coverage: +coverage(id).toFixed(2), status: status(id)[1], mastery: mastery(id).score, sections: Object.keys(C[id].secs).map(function (k) { var s = st.sec[k] || { opens: 0, ms: 0 }; return { kind: k, opens: s.opens, ms: Math.round(s.ms), depth: DEPTHW[secDepth(id, k)] }; }) }; });
+    WKT.dump().then(function (t) {
+      out.trace = t; var bl = new Blob([JSON.stringify(out)], { type: "application/json" }), a = document.createElement("a"), mk = URL.createObjectURL, u = mk.call(URL, bl);
+      a.href = u; a.download = "wiskers-learning-" + out.saved.slice(0, 10) + ".json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 3000); log("export"); toast("<b>Exported.</b> It is in your downloads.");
+    }).catch(function (e) { alert("Could not export: " + e.message); });
+  }
 
   /* ---------- the key in the nav: every colour and every axis, click for more ---------- */
   var KEYINFO = {
@@ -1946,7 +1957,21 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   function applyTrack() { document.documentElement.classList.toggle("hide-track", !S.showTrack); tg.setAttribute("aria-checked", S.showTrack ? "true" : "false"); }
   tg.onclick = function () { S.showTrack = !S.showTrack; applyTrack(); save(); log("track-ui", { by: S.showTrack ? "on" : "off" }); WKT.ev(28, "ui", S.showTrack ? 1 : 0); };
   applyTrack();
-  function importData() { var inp = document.createElement("input"); inp.type = "file"; inp.accept = "application/json"; inp.onchange = function () { var f = inp.files[0]; if (!f) return; f.text().then(function (txt) { var d = JSON.parse(txt); if (!d || d.v !== 2 || !d.c) throw new Error("not a telemetry library file"); if (!confirm("Replace this browser's reading data with the file?")) return; delete d.books; S = d; freshen(); save(); applyTrack(); render(); toast("<b>Imported</b>"); }).catch(function (e) { alert("Could not import: " + e.message); }); }; inp.click(); }
+  function importData() { var inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json,application/json"; inp.onchange = function () { var f = inp.files[0]; if (f) f.text().then(importText).catch(function (e) { alert("Could not import: " + e.message); }); }; inp.click(); }
+  /* takes the full export, or the older "telemetry-library.json", which has no trace: then the trace already here is kept */
+  function importText(txt) {
+    var d; try { d = JSON.parse(txt); } catch (e) { throw new Error("this is not a wiskers learning file"); }
+    var full = d && d.kind === "wiskers-learning" && d.v === 1, st = full ? d.state : d;
+    if (!st || st.v !== 2 || !st.c || typeof st.c !== "object" || !Array.isArray(st.events)) throw new Error("this is not a wiskers learning file");
+    var n = Object.keys(st.c).filter(function (k) { return st.c[k].ms > 0; }).length;
+    if (!confirm("Replace everything saved in this browser with this file" + (full ? " from " + new Date(d.saved).toLocaleString() : "") + "? It has reading on " + n + (n === 1 ? " topic" : " topics") + ". Export first if you want to keep what is here now.")) return;
+    delete st.books; delete st.wkt; var was = localStorage.getItem(KEY); FROZEN = true;
+    var undo = function (e) { FROZEN = false; WKT.halt(false); if (was !== null) try { localStorage.setItem(KEY, was); } catch (x) {} throw e; };
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { undo(new Error("this browser has no room for the file")); }
+    return (full ? WKT.restore(d.trace) : Promise.resolve()).then(function () { localStorage.setItem(KEY + "-imported", String(Date.now())); location.reload(); }, undo);
+  }
+  window.addEventListener("storage", function (e) { if (e.key === KEY + "-imported" && !REPLAY) { FROZEN = true; WKT.halt(); location.reload(); } });
+  $("#dataout").onclick = exportData; $("#datain").onclick = importData;
 
   /* ---------- term popover, source clicks, tooltip ---------- */
   var pop = $("#pop"), popFor = null, popCur = null, popStack = [];

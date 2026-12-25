@@ -110,3 +110,7 @@ The GDPR group (`data/law.json`, 16 topics) was written this way. Repeat it for 
 It checks shape (the schema), links between topics, quiz answers, `[[term]]` references, that every shelf in `SHELVES` has a file, and that no `TODO` is left. It cannot tell you whether a topic is true or well written. Read it, and for anything factual open the sources.
 
 This repository is public. Topics must not contain anything private.
+
+## A reader's data
+
+Sidebar, **Your data**: "Export everything" writes one file, `wiskers-learning-<date>.json`, and "Import a file" puts it back. The file is `{ kind: "wiskers-learning", v: 1, saved, state, books, trace }`: `state` is the localStorage save, `trace` is the whole IndexedDB store (`WKT.dump()` / `WKT.restore()`), and `books` is a readable summary that import ignores. Import replaces everything, refuses a damaged file without changing anything, reloads other open tabs so they cannot write their old copy back, and still accepts the older `telemetry-library.json` (which has no trace). Change the shape of either store and you must keep reading old files: raise `v` and convert.
