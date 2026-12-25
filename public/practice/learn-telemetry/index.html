@@ -406,7 +406,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
 @media (prefers-reduced-motion: reduce) { .sec.open::before, .card.fl::before { animation: none; } }
 
 /* ===== v8: spoken text (words arrive one by one, from the echoes-spoken-text primitive) and openable examples ===== */
-.spk { display: block; } .sww { opacity: 0; transition: opacity .18s, color .5s; white-space: pre-wrap; } .sww.on { opacity: 1; } .sww.seen { transition: none; } .sww.cur { color: #0b6b9a; }
+.spk { display: block; } .sww { opacity: 0; transition: opacity .06s, color .15s; white-space: pre-wrap; } .sww.on { opacity: 1; } .sww.seen { transition: none; } .sww.cur { color: #0b6b9a; transition: opacity .06s; }
 [data-variant="seaweed"] .sww.cur { color: #0c5a47; }
 .exb { margin-top: 10px; max-width: 64ch; }
 .exh { display: flex; align-items: center; gap: 8px; width: 100%; height: 38px; padding: 0 14px; border: 0; border-radius: 12px; background: rgba(255,255,255,.34); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 3px 0 0 var(--lo); color: var(--on); font: 650 13px/1 var(--body); cursor: pointer; text-align: left; transition: border-radius 300ms ease; }
@@ -853,15 +853,54 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     while (n) { if (n.classList && n.classList.contains("rung") && !n.classList.contains("open")) return "rung"; n = n.parentElement; }
     var sec = node.closest(".sec"); if (!sec || !sec.classList.contains("open")) return "section"; if (hidden) return "hidden"; if (!active()) return "idle"; return "";
   }
-  var VM = null, RATE = { 1: .85, 2: 1, 3: 1.2, 4: 1.45, 5: 1.75, 6: 2.1 };
+  var VM = null, RATE = { 1: .85, 2: 1, 3: 1.2, 4: 1.45, 5: 1.75, 6: 2.1 }, LEAD = 0.02;
   fetch("/practice/learn-telemetry/voice/manifest.json").then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { VM = j; if (typeof voiceNote === "function") voiceNote(); }).catch(function () { VM = {}; });
   /* clips are fetched whole and played from memory: seeking then works the same on any server, with or without byte ranges */
   var BLOBS = {}, mkObj = URL.createObjectURL;
-  /* one audio element for the whole page: the browser lets it play once the reader has pressed something, and only one thing speaks at a time */
-  var SH = { el: null, owner: null, unlocked: false };
-  function shared() { if (!SH.el) { SH.el = new Audio(); SH.el.preload = "auto"; SH.el.preservesPitch = true; } return SH.el; }
-  function unlockAudio() { if (SH.unlocked || SH.busy) return; SH.busy = true; var done = function (ok) { SH.busy = false; if (ok) SH.unlocked = true; try { var a = shared(); a.pause(); a.muted = false; a.removeAttribute("src"); a.load(); } catch (e) {} }; try { var a = shared(); a.muted = true; a.src = "data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA"; var pr = a.play(); if (pr && pr.then) pr.then(function () { done(true); }, function () { done(false); }); else done(true); } catch (e) { done(false); } }
-  document.addEventListener("pointerdown", function () { if (S.voice) unlockAudio(); }, true);
+  /* The voice. This is the only thing on the page that can make a sound: the player is private to it, and play() does nothing unless the
+     reader's Voice switch is on. Callers ask; they cannot override. (npm run check:learn fails if a second source of sound appears.) */
+  var VOICE = (function () {
+    var el = null, owner = null, loaded = false, unlocked = false, busy = false, lastT = -1, lastAt = 0, moving = false;
+    function on() { return !!S.voice && !REPLAY; }
+    function audio() { if (!el) { el = new Audio(); el.preload = "auto"; el.preservesPitch = true; } return el; }
+    return {
+      on: on,
+      owner: function () { return owner; },
+      /* the switch was pressed: off stops the sound now, not at the next tick */
+      sync: function () { if (el && !busy) el.muted = !on(); if (!on() && el) el.pause(); },
+      /* the browser lets the one player speak once it has played something (here, silence) during a press */
+      unlock: function () {
+        if (!on() || unlocked || busy) return; busy = true; owner = null;
+        var done = function (ok) { busy = false; if (ok) unlocked = true; try { el.pause(); el.muted = !on(); el.removeAttribute("src"); el.load(); } catch (e) {} };
+        try { audio().muted = true; el.src = "data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA"; var pr = el.play(); if (pr && pr.then) pr.then(function () { done(true); }, function () { done(false); }); else done(true); } catch (e) { done(false); }
+      },
+      /* one thing speaks at a time: true once c has the player, false while it has to wait */
+      take: function (c, file, failed) {
+        if (!on()) return false; if (owner === c) return true;
+        if (busy || (owner && owner.live() && owner.root.isConnected)) return false;
+        owner = c; loaded = false; audio().pause(); el.removeAttribute("src");
+        spBlob(file).then(function (u) { if (owner !== c) return; el.src = u; el.load(); loaded = true; }, failed); return true;
+      },
+      drop: function (c) { if (owner === c) { el.pause(); owner = null; } },
+      loaded: function (c) { return owner === c && loaded; },
+      whenReady: function (c, fn) { if (owner === c && loaded && el.readyState >= 4) fn(); else el.addEventListener("canplaythrough", fn, { once: true }); },
+      seek: function (c, t, fn) { if (owner !== c) return; el.addEventListener("seeked", fn, { once: true }); setTimeout(fn, 700); try { el.currentTime = t; } catch (e) { fn(); } },
+      play: function (c) { if (!on() || owner !== c) return null; el.muted = false; moving = false; lastT = el.currentTime; el.playbackRate = RATE[S.speed] || 1; return Promise.resolve(el.play()).then(function () { unlocked = true; }); },
+      pause: function (c) { if (owner === c) el.pause(); },
+      rate: function () { var r = RATE[S.speed] || 1; if (el && el.playbackRate !== r) el.playbackRate = r; return r; },
+      ended: function (c) { return owner === c && el.ended; },
+      /* where the sound is, in seconds of the clip. Some browsers only refresh currentTime a few times a second, so fill in between refreshes */
+      time: function (c) {
+        if (owner !== c) return 0; var t = el.currentTime, now = performance.now();
+        if (t !== lastT) { lastT = t; lastAt = now; moving = true; return t; }
+        return moving && !el.paused && !el.seeking ? t + Math.min(0.25, (now - lastAt) / 1000) * el.playbackRate : t;
+      }
+    };
+  })();
+  document.addEventListener("pointerdown", VOICE.unlock, true);
+  /* while a clip plays the highlight follows it on every screen frame; the 50 ms tick below only starts, stops and queues */
+  var following = false;
+  function follow() { if (following) return; following = true; requestAnimationFrame(function f() { var c = VOICE.owner(); if (!c || !c.live()) { following = false; return; } c.follow(); requestAnimationFrame(f); }); }
   function spBlob(f) { return BLOBS[f] || (BLOBS[f] = fetch("/practice/learn-telemetry/voice/" + f).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(function (b) { return mkObj.call(URL, b); })); }
   function voicePlain(t) { return String(t).replace(/\[s\d+\]/g, "").replace(/\{\{|\}\}/g, "").replace(/\[\[([^\]]+)\]\]/g, "$1").replace(/\*\*/g, ""); }
   function spokenText(root, html, o) {
@@ -870,7 +909,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     var ss = secState(o.id, o.k); ss.rd = ss.rd || {}; var st = ss.rd[o.key] || (ss.rd[o.key] = { p: 0, r: 0 }); st.n = n;
     if (o.manual) st.p = n;   // one short line in plain view: taken as read, and spoken only when asked
     var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var au = null, domT = null, vFail = false, modeA = false, loaded = false, clipC, K = o.id + "|" + o.k + "|" + o.key, trT = 0, W = WKT.WHY;
+    var domT = null, vFail = false, modeA = false, clipC, K = o.id + "|" + o.k + "|" + o.key, trT = 0, W = WKT.WHY;
     root.dataset.wk = K; var unwatch = WKT.watch(root, K);
     function showWord(i) { words[i].classList.add("on"); refs.forEach(function (r) { if (r.idx === i) r.el.classList.add("on"); }); }
     refs.forEach(function (r) { if (r.idx < 0) r.el.classList.add("on"); });
@@ -878,13 +917,12 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     for (var i = 0; i < st.p && i < n; i++) { words[i].className = "sww on seen"; refs.forEach(function (r) { if (r.idx === i) r.el.classList.add("on", "seen"); }); }
     finished = n === 0 || !!o.manual;
     var c = { key: K, dispose: function () { unwatch(); }, root: root, len: n, opened: false, pos: function () { return pos; }, live: function () { return running; }, done: function () { return finished; } };
-    function apause() { if (au && SH.owner === c) au.pause(); }
-    function release() { if (SH.owner === c) SH.owner = null; }
+    function apause() { VOICE.pause(c); }
     function paint() { if (o.onTick) o.onTick(pos, n); var tn = performance.now(); if (tn - trT > 900) { trT = tn; WKT.ev(4, K, pos, n); } }
     function runFlag(on) { WKT.hold(K, on); if (o.onRun) o.onRun(on); }
     function pause(why) { if (!running) return; running = false; apause(); runFlag(false); WKT.ev(5, K, pos, n, W[why] || 0); }
     c.flush = function (why) { pause(why); };
-    function finish() { c.read = true; finished = true; running = false; apause(); release(); runFlag(false); setTimeout(function () { if (words[n - 1]) words[n - 1].classList.remove("cur"); }, 700); WKT.ev(7, K, n); }
+    function finish() { c.read = true; finished = true; running = false; VOICE.drop(c); runFlag(false); setTimeout(function () { if (words[n - 1]) words[n - 1].classList.remove("cur"); }, 700); WKT.ev(7, K, n); }
     c.skip = function () { if (finished) return; c.read = true; c.held = false; var from = pos; for (var j = pos; j < n; j++) showWord(j); if (pos > 0) words[pos - 1].classList.remove("cur"); pos = n; finished = true; pause("skip"); st.p = n; st.s = from; WKT.ev(8, K, from, n); paint(); };
     /* the recorded voice: Kokoro clip + per-word start times; our words may split a little differently, so map by character position */
     function clip() {
@@ -898,32 +936,35 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
       return clipC;
     }
     function stepAudio(m) {
-      var el = shared();
-      if (SH.owner !== c) {
-        if (SH.busy || (SH.owner && SH.owner.live() && SH.owner.root.isConnected)) return;   // the unlock is finishing, or something else is speaking: wait
-        SH.owner = c; au = el; modeA = false; loaded = false; el.pause(); el.removeAttribute("src");
-        spBlob(m.f).then(function (u) { if (SH.owner !== c) return; el.src = u; el.load(); loaded = true; }, function () { vFail = true; WKT.ev(18, K, 4); });
+      var had = VOICE.owner() === c;
+      if (!VOICE.take(c, m.f, function () { vFail = true; WKT.ev(18, K, 4); })) return;   // something else is speaking: wait
+      VOICE.rate(); if (!had) modeA = false;   // a new claim on the player starts its clip afresh
+      if (running && modeA) { c.follow(); return; }
+      var fresh = !running, mine = ++run; modeA = true; running = true; synced = false;
+      if (fresh) { runFlag(true); WKT.ev(6, K, pos, 0, st.began ? 0 : 1); if (st.began) st.r = (st.r || 0) + 1; st.began = 1; }
+      function ok() { return running && modeA && mine === run && VOICE.owner() === c; }
+      function once(fn) { var did = false; return function () { if (did) return; did = true; fn(); }; }
+      function stop() { modeA = false; running = false; runFlag(false); }
+      function play() {
+        if (!ok()) return; var pr = VOICE.play(c); if (!pr) return; synced = true; follow();
+        pr.catch(function (e) { if (mine !== run) return; stop();
+          if (e && e.name === "AbortError") return;   // interrupted as it started: just try again, the voice has not failed
+          vFail = true; WKT.ev(18, K, e && e.name === "NotAllowedError" ? 1 : e && e.name === "NotSupportedError" ? 2 : 3); if (!VOICE.told) { VOICE.told = 1; toast("<b>The browser blocked the sound.</b> Press Replay on a step to start it."); } });
       }
-      au = el; au.playbackRate = RATE[S.speed] || 1;
-      if (!running || !modeA) {
-        var fresh = !running; modeA = true; running = true;
-        synced = false; var mine = ++run;
-        if (fresh) { runFlag(true); WKT.ev(6, K, pos, 0, st.began ? 0 : 1); if (st.began) st.r = (st.r || 0) + 1; st.began = 1; }
-        // seek to the word on screen, but only once the clip has buffered (before that a seek can be ignored and play starts at 0)
-        var play = function () { if (!running || !modeA || mine !== run || SH.owner !== c) return; var pr = au.play(); synced = true; if (pr && pr.catch) pr.catch(function (e) { if (mine !== run) return;
-          if (e && e.name === "AbortError") { modeA = false; running = false; runFlag(false); return; }   // interrupted as it started: just try again, the voice has not failed
-          vFail = true; modeA = false; running = false; runFlag(false); WKT.ev(18, K, e && e.name === "NotAllowedError" ? 1 : e && e.name === "NotSupportedError" ? 2 : 3); if (!SH.told) { SH.told = 1; toast("<b>The browser blocked the sound.</b> Press Replay on a step to start it."); } }); };
-        var go = function () { if (!running || !modeA || mine !== run || SH.owner !== c) return; var target = pos < n ? Math.max(0, domT[pos] - 0.05) : au.currentTime;
-          // carry on from the exact spot after a pause: only seek if the clip is not already inside the current word
-          if (pos < n && (au.currentTime > domT[pos] + 0.05 || au.currentTime < (pos ? domT[pos - 1] : 0) - 0.25)) { var fin = false, after = function () { if (fin) return; fin = true; play(); }; au.addEventListener("seeked", after, { once: true }); setTimeout(after, 700); try { au.currentTime = target; } catch (e) { after(); } } else play(); };
-        if (loaded && au.readyState >= 4) go(); else { var fired = false, once = function () { if (fired) return; fired = true; go(); }; au.addEventListener("canplaythrough", once, { once: true }); setTimeout(function () { if (loaded) once(); else if (mine === run) { modeA = false; running = false; runFlag(false); } }, 8000); }
-        return;
-      }
-      if (!synced) return;   // until this clip is seeked and playing, the shared player still reports where the last one stopped
-      var tc = au.currentTime, idx = pos; while (idx < n && domT[idx] <= tc + 0.03) idx++; if (au.ended) idx = n; 
-      if (idx > pos) { if (pos > 0) words[pos - 1].classList.remove("cur"); for (var j = pos; j < idx; j++) showWord(j); words[idx - 1].classList.add("cur"); pos = idx; st.p = Math.max(st.p, pos); st.heard = 1; paint(); }
-      if (pos >= n && (au.ended || tc >= m.dur - 0.05)) finish();
+      // seek to the word on screen, but only once the clip has buffered (before that a seek can be ignored and play starts at 0),
+      // and only if the clip is not already inside the current word: after a pause it carries on from the exact spot
+      var go = once(function () { if (!ok()) return; var t = VOICE.time(c);
+        if (pos < n && (t > domT[pos] + 0.05 || t < (pos ? domT[pos - 1] : 0) - 0.25)) VOICE.seek(c, Math.max(0, domT[pos] - 0.05), once(play)); else play(); });
+      VOICE.whenReady(c, go); setTimeout(function () { if (VOICE.loaded(c)) go(); else if (mine === run) stop(); }, 8000);
     }
+    /* light every word the voice has reached. LEAD: a change takes about a frame to show, so aim that far ahead, in real time at any speed */
+    c.follow = function () {
+      if (!running || !modeA || !synced || VOICE.owner() !== c) return;   // until this clip is seeked and playing, the player still reports where the last one stopped
+      var tc = VOICE.time(c), over = VOICE.ended(c), idx = pos, at = tc + LEAD * VOICE.rate(); while (idx < n && domT[idx] <= at) idx++; if (over) idx = n;
+      if (idx > pos) { if (pos > 0) words[pos - 1].classList.remove("cur"); for (var j = pos; j < idx; j++) showWord(j); words[idx - 1].classList.add("cur"); pos = idx; st.p = Math.max(st.p, pos); st.heard = 1; paint(); }
+      if (pos >= n && (over || tc >= clipC.dur - 0.05)) finish();
+    };
+    c.retry = function () { vFail = false; };
     /* replay keeps the text on screen and sweeps the highlight through it again (voice on: with the recording); it is also a signal in the log */
     c.replay = function (auto) {
       if (!auto) vFail = false; c.held = false; apause(); words.forEach(function (w) { w.classList.remove("cur"); }); pos = 0; finished = false; running = false; modeA = false; if (auto) st.rr = (st.rr || 0) + 1; else st.rp = (st.rp || 0) + 1;
@@ -946,9 +987,8 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
       if (finished) { running = false; return; }
       if (why === "wait") { if (running) { running = false; runFlag(false); } return; }
       if (why) { pause(why); return; }
-      var m = clip(), useA = !!((S.voice || o.aloud) && m && !vFail);
-      if (useA) { stepAudio(m); return; }
-      if (modeA) { apause(); modeA = false; running = false; }
+      var m = clip(); if (VOICE.on() && m && !vFail) { stepAudio(m); return; }
+      if (modeA) { apause(); run++; modeA = false; running = false; }   // the voice went off mid-clip: carry on silently from this word
       if (!running) { running = true; runFlag(true); nextAt = now + 140; WKT.ev(6, K, pos, 0, st.began ? 0 : 1); if (st.began) st.r = (st.r || 0) + 1; st.began = 1; return; }
       if (now < nextAt) return;
       if (reduced) { while (pos < n) showWord(pos++); }
@@ -970,7 +1010,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   pzb.addEventListener("click", function () {
     var live = SP.filter(function (c) { return c.live(); });
     if (live.length) { pzLast = live; live.forEach(function (c) { c.held = true; c.flush("paused"); }); }
-    else { if (S.voice) unlockAudio(); pzLast.forEach(function (c) { c.held = false; }); }
+    else { VOICE.unlock(); pzLast.forEach(function (c) { c.held = false; }); }
     pzPaint();
   });
   setInterval(function () { var now = performance.now(); SP.forEach(function (c) { c.step(now); }); SP = SP.filter(function (c) { var keep = c.root.isConnected || c.live(); if (!keep && c.dispose) c.dispose(); return keep; }); pzPaint(); if (now - spSave > 2000) { spSave = now; save(); } }, 50);
@@ -1008,7 +1048,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     var rb = el("div", "rb"), w = el("div"), ri = el("div", "ri");
     var spk = !!C[id].c.spoken, ctl = {};
     if (spk) { var lb = el("button", "say", '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2.4 1.8v3.5h3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay'); lb.type = "button"; ri.appendChild(lb);
-      lb.addEventListener("click", function (e) { e.stopPropagation(); if (S.voice) unlockAudio(); ctl.t.replay(); if (ctl.c) ctl.c.replay(); if (ctl.x && ctl.x.opened) ctl.x.replay(); });
+      lb.addEventListener("click", function (e) { e.stopPropagation(); VOICE.unlock(); ctl.t.replay(); if (ctl.c) ctl.c.replay(); if (ctl.x && ctl.x.opened) ctl.x.replay(); });
       var pe = el("p", ""); ri.appendChild(pe); ctl.t = spokenText(pe, rich(r.text, id), { id: id, k: k, key: path, vkey: id + "|" + k + "|" + path, src: r.text, gate: function () { return spGate(d, null); } }); } else ri.appendChild(el("p", "", rich(r.text, id)));
     if (r.formula) ri.appendChild(el("div", "formula", r.formula));
     if (spk && r.cue) { var cb = el("div", "cue", '<i class="cuei"></i><span></span>'); ri.appendChild(cb); var tg = null;
@@ -1079,7 +1119,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     if (m.formula) h += '<div class="bigf">' + bigFormula(m.formula, id) + "</div>";
     if (m.legend && m.legend.length) h += '<dl class="leg">' + m.legend.map(function (l) { return "<div><dt>" + rich(esc(l[0] === "e" ? l[0] : "{{" + l[0] + "}}"), id) + "</dt><dd>" + esc(l[1]) + "</dd></div>"; }).join("") + "</dl>";
     d.innerHTML = h;
-    var line = el("div", "goalrow"), play = el("button", "cplay", '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/></svg>'), gp = el("p", "goal"); play.type = "button"; play.setAttribute("aria-label", "Read this out"); line.appendChild(play); line.appendChild(gp); d.appendChild(line);
+    var line = el("div", "goalrow"), play = el("button", "cplay", '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/></svg>'), gp = el("p", "goal"); play.type = "button"; play.setAttribute("aria-label", "Play this sentence"); line.appendChild(play); line.appendChild(gp); d.appendChild(line);
     var row = el("div", "crow"); d.appendChild(row);
     function fold(name, label) {
       var b = el("button", "mh", "<span>" + label + '</span><i class="chev"></i>'), f = el("div", "mfold"), inner = el("div"), box = el("div", "mbox"); b.type = "button"; b.setAttribute("aria-expanded", "false");
@@ -1088,7 +1128,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     }
     var more = fold("more", "More"), path = fold("path", "The path there"), spk = !!c.spoken, texts = [], goal = null;
     function say(p, key, src, after, extra) {
-      var x = spokenText(p, rich(esc(src), id), Object.assign({ id: id, k: "map", key: key, vkey: id + "|map|" + key, src: src, aloud: true, after: after, gate: function () { return !p.isConnected ? "left" : !extra() ? "example" : hidden ? "hidden" : !active() ? "idle" : ""; } }, key === "goal" ? { manual: true } : {}));
+      var x = spokenText(p, rich(esc(src), id), Object.assign({ id: id, k: "map", key: key, vkey: id + "|map|" + key, src: src, after: after, gate: function () { return !p.isConnected ? "left" : !extra() ? "example" : hidden ? "hidden" : !active() ? "idle" : ""; } }, key === "goal" ? { manual: true } : {}));
       return x;
     }
     if (spk) goal = say(gp, "goal", m.goal, null, function () { return true; }); else { gp.textContent = m.goal; play.hidden = true; }
@@ -1096,8 +1136,8 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
       var p = el("p", "", "<b>" + t[1] + "</b> "), sp = el("span"); p.appendChild(sp); more.body.appendChild(p);
       if (spk) texts.push(say(sp, t[0], t[2], texts[texts.length - 1], function () { return more.box.classList.contains("open"); })); else sp.textContent = t[2];
     });
-    play.addEventListener("click", function () { unlockAudio(); hush(goal); goal.play(); });
-    more.btn.addEventListener("click", function () { var on = more.toggle(); WKT.ev(on ? 10 : 11, more.box.dataset.xk, 0, 0); if (on) { unlockAudio(); hush(null); } });
+    play.addEventListener("click", function () { VOICE.unlock(); hush(goal); goal.play(); });
+    more.btn.addEventListener("click", function () { var on = more.toggle(); WKT.ev(on ? 10 : 11, more.box.dataset.xk, 0, 0); if (on) { VOICE.unlock(); hush(null); } });
     var ol = el("ol", "path");
     c.sections.forEach(function (sec, i) { var k = sec.kind || "s" + i, t = m.steps && m.steps[sec.id]; if (!t) return; var li = el("li"), b = el("button", "", "<b>" + esc(plain(sec.head)) + "</b><span>" + esc(t) + "</span>"); b.type = "button";
       b.addEventListener("click", function () { if (openSec !== k) toggleSec(k); else { var bx = document.querySelector('.sec[data-k="' + k + '"]'); if (bx) bx.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }); li.appendChild(b); ol.appendChild(li); });
@@ -1664,7 +1704,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   var vtg = document.getElementById("voicetoggle");
   function voiceNote() { var n = document.getElementById("voicenote"); if (!n) return; var t = ""; if (S.voice && route.name === "c" && VM && !Object.keys(VM).some(function (k) { return k.indexOf(route.id + "|") === 0; })) t = "No recording for this page yet."; n.textContent = t; }
   function applyVoice() { voiceNote(); vtg.setAttribute("aria-checked", S.voice ? "true" : "false"); }
-  vtg.onclick = function () { S.voice = !S.voice; if (S.voice) unlockAudio(); applyVoice(); save(); WKT.ev(14, "ui", S.voice ? 1 : 0); }; applyVoice();
+  vtg.onclick = function () { S.voice = !S.voice; VOICE.sync(); if (S.voice) { VOICE.unlock(); SP.forEach(function (c) { c.retry(); }); } applyVoice(); save(); WKT.ev(14, "ui", S.voice ? 1 : 0); }; applyVoice();
   // speed 6 lives on tile 5: double-click it and it turns into a burning 6; one click puts it back to 5
   var tile5 = document.querySelector('#speed [data-s="5"]');
   var FLAME = '<svg class="flame" viewBox="0 0 24 20" aria-hidden="true"><path class="f1" d="M3 20C1 14 5 12 6 8c2 2 2 4 3 5 0-5 2-9 5-13 0 5 3 6 4 9 1-1 1-3 1-4 3 4 4 10 2 15z"/><path class="f2" d="M8 20c-2-4 1-6 3-10 1 3 4 5 5 7 .4 1 .2 2-.3 3z"/></svg>';
