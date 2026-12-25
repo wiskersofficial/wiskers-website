@@ -118,3 +118,5 @@ Sidebar, **Your data**: "Export everything" writes one file, `wiskers-learning-<
 ## Version number
 
 The sidebar shows the page's version (`#ver` in `index.html`). Raise it in every release readers would notice: the second number for changes, the first for a rework. v1.0 is the page as it was at commit 187ec1e (24 December 2026); v2.0 is the rework of 25 December. An exported data file records it as `page`.
+
+**v1.0 is kept at `/practice/learn-telemetry/v1/`** so the two can be compared. It is a frozen copy with its own voice clips and its own saved progress (`wk-before-…` keys); do not edit it. Delete the `v1/` folder when nobody needs the comparison.
