@@ -352,7 +352,6 @@ i.var { font-family: Georgia, "Times New Roman", serif; font-style: italic; font
 .shd .nxt { flex: none; margin-left: 14px; padding: 7px 13px; border-radius: 99px; background: var(--on-hi); color: var(--hi); font: 650 12px/1 var(--body); } .shd .nxt:empty, .sec.open .shd .nxt { display: none; }
 .shd .tk { display: none; flex: none; width: 16px; height: 16px; margin-left: 10px; opacity: .75; } .sec.read:not(.open) .tk { display: block; } .sec:has(.nxt:not(:empty)) .st { display: none; }
 .cmap .path button.done::before { background: var(--accent); color: var(--on-accent); box-shadow: none; }
-.onward { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; height: auto; min-height: 38px; margin-top: 8px; padding: 10px 18px; line-height: 1.3; text-align: left; } .onward[hidden] { display: none; } .onward .chev { flex: none; width: 7px; height: 7px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(135deg); }
 .pchip.first { background: none; cursor: pointer; white-space: normal; text-align: left; } .pchip.first:hover { border-color: var(--kick); color: var(--ink); } .glance { max-width: 340px; margin-top: 12px; } .glance svg { display: block; width: 100%; height: auto; overflow: visible; }
 .qz { max-width: 64ch; }
 h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; width: 24px; height: 24px; margin-bottom: 4px; border: 0; border-radius: 50%; background: var(--ink); color: var(--bg); font: 700 13px/1 var(--body); cursor: help; }
@@ -388,7 +387,8 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
 .cued { animation: cued 1500ms ease-out 2; } @keyframes cued { 0% { box-shadow: 0 0 0 0 var(--hi), 0 0 0 0 var(--hi); } 25% { box-shadow: 0 0 0 2px var(--hi), 0 0 30px 2px color-mix(in srgb, var(--hi) 80%, transparent); } 100% { box-shadow: 0 0 0 2px transparent, 0 0 0 0 transparent; } }
 .sbody .cued { animation-name: cuedlo; } @keyframes cuedlo { 0% { box-shadow: 0 0 0 0 var(--on); } 25% { box-shadow: 0 0 0 2.5px var(--on), 0 0 26px 0 color-mix(in srgb, var(--on) 55%, transparent); } 100% { box-shadow: 0 0 0 2px transparent; } }
 .rung .n.cued { background: #fff; color: var(--on); box-shadow: 0 0 0 2.5px var(--on); }   /* a lit step number stays lit until it is pressed */
-@media (prefers-reduced-motion: reduce) { .cued { animation: none; box-shadow: 0 0 0 2px var(--hi); } }
+.secs:has(.sec.open) .sec.cued:not(.open) { outline: 2px solid var(--hi); outline-offset: 2px; } .secs:has(.sec.open) .sec.cued:not(.open) .slab { animation: lean 1500ms cubic-bezier(.5,0,.2,1) 3 both; } @keyframes lean { 0%, 100% { translate: 0 0; } 45% { translate: 16px 0; } }   /* the next panel stays lit, and its w leans the way it is about to go */
+@media (prefers-reduced-motion: reduce) { .sec.cued .slab { animation: none !important; } .cued { animation: none; box-shadow: 0 0 0 2px var(--hi); } }
 .said { display: none; } .lv-ex { white-space: pre-line; } .exin > div { white-space: pre-line; } .exin > div strong { font-weight: 750; }
 .cmap { margin: 6px 0 20px; padding: 16px 18px; border-radius: 18px; background: var(--heat0); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
 .cmap .bigf { font: 600 clamp(16px, 1.6vw + 9px, 27px)/1.5 Georgia, "Times New Roman", serif; text-align: center; text-wrap: balance; padding: 4px 0 6px; overflow-wrap: anywhere; }
@@ -447,7 +447,14 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
 .cue .cuei { position: relative; flex: none; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; background: var(--on); } .cue .cuei::after { content: ""; position: absolute; left: 7px; top: 5px; border-left: 6px solid var(--hi); border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
 .card.cuehl { box-shadow: 0 0 0 2px var(--hi), 0 0 34px -2px color-mix(in srgb, var(--hi) 75%, transparent); transition: box-shadow 400ms ease; } .card.cuehl::before { animation: sweep2 1400ms cubic-bezier(.4,0,.25,1) both; }
 
-.say { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 13px 0 10px; margin: 0 0 10px; border: 0; border-radius: 99px; background: var(--on); color: var(--hi); font: 650 12.5px/1 var(--body); cursor: pointer; transition: transform 140ms cubic-bezier(.23,1,.32,1); } .say svg { width: 14px; height: 14px; } .say:active { transform: scale(.97); }
+/* the number, turned into replay */
+.rung { position: relative; } .rung > .rh .n, .rung > .rh > span:last-child { transition: background-color 300ms ease, opacity 200ms ease, transform 460ms cubic-bezier(.23,1,.32,1); }
+.rp { position: absolute; left: 16px; top: 12px; z-index: 1; display: flex; align-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 99px; overflow: hidden; background: var(--on); color: var(--hi); font: 650 12px/1 var(--body); cursor: pointer; transition: width 460ms cubic-bezier(.23,1,.32,1), transform 140ms cubic-bezier(.23,1,.32,1); } .rp[hidden] { display: none; }
+.rp svg { flex: none; width: 12px; height: 12px; margin: 0 5px; animation: rpin 520ms cubic-bezier(.23,1,.32,1) both; } @keyframes rpin { from { transform: rotate(200deg) scale(.5); opacity: 0; } }
+.rp span { opacity: 0; transition: opacity 180ms ease; } .rp:active { transform: scale(.95); } .rp:focus-visible { outline: 2px solid var(--on); outline-offset: 2px; }
+.rung.again > .rh .n { opacity: 0; transform: scale(.6); } .rung.tell > .rp { width: 76px; } .rung.tell > .rp span { opacity: 1; transition: opacity 240ms ease 140ms; } .rung.tell > .rh > span:last-child { transform: translateX(54px); }
+@media (pointer: coarse) { .rp { overflow: visible; } .rp:not(.x)::after { content: ""; position: absolute; inset: -11px; } .rung:not(.tell) > .rp span { display: none; } }
+@media (prefers-reduced-motion: reduce) { .rp, .rp svg, .rung > .rh > span:last-child { transition: none; animation: none; } }
 
 .dg.cal { max-width: 480px; } .dg.cal text { font-size: 9px; } .dg.cal text.at { fill: var(--muted); font-size: 9.5px; letter-spacing: .02em; }
 .dg.cal .cg { stroke: var(--line); stroke-width: 1; fill: none; } .dg.cal .tk { stroke: var(--faint); stroke-width: 1; }
@@ -478,7 +485,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
 <div class="app">
   <nav class="lib" aria-label="Library">
     <a class="lockup" href="/" aria-label="wiskers home"></a>
-    <p class="libname"><b>The telemetry library</b> <span class="ver" id="ver">v2.1</span></p>
+    <p class="libname"><b>The telemetry library</b> <span class="ver" id="ver">v2.2</span></p>
     <a class="nl" href="#/" data-r="home"><span class="ico">✦</span>Up next<span class="badge" id="nb-next" hidden></span></a>
     <a class="nl" href="#/log" data-r="log"><span class="ico">◔</span>Dashboard</a>
     <a class="nl" href="#/replay" data-r="replay"><span class="ico">▶</span>Replay</a>
@@ -821,7 +828,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
       hd.innerHTML = '<span class="hd">' + esc(plain(p.head)) + '</span><span class="st">' + secLabel(id, k) + '</span><svg class="tk" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nxt"></span>';
       hd.onclick = function () { toggleSec(k); };
       var body; if (p.quiz) { body = el("div", "sbody"); var lv = el("div", "lvb"); body.appendChild(lv); lv.appendChild(quizBody(id, k, p.quiz)); } else body = buildBody(sec, id, k);
-      p.box = box; p.body = body; body.querySelector(".lvb").appendChild(onwardBtn(panels[i + 1]));
+      p.box = box; p.body = body;
       var pn = el("div", "spanel"), inn = el("div", "sinner"); inn.appendChild(body); pn.appendChild(inn); box.appendChild(hd); box.appendChild(pn); secs.appendChild(box);
     });
     main.appendChild(secs); main.appendChild(dock);   // the final question, then what to read next, arrive in the dock
@@ -974,7 +981,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
         if (!ok()) return; var pr = VOICE.play(c); if (!pr) return; synced = true; follow();
         pr.catch(function (e) { if (mine !== run) return; stop();
           if (e && e.name === "AbortError") return;   // interrupted as it started: just try again, the voice has not failed
-          vFail = true; WKT.ev(18, K, e && e.name === "NotAllowedError" ? 1 : e && e.name === "NotSupportedError" ? 2 : 3); if (!VOICE.told) { VOICE.told = 1; toast("<b>The browser blocked the sound.</b> Press Replay on a step to start it."); } });
+          vFail = true; WKT.ev(18, K, e && e.name === "NotAllowedError" ? 1 : e && e.name === "NotSupportedError" ? 2 : 3); if (!VOICE.told) { VOICE.told = 1; toast("<b>The browser blocked the sound.</b> When a step has finished, press its number to hear it."); } });
       }
       // seek to the word on screen, but only once the clip has buffered (before that a seek can be ignored and play starts at 0),
       // and only if the clip is not already inside the current word: after a pause it carries on from the exact spot
@@ -1076,8 +1083,10 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     var h = el("button", "rh", '<span class="n">' + (path.split(".").pop() * 1 + 1) + "</span><span>" + rich(r.label, id) + "</span>"); h.type = "button";
     var rb = el("div", "rb"), w = el("div"), ri = el("div", "ri");
     var spk = !!C[id].c.spoken, ctl = {};
-    if (spk) { var lb = el("button", "say", '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2.4 1.8v3.5h3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay'); lb.type = "button"; ri.appendChild(lb);
-      lb.addEventListener("click", function (e) { e.stopPropagation(); VOICE.unlock(); ctl.t.replay(); if (ctl.c) ctl.c.replay(); if (ctl.x && ctl.x.opened) ctl.x.replay(); });
+    if (spk) {
+      var rp = el("button", "rp", '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M2.4 1.8v3.5h3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Replay</span>'); rp.type = "button"; rp.setAttribute("aria-label", "Replay this step"); rp.hidden = true; d._rp = rp;
+      rp.addEventListener("click", function (e) { e.stopPropagation(); VOICE.unlock(); pill(d, false); ctl.t.replay(); if (ctl.c) ctl.c.replay(); if (ctl.x && ctl.x.opened) ctl.x.replay(); });
+      ["pointerenter", "focus"].forEach(function (n) { rp.addEventListener(n, function (e) { if (n === "focus" ? rp.matches(":focus-visible") : e.pointerType === "mouse") pill(d, true); }); }); ["pointerleave", "blur"].forEach(function (n) { rp.addEventListener(n, function () { pill(d, false); }); });
       var pe = el("p", ""); ri.appendChild(pe); ctl.t = spokenText(pe, rich(r.text, id), { id: id, k: k, key: path, vkey: id + "|" + k + "|" + path, src: r.text, gate: function () { return spGate(d, null); } }); } else ri.appendChild(el("p", "", rich(r.text, id)));
     if (r.formula) ri.appendChild(el("div", "formula", r.formula));
     if (spk && r.cue) { var cb = el("div", "cue", '<i class="cuei"></i><span></span>'); ri.appendChild(cb); var tg = null;
@@ -1088,8 +1097,19 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     var kids = [];
     if (r.rungs) { var sub = el("div"); sub.style.marginTop = "10px"; r.rungs.forEach(function (x, i) { var e = rungEl(x, id, k, path + "." + i); kids.push(e); sub.appendChild(e); }); wireLadder(kids, function (i) { rg(id, k, path + "." + i); }); ri.appendChild(sub); }
     d._deep = function () { if (!spk) return; var dd = { id: id, sec: k, rung: path, tpos: ctl.t.pos(), tlen: ctl.t.len, xo: ctl.x && ctl.x.opened ? 1 : 0, xpos: ctl.x ? ctl.x.pos() : null, xlen: ctl.x ? ctl.x.len : null }; WKT.ev(12, id + "|" + k + "|" + path, dd.tpos, dd.xpos || 0, dd.xo); var rs = secState(id, k).rd[path]; if (rs) rs.d = { tp: dd.tpos, xo: dd.xo, xp: dd.xpos }; };   // where you were in this step when you moved on to the next
-    w.appendChild(ri); rb.appendChild(w); d.appendChild(h); d.appendChild(rb); d._h = h; d._ctl = ctl; d._r = r; d._kids = kids; return d;
+    w.appendChild(ri); rb.appendChild(w); d.appendChild(h); if (d._rp) d.appendChild(d._rp); d.appendChild(rb); d._h = h; d._ctl = ctl; d._r = r; d._kids = kids; return d;
   }
+  /* The step's number is also its replay control. Once the step has been read the number turns into a repeat arrow, opens out to say "Replay", and closes again. */
+  function pill(d, on) { clearTimeout(d._pt); if (on) { var h = d._h, t = h.lastChild.getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(h.lastChild); on = rg.getBoundingClientRect().right + 60 < h.getBoundingClientRect().right && t.height > 0; } d.classList.toggle("tell", !!on); }
+  function turnNumbers() {
+    document.querySelectorAll(".sec.open .rung").forEach(function (d) {
+      var c = d._ctl, rp = d._rp; if (!rp) return; var open = d.classList.contains("open"), on = open && c.t.done() && !c.t.live() && (!c.c || c.c.done());
+      if (!open) d._told = false; if (on === d.classList.contains("again")) return;
+      d.classList.toggle("again", on); rp.hidden = !on; if (!on) { pill(d, false); return; }
+      rp.style.top = (d._h.offsetHeight - 22) / 2 + "px"; if (d._told) return; d._told = true; d._pt = setTimeout(function () { pill(d, true); d._pt = setTimeout(function () { if (!rp.matches(":hover, :focus-visible")) pill(d, false); }, 2600); }, 420);
+    });
+  }
+  if (!REPLAY) setInterval(turnNumbers, 150);
   function wireLadder(els, onOpen) {
     function open(i) { els.forEach(function (r, j) { var was = r.classList.contains("open"); r.classList.toggle("open", i === j); if (i === j && !was) r._at = Date.now(); if (j < i) r.classList.add("done"); if (was !== (i === j) && r._wk) WKT.ev(24, r._wk, i === j ? 1 : 0); }); if (i >= 0 && onOpen) onOpen(i); }
     els.forEach(function (r, i) { r._h.addEventListener("click", function () { r._h.firstChild.classList.remove("cued"); if (i && els[i - 1].classList.contains("open")) els[i - 1]._deep(); open(r.classList.contains("open") ? -1 : i); }); r._open = function () { open(i + 1); }; });
@@ -1225,7 +1245,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
 
   /* ---------- the flow: one thread through the topic ----------
      Nothing is locked and nothing opens a panel by itself. Whenever the page falls quiet, the one thing that comes next glows once:
-     the first panel, its first step, the box under it, the number of the next step, the way on to the next panel, the final question, the next topic.
+     the first panel, its first step, the box under it, the number of the next step, the next panel, the final question, the next topic.
      It is worked out from what is open and read right now, so it holds for any number of panels in any order, and after any jump. */
   var FLOW = null, quietAt = 0;
   /* where the graph belongs: the step named by diagramAt, else the "Connected" step (or the last) of the first panel with steps. A cue in the text takes over from both. */
@@ -1254,15 +1274,10 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
       var pb = document.querySelector('.cmap .path button[data-k="' + p.k + '"]'); if (pb) pb.classList.toggle("done", done);
     });
   }
-  /* the way on, at the foot of every panel */
-  function onwardBtn(next) {
-    var last = !next, b = el("button", "deeper onward", '<span>' + (last ? "Final question" : next.quiz ? esc(plain(next.head)) : "Next: " + esc(plain(next.head))) + '</span><i class="chev"></i>'); b.type = "button";
-    if (last && !C[route.id].c.check) { b.hidden = true; return b; }
-    b.addEventListener("click", function () {
-      if (!last) { toggleSec(next.k); next.box.querySelector(".shd").focus({ preventScroll: true }); return; }
-      closeSec("switched"); setTimeout(function () { if (arrive("check")) document.querySelector("#checkcard .cardh").focus({ preventScroll: true }); }, STILL.matches ? 0 : 440);
-    });
-    return b;
+  /* the way on, once a panel is read: the next unread panel, or "check" when only the final question is left */
+  function wayOn(pn) {
+    var p = upNext(); if (p && p !== pn) return p.box;
+    var ck = document.querySelector('.card[data-cue="check"]'); return ck && !cs(FLOW.id).checks.length && ck.parentNode !== $(".dock") ? "check" : null;
   }
   /* has this text been read? Spoken topics know; the others allow the time a quick reader needs */
   function readOK(ctl, at, txt) { return ctl ? ctl.done() : Date.now() - at > words(txt) / 380 * 60000; }
@@ -1284,7 +1299,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
       var ck = document.querySelector('.card[data-cue="check"]'); if (ck && !cs(FLOW.id).checks.length) return ck;
       return null;
     }
-    var pn = panelOf(openSec); if (!pn) return null; var on = pn.box.querySelector(".onward"); if (on.hidden) on = null; if (pn.quiz) return panelDone(pn) ? on : null;
+    var pn = panelOf(openSec); if (!pn) return null; var on = wayOn(pn); if (pn.quiz) return panelDone(pn) ? on : null;
     var b = pn.body, sec = pn.sec; if (!readOK(b._intro && b._intro(), FLOW.openAt, (sec.intro || "") + " " + (sec.setup || ""))) return "wait";
     if (b._els) return nextRung(b._els, openSec, "", true) || on;
     if (sec.unpack) { var tl = b._last(); if (tl && tl.root.isConnected && !tl.done()) return "wait"; var bx = b.querySelectorAll(".un .exb"), px = bx[bx.length - 1]; if (px && !px.classList.contains("open") && !((secState(FLOW.id, openSec).rd || {})[px.dataset.xk.split("|")[2]] || {}).o) return px.querySelector(".exh"); return [].filter.call(b.querySelectorAll(".fm button"), function (x) { return !visited(FLOW.id, openSec)["p" + x.dataset.p]; })[0] || on; }
@@ -1295,7 +1310,9 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     if (REPLAY || !FLOW || route.name !== "c" || route.id !== FLOW.id || cs(FLOW.id).ext || hidden || !active()) return;
     var now = Date.now(); if (SP.some(function (c) { return c.live() || c.held; }) || now - FLOW.t0 < 900 || now < FLOW.hold) { quietAt = now; return; }
     if (now - quietAt < 750) return;   // longer than whenQuiet, so a card called by the text goes first
-    var t = nextThing(); if (!t || t === "wait" || t === FLOW.led || !inView(t, 58)) return; FLOW.led = t; glow(t);
+    var t = nextThing();
+    if (t === "check") { var end = $(".secs").getBoundingClientRect().bottom; if (end < $("#view").getBoundingClientRect().bottom - 40) arrive("check"); return; }   // it comes over once the reader is at the foot of the panels
+    if (!t || t === "wait" || t === FLOW.led || !inView(t, 58)) return; FLOW.led = t; glow(t);
   }, 200);
 
   /* ---------- the quiz under a box: an item response theory model (3 options, so a 1 in 3 floor) ---------- */
@@ -1695,7 +1712,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     crumbs([["Review"]]); var w = el("div", "wrap"), dn = ORDER.filter(due);
     w.appendChild(el("h1", "", dn.length ? dn.length + " to review" : "Nothing due"));
     w.appendChild(el("p", "sub", "Keys: 1–3 how sure, A–C pick, Enter to submit."));
-    if (!dn.length) { var ready = ORDER.filter(function (id) { return !cs(id).checks.length && coverage(id) >= .5; }); w.appendChild(el("p", "empty", ready.length ? "Unlocked but not answered yet: " + ready.map(function (id) { return C[id].c.title; }).join(", ") + "." : "Read half of any book to unlock its check.")); v.appendChild(w); return; }
+    if (!dn.length) { var ready = ORDER.filter(function (id) { return !cs(id).checks.length && coverage(id) >= .5; }); w.appendChild(el("p", "empty", ready.length ? "Ready to answer: " + ready.map(function (id) { return C[id].c.title; }).join(", ") + "." : "Read half of any topic and its final question shows up here.")); v.appendChild(w); return; }
     var id = dn[0], q = el("div", "qcard"); q.appendChild(el("p", "from", "From " + esc(C[id].c.title) + " · " + C[id].group));
     q.appendChild(checkCard(id)); var nb = el("button", "btn ghost", "Next question →"); nb.type = "button"; nb.style.marginTop = "12px"; nb.onclick = function () { render(); }; q.appendChild(nb);
     var ob = el("a", "btn ghost", "Open the book"); ob.href = "#/c/" + id; ob.style.margin = "12px 0 0 8px"; q.appendChild(ob);
