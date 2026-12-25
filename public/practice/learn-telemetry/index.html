@@ -387,6 +387,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
 .qzb .opt { display: block; width: 100%; margin-bottom: 6px; padding: 10px 14px; border: 0; border-radius: 10px; background: rgba(255,255,255,.4); color: var(--on); font: 500 14px/1.4 var(--body); text-align: left; cursor: pointer; } .qzb .opt:hover { background: rgba(255,255,255,.62); }
 .cued { animation: cued 1500ms ease-out 2; } @keyframes cued { 0% { box-shadow: 0 0 0 0 var(--hi), 0 0 0 0 var(--hi); } 25% { box-shadow: 0 0 0 2px var(--hi), 0 0 30px 2px color-mix(in srgb, var(--hi) 80%, transparent); } 100% { box-shadow: 0 0 0 2px transparent, 0 0 0 0 transparent; } }
 .sbody .cued { animation-name: cuedlo; } @keyframes cuedlo { 0% { box-shadow: 0 0 0 0 var(--on); } 25% { box-shadow: 0 0 0 2.5px var(--on), 0 0 26px 0 color-mix(in srgb, var(--on) 55%, transparent); } 100% { box-shadow: 0 0 0 2px transparent; } }
+.rung .n.cued { background: #fff; color: var(--on); box-shadow: 0 0 0 2.5px var(--on); }   /* a lit step number stays lit until it is pressed */
 @media (prefers-reduced-motion: reduce) { .cued { animation: none; box-shadow: 0 0 0 2px var(--hi); } }
 .said { display: none; } .lv-ex { white-space: pre-line; } .exin > div { white-space: pre-line; } .exin > div strong { font-weight: 750; }
 .cmap { margin: 6px 0 20px; padding: 16px 18px; border-radius: 18px; background: var(--heat0); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
@@ -477,7 +478,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
 <div class="app">
   <nav class="lib" aria-label="Library">
     <a class="lockup" href="/" aria-label="wiskers home"></a>
-    <p class="libname"><b>The telemetry library</b> <span class="ver" id="ver">v2.0</span></p>
+    <p class="libname"><b>The telemetry library</b> <span class="ver" id="ver">v2.1</span></p>
     <a class="nl" href="#/" data-r="home"><span class="ico">✦</span>Up next<span class="badge" id="nb-next" hidden></span></a>
     <a class="nl" href="#/log" data-r="log"><span class="ico">◔</span>Dashboard</a>
     <a class="nl" href="#/replay" data-r="replay"><span class="ico">▶</span>Replay</a>
@@ -1070,7 +1071,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     d.querySelector(".deeper").addEventListener("click", function () { flipped = !flipped; C2.forEach(function (c, n) { var keep = n < 10 || lit.indexOf(c) >= 0; setTimeout(function () { c.classList.toggle("off", flipped && !keep); }, n * 9); }); cap.innerHTML = flipped ? "<b>21 coins still show 3 heads. 10 of them are two-headed: about 47%.</b>" : ""; });
     return d;
   }
-  function rungEl(r, id, k, path, isLast, openNext) {
+  function rungEl(r, id, k, path) {
     var d = el("div", "rung"); d.dataset.rk = path; d._wk = id + "|" + k + "|" + path;
     var h = el("button", "rh", '<span class="n">' + (path.split(".").pop() * 1 + 1) + "</span><span>" + rich(r.label, id) + "</span>"); h.type = "button";
     var rb = el("div", "rb"), w = el("div"), ri = el("div", "ri");
@@ -1085,13 +1086,13 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     if (r.example) { if (spk) ctl.x = exampleBox(ri, exHtml(id, k, r), { id: id, k: k, key: path, src: r.example, label: exLabel(id, k, r) }, d, ctl.t); else ri.appendChild(el("div", "lv-ex", '<b class="t">' + esc(exLabel(id, k, r)) + "</b>" + exHtml(id, k, r))); }
     if (r.viz === "coins") ri.appendChild(coinsBox());
     var kids = [];
-    if (r.rungs) { var sub = el("div"); sub.style.marginTop = "10px"; r.rungs.forEach(function (x, i) { var e = rungEl(x, id, k, path + "." + i, i === r.rungs.length - 1, null); kids.push(e); sub.appendChild(e); }); wireLadder(kids, function (i) { rg(id, k, path + "." + i); }); ri.appendChild(sub); }
-    if (!isLast && openNext) { var b = el("button", "deeper", "Go deeper \u2193"); b.type = "button"; b.addEventListener("click", function (e) { e.stopPropagation(); if (spk) { var dd = { id: id, sec: k, rung: path, tpos: ctl.t.pos(), tlen: ctl.t.len, xo: ctl.x && ctl.x.opened ? 1 : 0, xpos: ctl.x ? ctl.x.pos() : null, xlen: ctl.x ? ctl.x.len : null }; WKT.ev(12, id + "|" + k + "|" + path, dd.tpos, dd.xpos || 0, dd.xo); var rs = secState(id, k).rd[path]; if (rs) rs.d = { tp: dd.tpos, xo: dd.xo, xp: dd.xpos }; } openNext(); }); ri.appendChild(b); d._deeper = b; }
+    if (r.rungs) { var sub = el("div"); sub.style.marginTop = "10px"; r.rungs.forEach(function (x, i) { var e = rungEl(x, id, k, path + "." + i); kids.push(e); sub.appendChild(e); }); wireLadder(kids, function (i) { rg(id, k, path + "." + i); }); ri.appendChild(sub); }
+    d._deep = function () { if (!spk) return; var dd = { id: id, sec: k, rung: path, tpos: ctl.t.pos(), tlen: ctl.t.len, xo: ctl.x && ctl.x.opened ? 1 : 0, xpos: ctl.x ? ctl.x.pos() : null, xlen: ctl.x ? ctl.x.len : null }; WKT.ev(12, id + "|" + k + "|" + path, dd.tpos, dd.xpos || 0, dd.xo); var rs = secState(id, k).rd[path]; if (rs) rs.d = { tp: dd.tpos, xo: dd.xo, xp: dd.xpos }; };   // where you were in this step when you moved on to the next
     w.appendChild(ri); rb.appendChild(w); d.appendChild(h); d.appendChild(rb); d._h = h; d._ctl = ctl; d._r = r; d._kids = kids; return d;
   }
   function wireLadder(els, onOpen) {
     function open(i) { els.forEach(function (r, j) { var was = r.classList.contains("open"); r.classList.toggle("open", i === j); if (i === j && !was) r._at = Date.now(); if (j < i) r.classList.add("done"); if (was !== (i === j) && r._wk) WKT.ev(24, r._wk, i === j ? 1 : 0); }); if (i >= 0 && onOpen) onOpen(i); }
-    els.forEach(function (r, i) { r._h.addEventListener("click", function () { open(r.classList.contains("open") ? -1 : i); }); r._open = function () { open(i + 1); }; });
+    els.forEach(function (r, i) { r._h.addEventListener("click", function () { r._h.firstChild.classList.remove("cued"); if (i && els[i - 1].classList.contains("open")) els[i - 1]._deep(); open(r.classList.contains("open") ? -1 : i); }); r._open = function () { open(i + 1); }; });
     return open;
   }
   function buildBody(sec, id, k) {
@@ -1100,7 +1101,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     // the outside thing this panel leans on (a lesson, an experiment), introduced before anything uses it
     if (sec.setup) { var sp = el("p", "setup"); lv.appendChild(sp); if (C[id].c.spoken) ic = spokenText(sp, rich(sec.setup, id), { id: id, k: k, key: "s", vkey: id + "|" + k + "|s", src: sec.setup, after: ic, gate: function () { return spGate(sp, null); } }); else sp.innerHTML = rich(sec.setup, id); }
     if (sec.rungs) {
-      var els = []; sec.rungs.forEach(function (r, i) { var e = rungEl(r, id, k, String(i), i === sec.rungs.length - 1, function () { open(i + 1); }); els.push(e); lv.appendChild(e); });
+      var els = []; sec.rungs.forEach(function (r, i) { var e = rungEl(r, id, k, String(i)); els.push(e); lv.appendChild(e); });
       var open = wireLadder(els, function (i) { rg(id, k, String(i)); });
       body._els = els;
     } else if (sec.unpack) {
@@ -1224,7 +1225,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
 
   /* ---------- the flow: one thread through the topic ----------
      Nothing is locked and nothing opens a panel by itself. Whenever the page falls quiet, the one thing that comes next glows once:
-     the first panel, its first step, the box under it, "Go deeper", the way on to the next panel, the final question, the next topic.
+     the first panel, its first step, the box under it, the number of the next step, the way on to the next panel, the final question, the next topic.
      It is worked out from what is open and read right now, so it holds for any number of panels in any order, and after any jump. */
   var FLOW = null, quietAt = 0;
   /* where the graph belongs: the step named by diagramAt, else the "Connected" step (or the last) of the first panel with steps. A cue in the text takes over from both. */
@@ -1268,14 +1269,14 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   /* returns the thing to light, "wait" while something is still being read, or null when there is nothing left at this level */
   function nextRung(els, k, pre, wantGraph) {
     var id = FLOW.id, i = -1; els.forEach(function (e, n) { if (e.classList.contains("open")) i = n; });
-    if (i < 0) return els.filter(function (_, n) { return !visited(id, k)[pre + n]; })[0] || null;
+    if (i < 0) { var first = els.filter(function (_, n) { return !visited(id, k)[pre + n]; })[0]; return first ? first._h.firstChild : null; }
     var e = els[i], c = e._ctl; if (!readOK(c.t, e._at || 0, e._r.text + " " + (c.t ? "" : e._r.example || ""))) return "wait"; if (c.c && !c.c.done()) return "wait";
     if (wantGraph && FLOW.graphAt && FLOW.graphAt.k === k && FLOW.graphAt.i === i) {
       var g = document.querySelector('.card[data-cue="diagram"]'); if (g && !e._graph) { e._graph = 1; cueCard("diagram", e.querySelector(".ri > .formula") || e.querySelector(".ri > p")); return "wait"; }
     }
     if (c.x) { var st = ((secState(id, k).rd || {})[pre + i + ":x"]) || {}; if (c.x.opened ? !c.x.done() : false) return "wait"; if (!st.o) return e.querySelector(".exh"); }
     if (e._kids.length) { var kid = nextRung(e._kids, k, pre + i + ".", false); if (kid) return kid; }
-    return e._deeper || null;
+    return els[i + 1] ? els[i + 1]._h.firstChild : null;   // the next step's number
   }
   function nextThing() {
     if (!openSec) {
