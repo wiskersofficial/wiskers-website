@@ -288,6 +288,10 @@
 .class-key li { display: flex; align-items: center; gap: 7px; }
 .class-key li::before { content: ''; width: 12px; height: 12px; border-radius: 3px; }
 
+/* Slide 8 is unfinished: a label no one can miss, over dimmed content. Delete this and .wip when it is done. */
+.s-now:has(.wip).is-visible > :is(.now-copy, .class-view) { opacity: .3 !important; }
+.wip { position: absolute; z-index: 3; inset: var(--header) 0 0; width: fit-content; height: fit-content; margin: auto; padding: .16em .5em .24em; border: 4px dashed var(--coral); border-radius: .3em; background: #091540; color: var(--coral); font-family: var(--serif); font-size: clamp(46px, 10vw, 180px); line-height: 1; white-space: nowrap; rotate: -6deg; }
+
 /* ── 10 Raise ── the original layout: money top right, roadmap below. */
 .deck-training .s-raise h2 { font-size: clamp(42px, 4.9vw, 78px); }
 .deck-training .funds { grid-template-columns: 1fr 1fr; }
@@ -380,6 +384,7 @@
   .trend-plot > p { font-size: 13px; }
   .trend-plot { height: 360px; }
   .whole ol { grid-template-columns: minmax(0, 1fr); }
+  .wip { margin-top: 200px; }
   .s-whyus h2 em { display: block; }
   .spend-main { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .spend-more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
