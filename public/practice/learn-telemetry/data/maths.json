@@ -362,9 +362,9 @@
         {
          "q": "Why not score the task sort by counting correct piles alone?",
          "options": [
-          "Counting takes too long",
+          "Counting the piles by hand takes too long",
           "Some tasks separate people better than others",
-          "People dislike seeing a number"
+          "People dislike seeing their score as a number"
          ],
          "answer": 1,
          "b": -1,
@@ -387,8 +387,8 @@
         {
          "q": "Two people each get 6 of 8. Can item response theory score them differently?",
          "options": [
-          "No, 6 of 8 is always the same",
-          "Only if one was faster",
+          "No, 6 of 8 is always the same score",
+          "Only if one of them was much faster",
           "Yes, if one got the sharper tasks right"
          ],
          "answer": 2,
@@ -2754,7 +2754,7 @@
        "id": "wisker",
        "kind": "wisker",
        "head": "Mastery estimates across the physics lesson",
-       "intro": "Follow a learner through the loop the loop lesson and see how a separate estimate for each skill could tell us when to stop teaching it.",
+       "intro": "Follow a learner through the loop-the-loop lesson and see how a separate estimate for each skill could tell us when to stop teaching it.",
        "rungs": [
         {
          "label": "In plain words",
@@ -3921,7 +3921,7 @@
         },
         {
          "label": "Connected",
-         "text": "Check totals as well as cells. If every other cell and the total are visible, the hidden cell is visible too. Take legal advice for workplace monitoring."
+         "text": "Check totals as well as cells. If every other cell and the total are visible, the hidden cell is visible too. Repeat reports leak as well: if one person joins between two monthly averages, a little sum gives you their score. Take legal advice for workplace monitoring."
         }
        ]
       },
