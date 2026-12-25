@@ -56,9 +56,9 @@
   }
 
   /* ---- the log: integer rows, batched ---- */
-  var rows = [], base = 0, last = 0, seq = 0, recentBuf = [], flushers = [], timer = 0;
+  var halted = false, rows = [], base = 0, last = 0, seq = 0, recentBuf = [], flushers = [], timer = 0;
   function ev(type, key, a, b, c) {
-    if (REPLAY) return;
+    if (REPLAY || halted) return;
     try {
       var t = now(); if (!rows.length) { base = t; last = t; }
       var cd = code(key), r = [t - last, type, cd];
@@ -91,6 +91,7 @@
   function recoverBuffer() { try { var b = JSON.parse(localStorage.getItem(BUF) || "null"); if (b && b.r && b.r.length) put({ b: b.b, s: b.s, q: -1, r: b.r }); localStorage.removeItem(BUF); } catch (e) {} }
   function put(batch) { if (!db) return; try { var tx = db.transaction(["ev"], "readwrite"); tx.objectStore("ev").add(batch); } catch (e) {} }
   function flush() {
+    if (halted) return;
     timer = 0; flushers.forEach(function (f) { try { f(); } catch (e) {} });
     if (!rows.length && !dictDirty && !Object.keys(dirty).length) return;
     var batch = { b: base, s: sid, q: seq++, r: rows }; rows = [];
@@ -106,7 +107,7 @@
     try { localStorage.removeItem(BUF); } catch (e) {}
   }
   var flushed = {};
-  function mirror() { try { if (rows.length) localStorage.setItem(BUF, JSON.stringify({ b: base, s: sid, r: rows })); } catch (e) {} }
+  function mirror() { try { if (rows.length && !halted) localStorage.setItem(BUF, JSON.stringify({ b: base, s: sid, r: rows })); } catch (e) {} }
   if (!REPLAY) document.addEventListener("visibilitychange", function () { if (document.hidden) { mirror(); flush(); } });
   window.addEventListener("pagehide", function () { mirror(); flush(); });
 
@@ -177,12 +178,37 @@
   }
   function clear() { return ready.then(function () { rows = []; stats = {}; dirty = {}; flushed = {}; if (!db) return; var tx = db.transaction(["ev", "blk", "meta"], "readwrite"); ["ev", "blk", "meta"].forEach(function (s) { tx.objectStore(s).clear(); }); }); }
 
+  /* ---- the whole store as one object, and back again. restore() replaces everything in one transaction, so a failure leaves the old data as it was;
+     the page must reload after it, because what is in memory is the old store. halt() stops this tab writing over a store another tab has just replaced. */
+  function dump() {
+    flush();
+    return ready.then(function () { return new Promise(function (res, rej) {
+      if (!db) { var ls = []; try { ls = JSON.parse(localStorage.getItem("wkt-ls") || "[]"); } catch (e) {} return res({ v: V, dict: dict, ev: ls, blk: [] }); }
+      var tx = db.transaction(["ev", "blk", "meta"], "readonly"), e = tx.objectStore("ev").getAll(), k = tx.objectStore("blk").getAllKeys(), b = tx.objectStore("blk").getAll(), d = tx.objectStore("meta").get("dict");
+      tx.oncomplete = function () { res({ v: V, dict: d.result || {}, ev: e.result, blk: k.result.map(function (x, i) { return [x, b.result[i]]; }) }); };
+      tx.onerror = tx.onabort = function () { rej(tx.error || new Error("could not read the reading trace")); };
+    }); });
+  }
+  function halt(on) { halted = on !== false; }
+  function restore(d) {
+    if (!d || d.v !== V || !Array.isArray(d.ev) || !Array.isArray(d.blk) || !d.dict) return Promise.reject(new Error("the reading trace in this file is damaged"));
+    return ready.then(function () { return new Promise(function (res, rej) {
+      halted = true; var done = function () { rows = []; try { localStorage.removeItem(BUF); } catch (e) {} res(); }, fail = function (e) { halted = false; rej(e || new Error("could not save the reading trace")); };
+      if (!db) { try { localStorage.setItem("wkt-ls", JSON.stringify(d.ev)); done(); } catch (e) { fail(e); } return; }
+      try {
+        var tx = db.transaction(["ev", "blk", "meta"], "readwrite"), ev = tx.objectStore("ev"), blk = tx.objectStore("blk"), meta = tx.objectStore("meta");
+        tx.oncomplete = done; tx.onerror = tx.onabort = function () { fail(tx.error); };
+        ev.clear(); blk.clear(); meta.clear(); d.ev.forEach(function (x) { ev.add(x); }); d.blk.forEach(function (x) { blk.put(x[1], +x[0]); }); meta.put(d.dict, "dict");
+      } catch (e) { fail(e); }
+    }); });
+  }
+
   window.WKT = {
     v: V, T: T, WHY: WHY, did: did, sid: sid, ready: ready,
     code: code, key: function (c) { return dict[c]; },
     ev: ev, hold: hold, holding: holding, watch: watch, flush: flush,
     stat: function (key) { return stats[code(key)] || null; }, stats: function () { return stats; }, dict: function () { return dict; },
     recent: function (n) { return recentBuf.slice(-(n || 100)); },
-    exportNdjson: exportNdjson, download: download, clear: clear, sessions: sessions, rowsOf: rowsOf, attachScroll: attachScroll, replaying: REPLAY
+    exportNdjson: exportNdjson, download: download, clear: clear, dump: dump, restore: restore, halt: halt, sessions: sessions, rowsOf: rowsOf, attachScroll: attachScroll, replaying: REPLAY
   };
 })();
