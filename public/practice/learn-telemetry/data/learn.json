@@ -72,6 +72,7 @@
        "kind": "wisker",
        "head": "Reading dwell time against overload",
        "intro": "Suppose someone stops for a long while on a task. By the end, you should be able to say what that pause can tell us, and what else we need to watch.",
+       "setup": "The AI readiness check looks at how someone works with AI. They sort eight work tasks into 'hand it to AI', 'AI drafts, I check' or 'keep it human'. Then they review five approval rules written by AI, one of them wrong on purpose.",
        "rungs": [
         {
          "label": "A long pause is ambiguous",
@@ -90,6 +91,7 @@
        "kind": "design",
        "head": "Cutting screen content to the core idea",
        "intro": "This is about turning the limits of memory into layout choices. Think about what goes on screen at any moment, and which of our rules are findings and which are our own choices.",
+       "setup": "The loop-the-loop lesson is a short physics lesson. A toy car rolls down a ramp and into an upright loop. You guess whether it will get all the way round, then let it go and see.",
        "rungs": [
         {
          "label": "One idea per scene",
@@ -240,6 +242,7 @@
        "kind": "wisker",
        "head": "Using a first sort to choose the example",
        "intro": "How could we tell, early on, what kind of help someone needs? Here we look at using their first sorting task to decide what they see next.",
+       "setup": "The AI readiness check looks at how someone works with AI. They sort eight work tasks into 'hand it to AI', 'AI drafts, I check' or 'keep it human'. Then they review five approval rules written by AI, one of them wrong on purpose.",
        "rungs": [
         {
          "label": "Read the start, pick the help",
@@ -408,6 +411,7 @@
        "kind": "wisker",
        "head": "Comparing in-session and delayed performance",
        "intro": "Making something awkward on purpose is only worthwhile if it helps later. Here we work out how one of our own lessons could check whether it did.",
+       "setup": "The loop-the-loop lesson is a short physics lesson. A toy car rolls down a ramp and into an upright loop. You guess whether it will get all the way round, then let it go and see.",
        "rungs": [
         {
          "label": "A difficulty on purpose, a check later",
@@ -595,6 +599,7 @@
        "kind": "wisker",
        "head": "Randomising order inside the wisker",
        "intro": "Let's see how we might put mixed and blocked practice head to head inside a wisker, and decide which result actually deserves our attention afterwards.",
+       "setup": "The AI readiness check looks at how someone works with AI. They sort eight work tasks into 'hand it to AI', 'AI drafts, I check' or 'keep it human'. Then they review five approval rules written by AI, one of them wrong on purpose.",
        "rungs": [
         {
          "label": "A test we can run",
@@ -776,6 +781,7 @@
        "kind": "wisker",
        "head": "A one-line reason after each choice",
        "intro": "A short question after a choice can do two jobs at once. Think about how asking for a reason could help someone learn while showing us what they noticed.",
+       "setup": "The AI readiness check looks at how someone works with AI. They sort eight work tasks into 'hand it to AI', 'AI drafts, I check' or 'keep it human'. Then they review five approval rules written by AI, one of them wrong on purpose.",
        "rungs": [
         {
          "label": "Ask why, in a line",
@@ -947,6 +953,7 @@
        "kind": "wisker",
        "head": "Confidence before the test, then the result",
        "intro": "Here we want to catch the difference between how sure someone is and how they actually do, using very little of their time inside our lessons.",
+       "setup": "In the loop-the-loop lesson, you guess whether a toy car will get round an upright loop, then let it go and see. In the AI readiness check, people sort eight work tasks by how much to hand to AI, then review five AI-written rules, one of them wrong.",
        "rungs": [
         {
          "label": "One tap to see the gap",
@@ -1134,6 +1141,7 @@
        "kind": "wisker",
        "head": "What a sort pattern can and can't show",
        "intro": "How would we find out whether someone picked up a rule or just one example? Here you will design checks and be honest about what they can prove.",
+       "setup": "In the loop-the-loop lesson, you guess whether a toy car will get round an upright loop, then let it go and see. In the AI readiness check, people sort eight work tasks by how much to hand to AI, then review five AI-written rules, one of them wrong.",
        "rungs": [
         {
          "label": "Change the surface, keep the rule",
@@ -1313,6 +1321,7 @@
        "kind": "wisker",
        "head": "An opening probe that fits the rest",
        "intro": "Before teaching anyone, it helps to find out what they bring with them. Think about how a short opening task could reveal that in our lessons and ads.",
+       "setup": "In the loop-the-loop lesson, you guess whether a toy car will get round an upright loop, then let it go and see. In the AI readiness check, people sort eight work tasks by how much to hand to AI, then review five AI-written rules, one of them wrong. In our B2B ad, a buyer opens the cards they want to read and leaves the rest shut.",
        "rungs": [
         {
          "label": "Start with a short probe",

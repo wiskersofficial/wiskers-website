@@ -1,0 +1,59 @@
+{
+ "about": "Outside lessons and scenes the topics mention. `what` is a one-line description to base a panel's `setup` on; `match` is the wording that counts as naming it. npm run check:learn warns when a panel names one before the topic has introduced it. See docs/learn-topics.md.",
+ "scenes": [
+  {
+   "id": "loop",
+   "name": "the loop-the-loop lesson",
+   "what": "The loop-the-loop lesson is a short physics lesson. A toy car rolls down a ramp and into an upright loop. You guess whether it will get all the way round, then let it go and see.",
+   "match": "loop[- ]the[- ]loop|\\bloop (?:physics )?lesson|physics (?:lesson|hint)|(?:makes?|making|round) (?:it round )?the loop\\b|\\bthe loop's radius"
+  },
+  {
+   "id": "readiness",
+   "name": "the AI readiness check",
+   "what": "The AI readiness check looks at how someone works with AI. They sort eight work tasks into 'hand it to AI', 'AI drafts, I check' or 'keep it human'. Then they review five approval rules written by AI, one of them wrong on purpose.",
+   "match": "readiness check|\\b(?:8|eight)[- ]task sort|sprint[- ]tasks?\\b|planted flaw|'keep (?:it )?human'|\\bpress Ship\\b|'Ship'"
+  },
+  {
+   "id": "ad",
+   "name": "the product ad with cards",
+   "what": "Picture a B2B ad: an online ad for a business product, made of closed product cards such as pricing or security. The buyer opens the ones they want to read and leaves the rest shut.",
+   "match": "product cards?\\b|technical card|\\bcard opens\\b|\\bB2B ad\\b(?!-)"
+  },
+  {
+   "id": "curve",
+   "name": "the belief-curve tool",
+   "what": "In our belief-curve tool, you drag a bar to show what you believe, and a curve and its numbers move with it.",
+   "match": "curve tool"
+  },
+  {
+   "id": "jar",
+   "name": "the jar game",
+   "what": "In our jar game, you guess what share of the marbles in a jar are coral, then the real share appears.",
+   "match": "\\bjar game"
+  },
+  {
+   "id": "study",
+   "name": "the study page",
+   "what": "A web page people learn from. It keeps a random code in the browser and records what each visitor opens.",
+   "match": "study page"
+  },
+  {
+   "id": "dashboard",
+   "name": "the team dashboard",
+   "what": "The team dashboard is a page that shows a manager the results of a whole group.",
+   "match": "(?:team|client) dashboards?\\b"
+  },
+  {
+   "id": "sprint",
+   "name": "the sprint-planning exercise",
+   "what": "The sprint-planning exercise is a short task. Someone sorts a team's jobs for the next two weeks of work.",
+   "match": "sprint[- ]planning"
+  },
+  {
+   "id": "consequence",
+   "name": "a consequence scene",
+   "what": "A consequence scene gives you a choice between options that pay off differently, then shows what your choice led to.",
+   "match": "consequence scene"
+  }
+ ]
+}

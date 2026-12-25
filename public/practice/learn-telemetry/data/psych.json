@@ -94,6 +94,7 @@
        "kind": "why",
        "head": "Cost, talk and the information in choices",
        "intro": "Why would a click tell you more than a confident promise? We're looking at what a choice costs someone, and what that cost lets you learn.",
+       "setup": "Picture a B2B ad: an online ad for a business product, made of closed product cards such as pricing or security. The buyer opens the ones they want to read and leaves the rest shut.",
        "rungs": [
         {
          "label": "Talk is free",
@@ -111,6 +112,7 @@
        "kind": "wisker",
        "head": "Ranking through which cards a buyer opens",
        "intro": "Imagine a buyer who can only open some of the product cards. See how their picks, and their order, can show you what they care about most.",
+       "setup": "The AI readiness check looks at how someone works with AI. They sort eight work tasks into 'hand it to AI', 'AI drafts, I check' or 'keep it human'. Then they review five approval rules written by AI, one of them wrong on purpose.",
        "rungs": [
         {
          "label": "Three of six",
@@ -196,7 +198,8 @@
        "Neither, because the two answers cancel each other out"
       ],
       "answer": 1,
-      "why": "A choice that costs something carries information that a free statement does not. It is still not proof: they may have left pricing shut for another reason."
+      "why": "A choice that costs something carries information that a free statement does not. It is still not proof: they may have left pricing shut for another reason.",
+      "v": 1
      },
      "next": [
       "self-report-limits",
@@ -684,6 +687,7 @@
        "kind": "wisker",
        "head": "Testing a personal score before showing it",
        "intro": "Before showing anyone a personal score, you need to know it holds up. See how you might check that, and what to do if it doesn't.",
+       "setup": "The AI readiness check looks at how someone works with AI. They sort eight work tasks into 'hand it to AI', 'AI drafts, I check' or 'keep it human'. Then they review five approval rules written by AI, one of them wrong on purpose.",
        "rungs": [
         {
          "label": "1 · Test it twice",
@@ -876,6 +880,7 @@
        "kind": "wisker",
        "head": "Hiding the method behind a closed box",
        "intro": "See how keeping the method tucked inside a closed box can tell you whether a buyer is really interested, in a way a full card can't.",
+       "setup": "In the loop-the-loop lesson, you guess whether a toy car will get round an upright loop, then let it go and see. In our B2B ad, a buyer opens the cards they want to read and leaves the rest shut.",
        "rungs": [
         {
          "label": "In plain words",
@@ -1059,6 +1064,7 @@
        "kind": "wisker",
        "head": "Reading what a buyer never opens",
        "intro": "What a buyer never opens can say a lot. Learn to notice closed boxes as part of the story, both in ads and in a readiness check.",
+       "setup": "The AI readiness check looks at how someone works with AI. They sort eight work tasks into 'hand it to AI', 'AI drafts, I check' or 'keep it human'. Then they review five approval rules written by AI, one of them wrong on purpose.",
        "rungs": [
         {
          "label": "In plain words",
@@ -1414,6 +1420,7 @@
        "kind": "wisker",
        "head": "Reading a long pause on the physics hint",
        "intro": "Is a learner who lingers on a physics hint reading carefully or stuck? We're looking for the clues that could help you tell.",
+       "setup": "The loop-the-loop lesson is a short physics lesson. A toy car rolls down a ramp and into an upright loop. You guess whether it will get all the way round, then let it go and see.",
        "rungs": [
         {
          "label": "In plain words",
@@ -1541,6 +1548,7 @@
        "kind": "what",
        "head": "Big menus and the cost of choosing",
        "intro": "Can too many options put people off choosing? We're introducing that popular idea and asking how well it stands up when you check the research.",
+       "setup": "Picture a B2B ad: an online ad for a business product, made of closed product cards such as pricing or security. The buyer opens the ones they want to read and leaves the rest shut.",
        "rungs": [
         {
          "label": "In plain words",
@@ -1661,7 +1669,8 @@
        "No effect in any study it looked at"
       ],
       "answer": 1,
-      "why": "Scheibehenne et al. found it appears in some settings and not others. A 2015 review then named conditions that make it likelier."
+      "why": "Scheibehenne et al. found it appears in some settings and not others. A 2015 review then named conditions that make it likelier.",
+      "v": 1
      },
      "next": [
       "information-foraging",
@@ -1821,6 +1830,7 @@
        "kind": "wisker",
        "head": "Confidence bets after each sorted task",
        "intro": "Here we imagine asking for a confidence rating with each task, then checking whether the person spotted the flaw. Think about what that comparison reveals.",
+       "setup": "The AI readiness check looks at how someone works with AI. They sort eight work tasks into 'hand it to AI', 'AI drafts, I check' or 'keep it human'. Then they review five approval rules written by AI, one of them wrong on purpose.",
        "rungs": [
         {
          "label": "In plain words",
@@ -2012,6 +2022,7 @@
        "kind": "why",
        "head": "How close calls take longer to resolve",
        "intro": "Why do close calls take longer? Picture reasons building up for each option until one wins, and see how some models describe that.",
+       "setup": "The AI readiness check looks at how someone works with AI. They sort eight work tasks into 'hand it to AI', 'AI drafts, I check' or 'keep it human'. Then they review five approval rules written by AI, one of them wrong on purpose.",
        "rungs": [
         {
          "label": "1 · Evidence piles up",
@@ -2218,6 +2229,7 @@
        "kind": "wisker",
        "head": "Committing to a guess in the physics lesson",
        "intro": "In the loop-the-loop lesson, learners commit to a guess before seeing what happens. Think about which answers set up the strongest feedback moment.",
+       "setup": "The loop-the-loop lesson is a short physics lesson. A toy car rolls down a ramp and into an upright loop. You guess whether it will get all the way round, then let it go and see.",
        "rungs": [
         {
          "label": "In plain words",
@@ -2440,6 +2452,7 @@
        "kind": "wisker",
        "head": "Return visit one week after sprint planning",
        "intro": "What has someone kept a week after a sprint planning exercise? See how inviting them back can help you find out, and help them learn.",
+       "setup": "The sprint-planning exercise is a short task. Someone sorts a team's jobs for the next two weeks of work.",
        "rungs": [
         {
          "label": "In plain words",
@@ -2697,7 +2710,8 @@
        "Harder problems are always better for learning"
       ],
       "answer": 1,
-      "why": "The attempt gets people ready for the teaching. Failure on its own often just frustrates."
+      "why": "The attempt gets people ready for the teaching. Failure on its own often just frustrates.",
+      "v": 1
      },
      "next": [
       "retrieval-spacing",
@@ -2762,6 +2776,7 @@
        "kind": "what",
        "head": "Claim, evidence, then task, in order",
        "intro": "Start with what you want to know about someone. Here you'll learn how to work from that claim to the evidence, and only then the task.",
+       "setup": "The AI readiness check looks at how someone works with AI. They sort eight work tasks into 'hand it to AI', 'AI drafts, I check' or 'keep it human'. Then they review five approval rules written by AI, one of them wrong on purpose.",
        "rungs": [
         {
          "label": "1 · Decide what you want to know",

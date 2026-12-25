@@ -346,6 +346,7 @@
        "kind": "wisker",
        "head": "Reading a score from the eight-task sort",
        "intro": "See how this idea could score the task sort in the AI readiness check, where some tasks separate people better than others and a fair score should take that into account.",
+       "setup": "The AI readiness check looks at how someone works with AI. They sort eight work tasks into 'hand it to AI', 'AI drafts, I check' or 'keep it human'. Then they review five approval rules written by AI, one of them wrong on purpose.",
        "rungs": [
         {
          "label": "In plain words",
@@ -469,11 +470,7 @@
         {
          "label": "What to do meanwhile",
          "text": "Until there is enough data, count how many people got each task right and treat that as a rough difficulty. Say plainly that it is rough.",
-         "example": "**Why?** How should we describe a task's difficulty while we have little data?\n'27 of 40 sorted the clause task right' is an honest label: it is a count, not a fitted curve.\n**What it shows:** A plain count shows exactly what was seen, without pretending to a precision the data cannot support.",
-         "cue": {
-          "target": "check",
-          "text": "Now try the question on your screen, in the box at the bottom of the page. Pick an answer, then say how sure you are."
-         }
+         "example": "**Why?** How should we describe a task's difficulty while we have little data?\n'27 of 40 sorted the clause task right' is an honest label: it is a count, not a fitted curve.\n**What it shows:** A plain count shows exactly what was seen, without pretending to a precision the data cannot support."
         }
        ],
        "quiz": [
@@ -687,7 +684,7 @@
          "label": "When an open goes the other way",
          "text": "In round 4 the buyer opens the money card. Add 1 to money: 4 and 2. The estimate drops from 80% to 4 out of 6, or 67%. One surprise moves it, but does not wipe out what came before.",
          "example": "The plain percentage is now 3 out of 4, or 75%. Our 67% sits between that and the 50% we started from. If the buyer reached 30 technical cards out of 40, the plain percentage would still be 75%, and ours would be 31 out of 42, or 74%.\n**What it shows:** The pretend opens hold the estimate back when there is little to go on. Later they hardly matter.",
-         "exampleLabel": "What the pretend opens do"
+         "exampleLabel": "What pretend opens do"
         },
         {
          "label": "The proper names",
@@ -769,7 +766,7 @@
          "label": "More opens, narrower range",
          "text": "Every open makes some leanings harder to believe, so the range tends to shrink as opens add up. The plain percentage cannot show you this.",
          "example": "3 technical out of 4: range 34% to 92%.\n30 out of 40: range 62% to 84%.\n300 out of 400: range 71% to 78%.\n**What it shows:** Each of these is '75%' as a plain percentage. Only the range shows how much is behind it.",
-         "exampleLabel": "Same percentage, three amounts of evidence"
+         "exampleLabel": "Same 75%, more evidence"
         }
        ],
        "quiz": [
@@ -981,7 +978,7 @@
          "label": "A pretend start that is too heavy",
          "text": "Pretend opens weigh as much as real ones. Start with 20 of each and you are claiming to have seen 40 opens already. A few real ones will hardly move you.",
          "example": "Our buyer opens 3 technical cards out of 3.\nStarting from 1 and 1: 4 out of 5, or 80%.\nStarting from 20 and 20: 23 out of 43, or 53%.\n**What it shows:** The heavy start nearly hides what the buyer did.",
-         "exampleLabel": "Light start against heavy start"
+         "exampleLabel": "Light or heavy start"
         },
         {
          "label": "Changing the start afterwards",
@@ -1134,7 +1131,8 @@
         "trap"
        ]
       }
-     ]
+     ],
+     "rev": 1
     },
     {
      "id": "brier-calibration",
@@ -1645,7 +1643,8 @@
         "trap"
        ]
       }
-     ]
+     ],
+     "rev": 1
     }
    ]
   },
@@ -2155,7 +2154,8 @@
         "design"
        ]
       }
-     ]
+     ],
+     "rev": 1
     },
     {
      "id": "survival-dwell",
@@ -2719,7 +2719,8 @@
         "trap"
        ]
       }
-     ]
+     ],
+     "rev": 1
     },
     {
      "id": "markov-paths",
@@ -2981,6 +2982,7 @@
        "kind": "what",
        "head": "Following scent and leaving patches",
        "intro": "Like an animal deciding when to leave a berry bush, readers move on when a box stops giving enough. We want you to understand that way of seeing attention.",
+       "setup": "Picture a B2B ad: an online ad for a business product, made of closed product cards such as pricing or security. The buyer opens the ones they want to read and leaves the rest shut.",
        "rungs": [
         {
          "label": "In plain words",
@@ -3262,6 +3264,7 @@
        "kind": "wisker",
        "head": "Running the readiness check twice",
        "intro": "Before showing anyone a readiness score, we should check that it repeats. Find out how running the check again shapes what we are willing to report, and to whom.",
+       "setup": "The AI readiness check looks at how someone works with AI. They sort eight work tasks into 'hand it to AI', 'AI drafts, I check' or 'keep it human'. Then they review five approval rules written by AI, one of them wrong on purpose.",
        "rungs": [
         {
          "label": "The rule in plain words",
@@ -3863,6 +3866,7 @@
        "kind": "wisker",
        "head": "Mastery estimates across the physics lesson",
        "intro": "Follow a learner through the loop-the-loop lesson and see how a separate estimate for each skill could tell us when to stop teaching it.",
+       "setup": "The loop-the-loop lesson is a short physics lesson. A toy car rolls down a ramp and into an upright loop. You guess whether it will get all the way round, then let it go and see.",
        "rungs": [
         {
          "label": "In plain words",
@@ -4072,6 +4076,7 @@
        "kind": "wisker",
        "head": "Budget choices that pay off differently",
        "intro": "When viewers make choices with differing pay offs, could we tell who adapts and who clings to a first idea? We consider when such a reading deserves trust.",
+       "setup": "A consequence scene gives you a choice between options that pay off differently, then shows what your choice led to.",
        "rungs": [
         {
          "label": "In plain words",
@@ -4281,6 +4286,7 @@
        "kind": "wisker",
        "head": "Fewer tasks chosen to match each person",
        "intro": "Could a future readiness check give each person fewer tasks, chosen to suit them? Here we look at what would need to be in place before that works.",
+       "setup": "The AI readiness check looks at how someone works with AI. They sort eight work tasks into 'hand it to AI', 'AI drafts, I check' or 'keep it human'. Then they review five approval rules written by AI, one of them wrong on purpose.",
        "rungs": [
         {
          "label": "In plain words",
@@ -4339,7 +4345,8 @@
        "The hardest one in the bank"
       ],
       "answer": 1,
-      "why": "Information is a² × P × (1 − P). With the same sharpness a, it peaks when P is 0.5."
+      "why": "Information is a² × P × (1 − P). With the same sharpness a, it peaks when P is 0.5.",
+      "v": 1
      },
      "next": [
       "mixed-effects"
@@ -4986,6 +4993,7 @@
        "kind": "wisker",
        "head": "Hiding small groups on a team dashboard",
        "intro": "On a team dashboard, some groups are deliberately kept out of view. You'll see how that works and what people can be told about what is shown.",
+       "setup": "The team dashboard is a page that shows a manager the results of a whole group.",
        "rungs": [
         {
          "label": "In plain words",
@@ -5089,7 +5097,8 @@
        "Totals can never be shown on a dashboard"
       ],
       "answer": 1,
-      "why": "Take the other groups away from the total and the hidden group's average is what is left, so hiding one row is not enough."
+      "why": "Take the other groups away from the total and the hidden group's average is what is left, so hiding one row is not enough.",
+      "v": 1
      },
      "next": [
       "autonomy-consent"

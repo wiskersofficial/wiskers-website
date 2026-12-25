@@ -142,7 +142,9 @@ h1 { margin: 0 0 8px; font: 600 clamp(28px, 3.2vw, 40px)/1.08 var(--title); lett
 
 /* concept: one screen, sections as sub-boxes on the left, the shape and the check on the right */
 .cgrid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 22px; align-items: start; }
-@media (max-width: 1100px) { .cgrid { grid-template-columns: minmax(0, 1fr); } }
+/* one column: the waiting cards sit straight after the panels, before the sources */
+@media (max-width: 1100px) { .cgrid { display: flex; flex-direction: column; align-items: stretch; gap: 0; } .cmain { display: contents; } .cgrid > .rail { position: static; order: 1; margin-top: 14px; } .cmain > .srcs { order: 2; } .cmain > .cnav { order: 3; } .cmain > .chead { justify-content: flex-start; } }
+@media (max-width: 640px) { .sec:not(.open) .shd .hd { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; font-size: 14px; line-height: 1.25; } }
 .chead { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 8px; }
 h1 + .secs { margin-top: 16px; }
 .tag { margin: 0 0 18px; max-width: 64ch; color: var(--muted); font-size: 16px; }
@@ -336,11 +338,20 @@ html.hide-track .shd .st, html.hide-track .book .rd { display: none; } /* timers
 .sbody { --on: var(--on-hi); padding: 4px 56px 24px 24px; } .sbody p { margin: 0; max-width: 64ch; } .sbody .lvb { opacity: 0; transform: translateY(6px); } .sec.open .sbody .lvb { opacity: 1; transform: none; transition: opacity 420ms ease 340ms, transform 520ms cubic-bezier(.23,1,.32,1) 340ms; }
 .lv-ex { margin-top: 10px; padding: 11px 15px; max-width: 64ch; border-radius: 12px; background: rgba(255,255,255,.34); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 3px 0 0 var(--lo); font-size: 14px; line-height: 1.55; }
 .lv-ex b.t { display: inline-block; margin-right: 7px; font: 700 10.5px/1 var(--body); letter-spacing: .07em; text-transform: uppercase; opacity: .6; }
+.sbody p.setup { margin: 0 0 14px; max-width: 60ch; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--lo) 24%, transparent); box-shadow: inset 3px 0 0 var(--lo); font-size: 14px; line-height: 1.55; }
 .sbody p.sintro { margin: 0 0 14px; max-width: 60ch; font-weight: 600; font-size: 15.5px; line-height: 1.5; }
 i.var { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700; font-size: 1.1em; padding-right: .06em; }
-.card > h3 { margin: 0; } .card > h3 > .cardh.cardh { padding: 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; justify-content: space-between; } .cardh { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; cursor: pointer; } .card:not(.open) > .cbody { display: none; } .card > .cbody { margin-top: 10px; }
+.card > h3 { margin: 0; } /* the header button fills the folded tile, so a press anywhere on the tile opens it */
+.card.tile { padding: 0; } .card.tile > h3 { display: block; } .card.tile > h3 > .cardh.cardh { display: flex; padding: 16px 18px; margin: 0; border: 0; border-radius: inherit; background: none; box-shadow: none; justify-content: space-between; } .card.tile > h3 { border-radius: 16px; } .cardh { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; cursor: pointer; } .card:not(.open) > .cbody { display: none; } .card.tile > .cbody { padding: 0 18px 16px; }
 .mh > .chev { flex: none; display: block; width: 7px; height: 7px; padding: 0; border: solid currentColor; border-width: 1.5px 1.5px 0 0; box-sizing: border-box; transform: rotate(45deg); transition: transform .2s; } .card.open .cardh > .chev { transform: rotate(135deg); }
-.sbody .card { margin-top: 10px; max-width: 420px; color: var(--ink); }
+.sbody .card { margin-top: 10px; max-width: 420px; color: var(--ink); background: var(--bg); }
+.sec, .sinner { overflow: clip; }   /* clip, not hidden: the blue slab is 4000px wide, and a hidden box can still be scrolled sideways by a jump to something inside it */
+.dock { display: grid; gap: 10px; } .dock:not(:empty) { margin-top: 14px; } .flying { position: fixed; z-index: 30; pointer-events: none; background: var(--bg); }
+.shd .nxt { flex: none; margin-left: 14px; padding: 7px 13px; border-radius: 99px; background: var(--on-hi); color: var(--hi); font: 650 12px/1 var(--body); } .shd .nxt:empty, .sec.open .shd .nxt { display: none; }
+.shd .tk { display: none; flex: none; width: 16px; height: 16px; margin-left: 10px; opacity: .75; } .sec.read:not(.open) .tk { display: block; } .sec:has(.nxt:not(:empty)) .st { display: none; }
+.cmap .path button.done::before { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.onward { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; height: auto; min-height: 38px; margin-top: 8px; padding: 10px 18px; line-height: 1.3; text-align: left; } .onward[hidden] { display: none; } .onward .chev { flex: none; width: 7px; height: 7px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(135deg); }
+.pchip.first { background: none; cursor: pointer; white-space: normal; text-align: left; } .pchip.first:hover { border-color: var(--kick); color: var(--ink); } .glance { max-width: 340px; margin-top: 12px; } .glance svg { display: block; width: 100%; height: auto; overflow: visible; }
 .qz { max-width: 64ch; }
 h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; width: 24px; height: 24px; margin-bottom: 4px; border: 0; border-radius: 50%; background: var(--ink); color: var(--bg); font: 700 13px/1 var(--body); cursor: help; }
 .qhost { margin-bottom: 4px; }
@@ -373,9 +384,9 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
 .qzb p { margin: 0 0 10px; font-size: 14px; line-height: 1.55; color: var(--on); } .qzb .q { font-weight: 650; font-size: 15px; } .qzb .qn { font-size: 12px; font-weight: 700; opacity: .7; }
 .qzb .opt { display: block; width: 100%; margin-bottom: 6px; padding: 10px 14px; border: 0; border-radius: 10px; background: rgba(255,255,255,.4); color: var(--on); font: 500 14px/1.4 var(--body); text-align: left; cursor: pointer; } .qzb .opt:hover { background: rgba(255,255,255,.62); }
 .cued { animation: cued 1500ms ease-out 2; } @keyframes cued { 0% { box-shadow: 0 0 0 0 var(--hi), 0 0 0 0 var(--hi); } 25% { box-shadow: 0 0 0 2px var(--hi), 0 0 30px 2px color-mix(in srgb, var(--hi) 80%, transparent); } 100% { box-shadow: 0 0 0 2px transparent, 0 0 0 0 transparent; } }
-.sbody .qz.cued, .sbody .card.cued { animation-name: cuedlo; } @keyframes cuedlo { 0% { box-shadow: 0 0 0 0 var(--on); } 25% { box-shadow: 0 0 0 2.5px var(--on), 0 0 26px 0 color-mix(in srgb, var(--on) 55%, transparent); } 100% { box-shadow: 0 0 0 2px transparent; } }
+.sbody .cued { animation-name: cuedlo; } @keyframes cuedlo { 0% { box-shadow: 0 0 0 0 var(--on); } 25% { box-shadow: 0 0 0 2.5px var(--on), 0 0 26px 0 color-mix(in srgb, var(--on) 55%, transparent); } 100% { box-shadow: 0 0 0 2px transparent; } }
 @media (prefers-reduced-motion: reduce) { .cued { animation: none; box-shadow: 0 0 0 2px var(--hi); } }
-.exin > div { white-space: pre-line; } .exin > div strong { font-weight: 750; }
+.said { display: none; } .lv-ex { white-space: pre-line; } .exin > div { white-space: pre-line; } .exin > div strong { font-weight: 750; }
 .cmap { margin: 6px 0 20px; padding: 16px 18px; border-radius: 18px; background: var(--heat0); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
 .cmap .bigf { font: 600 clamp(16px, 1.6vw + 9px, 27px)/1.5 Georgia, "Times New Roman", serif; text-align: center; padding: 4px 0 6px; overflow-wrap: anywhere; }
 .cmap .leg { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; margin: 0 0 12px; font-size: 12px; } .cmap .leg div { display: flex; gap: 5px; align-items: baseline; } .cmap dt { font-weight: 700; } .cmap dd { margin: 0; color: var(--muted); }
@@ -508,7 +519,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   var AXES = [["ease", "Ease"], ["signal", "Signal"], ["data", "Little data"], ["payoff", "Payoff"], ["evidence", "Evidence"]];
   var AXIS_INFO = { ease: "How easy it is to build into a wisker and explain. 5 is a spreadsheet formula; 1 needs a specialist model.", signal: "How far you can trust what it says about one person. 5 is a dependable individual score; 1 means only group averages are safe.", data: "How little data it needs. 5 works from one session; 1 needs hundreds of people or many sessions.", payoff: "How useful it is for wiskers' products right now. 5 is something a pilot can use straight away.", evidence: "How strong and well replicated the research is. 5 is rock solid; 1 is promising but disputed or thin." };
   var LEVELS = ["", "Stated answer", "Answer plus process", "Confidence and stakes", "Open exploration", "Consequences and adaptation", "Adaptive", "Time, teams, real world"];
-  var KIND = { what: "The idea", why: "Why", maths: "The maths", wisker: "In a wisker", design: "Build move", trap: "The trap", evidence: "The evidence" };
+  var KIND = { intro: "Start here", lesson: "Lesson", what: "The idea", why: "Why", maths: "The maths", wisker: "In a wisker", design: "Build move", trap: "The trap", evidence: "The evidence" };
   var CONF = [["guess", "Guessing", .4], ["think", "Think so", .7], ["sure", "Sure", .92]];
   var LEITNER = [0, 1, 3, 7, 16];
   var DAY = 864e5;
@@ -554,12 +565,12 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     bell: function () { var x = X(-3.2, 3.2), y = Y(0, 1.1); var f = function (v) { return normal(v, 0, 1); };
       return axes("score", "") + '<path class="fl" d="' + P(fn(f, -1, 1, x, y)) + "L" + x(1) + " " + y(0) + "L" + x(-1) + " " + y(0) + 'Z"/>' + path(P(fn(f, -3.2, 3.2, x, y))) + '<path class="gl" d="M' + x(0) + ' 16V120"/><text x="' + x(0) + '" y="132" text-anchor="middle">mean</text><text class="k" x="' + x(0) + '" y="' + (y(.45)) + '" text-anchor="middle">68%</text>'; },
     logistic: function () { var x = X(-4, 4), y = Y(0, 1); var o = axes("ability →", "P(right)"); [[-1.5, "easy item"], [0, ""], [1.6, "hard item"]].forEach(function (b, i) { o += path(P(fn(function (t) { return 1 / (1 + Math.exp(-1.6 * (t - b[0]))); }, -4, 4, x, y)), i === 1 ? "ln draw" : "ln3 draw"); if (b[1]) o += '<text x="' + x(b[0] + (i ? .55 : -.4)) + '" y="' + y(.5) + '" text-anchor="' + (i ? "start" : "end") + '">' + b[1] + "</text>"; }); return o + '<path class="gl" d="M30 ' + y(.5) + 'H232"/>'; },
-    drift: function (id) { var r = rnd(hash(id)), o = '<path class="ax" d="M30 20H232M30 112H232"/><text x="232" y="14" text-anchor="end">answer A</text><text x="232" y="128" text-anchor="end">answer B</text>'; for (var k = 0; k < 5; k++) { var yv = 66, pts = [[30, 66]], xx = 30; while (yv > 20 && yv < 112 && xx < 230) { xx += 4; yv += -1.4 + (r() - .5) * 13; pts.push([xx, Math.max(20, Math.min(112, yv))]); } o += path(P(pts), k ? "ln3 draw" : "ln draw"); } return o + '<text x="34" y="62">start</text>'; },
+    drift: function (id) { var fox = id === "drift-diffusion", r = rnd(hash(id)), o = '<path class="ax" d="M30 20H232M30 112H232"/><text x="232" y="14" text-anchor="end">' + (fox ? "call out fox" : "answer A") + '</text><text x="232" y="128" text-anchor="end">' + (fox ? "call out cat" : "answer B") + "</text>"; for (var k = 0; k < 5; k++) { var yv = 66, pts = [[30, 66]], xx = 30; while (yv > 20 && yv < 112 && xx < 230) { xx += 4; yv += -1.4 + (r() - .5) * 13; pts.push([xx, Math.max(20, Math.min(112, yv))]); } o += path(P(pts), k ? "ln3 draw" : "ln draw"); } return o + '<text x="34" y="62">start</text>'; },
     calibration: function () { var x = X(0, 1), y = Y(0, 1); var o = axes("how sure", "how often right") + '<path class="ln2" d="M' + x(0) + " " + y(0) + "L" + x(1) + " " + y(1) + '"/>'; var pts = [[.1, .22], [.3, .38], [.5, .5], [.7, .58], [.9, .66]]; o += path(P(pts.map(function (p) { return [x(p[0]), y(p[1])]; }))); pts.forEach(function (p) { o += '<circle class="pt" cx="' + x(p[0]) + '" cy="' + y(p[1]) + '" r="3.5"/>'; }); return o + '<text x="' + x(.62) + '" y="' + y(.86) + '">perfect</text><text class="k" x="' + x(.95) + '" y="' + y(.55) + '" text-anchor="end">overconfident</text>'; },
     scatter: function (id) { var r = rnd(hash(id)), x = X(0, 1), y = Y(0, 1), o = axes("week 0", "week 4"); for (var i = 0; i < 34; i++) { var a = r(), b = Math.max(.02, Math.min(.98, a * .55 + .22 + (r() - .5) * .5)); o += '<circle class="pt" cx="' + x(a).toFixed(1) + '" cy="' + y(b).toFixed(1) + '" r="3" opacity=".8"/>'; } return o + '<path class="ln2" d="M' + x(0) + " " + y(0) + "L" + x(1) + " " + y(1) + '"/><text x="' + x(.98) + '" y="' + y(.98) + '" text-anchor="end">perfect agreement</text>'; },
     regression: function (id) { var r = rnd(hash(id)), x = X(0, 1), y = Y(0, 1), o = axes("x", "y"); for (var i = 0; i < 22; i++) { var a = r(), f = .15 + a * .7, b = Math.max(.02, Math.min(.98, f + (r() - .5) * .3)); o += '<path class="gl" d="M' + x(a).toFixed(1) + " " + y(f).toFixed(1) + "V" + y(b).toFixed(1) + '"/><circle class="pt" cx="' + x(a).toFixed(1) + '" cy="' + y(b).toFixed(1) + '" r="3"/>'; } return o + path("M" + x(0) + " " + y(.15) + "L" + x(1) + " " + y(.85)) + '<text x="' + x(.98) + '" y="' + y(.92) + '" text-anchor="end">best line; dashes are residuals</text>'; },
     power: function () { var x = X(0, 80), y = Y(0, 1), o = axes("people", "power"); function pw(n, d) { var z = d * Math.sqrt(n) - 1.96; return 1 / (1 + Math.exp(-1.7 * z)); } o += path(P(fn(function (n) { return pw(n, .8); }, 2, 80, x, y))) + path(P(fn(function (n) { return pw(n, .5); }, 2, 80, x, y)), "ln3 draw") + '<path class="gl" d="M30 ' + y(.8) + 'H232"/><text x="232" y="' + (y(.8) - 4) + '" text-anchor="end">80%</text><text class="k" x="' + x(14) + '" y="' + y(.97) + '">large effect</text><text x="' + x(44) + '" y="' + y(.62) + '">medium</text>'; return o; },
-    bayes: function () { var x = X(0, 1), y = Y(0, 1.05); var pr = function (t) { return beta(t, 2, 2) / 1.5; }, po = function (t) { return beta(t, 9, 4) / 3.4; }; return axes("true rate", "") + '<path class="fl" d="' + P(fn(po, 0, 1, x, y)) + 'Z"/>' + path(P(fn(pr, 0, 1, x, y)), "ln2") + path(P(fn(po, 0, 1, x, y))) + '<text x="' + x(.2) + '" y="' + y(.75) + '" text-anchor="middle">before</text><text class="k" x="' + x(.69) + '" y="' + y(1.02) + '" text-anchor="middle">after 11 answers</text>'; },
+    bayes: function (id) { var x = X(0, 1), y = Y(0, 1.05); if (id === "beta-binomial") { var b4 = function (t) { return 20 * beta(t, 4, 2) / 2.2; }; return axes("share of technical cards", "") + '<path class="fl" d="' + P(fn(b4, 0, 1, x, y)) + 'Z"/>' + path(P(fn(function () { return 1 / 2.2; }, 0, 1, x, y)), "ln2") + path(P(fn(b4, 0, 1, x, y))) + '<text x="' + x(.16) + '" y="' + y(.52) + '" text-anchor="middle">before</text><text class="k" x="' + x(.62) + '" y="' + y(1.0) + '" text-anchor="middle">after 4 opens</text>'; } var pr = function (t) { return 6 * beta(t, 2, 2) / 3.4; }, po = function (t) { return 1980 * beta(t, 9, 4) / 3.4; };   /* both true densities on one scale */ return axes("true rate", "") + '<path class="fl" d="' + P(fn(po, 0, 1, x, y)) + 'Z"/>' + path(P(fn(pr, 0, 1, x, y)), "ln2") + path(P(fn(po, 0, 1, x, y))) + '<text x="' + x(.24) + '" y="' + y(.5) + '" text-anchor="middle">before</text><text class="k" x="' + x(.69) + '" y="' + y(1.02) + '" text-anchor="middle">after 9 answers</text>'; },
     did: function () { var x = X(0, 1), y = Y(0, 1); return axes("before → after", "") + path(P([[x(0), y(.3)], [x(1), y(.42)]]), "ln3 draw") + path(P([[x(0), y(.45)], [x(1), y(.85)]])) + '<path class="ln2" d="M' + x(0) + " " + y(.45) + "L" + x(1) + " " + y(.57) + '"/><path class="gl" d="M' + x(1) + " " + y(.57) + "V" + y(.85) + '"/><text class="k" x="' + (x(1) - 4) + '" y="' + y(.72) + '" text-anchor="end">the effect</text><text x="' + x(.04) + '" y="' + y(.25) + '">comparison group</text><text x="' + x(.4) + '" y="' + y(.8) + '">trained team</text>'; },
     forgetting: function () { var x = X(0, 30), y = Y(0, 1), o = axes("days", "recall"); o += path(P(fn(function (t) { return Math.exp(-t / 4); }, 0, 30, x, y)), "ln2"); var pts = [], s = 4, t0 = 0, reviews = [0, 2, 6, 14, 30]; for (var i = 0; i < reviews.length - 1; i++) { var a = reviews[i], b = reviews[i + 1]; for (var k = 0; k <= 12; k++) { var t = a + (b - a) * k / 12; pts.push([x(t), y(Math.exp(-(t - a) / s))]); } s *= 2.4; } o += path(P(pts)); return o + '<text x="' + x(5) + '" y="' + y(.08) + '">no review</text><text class="k" x="' + x(29) + '" y="' + y(.86) + '" text-anchor="end">spaced reviews</text>'; },
     foraging: function () { var x = X(-6, 14), y = Y(0, 1), g = function (t) { return 1 - Math.exp(-t / 4); }, o = axes("time in a box", "gain"); o += path(P(fn(g, 0, 14, x, y))); var tt = 4.4; o += '<path class="ln2" d="M' + x(-4) + " " + y(0) + "L" + x(12) + " " + y(g(tt) * 16 / (tt + 4)) + '"/><circle class="pt" cx="' + x(tt) + '" cy="' + y(g(tt)) + '" r="4"/>'; return o + '<path class="gl" d="M' + x(0) + ' 16V120"/><text x="' + x(-4) + '" y="132" text-anchor="middle">travel</text><text class="k" x="' + (x(tt) + 6) + '" y="' + (y(g(tt)) + 14) + '">leave here</text>'; },
@@ -578,7 +589,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     peak: function () { var x = X(0, 10), y = Y(0, 1), f = function (t) { return .3 + .55 * normal(t, 4, .8) + .35 * normal(t, 9.4, .6); }; return axes("time through the wisker", "feeling") + path(P(fn(f, 0, 10, x, y))) + '<circle class="pt" cx="' + x(4) + '" cy="' + y(f(4)) + '" r="4.5"/><circle class="pt" cx="' + x(9.4) + '" cy="' + y(f(9.4)) + '" r="4.5"/><text class="k" x="' + x(4) + '" y="' + (y(f(4)) - 9) + '" text-anchor="middle">peak</text><text class="k" x="' + x(9.4) + '" y="' + (y(f(9.4)) - 9) + '" text-anchor="middle">end</text><text x="' + x(6.7) + '" y="' + y(.2) + '" text-anchor="middle">memory keeps these two</text>'; }
   };
   var DTITLE = {"bell": "Where scores cluster around the average", "logistic": "Chance of a right answer as ability rises", "drift": "How evidence drifts towards a decision", "calibration": "How sure people are against how often they are right", "scatter": "The same people measured twice", "regression": "A line fitted through scattered points", "power": "Chance of spotting a real effect as the group grows", "bayes": "A belief before and after the evidence", "did": "Change in a trained team against a comparison group", "forgetting": "How memory fades, with and without review", "foraging": "When to leave a source and try another", "markov": "How readers move between boxes", "cat": "How the estimate narrows with each question", "privacy": "Groups too small to show", "softmax": "How sharply value turns into choice", "survival": "Share of readers still in a box over time", "gap": "Curiosity against how much you already know", "dual": "Fast and slow response times", "saydo": "What people say matters against what they open", "load": "What fills working memory", "reversal": "Who worked examples help", "interleave": "Blocked against mixed practice", "transfer": "How learning carries to new situations", "peak": "The moments memory keeps"};
-  var DCAP = { bell: "A sketch: scores spread around a mean.", logistic: "Each item has its own curve: the chance of a right answer rises with ability.", drift: "Evidence drifts noisily until it hits one answer's boundary. Simulated paths.", calibration: "Points under the line: more sure than right.", scatter: "Simulated: the same people, measured twice. A loose cloud means a noisy measure.", regression: "Simulated points with a fitted line.", power: "Illustrative curve: the chance of catching a real effect as the group grows.", bayes: "A belief about a rate, before and after some evidence. Illustrative.", did: "Compare the change, not the end point. The dashed line is what would have happened anyway.", forgetting: "Illustrative: each review slows the forgetting.", foraging: "Gains slow down in a patch; leave where the line from travel time touches the curve.", markov: "A sketch of how people move between boxes.", cat: "Illustrative: each answer narrows the estimate, so the questions home in.", privacy: "Small groups are hidden, so no one can be singled out.", softmax: "How sharply value turns into choice.", survival: "Simulated: the share of people still in a box after each second.", gap: "Illustrative: curiosity peaks when the gap feels small enough to close.", dual: "Illustrative: two kinds of answer, two humps of timing.", saydo: "Illustrative: what people say matters to them, against what they actually open.", load: "Illustrative: the same task, with less noise, leaves room for learning.", reversal: "Illustrative: what helps a novice can slow an expert.", interleave: "Two ways to order the same twelve practice problems.", transfer: "Illustrative: the further from the practice setting, the less carries over.", peak: "Illustrative: memory of an experience leans on its peak and its end." };
+  var DCAP = { bell: "A sketch: scores spread around a mean.", logistic: "Each item has its own curve: the chance of a right answer rises with ability.", drift: "Five tries at the same choice, simulated. Each path wobbles and stops at the first line it touches.", calibration: "Points under the line: more sure than right.", scatter: "Simulated: the same people, measured twice. A loose cloud means a noisy measure.", regression: "Simulated points with a fitted line.", power: "Illustrative curve: the chance of catching a real effect as the group grows.", bayes: "A belief about a rate, before and after some evidence. Illustrative.", did: "Compare the change, not the end point. The dashed line is what would have happened anyway.", forgetting: "Illustrative: each review slows the forgetting.", foraging: "Gains slow down in a patch; leave where the line from travel time touches the curve.", markov: "A sketch of how people move between boxes.", cat: "Illustrative: each answer narrows the estimate, so the questions home in.", privacy: "Small groups are hidden, so people are harder to pick out.", softmax: "How sharply value turns into choice.", survival: "Simulated: the share of people still in a box after each second.", gap: "Illustrative: curiosity is strongest when you know something, but not everything.", dual: "Illustrative: two kinds of answer, two humps of timing.", saydo: "Illustrative: what people say matters to them, against what they actually open.", load: "Illustrative: the same task, with less noise, leaves room for learning.", reversal: "Illustrative: what helps a novice can slow an expert.", interleave: "Two ways to order the same twelve practice problems.", transfer: "Illustrative: the further from the practice setting, the less carries over.", peak: "Illustrative: memory of an experience leans on its peak and its end." };
 
   /* ---------- state ---------- */
   var S;
@@ -590,7 +601,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   var REPLAY = /[?&]replay=/.test(location.search);
   if (REPLAY) { S = fresh(); S.speed = 2; S.voice = false; S.voiceV = 2; S.visits = 1; }
   function save() { if (REPLAY) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-  function cs(id) { return S.c[id] || (S.c[id] = { ms: 0, views: 0, sec: {}, terms: {}, src: {}, checks: [], box: 0, due: 0 }); }
+  function cs(id) { var c = C[id] && C[id].c; return S.c[id] || (S.c[id] = { ms: 0, views: 0, sec: {}, terms: {}, src: {}, checks: [], box: 0, due: 0, rev: c && c.rev || 0, cv: c && c.check.v || 0 }); }
   function log(type, o) { var ev = { t: Date.now(), type: type }; if (o) for (var k in o) ev[k] = o[k]; S.events.push(ev); if (S.events.length > 3000) S.events.splice(0, S.events.length - 3000); save(); }
 
   var C = {}, ORDER = [], GROUPS = {}, TERMS = {};
@@ -609,7 +620,6 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     if (a) { S.activeMs += d; if (route.name === "c") { var st = cs(route.id); st.ms += d; if (openSec) { var ss = secState(route.id, openSec); ss.ms += d; } } }
     $("#live").textContent = hidden ? "Paused, tab hidden" : a ? "Reading" : "Paused, idle"; $("#live").classList.toggle("idle", !a);
     if (route.name === "c" && openSec) { var lab = document.querySelector('.sec[data-k="' + openSec + '"] .st'); if (lab) lab.textContent = secLabel(route.id, openSec, true); }
-    if (route.name === "c") tickCheckLock();
   }, 250);
   setInterval(save, 3000);
   window.addEventListener("pagehide", function () { closeSec("leave"); save(); });
@@ -677,7 +687,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
       if (last && !last.right && last.conf === "sure") out.push({ id: id, p: 5, txt: "<b>Confident miss</b> · " + esc(C[id].c.title) });
       var trap = C[id].secs.trap; if (trap && coverage(id) >= .5 && !(st.sec.trap || {}).opens) out.push({ id: id, p: 3, txt: "<b>Unopened</b> · " + esc(C[id].c.title) + ": \u201c" + esc(plain(trap.head)) + "\u201d" });
       Object.keys(C[id].secs).forEach(function (k) { if (secDepth(id, k) === 1 && (st.sec[k] || {}).opens) out.push({ id: id, k: k, p: 2, txt: "<b>Glanced</b> " + fmt(st.sec[k].ms) + " · " + esc(C[id].c.title) + ": \u201c" + esc(plain(C[id].secs[k].head)) + "\u201d" }); });
-      if (!st.checks.length && coverage(id) >= .6) out.push({ id: id, p: 4, txt: "<b>Check unlocked</b> · " + esc(C[id].c.title) });
+      if (!st.checks.length && coverage(id) >= .6) out.push({ id: id, p: 4, txt: "<b>Final question waiting</b> · " + esc(C[id].c.title) });
     });
     return out.sort(function (a, b) { return b.p - a.p; });
   }
@@ -787,12 +797,13 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   function vConcept(v) {
     var id = route.id, c = C[id].c, sh = SHELVES.filter(function (x) { return x[0] === C[id].shelf; })[0];
     crumbs([[sh[1], "#/shelf/" + sh[0]], [C[id].group], [c.title]]);
-    var w = el("div", "wrap"), g = el("div", "cgrid"), main = el("div"), rail = el("div", "rail");
+    var w = el("div", "wrap"), g = el("div", "cgrid"), main = el("div", "cmain"), rail = el("div", "rail"), dock = el("div", "dock");
     w.style.setProperty("--pc", "var(--p-" + c.purpose + ")");
     var st = status(id);
     main.appendChild(el("div", "chead", '<span class="pchip"><i></i>' + PURPOSE[c.purpose] + ' tool</span><span class="pchip" data-tip="' + esc(LEVELS[c.level]) + '">Ladder level ' + c.level + '</span><span class="mbadge ' + st[0] + '">' + st[1] + "</span>"));
     var h1 = el("h1", "", esc(c.title)); main.appendChild(h1);
     if (c.use) { var u = el("button", "qhelp", "?"); u.type = "button"; u.dataset.tip = esc(c.use); u.setAttribute("aria-label", "How we use this: " + c.use); u.addEventListener("click", function () { WKT.ev(10, id + "|note|use", 0, 0); }); h1.appendChild(document.createTextNode(" ")); h1.appendChild(u); }
+    (c.prereq || []).filter(function (x) { return C[x] && coverage(x) < .4; }).forEach(function (x) { var b = el("button", "pchip first", "Read first: " + esc(C[x].c.title)); b.type = "button"; b.onclick = function () { log("link", { id: id, to: x, rel: "prereq" }); go("#/c/" + x); }; main.querySelector(".chead").appendChild(b); });
     var secs = el("div", "secs");
     if (c.map) main.appendChild(mapCard(c, id));
     var panels = []; c.sections.forEach(function (sec, i) { var k = sec.kind || "s" + i; panels.push({ k: k, sec: sec, head: sec.head, cls: sec.cls || k });
@@ -802,30 +813,32 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
       box.style.setProperty("--pl", (W_INSET + W_W + 16) + "px"); var tn = panels.length > 1 ? i / (panels.length - 1) : .5; box.style.setProperty("--wshade", tn < .5 ? "color-mix(in srgb, var(--lo), #fff " + Math.round((1 - 2 * tn) * 46) + "%)" : "color-mix(in srgb, var(--lo), #091540 " + Math.round((2 * tn - 1) * 40) + "%)"); box.style.setProperty("--tx", -(W_W + 6) + "px"); box.style.setProperty("--pr", (W_W + 34) + "px");
       if (W) box.appendChild(el("div", "slab", slabSvg(W_H)));
       var hd = el("button", "shd"); hd.type = "button"; hd.setAttribute("aria-expanded", "false"); hd.setAttribute("aria-label", (i + 1) + ". " + plain(p.head));
-      hd.innerHTML = '<span class="hd">' + esc(plain(p.head)) + '</span><span class="st">' + secLabel(id, k) + "</span>";
+      hd.innerHTML = '<span class="hd">' + esc(plain(p.head)) + '</span><span class="st">' + secLabel(id, k) + '</span><svg class="tk" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nxt"></span>';
       hd.onclick = function () { toggleSec(k); };
-      var body; if (p.quiz) { body = el("div", "sbody"); var lv = el("div", "lvb"); body.appendChild(lv); lv.appendChild(quizBody(id, k, p.quiz)); armQuiz(box, p.after.body); } else body = p.body = buildBody(sec, id, k);
+      var body; if (p.quiz) { body = el("div", "sbody"); var lv = el("div", "lvb"); body.appendChild(lv); lv.appendChild(quizBody(id, k, p.quiz)); } else body = buildBody(sec, id, k);
+      p.box = box; p.body = body; body.querySelector(".lvb").appendChild(onwardBtn(panels[i + 1]));
       var pn = el("div", "spanel"), inn = el("div", "sinner"); inn.appendChild(body); pn.appendChild(inn); box.appendChild(hd); box.appendChild(pn); secs.appendChild(box);
     });
-    main.appendChild(secs);
+    main.appendChild(secs); main.appendChild(dock);   // the final question, then what to read next, arrive in the dock
     if (c.sources && c.sources.length) { var sr = el("div", "srcs"); sr.appendChild(el("div", "ch", "Sources")); var ol = el("ol"); c.sources.forEach(function (s) { ol.appendChild(el("li", "", '<a href="' + esc(s.url) + '" target="_blank" rel="noopener" data-src="' + esc(s.id) + '" data-cid="' + id + '">' + esc(s.label) + "</a>")); }); sr.appendChild(ol); main.appendChild(sr); }
     var ids = ORDER.filter(function (x) { return C[x].shelf === C[id].shelf; }), ix = ids.indexOf(id), cn = el("div", "cnav");
     [[ids[ix - 1], "← Previous", "["], [ids[ix + 1], "Next on the shelf →", "]"]].forEach(function (p, j) { if (!p[0]) { cn.appendChild(el("span")); return; } var b = el("button", "", "<small>" + p[1] + " <kbd>" + p[2] + "</kbd></small>" + esc(C[p[0]].c.title)); b.type = "button"; if (j) b.style.textAlign = "right"; b.onclick = function () { go("#/c/" + p[0]); }; cn.appendChild(b); });
     main.appendChild(cn);
 
-    var rc = el("div", "card"); rc.appendChild(el("h3", "", "At a glance")); rc.insertAdjacentHTML("beforeend", radar(c.ratings, 0, true)); rail.appendChild(rc);
+    // the right-hand column holds what is waiting its turn: each card crosses over to the text when the reader gets to it
     if (c.diagram && DG[c.diagram]) { var dc = el("div", "card"); dc.dataset.cue = "diagram"; dc.appendChild(el("h3", "", DTITLE[c.diagram] || "Diagram")); dc.insertAdjacentHTML("beforeend", '<svg class="dg" viewBox="0 0 240 142" role="img" aria-label="' + esc(DCAP[c.diagram] || "") + '">' + DG[c.diagram](id) + "</svg>"); dc.appendChild(el("p", "cap", DCAP[c.diagram] || "")); rail.appendChild(dc); }
-    var cc = checkCard(id); cc.dataset.cue = "check"; rail.appendChild(cc);
-    var chats = chatsCard(id); if (chats) rail.appendChild(chats);
+    if (c.check) { var cc = checkCard(id); cc.dataset.cue = "check"; rail.appendChild(cc); }
+    var chats = chatsCard(id); if (chats) { chats.dataset.cue = "chats"; rail.appendChild(chats); }
     var nx = (c.next || []).filter(function (x) { return C[x]; }), pr = (c.prereq || []).filter(function (x) { return C[x]; });
-    if (nx.length || pr.length) { var nc = el("div", "card nextlist"); nc.appendChild(el("h3", "", 'Connected <span class="lvl">L6</span>'));
-      pr.forEach(function (x) { var b = el("button", "", "<small>Read first · " + status(x)[1] + "</small>" + esc(C[x].c.title)); b.type = "button"; b.onclick = function () { log("link", { id: id, to: x, rel: "prereq" }); go("#/c/" + x); }; nc.appendChild(b); });
+    if (nx.length || pr.length) { var nc = el("div", "card nextlist"); nc.dataset.cue = "next"; nc.appendChild(el("h3", "", "Connected"));
       nx.forEach(function (x) { var b = el("button", "", "<small>Read next · " + status(x)[1] + "</small>" + esc(C[x].c.title)); b.type = "button"; b.onclick = function () { log("link", { id: id, to: x, rel: "next" }); go("#/c/" + x); }; nc.appendChild(b); });
+      pr.forEach(function (x) { var b = el("button", "", "<small>Read first · " + status(x)[1] + "</small>" + esc(C[x].c.title)); b.type = "button"; b.onclick = function () { log("link", { id: id, to: x, rel: "prereq" }); go("#/c/" + x); }; nc.appendChild(b); });
       rail.appendChild(nc); }
     g.appendChild(main); g.appendChild(rail); w.appendChild(g); v.appendChild(w);
+    FLOW = { id: id, panels: panels, graphAt: graphSpot(c), led: null, t0: Date.now(), hold: 0, last: null }; markNext();
     if (pendingSec && C[id].secs[pendingSec]) { var ps = pendingSec; setTimeout(function () { toggleSec(ps); }, 250); } pendingSec = null;
     rail.querySelectorAll(".card").forEach(function (card, n) { foldCard(card, id, card.dataset.cue || "p" + n); });
-    if (cs(id).ext && !REPLAY) { var mc = main.querySelector(".cmap"); [mc, secs, rail].forEach(function (n) { if (n) { n.inert = true; n.classList.add("waiting"); } }); main.insertBefore(returnCard(id), mc || secs); }
+    if (cs(id).ext && !REPLAY) { var mc = main.querySelector(".cmap"); [mc, secs, dock, rail].forEach(function (n) { if (n) { n.inert = true; n.classList.add("waiting"); } }); main.insertBefore(returnCard(id), mc || secs); }
   }
   /* the w pill's blue shape, built once from the logo file: outline, whisker mask (fading where it meets the blue), slab */
   var W = null, W_H = 58, W_W = 165 * 58 / 108.2, W_INSET = 14;
@@ -1022,8 +1035,12 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   });
   setInterval(function () { var now = performance.now(); SP.forEach(function (c) { c.step(now); }); SP = SP.filter(function (c) { var keep = c.root.isConnected || c.live(); if (!keep && c.dispose) c.dispose(); return keep; }); pzPaint(); if (now - spSave > 2000) { spSave = now; save(); } }, 50);
   window.addEventListener("pagehide", function () { SP.forEach(function (c) { c.flush("unload"); }); save(); });
+  /* what a box calls itself: the topic's own exampleLabel, or "Why?" when it opens with that question, "In practice" under a build move, otherwise "Example" */
+  function exLabel(id, k, it) { return it.exampleLabel || (/^\*\*Why\?\*\*/.test(it.example) ? "Why?" : (C[id].secs[k] || {}).cls === "design" ? "In practice" : "Example"); }
+  /* under a "Why?" heading the opening "Why?" is kept in the text but not shown: the recording still says it, and every word keeps its place in the clip */
+  function exHtml(id, k, it) { var h = rich(it.example, id); return exLabel(id, k, it) === "Why?" ? h.replace(/^<strong>Why\?<\/strong>/, '<strong class="said">Why?</strong>') : h; }
   function exampleBox(host, html, o, nodeForGate, tctl) {
-    var b = el("div", "exb"), h = el("button", "exh", '<span class="t">Example</span><span class="ct"></span><i class="chev"></i>'); h.type = "button"; h.setAttribute("aria-expanded", "false");
+    var b = el("div", "exb"), h = el("button", "exh", '<span class="t">' + esc(o.label || "Example") + '</span><span class="ct"></span><i class="chev"></i>'); h.type = "button"; h.setAttribute("aria-expanded", "false");
     b.dataset.xk = o.id + "|" + o.k + "|" + o.key + ":x"; var pn = el("div", "exp"), w = el("div"), inn = el("div", "exin"), sp = el("div"); inn.appendChild(sp); w.appendChild(inn); pn.appendChild(w); b.appendChild(h); b.appendChild(pn); host.appendChild(b);
     var ct = h.querySelector(".ct"), x = spokenText(sp, html, { id: o.id, k: o.k, key: o.key + ":x", vkey: o.id + "|" + o.k + "|" + o.key + ":x", src: o.src, gate: function () { return spGate(nodeForGate, b); }, onTick: function (p, n) { ct.textContent = p ? p + "/" + n : ""; } });
     var st = secState(o.id, o.k).rd[o.key + ":x"];
@@ -1034,7 +1051,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   }
   function spProg(id, k) {
     var sec = C[id].secs[k], rd = (secState(id, k).rd) || {}, p = 0, n = 0, keys = [];
-    if (sec.intro) keys.push(["i", sec.intro]);
+    if (sec.intro) keys.push(["i", sec.intro]); if (sec.setup) keys.push(["s", sec.setup]);
     (function walk(rs, pre) { (rs || []).forEach(function (r, i) { var q = pre + i; keys.push([q, r.text]); if (r.cue) keys.push([q + ":c", r.cue.text]); if (r.example) keys.push([q + ":x", r.example]); walk(r.rungs, q + "."); }); })(sec.rungs, "");
     ((sec.unpack || {}).parts || []).forEach(function (pt, i) { keys.push(["p" + i, pt.plain]); if (pt.example) keys.push(["p" + i + ":x", pt.example]); });
     keys.forEach(function (kv) { var st = rd[kv[0]] || {}; n += st.n || words(kv[1]); p += st.p || 0; });
@@ -1061,25 +1078,27 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     if (spk && r.cue) { var cb = el("div", "cue", '<i class="cuei"></i><span></span>'); ri.appendChild(cb); var tg = null;
       ctl.c = spokenText(cb.querySelector("span"), rich(r.cue.text, id), { id: id, k: k, key: path + ":c", vkey: id + "|" + k + "|" + path + ":c", src: r.cue.text, after: ctl.t, gate: function () { return spGate(d, null); },
         onRun: function (on) { if (!on && ctl.c && ctl.c.done()) whenQuiet(cb, function () { cueCard(r.cue.target, cb); }); } }); }
-    if (r.example) { if (spk) ctl.x = exampleBox(ri, rich(r.example, id), { id: id, k: k, key: path, src: r.example }, d, ctl.t); else ri.appendChild(el("div", "lv-ex", '<b class="t">Example</b>' + rich(r.example, id))); }
+    if (r.example) { if (spk) ctl.x = exampleBox(ri, exHtml(id, k, r), { id: id, k: k, key: path, src: r.example, label: exLabel(id, k, r) }, d, ctl.t); else ri.appendChild(el("div", "lv-ex", '<b class="t">' + esc(exLabel(id, k, r)) + "</b>" + exHtml(id, k, r))); }
     if (r.viz === "coins") ri.appendChild(coinsBox());
     var kids = [];
     if (r.rungs) { var sub = el("div"); sub.style.marginTop = "10px"; r.rungs.forEach(function (x, i) { var e = rungEl(x, id, k, path + "." + i, i === r.rungs.length - 1, null); kids.push(e); sub.appendChild(e); }); wireLadder(kids, function (i) { rg(id, k, path + "." + i); }); ri.appendChild(sub); }
-    if (!isLast && openNext) { var b = el("button", "deeper", "Go deeper \u2193"); b.type = "button"; b.addEventListener("click", function (e) { e.stopPropagation(); if (spk) { var dd = { id: id, sec: k, rung: path, tpos: ctl.t.pos(), tlen: ctl.t.len, xo: ctl.x && ctl.x.opened ? 1 : 0, xpos: ctl.x ? ctl.x.pos() : null, xlen: ctl.x ? ctl.x.len : null }; WKT.ev(12, id + "|" + k + "|" + path, dd.tpos, dd.xpos || 0, dd.xo); var rs = secState(id, k).rd[path]; if (rs) rs.d = { tp: dd.tpos, xo: dd.xo, xp: dd.xpos }; } openNext(); }); ri.appendChild(b); }
-    w.appendChild(ri); rb.appendChild(w); d.appendChild(h); d.appendChild(rb); d._h = h; d._ctl = ctl; return d;
+    if (!isLast && openNext) { var b = el("button", "deeper", "Go deeper \u2193"); b.type = "button"; b.addEventListener("click", function (e) { e.stopPropagation(); if (spk) { var dd = { id: id, sec: k, rung: path, tpos: ctl.t.pos(), tlen: ctl.t.len, xo: ctl.x && ctl.x.opened ? 1 : 0, xpos: ctl.x ? ctl.x.pos() : null, xlen: ctl.x ? ctl.x.len : null }; WKT.ev(12, id + "|" + k + "|" + path, dd.tpos, dd.xpos || 0, dd.xo); var rs = secState(id, k).rd[path]; if (rs) rs.d = { tp: dd.tpos, xo: dd.xo, xp: dd.xpos }; } openNext(); }); ri.appendChild(b); d._deeper = b; }
+    w.appendChild(ri); rb.appendChild(w); d.appendChild(h); d.appendChild(rb); d._h = h; d._ctl = ctl; d._r = r; d._kids = kids; return d;
   }
   function wireLadder(els, onOpen) {
-    function open(i) { els.forEach(function (r, j) { var was = r.classList.contains("open"); r.classList.toggle("open", i === j); if (j < i) r.classList.add("done"); if (was !== (i === j) && r._wk) WKT.ev(24, r._wk, i === j ? 1 : 0); }); if (i >= 0 && onOpen) onOpen(i); }
+    function open(i) { els.forEach(function (r, j) { var was = r.classList.contains("open"); r.classList.toggle("open", i === j); if (i === j && !was) r._at = Date.now(); if (j < i) r.classList.add("done"); if (was !== (i === j) && r._wk) WKT.ev(24, r._wk, i === j ? 1 : 0); }); if (i >= 0 && onOpen) onOpen(i); }
     els.forEach(function (r, i) { r._h.addEventListener("click", function () { open(r.classList.contains("open") ? -1 : i); }); r._open = function () { open(i + 1); }; });
     return open;
   }
   function buildBody(sec, id, k) {
     var body = el("div", "sbody"), lv = el("div", "lvb"); body.appendChild(lv);
-    if (sec.intro) { var ip = el("p", "sintro"); lv.appendChild(ip); if (C[id].c.spoken) spokenText(ip, rich(sec.intro, id), { id: id, k: k, key: "i", vkey: id + "|" + k + "|i", src: sec.intro, gate: function () { return spGate(ip, null); } }); else ip.innerHTML = rich(sec.intro, id); }
+    body._intro = function () { return ic; }; var ic = null; if (sec.intro) { var ip = el("p", "sintro"); lv.appendChild(ip); if (C[id].c.spoken) ic = spokenText(ip, rich(sec.intro, id), { id: id, k: k, key: "i", vkey: id + "|" + k + "|i", src: sec.intro, gate: function () { return spGate(ip, null); } }); else ip.innerHTML = rich(sec.intro, id); }
+    // the outside thing this panel leans on (a lesson, an experiment), introduced before anything uses it
+    if (sec.setup) { var sp = el("p", "setup"); lv.appendChild(sp); if (C[id].c.spoken) ic = spokenText(sp, rich(sec.setup, id), { id: id, k: k, key: "s", vkey: id + "|" + k + "|s", src: sec.setup, after: ic, gate: function () { return spGate(sp, null); } }); else sp.innerHTML = rich(sec.setup, id); }
     if (sec.rungs) {
       var els = []; sec.rungs.forEach(function (r, i) { var e = rungEl(r, id, k, String(i), i === sec.rungs.length - 1, function () { open(i + 1); }); els.push(e); lv.appendChild(e); });
       var open = wireLadder(els, function (i) { rg(id, k, String(i)); });
-      body._last = function () { var e = els[els.length - 1]; return e._ctl && e._ctl.t; };
+      body._els = els;
     } else if (sec.unpack) {
       var u = sec.unpack, fm = el("div", "fm"), un = el("div", "un"), tail = null;
       var used = {}, order = u.parts.map(function (p, i) { return [p.t, i]; }).sort(function (x, y) { return y[0].length - x[0].length; });
@@ -1090,9 +1109,9 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
       fm.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { var pi = +b.dataset.p, p = u.parts[pi], on = b.getAttribute("aria-pressed") === "true"; b.setAttribute("aria-pressed", String(!on)); WKT.ev(25, id + "|" + k + "|p" + pi, on ? 0 : 1); var ex = un.querySelector('[data-p="' + pi + '"]'); if (on) { if (ex) ex.remove(); return; } rg(id, k, "p" + pi);
         var d = el("div", ""); d.dataset.p = pi;
         if (C[id].c.spoken) { d.innerHTML = "<b>" + esc(p.t) + '.</b> <span class="pl"></span>'; un.appendChild(d); if (tail && !tail.done() && tail.root.isConnected) WKT.ev(13, id + "|" + k + "|p" + pi); var pt = spokenText(d.querySelector(".pl"), rich(p.plain, id), { id: id, k: k, key: "p" + pi, vkey: id + "|" + k + "|p" + pi, src: p.plain, after: tail, gate: function () { return spGate(d, null); } }); tail = pt;
-          if (p.example) exampleBox(d, rich(p.example, id), { id: id, k: k, key: "p" + pi, src: p.example }, d, pt);
+          if (p.example) exampleBox(d, exHtml(id, k, p), { id: id, k: k, key: "p" + pi, src: p.example, label: exLabel(id, k, p) }, d, pt);
           if (p.more) { var sbb = el("button", "sub", "what is \u201c" + esc(p.more.t) + "\u201d?"); sbb.type = "button"; d.appendChild(el("br")); d.appendChild(sbb); sbb.addEventListener("click", function () { WKT.ev(26, id + "|" + k + "|p" + pi + ":m"); var mi = el("i", ""); sbb.replaceWith(mi); tail = spokenText(mi, rich(p.more.plain, id), { id: id, k: k, key: "p" + pi + ":m", vkey: id + "|" + k + "|p" + pi + ":m", src: p.more.plain, after: pt, gate: function () { return spGate(d, null); } }); }); } return; }
-        d.innerHTML = "<b>" + esc(p.t) + ".</b> " + rich(p.plain, id) + (p.example ? ' <span class="lv-ex" style="display:block"><b class="t">Example</b>' + rich(p.example, id) + "</span>" : "") + (p.more ? ' <button type="button" class="sub">what is \u201c' + esc(p.more.t) + '\u201d?</button>' : ""); un.appendChild(d); var sb = d.querySelector(".sub"); if (sb) sb.addEventListener("click", function () { sb.outerHTML = "<br><i>" + rich(p.more.plain, id) + "</i>"; }); }); });
+        d.innerHTML = "<b>" + esc(p.t) + ".</b> " + rich(p.plain, id) + (p.example ? ' <span class="lv-ex" style="display:block"><b class="t">' + esc(exLabel(id, k, p)) + "</b>" + exHtml(id, k, p) + "</span>" : "") + (p.more ? ' <button type="button" class="sub">what is \u201c' + esc(p.more.t) + '\u201d?</button>' : ""); un.appendChild(d); var sb = d.querySelector(".sub"); if (sb) sb.addEventListener("click", function () { sb.outerHTML = "<br><i>" + rich(p.more.plain, id) + "</i>"; }); }); });
       lv.appendChild(fm); lv.appendChild(un);
       body._last = function () { return tail; };
     } else if (sec.recap) {
@@ -1109,7 +1128,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   function placeSlab(box) { var sl = box.querySelector(".slab"); if (!sl) return; var x = box.classList.contains("open") ? box.offsetWidth - W_W - W_INSET : W_INSET; sl.style.transform = "translateX(" + x.toFixed(1) + "px)"; }
   var lastViewW = 0; new ResizeObserver(function (en) { var w = Math.round(en[0].contentRect.width); if (w === lastViewW) return; lastViewW = w; var b = document.querySelector(".sec.open"); if (b) placeSlab(b); }).observe(document.getElementById("view"));
   /* a box always opens folded: every step shut and no formula part showing, so only its intro is read until you choose */
-  function foldBox(box) { sendCardsHome(box); box.querySelectorAll(".rung.open").forEach(function (r) { r.classList.remove("open"); }); box.querySelectorAll(".fm button[aria-pressed=true]").forEach(function (b) { b.setAttribute("aria-pressed", "false"); }); var un = box.querySelector(".un"); if (un) un.textContent = ""; }
+  function foldBox(box) { sendCardsHome(box); box.querySelectorAll(".rung").forEach(function (r) { r.classList.remove("open"); r._graph = 0; }); box.querySelectorAll(".fm button[aria-pressed=true]").forEach(function (b) { b.setAttribute("aria-pressed", "false"); }); var un = box.querySelector(".un"); if (un) un.textContent = ""; }
   /* the reference card: what the page builds towards, why, how to use it, and the path through its boxes */
   function bigFormula(f, id) {   // raise whatever follows ^ (a bracketed group or one symbol) and drop whatever follows _
     var out = "", i = 0;
@@ -1143,10 +1162,11 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
       var p = el("p", "", "<b>" + t[1] + "</b> "), sp = el("span"); p.appendChild(sp); more.body.appendChild(p);
       if (spk) texts.push(say(sp, t[0], t[2], texts[texts.length - 1], function () { return more.box.classList.contains("open"); })); else sp.textContent = t[2];
     });
+    more.body.appendChild(el("div", "glance", radar(c.ratings, 0, true)));
     play.addEventListener("click", function () { VOICE.unlock(); hush(goal); goal.play(); });
     more.btn.addEventListener("click", function () { var on = more.toggle(); WKT.ev(on ? 10 : 11, more.box.dataset.xk, 0, 0); if (on) { VOICE.unlock(); hush(null); } });
     var ol = el("ol", "path");
-    c.sections.forEach(function (sec, i) { var k = sec.kind || "s" + i, t = m.steps && m.steps[sec.id]; if (!t) return; var li = el("li"), b = el("button", "", "<b>" + esc(plain(sec.head)) + "</b><span>" + esc(t) + "</span>"); b.type = "button";
+    c.sections.forEach(function (sec, i) { var k = sec.kind || "s" + i, t = m.steps && m.steps[sec.id]; if (!t) return; var li = el("li"), b = el("button", "", "<b>" + esc(plain(sec.head)) + "</b><span>" + esc(t) + "</span>"); b.type = "button"; b.dataset.k = k;
       b.addEventListener("click", function () { if (openSec !== k) toggleSec(k); else { var bx = document.querySelector('.sec[data-k="' + k + '"]'); if (bx) bx.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }); li.appendChild(b); ol.appendChild(li); });
     path.body.appendChild(ol); path.btn.addEventListener("click", function () { var on = path.toggle(); WKT.ev(on ? 10 : 11, path.box.dataset.xk, 0, 0); });
     return d;
@@ -1155,23 +1175,123 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   function foldCard(card, id, name) {
     var h = card.querySelector("h3"); if (!h || card.querySelector(".cbody")) return;
     var body = el("div", "cbody"), b = el("button", "mh cardh", "<span>" + h.innerHTML + '</span><i class="chev"></i>'); b.type = "button"; b.setAttribute("aria-expanded", "false");
-    while (h.nextSibling) body.appendChild(h.nextSibling); h.textContent = ""; h.appendChild(b); card.appendChild(body); card.dataset.xk = id + "|rail|" + name;
+    while (h.nextSibling) body.appendChild(h.nextSibling); h.textContent = ""; h.appendChild(b); card.appendChild(body); card.classList.add("tile"); card.dataset.xk = id + "|rail|" + name;
     b.addEventListener("click", function () { var on = card.classList.toggle("open"); card.classList.remove("cued"); b.setAttribute("aria-expanded", String(on)); WKT.ev(on ? 10 : 11, card.dataset.xk, 0, 0); });
   }
-  function glow(node) { node.classList.remove("cued"); void node.offsetWidth; node.classList.add("cued"); }
+  /* one thing is lit at a time */
+  function glow(node) { document.querySelectorAll(".cued").forEach(function (n) { n.classList.remove("cued"); }); void node.offsetWidth; node.classList.add("cued"); if (FLOW && FLOW.led !== node) { FLOW.led = null; FLOW.hold = Math.max(FLOW.hold, Date.now() + 2600); } }   // a card that takes the light gives it back
   /* never compete with the text: wait until nothing is being read or spoken */
   function whenQuiet(node, fn) { var t = setInterval(function () { if (!node.isConnected) { clearInterval(t); return; } if (SP.some(function (c) { return c.live(); })) return; clearInterval(t); setTimeout(fn, 350); }, 250); }
+  var STILL = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  function inView(node, part) { var r = node.getBoundingClientRect(), v = $("#view").getBoundingClientRect(); return r.height > 0 && r.top >= v.top - 2 && r.top + Math.min(r.height, part || r.height) <= v.bottom + 2; }
+  function show(node) { if (!inView(node)) node.scrollIntoView({ block: "nearest", behavior: STILL.matches ? "auto" : "smooth" }); }
+  function openCard(card) { if (!card.classList.contains("open")) { card.classList.add("open"); card.querySelector(".cardh").setAttribute("aria-expanded", "true"); WKT.ev(10, card.dataset.xk, 0, 0); } }
+  /* a side card comes over to the text: its tile crosses from the right, then unfolds where it now belongs. With reduced motion it is simply there. */
+  function bring(card, place) {
+    var from = card.getBoundingClientRect(), tile = card.querySelector("h3").cloneNode(true), v = $("#view").getBoundingClientRect(), wait = 0;
+    if (!card.home) { card.home = document.createComment("home"); card.before(card.home); }
+    place(card); openCard(card);
+    if (!STILL.matches && card.animate) {
+      var to = card.getBoundingClientRect();
+      if (from.height && to.left + 40 < from.left && from.bottom > v.top && from.top < v.bottom && to.top < v.bottom) {
+        wait = 420; var g = el("div", "card tile flying"); g.setAttribute("aria-hidden", "true"); g.inert = true; g.appendChild(tile); g.style.cssText = "left:" + from.left + "px;top:" + from.top + "px;width:" + from.width + "px"; document.body.appendChild(g);
+        g.animate([{ transform: "none" }, { transform: "translate(" + (to.left - from.left) + "px," + (to.top - from.top) + "px)" }], { duration: 460, easing: "cubic-bezier(.5,0,.15,1)", fill: "forwards" }).onfinish = function () { g.remove(); };
+      }
+      card.style.overflow = "hidden"; var un = card.animate([{ height: "0px", opacity: 0 }, { height: to.height + "px", opacity: 1 }], { duration: 420, delay: wait, easing: "cubic-bezier(.33,0,.15,1)", fill: "backwards" }); un.onfinish = un.oncancel = function () { card.style.overflow = ""; }; wait += 430;
+    }
+    if (FLOW) FLOW.hold = Date.now() + wait + 2600;   // time to look at it before the next thing lights
+    setTimeout(function () { if (!card.isConnected) return; show(card); glow(card); }, wait);
+  }
+  /* the graph joins the words it explains; a cue in the text can also call for a card */
   function cueCard(target, after) {
     var card = document.querySelector('.card[data-cue="' + target + '"]'); if (!card || route.name !== "c") return;
-    if (target === "check" && card.dataset.locked) { var n = checkCard(route.id, true); foldCard(n, route.id, "check"); n.dataset.cue = "check"; card.replaceWith(n); card = n; }
-    var rail = card.closest(".rail");
-    // on a narrow screen the side column sits far below, so bring the panel to the words that mention it
-    if (after && after.isConnected && rail && rail.getBoundingClientRect().left < after.getBoundingClientRect().right - 40) { if (!card.home) { card.home = document.createComment("home"); card.before(card.home); } after.after(card); }
-    if (!card.classList.contains("open")) { card.classList.add("open"); card.querySelector(".cardh").setAttribute("aria-expanded", "true"); WKT.ev(10, card.dataset.xk, 0, 0); }
-    glow(card);
-    var r = card.getBoundingClientRect(), vr = $("#view").getBoundingClientRect(); if (r.top < vr.top || r.bottom > vr.bottom) card.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (target === "check" && FLOW && openSec && FLOW.panels[FLOW.panels.length - 1].k !== openSec) return;   // panels are left: the thread gets to the final question after them
+    if (target !== "diagram" || !after) { arrive(target); return; }
+    if (card.closest(".sbody") || (card.classList.contains("open") && inView(card))) { glow(card); return; }   // already beside the reader
+    bring(card, function (c) { after.after(c); });
   }
-  function sendCardsHome(box) { box.querySelectorAll(".card").forEach(function (c) { if (c.home && c.home.isConnected) { c.home.replaceWith(c); c.home = null; } }); }
+  /* the end of the topic: the final question, then what to read next, take their places under the panels */
+  function arrive(target) {
+    var card = document.querySelector('.card[data-cue="' + target + '"]'), dock = $(".dock"); if (!card || !dock) return false;
+    if (card.parentNode === dock) { openCard(card); show(card); glow(card); return true; }
+    bring(card, function (c) { if (target === "check") dock.prepend(c); else dock.appendChild(c); }); return true;
+  }
+  function sendCardsHome(box) { box.querySelectorAll(".card").forEach(function (c) { if (c.home && c.home.isConnected) { c.home.replaceWith(c); c.home = null; if (c.classList.contains("open")) WKT.ev(11, c.dataset.xk, 0, 0); c.classList.remove("open", "cued"); c.querySelector(".cardh").setAttribute("aria-expanded", "false"); } }); }
+
+  /* ---------- the flow: one thread through the topic ----------
+     Nothing is locked and nothing opens a panel by itself. Whenever the page falls quiet, the one thing that comes next glows once:
+     the first panel, its first step, the box under it, "Go deeper", the way on to the next panel, the final question, the next topic.
+     It is worked out from what is open and read right now, so it holds for any number of panels in any order, and after any jump. */
+  var FLOW = null, quietAt = 0;
+  /* where the graph belongs: the step named by diagramAt, else the "Connected" step (or the last) of the first panel with steps. A cue in the text takes over from both. */
+  function graphSpot(c) {
+    var cued = false; c.sections.forEach(function (s) { (function walk(rs) { (rs || []).forEach(function (x) { if (x.cue && x.cue.target === "diagram") cued = true; walk(x.rungs); }); })(s.rungs); }); if (cued) return null;
+    if (c.diagramAt) { var at = c.diagramAt.split("."); return { k: at[0], i: +at[1] - 1 }; }
+    var withR = c.sections.filter(function (s) { return (s.rungs || []).length; }), s = withR.filter(function (x) { return x.cls !== "intro"; })[0] || withR[0]; if (!s) return null;
+    var i = s.rungs.map(function (x) { return x.label; }).indexOf("Connected"); return { k: s.kind, i: i < 0 ? s.rungs.length - 1 : i };
+  }
+  function visited(id, k) { return (cs(id).sec[k] || {}).rg || {}; }
+  function panelDone(p) {
+    var id = FLOW.id; if (p.quiz) { var seen = cs(id).quiz || {}; return quizItems(C[id].c, p.quiz).every(function (x) { return seen[x.key]; }); }
+    var d = secDepth(id, p.k), v = visited(id, p.k); if (d >= 3 || !d) return d >= 3;
+    return d >= 2 && (p.sec.rungs || []).every(function (_, i) { return v[i]; }) && ((p.sec.unpack || {}).parts || []).every(function (_, i) { return v["p" + i]; });
+  }
+  function panelOf(k) { return FLOW.panels.filter(function (p) { return p.k === k; })[0]; }
+  function upNext() {   // the first unfinished panel after the last one opened, else the first unfinished one
+    var ps = FLOW.panels, at = ps.indexOf(panelOf(FLOW.last)), left = ps.filter(function (p) { return !panelDone(p); }); return left.filter(function (p) { return ps.indexOf(p) > at; })[0] || left[0] || null;
+  }
+  /* ticks on the panels already read, and one tag on the panel to press next (only while every panel is shut) */
+  function markNext() {
+    if (!FLOW || route.name !== "c") return; var id = FLOW.id, to = openSec ? null : upNext(), any = FLOW.panels.some(function (p) { return p.quiz ? panelDone(p) : (cs(id).sec[p.k] || {}).opens; });
+    FLOW.panels.forEach(function (p, i) {
+      var done = panelDone(p), st = p.quiz ? 0 : secDepth(id, p.k), tag = p === to ? (st ? "Carry on" : any ? "Next" : "Start") : "";
+      p.box.classList.toggle("read", done); p.box.querySelector(".nxt").textContent = tag; p.box.querySelector(".shd").setAttribute("aria-label", (i + 1) + ". " + plain(p.head) + (done ? ", read" : tag ? ", " + tag.toLowerCase() : ""));
+      var pb = document.querySelector('.cmap .path button[data-k="' + p.k + '"]'); if (pb) pb.classList.toggle("done", done);
+    });
+  }
+  /* the way on, at the foot of every panel */
+  function onwardBtn(next) {
+    var last = !next, b = el("button", "deeper onward", '<span>' + (last ? "Final question" : next.quiz ? esc(plain(next.head)) : "Next: " + esc(plain(next.head))) + '</span><i class="chev"></i>'); b.type = "button";
+    if (last && !C[route.id].c.check) { b.hidden = true; return b; }
+    b.addEventListener("click", function () {
+      if (!last) { toggleSec(next.k); next.box.querySelector(".shd").focus({ preventScroll: true }); return; }
+      closeSec("switched"); setTimeout(function () { if (arrive("check")) document.querySelector("#checkcard .cardh").focus({ preventScroll: true }); }, STILL.matches ? 0 : 440);
+    });
+    return b;
+  }
+  /* has this text been read? Spoken topics know; the others allow the time a quick reader needs */
+  function readOK(ctl, at, txt) { return ctl ? ctl.done() : Date.now() - at > words(txt) / 380 * 60000; }
+  /* returns the thing to light, "wait" while something is still being read, or null when there is nothing left at this level */
+  function nextRung(els, k, pre, wantGraph) {
+    var id = FLOW.id, i = -1; els.forEach(function (e, n) { if (e.classList.contains("open")) i = n; });
+    if (i < 0) return els.filter(function (_, n) { return !visited(id, k)[pre + n]; })[0] || null;
+    var e = els[i], c = e._ctl; if (!readOK(c.t, e._at || 0, e._r.text + " " + (c.t ? "" : e._r.example || ""))) return "wait"; if (c.c && !c.c.done()) return "wait";
+    if (wantGraph && FLOW.graphAt && FLOW.graphAt.k === k && FLOW.graphAt.i === i) {
+      var g = document.querySelector('.card[data-cue="diagram"]'); if (g && !e._graph) { e._graph = 1; cueCard("diagram", e.querySelector(".ri > .formula") || e.querySelector(".ri > p")); return "wait"; }
+    }
+    if (c.x) { var st = ((secState(id, k).rd || {})[pre + i + ":x"]) || {}; if (c.x.opened ? !c.x.done() : false) return "wait"; if (!st.o) return e.querySelector(".exh"); }
+    if (e._kids.length) { var kid = nextRung(e._kids, k, pre + i + ".", false); if (kid) return kid; }
+    return e._deeper || null;
+  }
+  function nextThing() {
+    if (!openSec) {
+      var p = upNext(); if (p) return p.box;
+      var ck = document.querySelector('.card[data-cue="check"]'); if (ck && !cs(FLOW.id).checks.length) return ck;
+      return null;
+    }
+    var pn = panelOf(openSec); if (!pn) return null; var on = pn.box.querySelector(".onward"); if (on.hidden) on = null; if (pn.quiz) return panelDone(pn) ? on : null;
+    var b = pn.body, sec = pn.sec; if (!readOK(b._intro && b._intro(), FLOW.openAt, (sec.intro || "") + " " + (sec.setup || ""))) return "wait";
+    if (b._els) return nextRung(b._els, openSec, "", true) || on;
+    if (sec.unpack) { var tl = b._last(); if (tl && tl.root.isConnected && !tl.done()) return "wait"; var bx = b.querySelectorAll(".un .exb"), px = bx[bx.length - 1]; if (px && !px.classList.contains("open") && !((secState(FLOW.id, openSec).rd || {})[px.dataset.xk.split("|")[2]] || {}).o) return px.querySelector(".exh"); return [].filter.call(b.querySelectorAll(".fm button"), function (x) { return !visited(FLOW.id, openSec)["p" + x.dataset.p]; })[0] || on; }
+    if (sec.recap && Date.now() - FLOW.openAt < words(JSON.stringify(sec.recap.rows)) / 380 * 60000) return "wait";
+    return on;
+  }
+  setInterval(function () {
+    if (REPLAY || !FLOW || route.name !== "c" || route.id !== FLOW.id || cs(FLOW.id).ext || hidden || !active()) return;
+    var now = Date.now(); if (SP.some(function (c) { return c.live() || c.held; }) || now - FLOW.t0 < 900 || now < FLOW.hold) { quietAt = now; return; }
+    if (now - quietAt < 750) return;   // longer than whenQuiet, so a card called by the text goes first
+    var t = nextThing(); if (!t || t === "wait" || t === FLOW.led || !inView(t, 58)) return; FLOW.led = t; glow(t);
+  }, 200);
 
   /* ---------- the quiz under a box: an item response theory model (3 options, so a 1 in 3 floor) ---------- */
   function floorOf(it) { return it.type ? .05 : 1 / 3; }
@@ -1310,10 +1430,6 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     box.dataset.items = items.map(function (x) { return x.key; }).join(" ");
     show(); return box;
   }
-  /* glow a quiz panel once the last step of the panel before it has been read */
-  function armQuiz(panel, source) {
-    var t = setInterval(function () { if (!panel.isConnected) { clearInterval(t); return; } var c = source && source._last && source._last(); if (!c || !c.done() || !c.read) return; if (SP.some(function (x) { return x.live(); })) return; clearInterval(t); if (!panel.classList.contains("open")) setTimeout(function () { glow(panel); }, 350); }, 300);
-  }
   /* ---------- study prompt: take a topic to your own AI, then bring the chat back ----------
      Right-click (or long-press a title) copies a prompt with what is being learned and where you are.
      The topic then waits for the reply. The one-time code stops old or invented-by-habit replies being reused;
@@ -1322,7 +1438,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   function newCode() { var a = "ACDEFHJKLMNPQRTUVWXY34679", r = new Uint32Array(12); crypto.getRandomValues(r); var s = [].map.call(r, function (n) { return a[n % a.length]; }).join(""); return [s.slice(0, 3), s.slice(3, 6), s.slice(6, 9), s.slice(9)]; }
   function secText(sec) {
     var out = [], add = function (t) { if (t) out.push(plain(t)); };
-    add(sec.intro);
+    add(sec.intro); add(sec.setup);
     (function walk(rs) { (rs || []).forEach(function (r) { add(r.text); if (r.example) add("Example: " + r.example); walk(r.rungs); }); })(sec.rungs);
     ((sec.unpack || {}).parts || []).forEach(function (pt) { add((pt.sym ? plain(pt.sym) + ": " : "") + pt.plain); if (pt.example) add("Example: " + pt.example); });
     (sec.bullets || []).forEach(function (b) { add(typeof b === "string" ? b : b.text); });
@@ -1514,27 +1630,23 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     if (openSec === k) { closeSec("toggle"); return; }
     closeSec(openSec ? "switched" : null);
     var box = document.querySelector('.sec[data-k="' + k + '"]'); if (!box) return;
-    openSec = k; var ss = secState(id, k); ss.opens++; foldBox(box); box.classList.remove("closing"); box.classList.add("open"); box.querySelector(".shd").setAttribute("aria-expanded", "true"); placeSlab(box);
+    openSec = k; var ss = secState(id, k); ss.opens++; foldBox(box); if (FLOW) { FLOW.last = k; FLOW.openAt = Date.now(); FLOW.led = null; FLOW.hold = 0; } markNext(); box.classList.remove("closing"); box.classList.add("open"); box.querySelector(".shd").setAttribute("aria-expanded", "true"); placeSlab(box);
     log("open", { id: id, sec: k }); WKT.ev(1, id + "|" + k + "|");
-    setTimeout(function () { var r = box.getBoundingClientRect(), vr = $("#view").getBoundingClientRect(); if (r.top < vr.top || r.top > vr.top + vr.height * .6) $("#view").scrollBy({ top: r.top - vr.top - 16, behavior: "smooth" }); }, 420);
+    setTimeout(function () { var r = box.getBoundingClientRect(), vr = $("#view").getBoundingClientRect(); if (r.top < vr.top || r.top > vr.top + vr.height * .6) $("#view").scrollBy({ top: r.top - vr.top - 16, behavior: STILL.matches ? "auto" : "smooth" }); }, 420);
   }
   function closeSec(why) {
     if (!openSec || route.name !== "c") { openSec = null; return; }
     var k = openSec, id = route.id, box = document.querySelector('.sec[data-k="' + k + '"]'); openSec = null;
-    if (box) { box.classList.add("closing"); box.classList.remove("open"); box.querySelector(".shd").setAttribute("aria-expanded", "false"); box.querySelector(".st").textContent = secLabel(id, k); placeSlab(box); clearTimeout(box._ct); box._ct = setTimeout(function () { box.classList.remove("closing"); }, 680); }
+    if (box) { box.classList.add("closing"); box.classList.remove("open"); box.querySelector(".shd").setAttribute("aria-expanded", "false"); box.querySelector(".st").textContent = secLabel(id, k); placeSlab(box); clearTimeout(box._ct); box._ct = setTimeout(function () { box.classList.remove("closing"); if (!box.classList.contains("open")) sendCardsHome(box); }, 680); }
     log("close", { id: id, sec: k, ms: Math.round(secState(id, k).ms), why: why || "toggle" }); WKT.ev(2, id + "|" + k + "|", Math.round(secState(id, k).ms));
-    navCounts();
+    if (FLOW) { FLOW.led = null; FLOW.t0 = Date.now(); } markNext(); navCounts();
   }
 
   /* ---------- the check question (level 3 confidence, level 5 consequences) ---------- */
   var conf = null;
-  function checkCard(id, force) {
+  function checkCard(id) {
     var c = C[id].c, card = el("div", "card check"); card.id = "checkcard"; card.appendChild(el("h3", "", 'Final question'));
     if (!c.check) { card.appendChild(el("p", "empty", "No check for this one.")); return card; }
-    var need = .5, cov = coverage(id);
-    if (!force && cov < need && !cs(id).checks.length) {
-      var lk = el("div", "locked", "Answer this once you have read the page. Opens at half read · " + Math.round(cov * 100) + '%<div class="bar"><span style="width:' + Math.round(100 * cov / need) + '%"></span></div>'); card.appendChild(lk); card.dataset.locked = "1"; return card;
-    }
     card.appendChild(el("p", "q", esc(c.check.q)));
     var cf = el("div", "conf"); conf = null;
     CONF.forEach(function (x, i) { var b = el("button", "", x[1]); b.type = "button"; b.setAttribute("aria-pressed", "false"); b.onclick = function () { conf = x[0]; cf.querySelectorAll("button").forEach(function (y) { y.setAttribute("aria-pressed", "false"); }); b.setAttribute("aria-pressed", "true"); }; cf.appendChild(b); });
@@ -1549,7 +1661,15 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     var last = cs(id).checks.slice(-1)[0]; if (last) fb.innerHTML = "Last time: " + (last.right ? "<b>right</b>" : '<b class="no">missed</b>') + (cs(id).due > Date.now() ? " · next review " + new Date(cs(id).due).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : " · due for review");
     return card;
   }
-  function tickCheckLock() { var cc = $("#checkcard"); if (cc && cc.dataset.locked && coverage(route.id) >= .5) { var n = checkCard(route.id); foldCard(n, route.id, "check"); cc.replaceWith(n); whenQuiet(n, function () { cueCard("check"); }); } }
+  /* A rebuilt topic carries `rev`, and a final question whose meaning changed carries `check.v`. Progress is stored by position, so when either
+     number moves, what was saved against the old text is set aside in S.old instead of being shown against words the reader never saw. */
+  function freshen() {
+    ORDER.forEach(function (id) {
+      var c = C[id].c, st = S.c[id]; if (!st) return;
+      if ((st.rev || 0) !== (c.rev || 0)) { (S.old = S.old || []).push({ id: id, t: Date.now(), was: st }); delete S.c[id]; cs(id).chats = st.chats; return; }
+      if ((st.cv || 0) !== (c.check.v || 0)) { if (st.checks.length) (S.old = S.old || []).push({ id: id, t: Date.now(), checks: st.checks }); st.checks = []; st.box = 0; st.due = 0; st.cv = c.check.v || 0; }
+    });
+  }
   function answer(id, i, card, fb) {
     var c = C[id].c, right = i === c.check.answer, st = cs(id), cf = conf || "unsure";
     st.checks.push({ t: Date.now(), pick: i, right: right, conf: cf });
@@ -1561,6 +1681,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     if (!right) { var pr = (c.prereq || []).filter(function (x) { return C[x] && coverage(x) < .6; }); if (pr.length) extra += " Read first: " + C[pr[0]].c.title + ".";
       var tr = c.sections.filter(function (s) { return s.kind === "trap"; })[0]; }
     fb.innerHTML = (right ? "<b>Right.</b> " : '<b class="no">Not quite.</b> ') + esc(c.check.why) + esc(extra) + (right ? " Back for review in " + LEITNER[st.box] + " day" + (LEITNER[st.box] === 1 ? "" : "s") + "." : "");
+    if (route.name === "c" && !REPLAY) setTimeout(function () { if (card.isConnected && !arrive("next")) { var on = $(".cnav button:last-child"); if (on) glow(on); } }, 900);   // what to read next arrives under the answer
     navCounts();
   }
 
@@ -1746,8 +1867,8 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   }
   function brierLine(checks) { var c = checks.filter(function (x) { return x.conf !== "unsure"; }); if (!c.length) return "Set how sure you are to get a Brier score"; var b = c.reduce(function (a, x) { var p = CONF.filter(function (y) { return y[0] === x.conf; })[0][2]; return a + Math.pow(p - (x.right ? 1 : 0), 2); }, 0) / c.length; return "Brier score " + b.toFixed(2) + " from " + c.length + (c.length === 1 ? " answer" : " answers") + (c.length < 8 ? ", early days" : "") + " (0 is perfect, .25 is coin-flip)"; }
   function kindBars() {
-    var t = {}, mx = 1; ORDER.forEach(function (id) { var st = cs(id); for (var k in st.sec) t[k] = (t[k] || 0) + st.sec[k].ms; }); for (var k in t) mx = Math.max(mx, t[k]);
-    var b = el("div", "bars"); Object.keys(KIND).forEach(function (k) { if (k === "evidence" && !t[k]) return; var r = el("div", "row", "<span>" + KIND[k] + '</span><span class="tb"><span style="width:' + (100 * (t[k] || 0) / mx).toFixed(0) + '%;background:' + (k === "trap" ? "var(--p-test)" : "rgba(var(--heat),.85)") + '"></span></span><em>' + fmt(t[k] || 0) + "</em>"); b.appendChild(r); }); return b;
+    var t = {}, mx = 1; ORDER.forEach(function (id) { var st = cs(id); for (var k in st.sec) { var g = k.replace(/\d+$/, ""); t[g] = (t[g] || 0) + st.sec[k].ms; } }); for (var k in t) mx = Math.max(mx, t[k]);
+    var b = el("div", "bars"); Object.keys(KIND).forEach(function (k) { if (/^(evidence|intro|lesson)$/.test(k) && !t[k]) return; var r = el("div", "row", "<span>" + KIND[k] + '</span><span class="tb"><span style="width:' + (100 * (t[k] || 0) / mx).toFixed(0) + '%;background:' + (k === "trap" ? "var(--p-test)" : "rgba(var(--heat),.85)") + '"></span></span><em>' + fmt(t[k] || 0) + "</em>"); b.appendChild(r); }); return b;
   }
   function calibration(checks) {
     var wrap = el("div"), rows = CONF.map(function (x) { var c = checks.filter(function (y) { return y.conf === x[0]; }); return { k: x, n: c.length, acc: c.length ? c.filter(function (y) { return y.right; }).length / c.length : null }; });
@@ -1825,7 +1946,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   function applyTrack() { document.documentElement.classList.toggle("hide-track", !S.showTrack); tg.setAttribute("aria-checked", S.showTrack ? "true" : "false"); }
   tg.onclick = function () { S.showTrack = !S.showTrack; applyTrack(); save(); log("track-ui", { by: S.showTrack ? "on" : "off" }); WKT.ev(28, "ui", S.showTrack ? 1 : 0); };
   applyTrack();
-  function importData() { var inp = document.createElement("input"); inp.type = "file"; inp.accept = "application/json"; inp.onchange = function () { var f = inp.files[0]; if (!f) return; f.text().then(function (txt) { var d = JSON.parse(txt); if (!d || d.v !== 2 || !d.c) throw new Error("not a telemetry library file"); if (!confirm("Replace this browser's reading data with the file?")) return; delete d.books; S = d; save(); applyTrack(); render(); toast("<b>Imported</b>"); }).catch(function (e) { alert("Could not import: " + e.message); }); }; inp.click(); }
+  function importData() { var inp = document.createElement("input"); inp.type = "file"; inp.accept = "application/json"; inp.onchange = function () { var f = inp.files[0]; if (!f) return; f.text().then(function (txt) { var d = JSON.parse(txt); if (!d || d.v !== 2 || !d.c) throw new Error("not a telemetry library file"); if (!confirm("Replace this browser's reading data with the file?")) return; delete d.books; S = d; freshen(); save(); applyTrack(); render(); toast("<b>Imported</b>"); }).catch(function (e) { alert("Could not import: " + e.message); }); }; inp.click(); }
 
   /* ---------- term popover, source clicks, tooltip ---------- */
   var pop = $("#pop"), popFor = null, popCur = null, popStack = [];
@@ -1880,7 +2001,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
     if (cc && /^[abc]$/i.test(e.key)) { var b = cc.querySelectorAll(".opt")["abc".indexOf(e.key.toLowerCase())]; if (b && !b.disabled) b.click(); return; }
     if (route.name === "review" && cc && /^[123]$/.test(e.key)) { var cb = cc.querySelectorAll(".conf button")[+e.key - 1]; if (cb) cb.click(); return; }
     if (route.name !== "c") return;
-    if (/^[1-9]$/.test(e.key)) { var s = C[route.id].c.sections[+e.key - 1]; if (s) toggleSec(s.kind); return; }
+    if (/^[1-9]$/.test(e.key)) { var s = document.querySelectorAll(".secs > .sec")[+e.key - 1]; if (s) toggleSec(s.dataset.k); return; }
     if (e.key === "[" || e.key === "]") { var ids = ORDER.filter(function (x) { return C[x].shelf === C[route.id].shelf; }), i = ids.indexOf(route.id) + (e.key === "]" ? 1 : -1); if (ids[i]) go("#/c/" + ids[i]); }
   });
 
@@ -1903,7 +2024,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
         C[c.id] = { c: c, shelf: shelf, group: g.name, secs: secs }; ORDER.push(c.id);
         for (var t in (c.terms || {})) { var k = t.toLowerCase(); if (!TERMS[k]) TERMS[k] = { label: t, def: c.terms[t], where: [] }; TERMS[k].where.push(c.id); }
       }); }); });
-      buildKey();
+      buildKey(); freshen();
       if (REPLAY) window.__wkApp = { C: C, S: S, hidePop: hidePop, sp: function () { return SP; }, plain: plain,
         preseed: function (id, k, key, p) { var ss = secState(id, k); ss.rd = ss.rd || {}; ss.rd[key] = ss.rd[key] || { p: 0, r: 0 }; ss.rd[key].p = Math.max(ss.rd[key].p, p); } };
       render(); WKT.attachScroll(document.getElementById("view"));

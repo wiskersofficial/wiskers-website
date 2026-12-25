@@ -262,6 +262,7 @@
        "kind": "wisker",
        "head": "What a drag gives us that a click cannot",
        "intro": "Think about what you can learn from watching someone drag that a single click would never show you, and what even a drag cannot prove.",
+       "setup": "In our belief-curve tool, you drag a bar to show what you believe. In our jar game, you guess what share of the marbles are coral, then see the real share.",
        "rungs": [
         {
          "label": "A drag versus a click",
@@ -461,6 +462,7 @@
        "kind": "wisker",
        "head": "Two rungs for the belief-curve tool",
        "intro": "Here we find the bottom of the ladder in the belief curve tool and imagine the top, so you can tell which view shows one buyer and which would show them all.",
+       "setup": "In our belief-curve tool, you drag a bar to show what you believe, and a curve and its numbers move with it.",
        "rungs": [
         {
          "label": "Down and up",
@@ -639,6 +641,7 @@
        "kind": "wisker",
        "head": "How our pages already disclose",
        "intro": "This one shows how our own concept pages already hold things back, and what it can tell us when a reader chooses to open a section.",
+       "setup": "The AI readiness check looks at how someone works with AI. They sort eight work tasks into 'hand it to AI', 'AI drafts, I check' or 'keep it human'. Then they review five approval rules written by AI, one of them wrong on purpose.",
        "rungs": [
         {
          "label": "Idea first, rest on request",
@@ -822,6 +825,7 @@
        "kind": "wisker",
        "head": "What dead clicks tell us",
        "intro": "What does it mean when someone taps something that does nothing? You'll learn to read those moments on our pages as evidence about our design.",
+       "setup": "In our belief-curve tool, you drag a bar to show what you believe. In our jar game, you guess what share of the marbles are coral, then see the real share.",
        "rungs": [
         {
          "label": "Dead clicks",
@@ -999,6 +1003,7 @@
        "kind": "wisker",
        "head": "Reading our own labels as evidence",
        "intro": "You're going to read clicks on our terms and labels as evidence, noticing what they reveal about words or ideas the reader could not place.",
+       "setup": "In the AI readiness check, people sort eight work tasks by how much to hand to AI, then review five AI-written rules, one of them wrong. In our belief-curve tool, you drag a bar to show what you believe.",
        "rungs": [
         {
          "label": "A term click may be a missed word",
@@ -1270,6 +1275,7 @@
        "kind": "wisker",
        "head": "Card size and card count in our wiskers",
        "intro": "Consider the cards in our ads. We want you to see how their size and number could muddy what a reader's taps seem to say.",
+       "setup": "Picture a B2B ad: an online ad for a business product, made of closed product cards such as pricing or security. The buyer opens the ones they want to read and leaves the rest shut.",
        "rungs": [
         {
          "label": "Card size",
@@ -1797,6 +1803,7 @@
        "kind": "wisker",
        "head": "Logging latency next to dwell",
        "intro": "On our wiskers we want to keep delay and reading apart. You'll learn what should be stored for each interaction and why the drag must keep up.",
+       "setup": "In the AI readiness check, people sort eight work tasks by how much to hand to AI, then review five AI-written rules, one of them wrong. In our belief-curve tool, you drag a bar to show what you believe.",
        "rungs": [
         {
          "label": "In plain words",
@@ -2013,6 +2020,7 @@
        "kind": "wisker",
        "head": "Applying the checklist to our own pages",
        "intro": "Time to be critical of ourselves. You'll check our own pages against these signs and ask whether each choice was actually made on purpose.",
+       "setup": "In the AI readiness check, people sort eight work tasks by how much to hand to AI, then review five AI-written rules, one of them wrong. In our belief-curve tool, you drag a bar to show what you believe. In our jar game, you guess what share of the marbles are coral, then see the real share.",
        "rungs": [
         {
          "label": "In plain words",

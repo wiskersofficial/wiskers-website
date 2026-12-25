@@ -3,6 +3,7 @@
 // [[term]] references, quiz answers, shelves registered in index.html). Format and rules: docs/learn-topics.md.
 //
 //   npm run check:learn              errors fail (exit 1), warnings do not
+//   npm run check:learn -- --strict-scenes   an outside lesson or scene named before it is introduced is an error
 //   npm run check:learn -- --links   also open every source URL (needs the network; not run in CI)
 import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
@@ -31,6 +32,14 @@ const validate = ajv.compile(JSON.parse(read(path.join(root, "schemas/learn-topi
 const glossary = JSON.parse(read(path.join(dir, "data/glossary.json")));
 const glossaryTerms = new Set(Object.keys(glossary.terms || {}).map((t) => t.toLowerCase()));
 for (const [t, d] of Object.entries(glossary.terms || {})) if (typeof d !== "string" || d.length < 10) err(`glossary/${t}`, "definition missing or too short");
+
+// Outside lessons and scenes the topics lean on. A panel may not name one until the topic has introduced it.
+const scenes = JSON.parse(read(path.join(dir, "data/scenes.json"))).scenes.map((s) => {
+  if (!/^[a-z-]+$/.test(s.id || "") || !s.name || !(s.what && s.what.length > 20) || !s.match) err(`scenes/${s.id}`, "needs id, name, what (a one-line description) and match");
+  return { ...s, re: new RegExp(s.match, "i") };
+});
+const strictScenes = process.argv.includes("--strict-scenes");
+const early = [];
 
 const topics = [];
 for (const shelf of shelves) {
@@ -64,14 +73,16 @@ for (const { shelf, t } of topics) {
   for (const s of secs) {
     if (secIds.has(s.id)) err(where, `section id "${s.id}" used twice`);
     secIds.add(s.id);
-    if (s.id && s.kind && !s.id.startsWith(s.kind)) err(where, `section "${s.id}" has kind "${s.kind}"; the id must start with the kind`);
+    if (s.id && s.kind && !/^lesson\d*$/.test(s.id) && !s.id.startsWith(s.kind)) err(where, `section "${s.id}" has kind "${s.kind}"; the id must start with the kind (a "lesson" id may have any kind)`);
     for (const q of s.quiz || []) quizRules(where, s.id, q);
   }
-  for (const need of ["what", "why", "wisker", "design", "trap"]) if (!secs.some((s) => s.kind === need)) err(where, `no "${need}" section`);
+  sceneRules(where, secs);
+  if (t.diagramAt) { const [sid, n] = t.diagramAt.split("."); if (!((secs.find((s) => s.id === sid) || {}).rungs || [])[n - 1]) err(where, `diagramAt "${t.diagramAt}" is not a step of this topic`); }
   const steps = Object.keys(t.map?.steps || {});
-  for (const id of secIds) if (!steps.includes(id)) warn(where, `map.steps has no line for section "${id}"`);
-  for (const id of steps) if (!secIds.has(id)) warn(where, `map.steps has "${id}", which is not a section`);
+  for (const id of secIds) if (!steps.includes(id)) err(where, `map.steps has no line for section "${id}"`);
+  for (const id of steps) if (!secIds.has(id)) err(where, `map.steps has "${id}", which is not a section`);
   for (const q of t.quizzes || []) for (const id of [q.after, ...(q.covers || [])]) if (!secIds.has(id)) err(where, `quizzes refers to section "${id}", which does not exist`);
+  for (const q of t.quizzes || []) if (!secs.some((x) => (q.covers || []).includes(x.id) && (x.quiz || []).length)) err(where, `quiz panel "${q.head}" covers no section with questions, so it would be empty`);
   // At load the page replaces each section's `kind` with its id (the data kind only styles it), so a quizzes panel lists section ids.
   const withQuiz = secs.filter((x) => (x.quiz || []).length);
   if (withQuiz.length && (t.quizzes || []).length) {
@@ -91,6 +102,21 @@ for (const { shelf, t } of topics) {
     if (t.as_of > today) err(where, `as_of ${t.as_of} is in the future`);
     if (t.review_by < t.as_of) err(where, "review_by is before as_of");
     else if (t.review_by < today) warn(where, `review_by ${t.review_by} has passed: re-check the sources and update as_of`);
+  }
+}
+
+// Introduced means: an `intro` panel, or a `setup`, names it in this panel or an earlier one.
+function sceneRules(where, secs) {
+  const said = (v) => { const out = []; JSON.stringify(v ?? null, (k, x) => { if (typeof x === "string") out.push(x); return x; }); return out.join("\n").replace(/\*\*|\[\[|\]\]/g, ""); };
+  for (const sc of scenes) {
+    let known = false;
+    for (const s of secs) {
+      if (sc.re.test(said(s.setup)) || (s.kind === "intro" && sc.re.test(said([s.intro, s.rungs])))) known = true;
+      if (known) break;
+      const { head, intro, rungs, unpack, recap, quiz } = s;
+      const hit = sc.re.exec(said([head, intro, rungs, unpack, recap, quiz]));
+      if (hit) { early.push({ where, scene: sc, sec: s.id, hit: hit[0] }); break; }
+    }
   }
 }
 
@@ -138,7 +164,12 @@ if (process.argv.includes("--links")) {
   }));
 }
 
+for (const e of early) (strictScenes ? err : warn)(e.where, `panel "${e.sec}" says "${e.hit}" but nothing has introduced ${e.scene.name} yet: add a \`setup\` there, or an \`intro\` panel`);
 for (const w of warnings) console.log("warn  " + w);
 for (const e of errors) console.log("ERROR " + e);
+if (early.length) {
+  console.log(`\nnot introduced yet: ${early.length} places in ${new Set(early.map((e) => e.where)).size} topics (${strictScenes ? "errors" : "warnings for now; --strict-scenes makes them errors"})`);
+  for (const sc of scenes) { const n = early.filter((e) => e.scene === sc).map((e) => e.where.split("/")[1]); if (n.length) console.log(`  ${sc.name}: ${n.length} (${n.join(", ")})`); }
+}
 console.log(`learn-check: ${topics.length} topics on ${shelves.length} shelves, ${errors.length} errors, ${warnings.length} warnings`);
 process.exit(errors.length ? 1 : 0);
