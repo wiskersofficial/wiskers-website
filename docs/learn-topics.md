@@ -114,3 +114,7 @@ This repository is public. Topics must not contain anything private.
 ## A reader's data
 
 Sidebar, **Your data**: "Export everything" writes one file, `wiskers-learning-<date>.json`, and "Import a file" puts it back. The file is `{ kind: "wiskers-learning", v: 1, saved, state, books, trace }`: `state` is the localStorage save, `trace` is the whole IndexedDB store (`WKT.dump()` / `WKT.restore()`), and `books` is a readable summary that import ignores. Import replaces everything, refuses a damaged file without changing anything, reloads other open tabs so they cannot write their old copy back, and still accepts the older `telemetry-library.json` (which has no trace). Change the shape of either store and you must keep reading old files: raise `v` and convert.
+
+## Version number
+
+The sidebar shows the page's version (`#ver` in `index.html`). Raise it in every release readers would notice: the second number for changes, the first for a rework. v1.0 is the page as it was at commit 187ec1e (24 December 2026); v2.0 is the rework of 25 December. An exported data file records it as `page`.

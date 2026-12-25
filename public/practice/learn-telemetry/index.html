@@ -290,6 +290,7 @@ table.ev th { color: var(--faint); font: 600 10px/1.2 var(--body); letter-spacin
 .toast b { color: var(--ink); }
 .toast button { margin-top: 8px; }
 /* nav: key and the tracking switch */
+.libname .ver { margin-left: 0; color: var(--muted); font: 600 12px/1 var(--body); }
 .keybox { margin: 2px 0 0; }
 .keybox summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; color: var(--muted); font-size: 14px; cursor: pointer; }
 .keybox summary::-webkit-details-marker { display: none; }
@@ -476,7 +477,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
 <div class="app">
   <nav class="lib" aria-label="Library">
     <a class="lockup" href="/" aria-label="wiskers home"></a>
-    <p class="libname"><b>The telemetry library</b></p>
+    <p class="libname"><b>The telemetry library</b> <span class="ver" id="ver">v2.0</span></p>
     <a class="nl" href="#/" data-r="home"><span class="ico">✦</span>Up next<span class="badge" id="nb-next" hidden></span></a>
     <a class="nl" href="#/log" data-r="log"><span class="ico">◔</span>Dashboard</a>
     <a class="nl" href="#/replay" data-r="replay"><span class="ico">▶</span>Replay</a>
@@ -1916,7 +1917,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   /* one file holds everything: progress, answers, settings, and the full reading trace that Replay plays back */
   function exportData() {
     save();
-    var out = { kind: "wiskers-learning", v: 1, saved: new Date().toISOString(), state: JSON.parse(JSON.stringify(S)) }; out.books = ORDER.map(function (id) { var st = cs(id); return { id: id, title: C[id].c.title, shelf: C[id].shelf, ms: Math.round(st.ms), coverage: +coverage(id).toFixed(2), status: status(id)[1], mastery: mastery(id).score, sections: Object.keys(C[id].secs).map(function (k) { var s = st.sec[k] || { opens: 0, ms: 0 }; return { kind: k, opens: s.opens, ms: Math.round(s.ms), depth: DEPTHW[secDepth(id, k)] }; }) }; });
+    var out = { kind: "wiskers-learning", v: 1, page: $("#ver").textContent, saved: new Date().toISOString(), state: JSON.parse(JSON.stringify(S)) }; out.books = ORDER.map(function (id) { var st = cs(id); return { id: id, title: C[id].c.title, shelf: C[id].shelf, ms: Math.round(st.ms), coverage: +coverage(id).toFixed(2), status: status(id)[1], mastery: mastery(id).score, sections: Object.keys(C[id].secs).map(function (k) { var s = st.sec[k] || { opens: 0, ms: 0 }; return { kind: k, opens: s.opens, ms: Math.round(s.ms), depth: DEPTHW[secDepth(id, k)] }; }) }; });
     WKT.dump().then(function (t) {
       out.trace = t; var bl = new Blob([JSON.stringify(out)], { type: "application/json" }), a = document.createElement("a"), mk = URL.createObjectURL, rv = URL.revokeObjectURL; /* called through a variable: written directly, the static check takes it for a CSS link */
       a.href = mk.call(URL, bl); a.download = "wiskers-learning-" + out.saved.slice(0, 10) + ".json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { rv.call(URL, a.href); }, 3000); log("export"); toast("<b>Exported.</b> It is in your downloads.");
