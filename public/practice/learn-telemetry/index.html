@@ -1158,6 +1158,7 @@ h1 .qhelp { display: inline-grid; place-items: center; vertical-align: middle; w
   /* the graph joins the words it explains; a cue in the text can also call for a card */
   function cueCard(target, after) {
     var card = document.querySelector('.card[data-cue="' + target + '"]'); if (!card || route.name !== "c") return;
+    if (target === "check" && FLOW && openSec && FLOW.panels[FLOW.panels.length - 1].k !== openSec) return;   // panels are left: the thread gets to the final question after them
     if (target !== "diagram" || !after) { arrive(target); return; }
     if (card.closest(".sbody") || (card.classList.contains("open") && inView(card))) { glow(card); return; }   // already beside the reader
     bring(card, function (c) { after.after(c); });
