@@ -76,7 +76,7 @@ These lists are in `index.html` today, so changing one is a code change, not a c
 
 ## Voice (optional)
 
-Without recordings a topic still reads with the timed reveal. To add recordings, follow the header of `scripts/render-learn-voice.mjs` (needs a Mac with `afconvert`). Clips are named by a hash of the spoken text and listed in `voice/manifest.json`; the checker warns about clips whose topic no longer exists.
+Without recordings a topic still reads with the timed reveal. To add recordings, follow the header of `scripts/render-learn-voice.mjs` (needs a Mac with `afconvert`). Clips are named by a hash of the spoken text and listed in `voice/manifest.json`; the checker warns about clips whose topic no longer exists. `node scripts/render-learn-voice.mjs --say draft.json` prints exactly what will be said without recording anything. A section's `setup` is voiced after its `intro`; `exampleLabel` is a heading and is not. Word times come from Kokoro's own phoneme durations; `--retime` recomputes them without touching the audio. All sound goes through `VOICE` in `index.html`, which is silent when the Voice switch is off; the checker fails if the page gains a second source of sound.
 
 ## Writing and checking a law topic
 

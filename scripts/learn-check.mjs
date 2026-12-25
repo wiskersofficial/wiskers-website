@@ -106,6 +106,10 @@ function quizRules(where, sec, q) {
   if (q.type === "match" && (q.left || []).length !== (q.right || []).length) err(w, "match quiz: left and right differ in length");
 }
 
+// The page has one source of sound, the player inside VOICE, which is silent when the reader's Voice switch is off. Anything else could speak with the voice off.
+const page = read(path.join(dir, "index.html")), sounds = page.match(/new (?:window\.)?(?:Audio|(?:webkit)?AudioContext|SpeechSynthesisUtterance)\b|speechSynthesis|<(?:audio|video)\b|createElement\(["'](?:audio|video)/g) || [];
+if (sounds.length !== 1 || sounds[0] !== "new Audio") err("index.html", `sound must come only from VOICE (one "new Audio"), found: ${sounds.join(", ") || "none"}`);
+
 const manifestFile = path.join(dir, "voice/manifest.json");
 if (existsSync(manifestFile)) {
   const orphans = new Set();
