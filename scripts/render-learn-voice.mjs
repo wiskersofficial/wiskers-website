@@ -210,6 +210,9 @@ for (const shelf of SHELVES) {
       const sig = createHash("sha1").update(VOICE + "|v2|" + saySrc.join(" ")).digest("hex").slice(0, 12), file = "v" + sig + ".m4a", mk = `${c.id}|${sid}|${key}`;
       want.add(file);
       const have = manifest[mk] && manifest[mk].f === file;
+      // the words said are the same but the text on screen changed (a symbol, a dash): the page compares p, so keep it current or the clip is skipped
+      if (have && manifest[mk].p !== src && manifest[mk].n === toks.length) keep(mk, { ...manifest[mk], p: src });
+      else if (have && manifest[mk].p !== src) console.log(`${mk} NOT relabelled: the text now splits into a different number of words; delete its clip and record it again`);
       if (RETIME ? !have || manifest[mk].v === TIMING : have && (existsSync(join(out, file)) || existsSync(join(PARK, file.replace(".m4a", ".wav"))))) continue;
       tts ??= await withDurations();
       // sentences = runs of display tokens ending in . ! ? (kept whole so tokens stay in order)
