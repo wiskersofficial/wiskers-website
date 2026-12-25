@@ -27,7 +27,7 @@
        "rungs": [
         {
          "label": "In plain words",
-         "text": "Your head can only hold a few new things at once. Try working out 47 × 6 while someone reads you a phone number: something drops. **A task that asks for too much at once teaches nothing.**",
+         "text": "Your head can only hold a few new things at once. Try working out 47 × 6 while someone reads you a phone number: something drops. **A task that asks for too much at once teaches very little.**",
          "example": "**Why?** What happens when one screen asks for several things at once?\nA screen with a chart, a paragraph, a video and a quiz all at once. You glance at each and keep none.\n**What it shows:** Competing items crowd out each other, so nothing sticks. A screen should ask for one main thing at a time."
         },
         {
@@ -41,7 +41,7 @@
         },
         {
          "label": "Three kinds of load",
-         "text": "The later account splits load into three: the difficulty of the material itself, the load added by how it is presented, and the effort that goes into learning. [s2]",
+         "text": "The later account splits load into three: the difficulty of the material itself, the load added by how it is presented, and the effort that goes into learning. [s2] Sweller later (2010) stopped treating the third as a separate load: it is the room you spend on the material itself. [s3]",
          "example": "**Why?** What do the three kinds of load look like in a single lesson?\nMaterial: how energy works in a loop. Presentation: instructions placed far from the thing they describe. Learning effort: the work of seeing the pattern.\n**What it shows:** Only some of the effort helps learning. Designers can cut the load caused by poor layout, leaving more room for the pattern itself."
         }
        ]
@@ -54,7 +54,7 @@
        "rungs": [
         {
          "label": "Hard is not the same as useful",
-         "text": "Some effort teaches you and some just burns you out. **Effort only counts if it goes into the thing you want learned.**",
+         "text": "Some effort teaches you and some just tires you out. **Effort only counts if it goes into the thing you want learned.**",
          "example": "**Why?** Does working harder always mean learning more?\nTen tidy examples show you a pattern. Hunting for the answer through a messy page of ten clues spends all your effort on the hunt."
         },
         {
@@ -81,7 +81,7 @@
         {
          "label": "Pair time with other behaviour",
          "text": "A long pause could be deep thought or plain [[overload]]. Time on its own does not say which. Pair it with other behaviour in the same task: changes of mind, and whether the person goes back to re-read the instructions.",
-         "example": "**Why?** What else can we watch to tell careful thought from overload?\nOne person re-reads the same card three times while the other seven sit untouched. Another pauses only on the hard-to-call tasks. These are different patterns."
+         "example": "**Why?** What else can we watch to tell careful thought from overload?\nOne person re-reads the same card three times while the rest of the pile waits. Another pauses only on the hard-to-call tasks. These are different patterns."
         }
        ]
       },
@@ -129,9 +129,9 @@
      "check": {
       "q": "A learner spends a long time on a very hard puzzle scene and finishes it. What does cognitive load theory say about whether they learned much?",
       "options": [
-       "Yes: more struggle always means more learning.",
-       "No: hard scenes never teach anything.",
-       "Not necessarily: the effort may have gone on searching for the answer, not on building a pattern for next time."
+       "Yes: more struggle always means more learning took place.",
+       "No: a scene that hard can never teach anyone anything.",
+       "Not necessarily: the effort may have gone on searching."
       ],
       "answer": 2,
       "why": "Sweller argued that the search for a solution can use up the capacity needed to store the underlying pattern."
@@ -151,6 +151,11 @@
        "id": "s2",
        "label": "Sweller, J., van Merrienboer, J. J. G., & Paas, F. G. W. C. (1998). Cognitive architecture and instructional design. Educational Psychology Review, 10, 251-296.",
        "url": "https://doi.org/10.1023/A:1022193728205"
+      },
+      {
+       "id": "s3",
+       "label": "Sweller, J. (2010). Element interactivity and intrinsic, extraneous, and germane cognitive load. Educational Psychology Review, 22, 123-138.",
+       "url": "https://doi.org/10.1007/s10648-010-9128-5"
       }
      ],
      "spoken": true,
@@ -197,7 +202,7 @@
         },
         {
          "label": "The 1985 experiments",
-         "text": "Sweller and Cooper (1985) ran five experiments with school algebra students. Those who studied [[worked examples]] did better than those who solved the same problems themselves. [s1]"
+         "text": "Sweller and Cooper (1985) ran five experiments with school algebra students. Those who studied [[worked examples]] did better on problems like the ones they had studied than those who solved the problems themselves. The gain did not seem to reach problems of a different kind. [s1]"
         },
         {
          "label": "Its name and place",
@@ -238,11 +243,11 @@
        "rungs": [
         {
          "label": "Read the start, pick the help",
-         "text": "In the AI readiness check, the sort of the 8 sprint tasks gives a first read on how familiar someone is with AI work. We use it to choose what help to show next."
+         "text": "In the AI readiness check, the sort of the 8 sprint tasks gives a first read on how familiar someone is with AI work. We could use it to choose what help to show next."
         },
         {
          "label": "Two routes",
-         "text": "Someone who sorts confidently could skip a worked example of reviewing AI-written acceptance criteria and go straight to spotting the planted flaw. Someone who hesitates throughout could first see one criterion reviewed step by step, then be asked to do the next themselves."
+         "text": "Someone who sorts well could skip a worked example of reviewing AI-written acceptance criteria and go straight to spotting the planted flaw. Someone who struggles throughout could first see one criterion reviewed step by step, then be asked to do the next themselves."
         }
        ]
       },
@@ -294,9 +299,9 @@
      "check": {
       "q": "A team has both new starters and experienced people. What does the expertise reversal effect warn about showing everyone the same detailed worked example?",
       "options": [
-       "Nothing; more detail always helps.",
-       "It may help the new starters but waste time, or even hurt, for the experienced people.",
-       "It will hurt everyone equally."
+       "Nothing; more detail is always going to help people.",
+       "It may help new starters but hold back experienced people.",
+       "It will hurt new starters and experienced people equally."
       ],
       "answer": 1,
       "why": "Kalyuga and colleagues describe methods that help novices losing their benefit or reversing for more knowledgeable learners."
@@ -360,7 +365,7 @@
         {
          "label": "Doing well is not learning",
          "text": "Doing well in a session and actually learning are different things. You can ace a practice with the answers on screen and remember little next week. **Learning shows up later, not now.**",
-         "example": "**Why?** Does a high score during practice mean the material has been learned?\nCopying answers from the page scores 10 out of 10 today. A week later, the same person scores 3 out of 10.\n**What it shows:** The perfect score fell to 3 out of 10 within a week. Judge a method by what people remember later, not by today's marks."
+         "example": "**Why?** Does a high score during practice mean the material has been learned?\nImagine someone copies answers from the page and scores 10 out of 10 today. A week later, the same person scores 3 out of 10.\n**What it shows:** The perfect score fell to 3 out of 10 within a week. Judge a method by what people remember later, not by today's marks."
         },
         {
          "label": "The two words",
@@ -406,16 +411,16 @@
        "rungs": [
         {
          "label": "A difficulty on purpose, a check later",
-         "text": "In the loop-the-loop lesson, we ask for a guess first on purpose. Then we check later whether it paid off."
+         "text": "In the loop-the-loop lesson, we ask for a guess first on purpose. We should then check later whether it paid off."
         },
         {
          "label": "Measure what matters",
-         "text": "The guess-first step is a difficulty added on purpose: the person commits to a height before seeing the test. A wisker can then measure the thing that matters: re-ask a similar question a week later and compare it with the [[in-session score]]."
+         "text": "The guess-first step is a difficulty added on purpose: the person commits to a height before seeing the test. A wisker could then measure the thing that matters: re-ask a similar question a week later and compare it with the [[in-session score]]."
         },
         {
-         "label": "The signature",
-         "text": "If a version of the scene scores lower in the session but higher a week later, that is the signature of a desirable difficulty.",
-         "example": "**Why?** Which version should we keep when the session score and the later score disagree?\nVersion A: 8 of 10 in the session, 4 of 10 a week later. Version B: 6 of 10 in the session, 6 of 10 a week later. B is the better teacher.\n**What it shows:** A fell from 8 to 4 while B held at 6. Picking by session score would have chosen the version people remember less."
+         "label": "What it would look like",
+         "text": "If a version of the scene scores lower in the session but higher a week later, that is what a desirable difficulty would look like.",
+         "example": "**Why?** Which version should we keep when the session score and the later score disagree?\nImagine version A: 8 of 10 in the session, 4 of 10 a week later. Version B: 6 of 10 in the session, 6 of 10 a week later. B is the better teacher.\n**What it shows:** A fell from 8 to 4 while B held at 6. Picking by session score would have chosen the version people remember less."
         }
        ]
       },
@@ -572,7 +577,7 @@
         {
          "label": "Similarity and complexity",
          "text": "The effect was larger when categories looked more alike to each other, smaller when items within a category looked more alike, and larger for more complex material. [s2]",
-         "example": "**Why?** Why might mixing help most when the things being learned look alike?\nTwo painters whose styles look alike: shuffling their works forces you to look for what differs.\n**What it shows:** Telling them apart is the skill, and seeing them side by side practises it."
+         "example": "**Why?** Why might mixing help most when the things being learned look alike?\nTwo painters whose styles look alike: shuffling their works forces you to look for what differs.\n**What it shows:** Telling them apart is the skill, and seeing one straight after the other practises it."
         },
         {
          "label": "It depends on the material",
@@ -593,11 +598,11 @@
        "rungs": [
         {
          "label": "A test we can run",
-         "text": "In the AI readiness check, one group sees practice in blocks and another sees it mixed. Then everyone gets a fresh sample at the end."
+         "text": "In the AI readiness check, one group could see practice in blocks and another see it mixed. Then everyone gets a fresh sample a week later."
         },
         {
          "label": "What we read",
-         "text": "One group could review three kinds of AI-written output in blocks and another in mixed order, then everyone gets a fresh sample at the end. The telemetry that matters is the delayed or end-of-session result, not how smooth the practice felt."
+         "text": "One group could review three kinds of AI-written output in blocks and another in mixed order, then everyone gets a fresh sample a week later. The telemetry that matters is that delayed result, not how smooth the practice felt."
         }
        ]
       },
@@ -630,11 +635,11 @@
        "rungs": [
         {
          "label": "Feelings are not the evidence",
-         "text": "Mixed practice feels messier, so people rate it lower. That feeling tells you little about what they learned."
+         "text": "Mixed practice feels messier, so people often rate it lower. In one study nearly 80% thought blocking was as good or better, though mixing had won. [s3] That feeling tells you little about what they learned."
         },
         {
-         "label": "What these sources do not cover",
-         "text": "The two sources here do not address how it feels; that link is the fluency-illusion concept. Treat in-session ratings of the two orders as unreliable evidence about which taught more."
+         "label": "Do not score it by ratings",
+         "text": "Why easy practice feels better than it is belongs to the fluency-illusion concept. Treat in-session ratings of the two orders as unreliable evidence about which taught more."
         }
        ]
       }
@@ -652,8 +657,8 @@
       "q": "A meta-analysis found an overall interleaving effect of g = 0.42 but a blocking advantage for words. What follows for a wisker that teaches word-based definitions?",
       "options": [
        "Interleave everything, since the overall effect is positive.",
-       "Never interleave anything.",
-       "Do not assume interleaving helps; test it for this material, because the effect depends on the material."
+       "Never interleave anything, since words went the other way.",
+       "Test it for this material, since the effect depends on it."
       ],
       "answer": 2,
       "why": "The overall effect hid material differences: Brunmair and Richter found blocking ahead for studies based on words (g = -0.39)."
@@ -675,6 +680,11 @@
        "id": "s2",
        "label": "Brunmair, M., & Richter, T. (2019). Similarity matters: A meta-analysis of interleaved learning and its moderators. Psychological Bulletin, 145(11), 1029-1052.",
        "url": "https://pubmed.ncbi.nlm.nih.gov/31556629/"
+      },
+      {
+       "id": "s3",
+       "label": "Kornell, N., & Bjork, R. A. (2008). Learning concepts and categories: Is spacing the \"enemy of induction\"? Psychological Science, 19(6), 585-592.",
+       "url": "https://doi.org/10.1111/j.1467-9280.2008.02127.x"
       }
      ],
      "spoken": true,
@@ -747,7 +757,7 @@
           {
            "label": "What a weighted mean is",
            "text": "A normal average treats every study the same. A weighted mean lets bigger or more precise studies count for more.",
-           "example": "**Why?** Does the average change if the bigger study counts for more than the smaller one?\nStudy A: 400 people, effect 0.3. Study B: 100 people, effect 0.8. Plain average: (0.3 + 0.8) / 2 = 0.55. Weighted by size: (400 × 0.3 + 100 × 0.8) / 500 = (120 + 80) / 500 = 0.40.\n**What it shows:** The figure drops from 0.55 to 0.40, towards the larger study. A plain average would have let the small study overstate the benefit."
+           "example": "**Why?** Does the average change if the bigger study counts for more than the smaller one?\nImagine study A: 400 people, effect 0.2. Study B: 100 people, effect 0.7. Plain average: (0.2 + 0.7) / 2 = 0.45. Weighted by size: (400 × 0.2 + 100 × 0.7) / 500 = (80 + 70) / 500 = 0.30.\n**What it shows:** The figure drops from 0.45 to 0.30, towards the larger study. A plain average would have let the small study overstate the benefit."
           }
          ]
         },
@@ -769,7 +779,7 @@
        "rungs": [
         {
          "label": "Ask why, in a line",
-         "text": "After a choice, we ask the person to say in one line why. Saying it is the learning, and what they say shows what they noticed."
+         "text": "After a choice, we could ask the person to say in one line why. Working out the reason helps them learn, and what they say shows what they noticed."
         },
         {
          "label": "What we do",
@@ -788,8 +798,8 @@
        "intro": "Writing a good request for reasons takes some care. The aim is for you to think about how it is worded and what we can safely do with the answers people type.",
        "rungs": [
         {
-         "label": "Prompt style matters",
-         "text": "The prompt style matters in the meta-analysis because moderators were coded; check [s2] for the specific prompt types before copying one."
+         "label": "Test the wording",
+         "text": "The wording of the prompt may matter. In the meta-analysis the average differed by type of prompt, but not reliably, so test your own wording. [s2]"
         },
         {
          "label": "Treat free text with care",
@@ -809,7 +819,7 @@
         },
         {
          "label": "Two different claims",
-         "text": "Self-explanation helps learning, but it is a different claim from saying the explanation reports the true cause of the choice. The telemetry thesis notes that reasons for actions are often reconstructed. Use the answer as evidence of understanding, not of motive."
+         "text": "Self-explanation helps learning, but it is a different claim from saying the explanation reports the true cause of the choice. Reasons for actions are often pieced together afterwards, as the self-report concept explains. Use the answer as evidence of understanding, not of motive."
         }
        ]
       }
@@ -820,14 +830,14 @@
       "weighted mean": "An average where bigger or more precise studies count for more. It stops a tiny study from swinging the result as much as a large one.",
       "effect size": "How large the benefit was, in a standard unit. Here the average for prompting self-explanation was g = 0.55. It lets studies be compared on one scale.",
       "Effect size": "How large the benefit was, in a standard unit. Here the average for prompting self-explanation was g = 0.55. It lets studies be compared on one scale.",
-      "prompt": "A question or instruction that triggers the thinking, such as 'why is this step right?'. Different prompt styles worked differently, so check before copying one."
+      "prompt": "A question or instruction that triggers the thinking, such as 'why is this step right?'. It is not clear that one style works best, so test your own wording."
      },
      "check": {
       "q": "A wisker asks people to type why they chose an answer. What is the safest use of the typed text?",
       "options": [
-       "Use the act as a learning prompt and read the text as evidence of what they understood, not why they acted.",
-       "Treat it as the true cause of their choice.",
-       "Ignore it; it has no value."
+       "As a learning prompt, and a sign of what they understood.",
+       "As a true record of what made them choose that answer.",
+       "For nothing at all, because typed answers have no value."
       ],
       "answer": 0,
       "why": "Self-explanation raises learning on average (g = 0.55), but it does not make the explanation a faithful record of motive."
@@ -890,8 +900,8 @@
        "rungs": [
         {
          "label": "In plain words",
-         "text": "While you study with the answer in front of you, everything feels known. Then at the test the answer is gone and you blank. **We predict our own future memory badly, and it is not random: we guess too high.**",
-         "example": "**Why?** Why does material feel more secure while studying than it turns out to be?\nYou study 'tiger - stripes' with both words showing and think 'obviously I will remember'. At the test you see 'tiger - ?' and have to produce the second word.\n**What it shows:** Studying never asked you to produce the answer, but the test does. Feeling sure with both words showing is poor evidence you will remember."
+         "text": "While you study with the answer in front of you, everything feels known. Then at the test the answer is gone and you blank. **With the answer in view, we often guess too high about what we will remember.**",
+         "example": "**Why?** Why does material feel more secure while studying than it turns out to be?\nYou study 'citizen - tax' with both words showing and think 'obviously I will remember'. At the test you see 'citizen - ?' and have to produce the second word.\n**What it shows:** Studying never asked you to produce the answer, but the test does. Feeling sure with both words showing is poor evidence you will remember."
         },
         {
          "label": "Predicting your own memory",
@@ -923,8 +933,8 @@
         },
         {
          "label": "What the experiments showed",
-         "text": "In their [[paired-associate]] experiments, the strength of the cue-target link affected predicted recall less than it affected actual recall. [s1]",
-         "example": "**Why?** Do learners notice how much a strong link between words will help them remember?\nStrongly linked pairs really are easier to recall later, but learners' predictions did not rise as much as the real recall did."
+         "text": "In their [[paired-associate]] experiments, learners were most overconfident about pairs whose link only looks strong once you have seen both words. [s1]",
+         "example": "**Why?** Does a link that looks obvious on the page help at the test?\n'Citizen' and 'tax' seem to belong together when you see both. Shown only 'citizen', few people would come up with 'tax'."
         },
         {
          "label": "Re-reading does the same",
@@ -944,11 +954,11 @@
         },
         {
          "label": "Where we ask",
-         "text": "In the loop-the-loop lesson, the guess-first step can carry a confidence slider: how sure are you of this height? In the AI readiness check, ask how confident the person is that their sort of the sprint tasks is right, then compare with an answer key or later behaviour."
+         "text": "In the loop-the-loop lesson, the guess-first step could carry a confidence slider: how sure are you of this height? In the AI readiness check, we could ask how confident the person is that their sort of the sprint tasks is right, then compare with an answer key or later behaviour."
         },
         {
-         "label": "The gap is the illusion",
-         "text": "A gap between confidence and result is the fluency illusion made visible, and it costs one tap, not an extra item."
+         "label": "What the gap can show",
+         "text": "Being surer than the result deserves can be a sign of the fluency illusion, though people are overconfident for other reasons too. Asking costs one tap, not an extra item."
         }
        ]
       },
@@ -980,8 +990,8 @@
         },
         {
          "label": "The size of the link",
-         "text": "Confidence tracks accuracy only loosely in self-assessment research, and the telemetry thesis puts the mean [[correlation]] at about .29 (Zell and Krizan 2014). That figure is about self-assessment of ability, a related but different claim from judgements of learning.",
-         "example": "**Why?** How much should we trust someone's confidence as a sign they are right?\nOn a scale where 0 means no link and 1 means a perfect link, .29 means a confident person is only somewhat more likely to be right."
+         "text": "Across 22 pooled reviews, people's ratings of their own ability matched their performance only loosely: the mean [[correlation]] was about .29. [s4] That is a related but different claim from judgements of learning.",
+         "example": "**Why?** How much should we trust someone's view of their own ability?\nOn a scale where 0 means no link and 1 means a perfect link, .29 means people who rate themselves highly do only somewhat better."
         }
        ]
       }
@@ -1003,9 +1013,9 @@
      "check": {
       "q": "Why can re-reading a page make someone feel they know it, even if they could not recall it later?",
       "options": [
-       "Re-reading always builds strong memory.",
-       "The text is in front of them, so it feels familiar and easy, and that feeling is mistaken for knowing.",
-       "They are lying about how confident they feel."
+       "Re-reading always builds a strong and lasting memory.",
+       "The text is in view, so easy reading passes for knowing.",
+       "They are not being honest about how sure they feel."
       ],
       "answer": 1,
       "why": "Koriat and Bjork show predictions are made with the answer in view, so ease at study overstates later recall."
@@ -1032,6 +1042,11 @@
        "id": "s3",
        "label": "Koriat, A., & Bjork, R. A. (2006). Illusions of competence during study can be remedied by manipulations that enhance learners' sensitivity to retrieval conditions at test. Memory & Cognition.",
        "url": "https://cris.haifa.ac.il/en/publications/illusions-of-competence-during-study-can-be-remedied-by-manipulat/"
+      },
+      {
+       "id": "s4",
+       "label": "Zell, E., & Krizan, Z. (2014). Do people have insight into their abilities? A metasynthesis. Perspectives on Psychological Science, 9(2), 111-125.",
+       "url": "https://doi.org/10.1177/1745691613518075"
       }
      ],
      "spoken": true,
@@ -1102,7 +1117,7 @@
         },
         {
          "label": "The fortress story",
-         "text": "Gick and Holyoak (1980) used a story about a general capturing a fortress as an [[analogy]] for a medical radiation problem. People who read the story tended to produce the analogous solution. [s2]"
+         "text": "Gick and Holyoak (1980) used a story about a general capturing a fortress as an [[analogy]] for a medical radiation problem. About 1 in 10 people solved it unaided, and about 3 in 10 after reading the story. Told that the story might help, about 3 in 4 did. [s2]"
         },
         {
          "label": "When it dropped",
@@ -1126,11 +1141,11 @@
         },
         {
          "label": "Our two tests",
-         "text": "Teach a principle in the AI readiness check, then change the surface: a different team, different tasks, a different tool. Does the person still sort the tasks by the same rule? In the loop-the-loop lesson, a transfer test is a different shape, say a hill-and-dip track, asked after the loop lesson."
+         "text": "Teach a principle in the AI readiness check, then change the surface: a different team, different tasks, a different tool. Does the person still sort the tasks by the same rule? In the loop-the-loop lesson, a transfer test could be a different shape, say a hill-and-dip track, asked after the loop lesson."
         },
         {
          "label": "What it cannot show",
-         "text": "Whether any of this reaches real work needs a follow-up outside the wisker; a wisker alone shows near transfer at best."
+         "text": "Whether any of this reaches real work needs a follow-up outside the wisker. Our view is that a wisker alone shows near transfer at best."
         }
        ]
       },
@@ -1146,7 +1161,7 @@
         },
         {
          "label": "More than one example",
-         "text": "Train with more than one example. Gick and Holyoak found that how the source case was presented mattered for whether people used it. [s2]"
+         "text": "Train with more than one example. In later work, Gick and Holyoak found that comparing two stories with the same shape helped people spot it in a new problem. [s3]"
         }
        ]
       },
@@ -1162,7 +1177,7 @@
         },
         {
          "label": "Two different claims",
-         "text": "Training that works in the training context is near transfer. Claiming it carries to everyday work is a far-transfer claim, and per [s1] it needs its own evidence, which is why the [[telemetry]] plan keeps the real-world agreement test separate."
+         "text": "Training that works in the training context is near transfer. Claiming it carries to everyday work is a far-transfer claim, and it needs its own evidence. [[telemetry]] from inside a wisker cannot supply that, so test use at work separately."
         }
        ]
       }
@@ -1173,15 +1188,15 @@
       "far transfer": "Using what you learned on something quite different, such as real work. It is much harder to show. A wisker alone rarely proves it.",
       "Far transfer": "Using what you learned on something quite different, such as real work. It is much harder to show. A wisker alone rarely proves it.",
       "taxonomy": "A sorted set of categories. Here, Barnett and Ceci's categories describe how far apart learning and use are, in content and context. Use it as a checklist.",
-      "analogy": "Seeing that a known situation has the same structure as a new one. Example: the story of a general attacking a fortress used to solve a medical problem. People who read the story tended to produce the analogous solution.",
+      "analogy": "Seeing that a known situation has the same structure as a new one. Example: the story of a general attacking a fortress used to solve a medical problem. Most people who read the story needed a hint before they used it.",
       "distractor": "Extra material that competes for attention and could be confused with the relevant case. In the study, transfer dropped under some conditions, such as when distractor stories were present."
      },
      "check": {
       "q": "People score well on a test right after a training wisker. A manager says 'so they will use this at work'. What is the better description?",
       "options": [
-       "Proven far transfer.",
-       "Proof the training is useless.",
-       "Evidence of learning in the training context only; use at work is a separate claim that needs its own test."
+       "It is proven far transfer, so nothing more is needed.",
+       "It is proof that the training was useless for the job.",
+       "It shows learning in training; use at work needs a test."
       ],
       "answer": 2,
       "why": "Barnett and Ceci distinguish transfer by distance in content and context, so success in the training setting does not establish far transfer."
@@ -1203,6 +1218,11 @@
        "id": "s2",
        "label": "Gick, M. L., & Holyoak, K. J. (1980). Analogical problem solving. Cognitive Psychology, 12(3), 306-355.",
        "url": "https://doi.org/10.1016/0010-0285(80)90013-4"
+      },
+      {
+       "id": "s3",
+       "label": "Gick, M. L., & Holyoak, K. J. (1983). Schema induction and analogical transfer. Cognitive Psychology, 15(1), 1-38.",
+       "url": "https://deepblue.lib.umich.edu/items/196ea13e-fb69-4a74-a6f9-864c81aed465"
       }
      ],
      "spoken": true,
@@ -1224,7 +1244,7 @@
     {
      "id": "prior-knowledge",
      "title": "Prior knowledge and schemas",
-     "tagline": "What someone already knows is the strongest single clue to what they will learn next.",
+     "tagline": "What someone knows at the start predicts where they finish, but not how much they gain.",
      "purpose": "model",
      "level": 1,
      "diagram": "none",
@@ -1244,7 +1264,7 @@
        "rungs": [
         {
          "label": "In plain words",
-         "text": "People arrive knowing different things, and that decides how easily new things stick. **What you already know is the hook the new idea hangs on.**",
+         "text": "People arrive knowing different things, and that shapes how new things land. **What you already know is the hook the new idea hangs on.**",
          "example": "**Why?** Why can the same sound teach one person something and another nothing?\nA mechanic hears an engine knock and knows what to check. A newcomer hears only noise."
         },
         {
@@ -1257,7 +1277,7 @@
         },
         {
          "label": "The headline number",
-         "text": "They report a [[pretest]]-[[posttest]] [[correlation]] of {{r}} = .534: people who know more at the start tend to know more at the end. [s2]",
+         "text": "They report a [[pretest]]-[[posttest]] [[correlation]] of {{r}} = .534: people who know more at the start tend to know more at the end. The link with how much people gained was close to zero on average, and varied widely. [s2]",
          "rungs": [
           {
            "label": "What {{r}} = .534 means",
@@ -1296,15 +1316,15 @@
        "rungs": [
         {
          "label": "Start with a short probe",
-         "text": "Each wisker can open with a short task that shows what the person already brings."
+         "text": "A wisker can open with a short task that hints at what the person already brings."
         },
         {
-         "label": "Three places we do it",
-         "text": "The 8-task sort in the AI readiness check is itself a prior-knowledge [[probe]]: how someone splits tasks between AI, AI-and-check, and human shows what they bring. In the loop-the-loop lesson, the first height guess shows whether the person has an intuition for energy at all."
+         "label": "Two places it could work",
+         "text": "The 8-task sort in the AI readiness check could serve as a prior-knowledge [[probe]]: how someone splits tasks between AI, AI-and-check, and human hints at what they bring. In the loop-the-loop lesson, the first height guess hints at whether the person has an intuition for energy."
         },
         {
          "label": "In a B2B ad",
-         "text": "In a B2B ad, which product cards a buyer opens first shows what they already know about the category."
+         "text": "In a B2B ad, which product cards a buyer opens first may hint at what they already know. It may just as well show interest, or where the card sits, so do not lean on it alone."
         }
        ]
       },
@@ -1336,7 +1356,7 @@
         },
         {
          "label": "Be careful with before and after",
-         "text": "Report gain against a [[baseline]] carefully: the telemetry plan warns that one-group before-and-after designs are weak."
+         "text": "Report gain against a [[baseline]] carefully: with only one group, a rise could come from practice or from time passing."
         }
        ]
       }
@@ -1344,8 +1364,8 @@
      "terms": {
       "schema": "A stored pattern for a kind of thing or problem. New material is understood by fitting it to patterns you already hold. Example: an experienced person sees 'contract clause' and instantly knows what to check.",
       "Schema": "A stored pattern for a kind of thing or problem. New material is understood by fitting it to patterns you already hold. Example: an experienced person sees 'contract clause' and instantly knows what to check.",
-      "prior knowledge": "What someone already knows before the lesson starts. It is a strong predictor of how much they know at the end. Example: a buyer who opens advanced cards first probably knows the category.",
-      "Prior knowledge": "What someone already knows before the lesson starts. It is a strong predictor of how much they know at the end. Example: a buyer who opens advanced cards first probably knows the category.",
+      "prior knowledge": "What someone already knows before the lesson starts. It is a strong predictor of how much they know at the end. Example: someone who has reviewed AI drafts for a year arrives at the readiness check knowing what to look for.",
+      "Prior knowledge": "What someone already knows before the lesson starts. It is a strong predictor of how much they know at the end. Example: someone who has reviewed AI drafts for a year arrives at the readiness check knowing what to look for.",
       "pretest": "A check of what someone knows at the start. It tells you where they began, so you can read their later result as progress or not. Example: the opening sort in the readiness check.",
       "Pretest": "A check of what someone knows at the start. It tells you where they began, so you can read their later result as progress or not. Example: the opening sort in the readiness check.",
       "posttest": "The check after the lesson. Comparing it with the pretest shows the change. Here, pretest and posttest scores tend to go together.",
@@ -1355,9 +1375,9 @@
      "check": {
       "q": "Two people finish a wisker. The one who knew more at the start also scores higher at the end. What can you safely say?",
       "options": [
-       "Starting knowledge and end score go together; that alone does not show who gained more.",
+       "Start and end go together; who gained more is not shown.",
        "The wisker taught the better-informed person more.",
-       "Prior knowledge has no effect on learning."
+       "Prior knowledge made no difference to their learning."
       ],
       "answer": 0,
       "why": "The pretest-posttest correlation (r = .534) reflects people keeping their ranking, which is different from showing who gained more."
