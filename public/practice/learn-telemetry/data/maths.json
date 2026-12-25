@@ -88,12 +88,12 @@
        "id": "why",
        "kind": "why",
        "head": "How question difficulty sorts people by ability",
-       "intro": "Why does a tough question tell us so much? You'll get a feel for how difficulty helps separate stronger people from weaker ones, and why each answer carries information.",
+       "intro": "When does a question tell us a lot? You'll get a feel for how difficulty decides which people a question can separate, and why some answers carry more information than others.",
        "rungs": [
         {
          "label": "In plain words",
-         "text": "A hard question is a good sorter of strong people from weak ones. Weak people nearly always miss it. Strong people nearly always get it. So the answer tells you a lot about who is in front of you.",
-         "example": "**Why?** Can a single hard question tell strong people from weak ones?\nTen people answer the contract clause. The six strongest get it right. The four weakest miss it. One question has split the group in two."
+         "text": "A question is a good sorter of people around its own level. People well below it nearly always miss it. People well above it nearly always get it. So the answer tells you which side of the bar someone is on.",
+         "example": "**Why?** Can a single question tell stronger people from weaker ones?\nTen people answer the contract clause. The six strongest get it right. The four weakest miss it. One question has split the group in two."
         },
         {
          "label": "Where answers teach you little",
@@ -186,8 +186,8 @@
         },
         {
          "label": "4 · The units",
-         "text": "Ability and difficulty are measured in [[logit]] units. A logit is a step on the scale of [[odds]], so a gap of 1 always means the same shift in the odds, wherever on the scale you are.",
-         "example": "**Why?** What does each extra step of gap between person and question do to the odds?\nOdds of a right answer at a gap of +1: e¹ = 2.72 to 1 (that is 73%). At a gap of +2: e² = 7.39 to 1 (88%).\n**What it shows:** Each step of one multiplies the odds by the same amount, so a gap means the same thing anywhere on the scale.",
+         "text": "Ability and difficulty are measured in [[logit]] units. A logit is a step on the scale of [[odds]], so for questions of the same steepness, a gap of 1 always means the same shift in the odds, wherever on the scale you are.",
+         "example": "**Why?** What does each extra step of gap between person and question do to the odds?\nWith {{a}} = 1, the odds of a right answer at a gap of +1: e¹ = 2.72 to 1 (that is 73%). At a gap of +2: e² = 7.39 to 1 (88%).\n**What it shows:** Each step of one multiplies the odds by the same amount, 2.72 here. A steeper question has a bigger step: with {{a}} = 2 it is 7.39.",
          "formula": "<i>P</i>(right) = 1 / (1 + <i>e</i><sup>−<i>a</i>(<i>θ</i> − <i>b</i>))"
         }
        ],
@@ -345,17 +345,17 @@
        "id": "wisker",
        "kind": "wisker",
        "head": "Reading a score from the eight-task sort",
-       "intro": "See how this idea could score the task sort in the AI readiness check, where some tasks are much trickier than others and a fair score should take that into account.",
+       "intro": "See how this idea could score the task sort in the AI readiness check, where some tasks separate people better than others and a fair score should take that into account.",
        "rungs": [
         {
          "label": "In plain words",
-         "text": "In the AI readiness check, a person sorts 8 sprint tasks into three piles: 'hand it to AI', 'AI drafts, I check' and 'keep it human'. Some tasks are much trickier to sort well than others. A good score should reflect that, not just count correct piles.",
-         "example": "**Why?** Should two people with the same number of right answers get the same score?\nAlex sorts 6 of 8 right. Sam also sorts 6 of 8. But Alex got the contract clause task right and missed two easy ones, while Sam did the opposite.\n**What it shows:** The totals match but the strengths differ, so counting correct piles hides something a better score could show."
+         "text": "In the AI readiness check, a person sorts 8 sprint tasks into three piles: 'hand it to AI', 'AI drafts, I check' and 'keep it human'. To score it, we would first have to agree a right pile for each task. Some tasks would then separate people better than others. A good score should use that, not just count correct piles.",
+         "example": "**Why?** Should two people with the same number of right answers always get the same score?\nImagine Alex sorts 6 of 8 right. Sam also sorts 6 of 8. But Alex got a hard contract clause task right and missed two easy ones, while Sam did the opposite.\n**What it shows:** The totals match but the patterns differ, so counting correct piles may hide something a better score could show."
         },
         {
          "label": "What IRT adds",
-         "text": "IRT would say the contract clause task is **hard and sharp**: only strong people sort it right, and it separates people well. The meeting summary task is easy and tells you little, because nearly everyone gets it right. A score then means 'got the hard ones right', not just '6 out of 8'.",
-         "example": "**Why?** Who should rank higher when the totals are equal but the tasks solved differ?\nOn that view Alex, who got the hard clause right, is placed above Sam, even though both scored 6 out of 8."
+         "text": "Suppose the contract clause task turns out **hard and sharp**: only strong people sort it right, and it separates people well. A meeting summary task is easy and tells you little, because nearly everyone gets it right. The score then gives more weight to the sharp tasks, not just '6 out of 8'. Being hard adds no weight on its own.",
+         "example": "**Why?** Who should rank higher when the totals are equal but the tasks solved differ?\nIf the tasks Alex got right are the sharper ones, Alex is placed above Sam, even though both scored 6 out of 8. If every task were equally sharp, they would tie."
         }
        ],
        "quiz": [
@@ -363,13 +363,14 @@
          "q": "Why not score the task sort by counting correct piles alone?",
          "options": [
           "Counting takes too long",
-          "Some tasks are much harder to sort well and say more",
+          "Some tasks separate people better than others",
           "People dislike seeing a number"
          ],
          "answer": 1,
          "b": -1,
          "a": 1.2,
-         "why": "A flat count treats every task as equally telling."
+         "why": "A flat count treats every task as equally telling.",
+         "v": 2
         },
         {
          "q": "Nearly everyone sorts the meeting summary correctly. What does getting it right tell you?",
@@ -388,12 +389,13 @@
          "options": [
           "No, 6 of 8 is always the same",
           "Only if one was faster",
-          "Yes, if they got different tasks right"
+          "Yes, if one got the sharper tasks right"
          ],
          "answer": 2,
          "b": 1,
          "a": 1.2,
-         "why": "Tasks differ in difficulty and sharpness, so which ones you got matters."
+         "why": "Sharper tasks count for more. If every task were equally sharp, equal totals would score the same.",
+         "v": 2
         }
        ]
       },
@@ -461,7 +463,7 @@
        "rungs": [
         {
          "label": "The catch",
-         "text": "Fitting the curves properly needs **hundreds of people per question**. [s1] A handful of early visitors cannot pin down a question's difficulty or steepness, so any early 'difficulty' number is shaky.",
+         "text": "Fitting the curves properly usually needs **several hundred people**. [s3] A handful of early visitors cannot pin down a question's difficulty or steepness, so any early 'difficulty' number is shaky. And with three piles, a pure guess is right about one time in three, which this simple model ignores.",
          "example": "**Why?** How much can one extra person's answer move our idea of how hard a task is?\nWith 12 people, one more correct answer on a task changes its share right by 8 points (1 in 12 = 8.3%). With 400 people it changes by 0.25 points.\n**What it shows:** With few people a single answer shifts the figure a lot, so early difficulty numbers should not be trusted much."
         },
         {
@@ -476,7 +478,7 @@
        ],
        "quiz": [
         {
-         "q": "Roughly how many people per question does fitting these curves properly need?",
+         "q": "Roughly how many people does fitting these curves properly need?",
          "options": [
           "About ten",
           "Hundreds",
@@ -520,7 +522,7 @@
       "difficulty": "How hard a question is, placed on the same scale as people's ability. It is the ability level at which someone gets it right half the time. Example: the contract clause task has high difficulty because only strong people match the key, while the meeting summary task has low difficulty.",
       "discrimination": "How sharply a question separates people just below its difficulty from people just above it. A sharp question is like a steep step: weak people nearly always miss and strong people nearly always get it. A blunt one barely tells them apart, so a right answer says little.",
       "2-parameter model": "The version of IRT where every question has two dials: [[difficulty]] and [[discrimination]]. Simpler versions force the same discrimination on every question. More dials fit better but need more people to pin down.",
-      "logit": "The scale that ability and difficulty are measured on. It is the log of the odds, so each step of 1 means the odds of a right answer change by the same factor. Zero means even odds, and bigger numbers mean better odds.",
+      "logit": "The scale that ability and difficulty are measured on. It is the log of the odds, so for questions of the same steepness, each step of 1 changes the odds of a right answer by the same factor. A gap of zero between person and question means even odds, and a bigger gap means better odds.",
       "ability": "The person's level of the skill being measured, a hidden quantity worked out from their answers (written θ). It sits on the same [[logit]] scale as difficulty. A person whose ability is above a question's difficulty will usually get it right."
      },
      "check": {
@@ -548,13 +550,18 @@
        "id": "s2",
        "label": "Baker & Kim (2017). The Information Function (chapter 6). Springer.",
        "url": "https://link.springer.com/chapter/10.1007/978-3-319-54205-8_6"
+      },
+      {
+       "id": "s3",
+       "label": "Feuerstahler (2018). Sources of error in IRT trait estimation. Applied Psychological Measurement.",
+       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6023095/"
       }
      ],
      "spoken": true,
      "map": {
       "goal": "Work out the chance a particular person gets a particular question right, from their ability, the question's difficulty and how sharply it separates people.",
       "useful": "It lets the same set of answers tell you how able people are and how hard questions are.",
-      "apply": "In the AI readiness check, treat tricky tasks as harder than easy ones, and log every pick so each task's difficulty can be estimated later.",
+      "apply": "In the AI readiness check, log every pick so each task's difficulty and sharpness can be estimated later, then give the sharper tasks more weight.",
       "formula": "P(right) = 1 / (1 + e^(−{{a}}({{θ}} − {{b}})))",
       "legend": [
        [
@@ -1630,17 +1637,17 @@
         {
          "label": "In plain words",
          "text": "Write down where each person goes next. After many people, you can say 'most people who look at Pricing go to Security next'. That is a map of the common routes.",
-         "example": "**Why?** Where do people go after leaving the pricing box?\n20 people leave the Pricing box. 12 open Security next, 6 open Integrations, 2 open Case study."
+         "example": "**Why?** Where do people go after leaving the pricing box?\n20 people go from the Pricing box to another box. 12 open Security next, 6 open Integrations, 2 open Case study."
         },
         {
          "label": "Connected",
          "text": "A [[Markov chain]] records, for each place someone might be, the chance of moving to each other place next. [s1] Counted from real paths, it becomes a [[transition matrix]]: rows are 'from', columns are 'to'.",
-         "example": "**Why?** How likely is each next step for someone leaving pricing?\nRow Pricing: Security 0.60, Integrations 0.30, Case study 0.10. Each row adds up to 1.\n**What it shows:** Turning counts into shares shows that security is the main route, and lets you compare boxes with different visitor numbers."
+         "example": "**Why?** How likely is each next box for someone who goes on from pricing?\nRow Pricing: Security 0.60, Integrations 0.30, Case study 0.10. Each row adds up to 1.\n**What it shows:** Turning counts into shares shows that security is the main route, and lets you compare boxes with different visitor numbers."
         },
         {
          "label": "Does it work in the field?",
-         "text": "In a field study, path data predicted purchasers with over 40% accuracy after six page views, against a 7% [[base rate]]. [s1]",
-         "example": "**Why?** Does knowing someone's path help us guess who will buy?\nGuessing purchasers at random would be right about 7 times in 100. Using the path, over 40 times in 100.\n**What it shows:** The path gives far better guesses than chance, though still not certain ones, so routes carry a real buying signal."
+         "text": "In a field study, path data predicted purchasers with over 40% accuracy after six page views, against a 7% [[base rate]]. [s1] That model also remembered earlier steps. Simple one-step chains predicted paths poorly. [s1]",
+         "example": "**Why?** Does knowing someone's path help us guess who will buy?\nGuessing purchasers at random would be right about 7 times in 100. Using the path, over 40 times in 100.\n**What it shows:** The path gives far better guesses than chance, though still not certain ones. It took a model that remembers more than the last step."
         }
        ]
       },
@@ -1675,8 +1682,8 @@
        "rungs": [
         {
          "label": "1 · Count and divide",
-         "text": "Count the people at each place and where they went next. Divide each count by the row total to get probabilities. [s2]",
-         "example": "**Why?** What is the chance of each next step from pricing?\n20 people leave Pricing: 12 Security, 6 Integrations, 2 Case study. 12/20 = 0.6, 6/20 = 0.3, 2/20 = 0.1. They sum to 1.\n**What it shows:** Security is by far the commonest next step, and because the shares cover every exit, nobody is left out.",
+         "text": "Count the people at each place and where they went next. Divide each count by the row total to get probabilities.",
+         "example": "**Why?** What is the chance of each next step from pricing?\n20 people go from Pricing to another box: 12 Security, 6 Integrations, 2 Case study. 12/20 = 0.6, 6/20 = 0.3, 2/20 = 0.1. They sum to 1.\n**What it shows:** Security is by far the commonest next step, among people who opened another box. People who left altogether are not counted here.",
          "formula": "<i>P</i>(<i>i</i> → <i>j</i>) = count(<i>i</i> then <i>j</i>) / count(<i>i</i> then anything)"
         },
         {
@@ -1771,7 +1778,7 @@
        "rungs": [
         {
          "label": "In plain words",
-         "text": "Each row needs many visits to be reliable. Show counts, not percentages alone. [s1]",
+         "text": "Each row needs many visits to be reliable. Show counts, not percentages alone.",
          "example": "**Why?** Can we trust a percentage without knowing how many people are behind it?\n'75% go to Security' could be 3 of 4 or 300 of 400. Only the counts tell you which."
         },
         {
@@ -1791,9 +1798,9 @@
      "check": {
       "q": "In a row of the table, 3 of 4 people who opened Pricing went to Security. What should the report show?",
       "options": [
-       "'75% go to Security' only",
-       "The counts (3 of 4) and flag the row as thin",
-       "Nothing until 100 people have visited"
+       "'75% go to Security', without the counts",
+       "The counts (3 of 4), marked as a thin row",
+       "Nothing until 100 people have visited it"
       ],
       "answer": 1,
       "why": "Small rows give unstable percentages, so showing the counts keeps the reader honest."
@@ -1897,12 +1904,12 @@
         },
         {
          "label": "The best time to leave",
-         "text": "The best time to leave is when the current rate of [[gain]] falls to the average rate across everything on offer, including travel. [s2]",
-         "example": "**Why?** When should a reader stop on this card and move to another?\nSuppose the average rate over all cards is 0.18 per second. 0.6 and 0.3 beat it, so stay. 0.1 is below it, so leave after about 20 s.\n**What it shows:** The model suggests leaving once the card pays less than usual, even though there is still something left to read."
+         "text": "The best time to leave is when the current rate of [[gain]] falls to the best average rate you could get overall, including travel. [s2]",
+         "example": "**Why?** When should a reader stop on this card and move to another?\nSuppose the other cards are poorer, so the best average over all of them is 0.18 per second. 0.6 and 0.3 beat it, so stay. 0.1 is below it, so leave after about 20 s.\n**What it shows:** The model suggests leaving once the card pays less than usual, even though there is still something left to read."
         },
         {
          "label": "What people tell you",
-         "text": "People who stay far longer or leave far sooner than that are telling you something.",
+         "text": "People who stay far longer or leave far sooner than that may be telling you something.",
          "example": "**Why?** What might an unusually short or long stay be telling us?\nSomeone who leaves after 3 s may not have found scent. Someone who stays 90 s may be stuck, or may have found more than you expected."
         }
        ]
@@ -1920,8 +1927,8 @@
         },
         {
          "label": "2 · The average rate",
-         "text": "Add up the gain from all cards. Divide by all the time spent: reading time in the patches plus travel time between them. Call it {{R}}. [s2]",
-         "example": "**Why?** What rate of gain could a reader typically expect across all the cards?\n3 cards give 12 units in 60 s of reading, plus 6 s of moving between them. {{R}} = 12 / (6 + 60) = 12 / 66 = 0.18 per second.\n**What it shows:** This average, including time lost moving about, is the bar a card must beat to be worth staying on.",
+         "text": "Add up the gain from all cards. Divide by all the time spent: reading time in the patches plus travel time between them. Call it {{R}}. [s2] Strictly, {{R}} is the best average a person could get, so the average they did get is a rough stand-in.",
+         "example": "**Why?** What rate of gain did a reader get across all the cards?\n3 cards give 12 units in 60 s of reading, plus 6 s of moving between them. {{R}} = 12 / (6 + 60) = 12 / 66 = 0.18 per second.\n**What it shows:** This average, including time lost moving about, is the bar a card must beat to be worth staying on.",
          "formula": "<i>R</i> = total gain / (travel time + time spent in patches)"
         },
         {
@@ -1981,7 +1988,7 @@
         },
         {
          "label": "What it misses",
-         "text": "A person lingering may have found more than you assumed. Treat the result as a question to ask, not a verdict.",
+         "text": "A person lingering may have found more than you assumed. The rule also assumes a source thins out slowly, while a short card simply ends. Treat the result as a question to ask, not a verdict.",
          "example": "A long stay on a thin card might mean they found a hidden detail you did not count."
         }
        ]
@@ -1998,9 +2005,9 @@
      "check": {
       "q": "According to the marginal value theorem, when should someone leave a box?",
       "options": [
-       "When they have read everything in it",
+       "When they have read everything in it, down to the last line",
        "When the current rate of gain falls to the overall average rate",
-       "As soon as the gain starts to fall"
+       "As soon as the gain starts to fall, even if it is still high"
       ],
       "answer": 1,
       "why": "They should leave when the patch gives no more than the average of everything on offer, not when it is exhausted."
@@ -2080,8 +2087,8 @@
         },
         {
          "label": "The number",
-         "text": "Scores that repeat well have high [[test-retest reliability]]. It is usually reported as the [[intraclass correlation]] (ICC). 0 is pure [[noise]], 1 is perfect repeatability. [s2]",
-         "example": "**Why?** What if people's standing changes completely on the second go?\nSame five people, but the second round comes out Ana 460, Ben 300, Cy 420, Di 340, Eli 380. The order is scrambled, so the ICC would be very low: for ranking people, this task is mostly noise."
+         "text": "Scores that repeat well have high [[test-retest reliability]]. It is usually reported as the [[intraclass correlation]] (ICC). 1 is perfect repeatability. Around 0, or even below it, the scores are mostly [[noise]]. [s2]",
+         "example": "**Why?** What if people's standing changes completely on the second go?\nSame five people, but the second round comes out Ana 460, Ben 300, Cy 420, Di 340, Eli 380. The order is scrambled, so the ICC comes out below zero: for ranking people, this task is no use."
         },
         {
          "label": "The surprise",
@@ -2130,14 +2137,14 @@
          "rungs": [
           {
            "label": "Variance in one minute",
-           "text": "Variance is how spread out numbers are. Take each number's distance from the average, square it, then average the squares.",
+           "text": "Variance is how spread out numbers are. Take each number's distance from the average, square it, then average the squares. (With a sample, divide by one fewer than the count.)",
            "example": "**Why?** How spread out are these numbers around their average?\nNumbers 2, 4, 6. Average 4. Distances: -2, 0, 2. Squares: 4, 0, 4. Add: 8. Divide by 3: 2.67.\n**What it shows:** This single figure measures spread, the ingredient used to compare real differences between people with wobble."
           }
          ]
         },
         {
          "label": "3 · The exact form",
-         "text": "There are several ICC forms. Report which one you used.",
+         "text": "There are several ICC forms. Report which one you used, for example 'two-way, absolute agreement, single score'. [s2]",
          "formula": "ICC = variance between people / (variance between people + error variance)"
         }
        ]
@@ -2146,16 +2153,16 @@
        "id": "wisker",
        "kind": "wisker",
        "head": "Running the readiness check twice",
-       "intro": "Before showing anyone their readiness score, we check that it repeats. Find out how running the check again shapes what we are willing to report, and to whom.",
+       "intro": "Before showing anyone a readiness score, we should check that it repeats. Find out how running the check again shapes what we are willing to report, and to whom.",
        "rungs": [
         {
          "label": "The rule in plain words",
-         "text": "Before we show a person a score, we check that the score repeats. We run the readiness check twice and work out a repeatability number from 0 to 1. Under .5, the score is **for teams only**, never for one person.",
-         "example": "**Why?** Which scores are steady enough to show to an individual?\nSuppose buyers pick cards in an interactive ad. Their 'curiosity score' repeats at .72: fine to show a person. Their 'speed of first pick' repeats at .31: show team averages only."
+         "text": "Before we show a person a score, we should check that the score repeats. That means running the readiness check twice and working out a repeatability number, where 1 is perfect. Under .5, the score is **for teams only**, never for one person.",
+         "example": "**Why?** Which scores are steady enough to show to an individual?\nSuppose buyers pick cards in an interactive ad. Their 'curiosity score' repeats at .72: middling, so show it to a person only with its range. Their 'speed of first pick' repeats at .31: show team averages only."
         },
         {
          "label": "Connected",
-         "text": "If the [[ICC]] is below .5, report that measure for teams only, not for individuals. The cut-off follows Koo & Li reading .5 as poor. [s2] Do the same for any new score before showing it to a person."
+         "text": "If the [[ICC]] is below .5, report that measure for teams only, not for individuals. The cut-off follows Koo & Li, who read below .5 as poor. [s2] Look at the range too: if its low end is under .5, the score is not yet proven for one person."
         }
        ]
       },
@@ -2186,7 +2193,7 @@
         {
          "label": "Two warnings",
          "text": "One number can fool you. An estimate from a small group may be luck, so look at the range around it. And a week is long enough for people to really change, which is not noise.",
-         "example": "**Why?** Can a small study pin down how repeatable a score is?\nAn ICC of .60 from 10 people could come with a range from .10 to .88: anywhere from poor to good.\n**What it shows:** The range is so wide that the headline figure means little, and more people are needed before relying on it."
+         "example": "**Why?** Can a small study pin down how repeatable a score is?\nAn ICC of .60 from 10 people could come with a range from about 0 to .88: anywhere from poor to good.\n**What it shows:** The range is so wide that the headline figure means little, and more people are needed before relying on it."
         },
         {
          "label": "Exact",
@@ -2196,16 +2203,16 @@
       }
      ],
      "terms": {
-      "intraclass correlation": "The standard number for how repeatable a score is: 0 is pure noise and 1 is perfect. It compares how much people differ from each other with how much one person's score wobbles between runs. Example: if people differ a lot and each person scores about the same twice, it is high.",
+      "intraclass correlation": "The standard number for how repeatable a score is: 1 is perfect, and around 0 or below the scores do not repeat. It compares how much people differ from each other with how much one person's score wobbles between runs. Example: if people differ a lot and each person scores about the same twice, it is high.",
       "reliability paradox": "The puzzle that tasks which show strong, dependable effects across a group often rank individuals poorly. The same design that makes everyone respond alike leaves little real difference between people to measure. See [[variance]].",
       "confidence interval": "A range around a number that shows how uncertain it is. Example: reporting an ICC of .62 with a range of .45 to .75 is more honest than .62 alone. A wide range means you need more people or runs."
      },
      "check": {
       "q": "A task shows a clear, robust group effect. What does that say about its test-retest reliability?",
       "options": [
-       "It must be high",
-       "Nothing guaranteed: robust group effects can come with poor individual reliability",
-       "It must be low"
+       "It must be high, because the effect shows up every time",
+       "Nothing certain: people may still swap places on a retest",
+       "It must be low, because everyone responds the same way"
       ],
       "answer": 1,
       "why": "This is the reliability paradox: little spread between people can make a robust group effect a poor way to rank individuals."
@@ -2272,13 +2279,13 @@
        "rungs": [
         {
          "label": "In plain words",
-         "text": "Weigh yourself three mornings: 70.2, 70.8, 70.4 kg. Nothing changed, yet the number wobbles. That wobble is what to expect from the **measuring alone**. A change only counts as real if it is bigger than the wobble.",
-         "example": "**Why?** When is a change in weight more than the scales wobbling?\nIf your scale wobbles by about half a kilo, a 0.3 kg drop means nothing. A 3 kg drop does."
+         "text": "Weigh yourself three mornings: 70.2, 70.8, 70.4 kg. Nothing changed, yet the number wobbles. That wobble is what to expect from the **measuring alone**. A change is only worth believing if it is clearly bigger than the wobble.",
+         "example": "**Why?** When is a change in weight more than the scales wobbling?\nIf your scale wobbles by about half a kilo, a 0.3 kg drop tells you nothing. A 3 kg drop is hard to put down to the scale."
         },
         {
          "label": "Two named numbers",
          "text": "The [[standard error of measurement]] (SEM) is the typical wobble in a score from [[noise]] alone, derived from [[reliability]]. [s1] The [[minimum detectable change]] (MDC) is a threshold: a smaller change for one person cannot be told from noise. [s1]",
-         "example": "**Why?** How far must one person's score move before we believe it changed?\nSEM = 5 points: scores typically wobble about 5 points. MDC = 13.9: one person needs to move about 14 points to count.\n**What it shows:** The bar for a real change is much bigger than the typical wobble, because both the earlier and later scores are noisy."
+         "example": "**Why?** How far must one person's score move before we believe it changed?\nSEM = 5 points: scores typically wobble about 5 points. MDC = 13.9: one person needs to move about 14 points before noise is an unlikely reason.\n**What it shows:** The bar for believing a change is much bigger than the typical wobble, because both the earlier and later scores are noisy."
         }
        ]
       },
@@ -2291,11 +2298,11 @@
         {
          "label": "The good-day problem",
          "text": "Scores jump around between sessions even when nothing has changed. [s1] If you told everyone who scored higher that they improved, you would often be praising a good day.",
-         "example": "**Why?** Did Sam really improve between the two days?\nSam scores 62 on Monday and 66 on Friday. With a threshold of about 14 points, that is within the wobble: no real change shown."
+         "example": "**Why?** Did Sam really improve between the two days?\nSam scores 62 on Monday and 66 on Friday. With a threshold of about 14 points, that is within the wobble: we cannot tell."
         },
         {
          "label": "Both directions",
-         "text": "The threshold stops you telling someone they improved when they had a good day. The same wobble works the other way: a bad day can hide a real gain, and a wide threshold means small real gains stay invisible for one person."
+         "text": "The threshold makes it less likely you tell someone they improved when they had a good day. The same wobble works the other way: a bad day can hide a real gain, and a wide threshold means small real gains stay invisible for one person."
         }
        ]
       },
@@ -2320,7 +2327,7 @@
         {
          "label": "3 · Read a change",
          "text": "Compare the change with the MDC. Bigger: it is beyond noise at the 95% level. Smaller: you cannot tell it from noise.",
-         "example": "**Why?** Are these two changes in score real or just wobble?\n62 to 66 is a change of 4, below 13.9: not a real change. 62 to 78 is 16, above 13.9: real."
+         "example": "**Why?** Could these two changes in score be just wobble?\n62 to 66 is a change of 4, below 13.9: we cannot tell. 62 to 78 is 16, above 13.9: more than wobble alone would usually give."
         }
        ]
       },
@@ -2328,12 +2335,12 @@
        "id": "wisker",
        "kind": "wisker",
        "head": "Setting a change threshold for the pilot",
-       "intro": "In the first pilot with real teams, we want to say who has genuinely changed. See how repeating the check early on helps us set a sensible threshold.",
+       "intro": "In the first pilot with real teams, we want to say who has changed by more than noise. See how repeating the check early on helps us set a sensible threshold.",
        "rungs": [
         {
          "label": "In plain words",
-         "text": "In our first run with real teams we want to say who changed for real. We run the check twice in week 0 to learn how repeatable it is. That gives us a threshold. Then, at team level, we report the share of people whose before-to-after change beats the threshold.",
-         "example": "**Why?** How many people in the team changed by more than measurement noise?\nA team of 12, threshold 14 points. Three people moved by more than 14, nine did not. We report: 3 of 12 (25%) changed beyond noise.\n**What it shows:** Only a minority clearly moved, so we report that share rather than claiming the whole team changed."
+         "text": "In our first run with real teams we want to say whose change is bigger than noise. We should run the check twice in week 0 to learn how repeatable it is. That gives us a threshold. Then, at team level, we report the share of people whose before-to-after change beats the threshold. About 1 in 20 would beat it by luck, up or down, and some gain can come from practice alone.",
+         "example": "**Why?** How many people in the team changed by more than measurement noise?\nA team of 12, threshold 14 points. Three people rose by more than 14, nine did not. We report: 3 of 12 (25%) rose by more than noise would usually give.\n**What it shows:** Only a minority clearly moved, so we report that share rather than claiming the whole team changed."
         },
         {
          "label": "Connected",
@@ -2374,7 +2381,7 @@
      ],
      "terms": {
       "standard error of measurement": "The typical wobble in a score from noise alone, worked out from how reliable the test is. Example: if a score is 62, the true level might plausibly be several points either side. Less reliable tests have bigger wobble.",
-      "minimum detectable change": "The smallest change in one person's score that is bigger than what noise alone would produce. A smaller change cannot be told from a good or bad day. Example: a rise from 62 to 66 is within noise, but 62 to 78 is real.",
+      "minimum detectable change": "The smallest change in one person's score that is bigger than what noise alone would usually produce. A smaller change cannot be told from a good or bad day. Example: a rise from 62 to 66 is within noise, but 62 to 78 is beyond it, if the threshold is 14.",
       "pilot": "A small first run of a study or product, done to learn what works before a bigger one. Example: a trial with one team. Its results are rough, so they are used to plan and not to prove."
      },
      "check": {
@@ -2404,7 +2411,7 @@
      "spoken": true,
      "map": {
       "goal": "Work out how much a score wobbles from noise, and how far one person must move before the change means something.",
-      "useful": "It stops you telling someone they improved when they simply had a good day.",
+      "useful": "It makes you less likely to tell someone they improved when they simply had a good day.",
       "apply": "Retest before the pilot, turn the ICC into a change threshold, and compare each person's before and after movement against it.",
       "formula": "MDC_95 = 1.96 × √2 × SEM, where SEM = {{SD}} × √(1 − ICC)",
       "legend": [
@@ -2429,7 +2436,7 @@
        "what": "Start by noticing that a score wobbles even when nothing has changed.",
        "why": "Then see why praising every rise would mislead people.",
        "maths": "Turn spread and repeatability into the wobble, then into the smallest change that counts.",
-       "wisker": "Use that threshold in the pilot, to say who has really changed.",
+       "wisker": "Use that threshold in the pilot, to say whose change is bigger than noise.",
        "design": "Plan the retest before the pilot, using the same version of the task.",
        "trap": "Finally, accept that a shaky test can only detect large changes."
       }
@@ -2482,7 +2489,7 @@
         {
          "label": "Plan before the pilot",
          "text": "Planning before the pilot tells you whether a team of 12 can say anything.",
-         "example": "**Why?** Can a team of twelve reliably show a medium improvement?\nA team of 12 and a medium effect ({{d_z}} = 0.5) needs 34 people: not enough, so we plan to say so.\n**What it shows:** The team is far too small, so finding nothing would not show that the training failed, and we should say so beforehand."
+         "example": "**Why?** Can a team of twelve reliably show a medium improvement?\nA medium effect ({{d_z}} = 0.5) needs 34 people. A team of 12 is not enough, so we plan to say so.\n**What it shows:** The team is far too small, so finding nothing would not show that the training failed, and we should say so beforehand."
         }
        ]
       },
@@ -2502,7 +2509,7 @@
          "label": "2 · Turn it into people",
          "text": "Using the [[normal approximation]]: {{n}} ≈ ((1.96 + 0.84) / {{d_z}})², for [[{{α}}]] = .05 [[two-sided]] and 80% power. [s1] The 1.96 sets the false-alarm rate and the 0.84 sets the 80% power.",
          "example": "**Why?** Roughly how many people do we need to spot a medium or a large effect?\n{{d_z}} = 0.5: (2.8 / 0.5)² = 5.6² = 31.4. {{d_z}} = 0.8: (2.8 / 0.8)² = 3.5² = 12.25, about 12.3.\n**What it shows:** The smaller effect needs far more people, so decide what size matters before recruiting.",
-         "formula": "<i>n</i> ≈ ((<i>z</i><sub>1−α/2</sub> + <i>z</i><sub>power</sub>) / <i>d</i><sub>z</sub>)<sup>2</sup> + a small correction",
+         "formula": "<i>n</i> ≈ ((<i>z</i><sub>1−α/2</sub> + <i>z</i><sub>power</sub>) / <i>d</i><sub>z</sub>)<sup>2</sup>",
          "rungs": [
           {
            "label": "What 1.96 and 0.84 mean",
@@ -2525,7 +2532,7 @@
        "rungs": [
         {
          "label": "Our rule for small teams",
-         "text": "About 15 people are needed to see a large change and about 34 for a medium one. A team of 12 is below both. So for teams of 12 we show plain before and after numbers and say the study **cannot confirm small effects**.",
+         "text": "About 15 people are needed to see a large change and about 34 for a medium one. A team of 12 is below both. So for teams of 12 we should show plain before and after numbers and say the study **could easily miss a real change**.",
          "example": "**Why?** What can we honestly report for a team too small to test properly?\nA team of 12: before average 54, after 61. We print '54 then 61' and 'too few people to confirm'."
         },
         {
@@ -2542,8 +2549,8 @@
        "rungs": [
         {
          "label": "Pick the smallest change that matters",
-         "text": "Decide the smallest improvement that would matter, before you count people. That fixes the effect size you plan for. If one team is too small, pool several teams.",
-         "example": "**Why?** Can several small teams together be big enough to test the change we care about?\nSmallest change worth knowing: {{d_z}} = 0.5, which needs 34 people. Three teams of 12 pooled give 36.\n**What it shows:** Pooling gets past the number needed, giving a fair chance of spotting the change if it is real."
+         "text": "Decide the smallest improvement that would matter, before you count people. That fixes the effect size you plan for. If one team is too small, pool several teams. But people in a team tend to move together, so 36 people in 3 teams tell you less than 36 strangers.",
+         "example": "**Why?** Can several small teams together be big enough to test the change we care about?\nSmallest change worth knowing: {{d_z}} = 0.5, which needs 34 people. Three teams of 12 pooled give 36.\n**What it shows:** On paper, pooling gets past the number needed. Because teammates move together, plan for more people and use a model that knows about teams, such as mixed effects."
         }
        ]
       },
@@ -2559,8 +2566,8 @@
         },
         {
          "label": "Exact",
-         "text": "'Medium' is [[Cohen's convention]], not a fact about your training. [s1] A study that is too small can miss a real effect, and say so.",
-         "example": "**Why?** If a small team shows no significant change, has the training failed?\n12 people and a true {{d_z}} of 0.5: power is well under 80%, so a 'no significant change' result says little."
+         "text": "'Medium' is [[Cohen's convention]], not a fact about your training. [s1] A study that is too small can miss a real effect. If yours is, say so.",
+         "example": "**Why?** If a small team shows no significant change, has the training failed?\n12 people and a true {{d_z}} of 0.5: power is only about 35%, so a 'no significant change' result says little."
         }
        ]
       },
@@ -2708,7 +2715,7 @@
         {
          "label": "Evidence adds up",
          "text": "Evidence adds up across answers, which one answer never does alone. Each answer shifts belief from wherever it stands.",
-         "example": "**Why?** How much does a second right answer add to the tutor's belief?\nStart .40. After a right answer, .79. After a second right answer, .95: .79 × .9 = .711 and .21 × .2 = .042, so .711 / .753 = .944, then add the learning step to reach about .95.\n**What it shows:** The belief becomes very high, which shows how repeated success can justify moving the learner on."
+         "example": "**Why?** How much does a second right answer add to the tutor's belief?\nStart .40. After a right answer, .75, then .79 with the learning step. After a second right answer, .95: .79 × .9 = .711 and .21 × .2 = .042, so .711 / .753 = .944, then add the learning step to reach about .95.\n**What it shows:** The belief becomes very high, which shows how repeated success can justify moving the learner on."
         }
        ]
       },
@@ -2720,7 +2727,7 @@
        "rungs": [
         {
          "label": "1 · Name the dials",
-         "text": "Three dials. {{s}} (slip): the chance of getting it wrong even if you know it. {{g}} (guess): the chance of getting it right even if you do not. {{T}}: the chance of learning the skill at each practice step. [s1]",
+         "text": "A starting belief, then three dials. {{s}} (slip): the chance of getting it wrong even if you know it. {{g}} (guess): the chance of getting it right even if you do not. {{T}}: the chance of learning the skill at each practice step. [s1]",
          "example": "**Why?** What must the tutor assume before it sees any answers?\n{{s}} = .10, {{g}} = .20, {{T}} = .15, and a starting belief of .40.\n**What it shows:** These settings decide how much each answer can move the belief, so they shape everything the tutor concludes."
         },
         {
@@ -2738,7 +2745,7 @@
         {
          "label": "4 · Add the chance to learn",
          "text": "Whatever the answer, practising can teach. Add {{T}} times the part not yet known. [s1]",
-         "example": "**Why?** How should the chance of learning during practice change the tutor's belief?\nAfter right: .75 + .25 × .15 = .79. After wrong: .08 + .92 × .15 = .22.\n**What it shows:** Belief goes up in both cases, far more in absolute terms after a wrong answer's low start, but that learner remains well behind.",
+         "example": "**Why?** How should the chance of learning during practice change the tutor's belief?\nAfter right: .75 + .25 × .15 = .79. After wrong: .08 + .92 × .15 = .22.\n**What it shows:** The learning step adds a little in both cases. After a wrong answer belief still falls overall, from .40 to .22.",
          "formula": "<i>P</i>(<i>L</i><sub>next</sub>) = <i>P</i>(<i>L</i> | answer) + (1 − <i>P</i>(<i>L</i> | answer)) × <i>T</i>"
         }
        ]
@@ -2747,12 +2754,12 @@
        "id": "wisker",
        "kind": "wisker",
        "head": "Mastery estimates across the physics lesson",
-       "intro": "Follow a learner through the loop the loop lesson and see how a separate estimate for each skill can tell us when to stop teaching it.",
+       "intro": "Follow a learner through the loop the loop lesson and see how a separate estimate for each skill could tell us when to stop teaching it.",
        "rungs": [
         {
          "label": "In plain words",
-         "text": "In the loop-the-loop lesson, a learner meets a ramp's height, then a loop's radius, then a combination of both. We keep a mastery chance for each skill. We stop teaching a skill when its chance passes a set level, say .95.",
-         "example": "**Why?** When has a learner shown enough to move on to the next skill?\nRamp height: .40, then .79, then .95 after two right answers. Stop there and move on to the loop's radius."
+         "text": "The loop-the-loop lesson asks about start height, then mass, then friction. We could keep a mastery chance for each one, and stop teaching it when its chance passes a set level, say .95.",
+         "example": "**Why?** When has a learner shown enough to move on to the next skill?\nStart height: .40, then .79, then .95 after two right answers. Stop there and move on to mass.\n**What it shows:** Two right answers are enough with these settings. With a guess rate of .30 they would reach only .90."
         }
        ]
       },
@@ -2898,7 +2905,7 @@
         },
         {
          "label": "Choices stay a little random",
-         "text": "Softmax picks in proportion to value, so people still try worse options now and then. [s2]",
+         "text": "Softmax gives higher values a bigger share of the picks, but never all of them, so people still try worse options now and then. [s2]",
          "example": "**Why?** Does someone always choose the option they rate highest?\nOption A is rated .65 and B .40. A is picked most of the time, but B still gets some picks."
         }
        ]
@@ -2961,7 +2968,7 @@
         {
          "label": "In plain words",
          "text": "In a consequence scene, a viewer chooses between options that pay off differently. The fitted learning rate would say whether someone adapts fast or clings to their first idea. But we only trust it if our own repeat test says it repeats.",
-         "example": "**Why?** Does a viewer switch quickly once another option starts paying off?\nSuppose three budget cards, and card B pays well from round 3. A fast learner moves to B by round 4. A slow learner is still on card A in round 8."
+         "example": "**Why?** Does a viewer switch quickly once another option starts paying off?\nSuppose three budget cards, and card B pays well from round 3. Among viewers who try B, a fast learner switches after one or two good results. A slow learner takes many more.\n**What it shows:** Someone who never tries B may be slow to explore, not slow to learn, so the two habits need separating."
         },
         {
          "label": "Connected",
@@ -3012,9 +3019,9 @@
      "check": {
       "q": "What does a higher learning rate α do?",
       "options": [
-       "Makes choices more random",
+       "Makes choices more random from one round to the next",
        "Makes values jump closer to the latest outcome",
-       "Makes the model more reliable"
+       "Makes the model more reliable for one person"
       ],
       "answer": 1,
       "why": "α is the fraction of the gap between value and reward closed each step, so a higher value means bigger jumps."
@@ -3131,7 +3138,7 @@
         },
         {
          "label": "The 50% sweet spot",
-         "text": "Information peaks where the chance of a right answer is near 50%. [s1]",
+         "text": "Among equally sharp questions, information peaks where the chance of a right answer is 50%. [s1]",
          "example": "**Why?** Which question teaches us more: an evenly matched one or an easy one?\nWith {{a}} = 1.5, a question at {{P}} = .5 gives .56 and one at {{P}} = .9 gives .20: about a third as much.\n**What it shows:** The evenly matched question is far more informative, so choosing well can shorten a test."
         }
        ]
@@ -3151,7 +3158,7 @@
         {
          "label": "2 · Add up, then turn into an error",
          "text": "Information adds across the answered items. The uncertainty left is [[SE({{θ}})]] = 1 / √(sum of {{I}}). More information, smaller error. [s1]",
-         "example": "**Why?** After a few questions, how unsure are we still about the person's ability?\nFour items at {{P}} = .5 sum to 4 × .5625 = 2.25. SE = 1 / √2.25 = 1 / 1.5 = 0.67.\n**What it shows:** This is the likely size of error left in the estimate, which says whether to stop testing or keep going.",
+         "example": "**Why?** After a few questions, how unsure are we still about the person's ability?\nFour items at {{P}} = .5 sum to 4 × .5625 = 2.25. SE = 1 / √2.25 = 1 / 1.5 = 0.67.\n**What it shows:** This is the likely size of error left in the estimate. Stop testing once it drops below a limit you set in advance.",
          "formula": "SE(<i>θ</i>) = 1 / √(Σ <i>I</i><sub><i>i</i></sub>(<i>θ</i>))"
         },
         {
@@ -3170,7 +3177,7 @@
         {
          "label": "In plain words",
          "text": "A future readiness check could pick the next task to match the person, so each person does fewer tasks. It needs a calibrated pool of tasks first: one where the difficulty of each was measured from real answers.",
-         "example": "**Why?** Can a readiness check skip tasks that would tell us little about someone?\nInstead of every buyer doing all 12 tasks, one who clears the first two easy ones jumps straight to the harder ones."
+         "example": "**Why?** Can a readiness check skip tasks that would tell us little about someone?\nInstead of every person doing all 8 tasks, one who clears the first two easy ones jumps straight to the harder ones."
         },
         {
          "label": "Connected",
@@ -3217,14 +3224,14 @@
       "item response theory": "A family of models that put questions and people on one scale and give the chance of a right answer from both. It supplies the difficulty and sharpness values an adaptive test needs. See the item response theory concept."
      },
      "check": {
-      "q": "For a person of average ability, which question is most informative?",
+      "q": "For a person of average ability, which of these equally sharp questions is most informative?",
       "options": [
        "An easy one they will almost surely get right",
        "One they have about a 50% chance of getting right",
        "The hardest one in the bank"
       ],
       "answer": 1,
-      "why": "Information is a² × P × (1 − P), which peaks when P is 0.5."
+      "why": "Information is a² × P × (1 − P). With the same sharpness a, it peaks when P is 0.5."
      },
      "next": [
       "mixed-effects"
@@ -3308,12 +3315,12 @@
         {
          "label": "In plain words",
          "text": "Some people read fast and some read slowly, whatever you show them. A good model gives **each person their own starting speed**, then looks for the effect of your change on top of that. The same idea works for teams: each team can start from its own level too.",
-         "example": "**Why?** Can we see the effect of new wording when people read at different speeds?\nMaya usually takes 15 seconds on a card. Dev usually takes 25. A new wording cuts about 3 seconds off for both. The model sees that: 12 and 22, each person's own level minus the same 3."
+         "example": "**Why?** Can we see the effect of new wording when people read at different speeds?\nMaya usually takes 15 seconds on a card. Dev usually takes 25. Both try a new wording as well, and it cuts about 3 seconds off for each. The model sees that: 12 and 22, each person's own level minus the same 3."
         },
         {
          "label": "Connected",
          "text": "A [[mixed-effects model]] lets each person, and each team, have their own starting level. [s1] It also copes with uneven numbers of answers per person. [s1] Nobody has to answer the same number of times for the model to work.",
-         "example": "**Why?** Can we use people who answered different numbers of cards?\nMaya answers 5 cards, Dev answers 2, Ana answers 8. That is 15 answers from 3 people. Each person's own average is estimated from their own answers, however few or many they gave.\n**What it shows:** Everyone's answers can be kept, and the model remembers they come from a few people rather than many strangers."
+         "example": "**Why?** Can we use people who answered different numbers of cards?\nMaya answers 5 cards, Dev answers 2, Ana answers 8. That is 15 answers from 3 people. Each person's own level is estimated from their answers. Someone who gave only a few, like Dev, is pulled towards the group average.\n**What it shows:** Everyone's answers can be kept, and the model remembers they come from a few people rather than many strangers."
         },
         {
          "label": "Two kinds of effect",
@@ -3330,7 +3337,7 @@
         {
          "label": "The double-counting problem",
          "text": "If one cautious person gives you ten slow answers, you have **one cautious person, not ten**. Treat the ten as strangers and you feel far surer than you should.",
-         "example": "**Why?** Do many answers from two people count as many opinions?\nYou collect 20 answers: 10 from Dev and 10 from Maya. If you count them as 20 separate people, your result looks like 20 voices. It is really 2 voices, each repeated."
+         "example": "**Why?** Do many answers from two people count as many opinions?\nYou collect 20 answers: 10 from Dev and 10 from Maya. If you count them as 20 separate people, your result looks like 20 voices. It is much nearer 2 voices than 20."
         },
         {
          "label": "Connected",
@@ -3405,7 +3412,7 @@
         },
         {
          "label": "3 · Why the person term matters",
-         "text": "Without the {{u}} term, the model would predict 17 s for every reader on B (20 − 3). This reader's 6 extra seconds would be dumped into noise, making the effect look **less certain than it is**. [s1]",
+         "text": "Without the {{u}} term, the model would predict 17 s for every reader on B (20 − 3). This reader's 6 extra seconds would be put down to chance, over and over. When each person sees only one version, that makes you **too sure** of the effect. (If everyone saw both versions, it would make you less sure than you should be.)",
          "example": "**Why?** What happens if the model ignores that some people read slowly?\nPrediction with {{u}}: 23. Without {{u}}: 17. Gap of 6 s mistaken for chance."
         }
        ]
@@ -3478,9 +3485,9 @@
      "check": {
       "q": "Why not treat every answer from 20 people as independent?",
       "options": [
-       "It makes the model too slow",
-       "Answers from one person are related, so you'd overstate how much data you have",
-       "It's fine when there are many answers"
+       "It makes the model too slow to run while people are waiting",
+       "One person's answers are related, so you'd overcount your data",
+       "It's fine to do so, as long as each person gave many answers"
       ],
       "answer": 1,
       "why": "Repeated answers share the person's habits, so counting them as independent makes the result look more certain than it is."
@@ -3618,7 +3625,7 @@
         },
         {
          "label": "3 · Subtract the two changes",
-         "text": "Take the comparison change away from the trained change. What is left is the part plausibly due to training.",
+         "text": "Take the comparison change away from the trained change. What is left is the part plausibly due to training, give or take luck.",
          "example": "**Why?** How much of the trained team's gain can we credit to training?\n12 − 6 = 6. So 6 of the 12 points are plausibly due to the training, and 6 to drift."
         },
         {
@@ -3642,7 +3649,7 @@
         },
         {
          "label": "Connected",
-         "text": "Between weeks 1 and 3, the second half is the comparison group. Report it as [[descriptive evidence]] at team level, not proof of cause. It shows what happened, and it does not rule out other explanations."
+         "text": "Between weeks 1 and 3, the second half is the comparison group. If a random draw decides who starts first, this is a fair experiment. Its limits are luck, with so few people, and the first half passing on what they learn. If people chose their own slot, report it only as [[descriptive evidence]]."
         }
        ]
       },
@@ -3677,7 +3684,7 @@
         {
          "label": "Connected",
          "text": "If the trained group was already improving faster, the estimate is too big. [s1] With two [[baseline]]s you can at least check the trends look parallel before the start.",
-         "example": "**Why?** How much of our earlier estimate survives if the trained team was already ahead in pace?\nIn the example above the estimate was 6. If 3 of those points are the head start, only about 3 may be the training."
+         "example": "**Why?** How much of our earlier estimate survives if the trained team was already ahead in pace?\nIn the first example the estimate was 6, measured over one period. If the trained team was already gaining 3 points a period more, only about 3 may be the training."
         }
        ]
       }
@@ -3689,7 +3696,7 @@
       "parallel trends": "The assumption that the treated group would have moved the same way as the comparison group if nothing had been changed. If the trained group was already improving faster, the estimate comes out too big. You can look at earlier points to see whether the trends looked parallel.",
       "DiD": "Short for difference-in-differences: the change in the treated group minus the change in the comparison group. Example: trained group up 12, comparison up 6, so DiD is 6. The 6 is plausibly due to the training.",
       "drift": "Change that happens regardless of the training, such as general improvement over the weeks. Subtracting the comparison group's drift strips this out of the result.",
-      "descriptive evidence": "Evidence that describes what happened, not one that proves what caused it. Example: reporting that trained teams improved more than untrained ones. It is useful, but it does not rule out other explanations."
+      "descriptive evidence": "Evidence that describes what happened, not one that proves what caused it. Example: reporting that trained teams improved more than untrained ones, when the teams chose for themselves. It is useful, but it does not rule out other explanations."
      },
      "check": {
       "q": "The trained group rose 12 points and the comparison group rose 6. What is the difference-in-differences?",
@@ -3777,17 +3784,17 @@
         {
          "label": "In plain words",
          "text": "The goal is to share useful numbers without pointing at any one person. Two tricks: **hide groups that are too small**, and **blur the numbers a little** so no single person's data shows through.",
-         "example": "**Why?** Can a shared average give away what individuals scored?\n'Finance team, 2 people, average score 40' tells everyone who the two are. 'All teams, 120 people, average score 55' tells them nothing about any one person."
+         "example": "**Why?** Can a shared average give away what individuals scored?\n'Finance team, 2 people, average score 40' points at two people, and each can work out the other's score. 'All teams, 120 people, average score 55' says almost nothing about any one person."
         },
         {
          "label": "k-anonymity",
          "text": "[[k-anonymity]]: every combination of [[identifying details]] (team, role, site) matches at least {{k}} people. [s1] Facts that look harmless alone can single someone out when combined.",
-         "example": "**Why?** Which rows are safe to show without pointing at someone?\nWith {{k}} = 5, a row for 'finance, analyst, Leeds' is only shown if 5 or more people match it. If 2 match, it is hidden.\n**What it shows:** Rare combinations are hidden, so readers cannot single a person out by piecing together ordinary details."
+         "example": "**Why?** Which rows would point at someone?\nWith {{k}} = 5, a row for 'finance, analyst, Leeds' is only shown if 5 or more people match it. If 2 match, it is hidden.\n**What it shows:** Rare combinations are hidden, so it is harder to single a person out by piecing together ordinary details."
         },
         {
          "label": "Differential privacy",
          "text": "[[Differential privacy]] adds measured random [[noise]] so one person being in or out barely changes the published answer. [s2]",
-         "example": "**Why?** Would the published count give away whether you took part?\nTrue count: 12 people. Published count: 11 or 13. Whether you joined the data or not, the published number would look much the same."
+         "example": "**Why?** Would the published count give away whether you took part?\nTrue count: 12 people. Published count: perhaps 11, 12 or 14. Whether you joined the data or not, the published number would look much the same."
         }
        ]
       },
@@ -3799,8 +3806,8 @@
        "rungs": [
         {
          "label": "Small groups give people away",
-         "text": "'Finance team, 2 people' tells everyone who it is. Groups of five or more hide individuals. [s1]",
-         "example": "**Why?** Why does the size of a group matter for privacy?\nGroup of 2: each person can guess the other's answer. Group of 5 or more: a result could belong to any of them."
+         "text": "'Finance team, 2 people' tells everyone who it is. A minimum size, such as five, makes people harder to pick out. It is no guarantee: if all five gave the same answer, you know what each of them said. [s3]",
+         "example": "**Why?** Why does the size of a group matter for privacy?\nGroup of 2: each person can work out the other's answer. Group of 5 with mixed answers: a result could belong to any of them. Group of 5 who all said 'no': everyone's answer is out."
         },
         {
          "label": "A guarantee, for a price",
@@ -3816,12 +3823,12 @@
        "rungs": [
         {
          "label": "A privacy dial",
-         "text": "There is a setting called [[{{ε}}]] (epsilon). **Smaller {{ε}} means more privacy and more noise.** [s2] Think of it as a volume knob for blur.",
+         "text": "There is a setting called [[{{ε}}]] (epsilon). **Smaller {{ε}} means more privacy and more noise.** [s2] Think of it as a dial that runs backwards: turn it down and the blur goes up.",
          "example": "**Why?** How does the privacy setting trade accuracy for protection?\n{{ε}} = 0.1: very blurry, very private. {{ε}} = 1: lightly blurry, less private.\n**What it shows:** Choosing the setting means deciding how much precision to give up to protect people."
         },
         {
          "label": "How big the blur is",
-         "text": "For counts, [[Laplace noise]] has scale 1/{{ε}}. [s2] A bigger scale means bigger typical jumps.",
+         "text": "For counts, [[Laplace noise]] has scale 1/{{ε}}. [s2] A bigger scale means bigger typical jumps. Averages need a scale of their own.",
          "example": "**Why?** How far off will a published count be at each privacy setting?\n{{ε}} = 1: scale 1/1 = 1, so a count is typically off by about ±1.\n{{ε}} = 0.1: scale 1/0.1 = 10, so about ±10.\n**What it shows:** Stronger privacy makes counts much rougher, which matters little for large groups but can swamp small ones."
         },
         {
@@ -3857,7 +3864,7 @@
          {
           "t": "ε",
           "plain": "The dial. It limits how far apart those two chances can be. [s2]",
-          "example": "**Why?** How different can the results be with and without one person?\n{{ε}} = 1: the chance can differ by at most about 2.7 times.\n**What it shows:** This limit is the privacy promise: the lower the setting, the less anyone can infer about you.",
+          "example": "**Why?** How different can the results be with and without one person?\n{{ε}} = 1: the chance can differ by at most about 2.7 times.\n**What it shows:** This limit is the privacy promise: the lower the setting, the less your taking part can reveal about you.",
           "more": {
            "t": "Laplace noise",
            "plain": "To meet the bound for counts, you add Laplace noise of scale 1/{{ε}}. Smaller {{ε}}, wider noise, stricter bound. [s2]"
@@ -3874,13 +3881,13 @@
        "rungs": [
         {
          "label": "In plain words",
-         "text": "On a team dashboard, small groups stay hidden so nobody can be picked out. People can also be told plainly what is and isn't shown.",
+         "text": "On a team dashboard, small groups stay hidden so people are harder to pick out. People can also be told plainly what is and isn't shown.",
          "example": "A team of 3 shows as 'fewer than 5'. Everyone can see the rule."
         },
         {
          "label": "Connected",
-         "text": "For anything public, such as [[benchmark]]s across customers, add Laplace noise to counts before publishing. It also makes it easier to explain to employees what is and isn't seen.",
-         "example": "**Why?** Can we share a useful count without exposing any one customer?\n'Customers who opened the pricing card: 47.' Published as 46 or 48. A reader still gets the picture, and no single customer is exposed."
+         "text": "For anything public, such as [[benchmark]]s across customers, add Laplace noise to counts before publishing. Every repeat report gives away a little more, so plan for repeats. It also makes it easier to explain to employees what is and isn't seen.",
+         "example": "**Why?** Can we share a useful count without exposing any one customer?\n'Customers who opened the pricing card: 47.' Published as, say, 46. A reader still gets the picture, and cannot be sure whether any one customer is in it."
         }
        ]
       },
@@ -3910,7 +3917,7 @@
         {
          "label": "In plain words",
          "text": "Hiding one number doesn't help if other numbers on the page give it away. A reader can **work it out by subtraction**.",
-         "example": "**Why?** Is a hidden group really hidden if the other figures are shown?\nTotal: 30. Other groups: 26. Hidden group: 30 − 26 = 4.\n**What it shows:** The hidden figure can be recovered exactly, so totals or other groups may need hiding too."
+         "example": "**Why?** Is a hidden group really hidden if the other figures are shown?\nEveryone: 30 people, average 55. Other groups: 26 people, average 57. Hidden group: 30 − 26 = 4 people, average (30 × 55 − 26 × 57) ÷ 4 = 42.\n**What it shows:** The hidden average can be recovered exactly, so totals or other groups may need hiding too."
         },
         {
          "label": "Connected",
@@ -3952,14 +3959,14 @@
          [
           "Example",
           "'Finance team, 2 people' is hidden at {{k}} = 5",
-          "A count of 12 published as 11 or 13"
+          "A count of 12 published as, say, 13"
          ]
         ]
        }
       }
      ],
      "terms": {
-      "k-anonymity": "A privacy rule: every combination of identifying details, such as team, role and site, must match at least k people. Example: with k = 5, a result for 'finance team, 2 people' is hidden. Groups of five or more make it hard to point to one person.",
+      "k-anonymity": "A privacy rule: every combination of identifying details, such as team, role and site, must match at least k people. Example: with k = 5, a result for 'finance team, 2 people' is hidden. Bigger groups make it harder to point to one person, but give no cover if everyone in the group gave the same answer.",
       "identifying details": "Facts that, combined, can point to one person, such as team, role and site. Each may be harmless alone, but together they can single someone out. This is why small groups are hidden.",
       "Differential privacy": "A way to publish results with a mathematical guarantee: random noise is added so that one person being in or out barely changes the answer. The price is a little inaccuracy. Example: a published count that is off by a person or two.",
       "ε": "The privacy setting in differential privacy. Smaller ε means more privacy and more noise, and bigger ε means the reverse. Example: ε = 0.1 adds much more noise than ε = 1.",
@@ -3967,14 +3974,14 @@
       "benchmark": "A reference figure, such as an average across customers, that others can compare themselves against. Publishing one risks revealing small groups, so the counts need noise added first."
      },
      "check": {
-      "q": "A dashboard hides a group of 4, but shows the total of 30 and the other groups add to 26. What's the problem?",
+      "q": "A dashboard hides a group of 4, but shows the size and average of every other group and of everyone together. What's the problem?",
       "options": [
-       "None, the group is hidden",
-       "The hidden size can be worked out by subtraction",
-       "Totals can never be shown"
+       "None, because the group's own row stays hidden",
+       "The hidden average can be found by subtraction",
+       "Totals can never be shown on a dashboard"
       ],
       "answer": 1,
-      "why": "30 − 26 = 4, so suppressing a cell doesn't help if the totals reveal it."
+      "why": "Take the other groups away from the total and the hidden group's average is what is left, so hiding one row is not enough."
      },
      "next": [
       "autonomy-consent"
@@ -3992,6 +3999,11 @@
        "id": "s2",
        "label": "Dwork & Roth (2014). The algorithmic foundations of differential privacy. Foundations and Trends in Theoretical Computer Science.",
        "url": "https://doi.org/10.1561/0400000042"
+      },
+      {
+       "id": "s3",
+       "label": "Machanavajjhala, Kifer, Gehrke & Venkitasubramaniam (2007). l-diversity: privacy beyond k-anonymity. ACM Transactions on Knowledge Discovery from Data.",
+       "url": "https://doi.org/10.1145/1217299.1217302"
       }
      ],
      "spoken": true,
